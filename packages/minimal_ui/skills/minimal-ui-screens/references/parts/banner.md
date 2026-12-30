@@ -17,8 +17,8 @@ A banner is a message in the page that stays while it matters.
 - `required Widget title`: Heading that names the condition.
 - `Widget? message`: Explanation of what the connection change means.
 - `MinimalTone tone = MinimalTone.neutral`: Chooses the notice’s visual emphasis.
-- `Widget? icon`: The glyph at its start; null takes the tone's own.
-- `List<Widget> actions = const []`: At most two small buttons under the text.
+- `Widget? icon`: The icon at the start; null uses the one of `tone`.
+- `List<Widget> actions = const []`: One or two small buttons under the text.
 - `VoidCallback? onDismissed`: Handles the notice’s dismiss action.
 
 ## Its pieces

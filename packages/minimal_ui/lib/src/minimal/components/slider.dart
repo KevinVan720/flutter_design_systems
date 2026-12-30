@@ -12,38 +12,17 @@ import '../helpers/styled.dart';
 import '../helpers/slots.dart';
 import '../theme.dart';
 
-/// Continuous or stepped adjustment on a thin track: a 4 px hairline-weight
-/// track filled with the accent up to a 16 px ringed thumb, under a label
-/// line that prints the value in mono. Use a [MinimalNumberField] when the
-/// exact
-/// small integer matters.
+/// A slider, for a value that need not be exact. For an exact number use a
+/// [MinimalNumberField].
 ///
-/// Tap anywhere on the track or drag the thumb; under the keyboard the arrow
-/// keys step it (a tenth of the range, or one division), Home and End jump
-/// to the ends, and the thumb wears the 2 px focus ring. [divisions] snaps
-/// the value and ticks the track (up to 20 ticks). [format] prints a value's
-/// figure (`20`, `70%`) and [unit] the word that follows it (`pages`): the
-/// figure in mono, the word in Geist, and a screen reader hears both
-/// (`20 pages`) for the current value AND for the one a step will reach.
-/// With a [unit] and neither [format] nor [valueLabel] the figure is the
-/// value rounded. A fixed
-/// [valueLabel] can only name the current value, so prefer [format]; with
-/// none of the three, the value prints nothing and announces as a
-/// percentage. A null [onChanged] disables it. The touch strip stands at the
-/// minimum tap target whatever the track paints.
-///
-/// [style] dresses one slider, `components.slider` every one, resolved with
-/// [WidgetState.pressed], [WidgetState.focused] and [WidgetState.disabled]:
-/// fill (the track up to the thumb, and the thumb's ring), edge (the track
-/// beyond it), foreground (the thumb's surface), overlay (the halo while
-/// held) and shape (the track's outline; a capsule unset). The thumb is a
-/// disc whatever `shapes` says; `t.focusWidth` is its focus ring.
+/// The value is shown above it when there is a [format], a [unit] or a
+/// [valueLabel].
 ///
 /// ```dart
 /// MinimalSlider(label: Text('Daily reading goal'), value: pages, min: 10, max: 50, divisions: 8, unit: 'pages', onChanged: setPages)
 /// ```
 class MinimalSlider extends StatefulWidget {
-  /// A slider setting [value].
+  /// A slider from [min] to [max], at [value].
   const MinimalSlider({
     super.key,
     this.label,
@@ -67,56 +46,53 @@ class MinimalSlider extends StatefulWidget {
        assert(divisions == null || divisions > 0),
        assert(value >= min && value <= max);
 
-  /// What the slider sets: printed over the track unless [showLabel] is
-  /// false, and announced. Empty (the default), the slider has no name of its
-  /// own: in a labelled `MinimalFormField` the field's label names it.
+  /// The label above it, also the name for a screen reader. Leave it null in a
+  /// `MinimalFormField`, whose label is read.
   final Widget? label;
 
-  /// Whether the label prints over the track.
+  /// Whether the label and the value are shown above it.
   final bool showLabel;
 
-  /// The value it shows.
+  /// The value, from [min] to [max].
   final double value;
 
-  /// Null disables the slider.
+  /// Called with the new value; null disables it.
   final ValueChanged<double>? onChanged;
 
-  /// The value when a drag or a key press settles.
+  /// Called with the value when a change is finished: after a drag, a press or
+  /// a key.
   final ValueChanged<double>? onChangeEnd;
 
-  /// The least value.
+  /// The lowest value.
   final double min;
 
-  /// The greatest value.
+  /// The highest value.
   final double max;
 
-  /// How many steps the track has; null for any value.
+  /// The number of steps between [min] and [max]; null for any value.
   final int? divisions;
 
-  /// The current value's figure (`10`, `70%`), printed in mono, [unit]
-  /// after it. Ignored when [format] is given.
+  /// The text of the current value, ignored with a [format]. Prefer [format]: a
+  /// screen reader then also gets the text of the next value.
   final String? valueLabel;
 
-  /// How any value's figure prints (`(v) => '${(v * 100).round()}%'`), in
-  /// mono on the line and in the same units to a screen reader, including
-  /// the value an increase or decrease will reach. Figures and symbols
-  /// only: a word goes in [unit].
+  /// The text of a value, such as `20` or `70%`. Put a word in [unit].
   final String Function(double value)? format;
 
-  /// The word after the figure (`pages`, `min`), printed in the body typeface
-  /// and announced with every value.
+  /// The unit after the value, such as `pages`.
   final String? unit;
 
-  /// Glyphs at the track's ends (a quiet speaker, a loud one).
+  /// An icon before the track.
   final Widget? leadingIcon;
 
-  /// A glyph after the track.
+  /// An icon after the track.
   final Widget? trailingIcon;
 
-  /// This slider's style, over `components.slider`.
-  /// It reads `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle` and
-  /// `iconSize`.
+  /// Its style, over [MinimalComponentThemes.slider]. `backgroundColor` is the
+  /// track up to the thumb, `sideColor` the rest of it, `foregroundColor` the
+  /// thumb and `side` the thumb's border. The size is the thumb's.
+  ///
+  /// Doesn't use `padding`, `depth`, `shadows` and `tapTargetSize`.
   final MinimalStyle? style;
 
   /// {@macro minimal.focusNode}
@@ -125,11 +101,9 @@ class MinimalSlider extends StatefulWidget {
   /// {@macro minimal.autofocus}
   final bool autofocus;
 
-  /// The cursor over the track and the thumb; a [WidgetStateMouseCursor]
-  /// resolves per state (disabled, dragged), as material_ui's `Slider`
-  /// resolves its own. Null: a click over the track, a grab over the
-  /// thumb, grabbing over both while it is dragged and the basic arrow
-  /// while it is off, as ui_core's `RawRangeSlider`.
+  /// The mouse cursor. When null, a click cursor over the track and a grab
+  /// cursor over the thumb. A [WidgetStateMouseCursor] gets the states disabled
+  /// and dragged.
   final MouseCursor? mouseCursor;
 
   @override
@@ -203,7 +177,7 @@ class MinimalSlider extends StatefulWidget {
 const double _thumb = 16;
 const double _track = 4;
 
-/// A division tick: a dot that reads on the 4 px track in every preset.
+/// The size of the dot that marks a step.
 const double _tickRadius = 1.5;
 
 class _MinimalSliderState extends State<MinimalSlider> {
@@ -225,7 +199,7 @@ class _MinimalSliderState extends State<MinimalSlider> {
   bool _over = false;
   bool _focus = false;
 
-  /// The value while a gesture holds the thumb.
+  /// The value while it is dragged.
   double? _drag;
 
   double get _span => widget.max - widget.min;
@@ -261,7 +235,7 @@ class _MinimalSliderState extends State<MinimalSlider> {
     _drag = null;
   });
 
-  /// A keyboard or assistive step: changes and settles at once.
+  /// Changes the value by [delta], for a key or a screen reader.
   void _adjust(double delta) {
     final next = _quantize(widget.value + delta);
     if (next == widget.value) return;
@@ -549,7 +523,7 @@ class _Step extends Intent {
   final _Key key;
 }
 
-/// The track, its fill, the division ticks and the thumb, in one pass.
+/// Paints the track, the steps and the thumb.
 class _TrackPainter extends CustomPainter {
   const _TrackPainter({
     required this.fraction,
@@ -575,23 +549,23 @@ class _TrackPainter extends CustomPainter {
   final Color tick;
   final Color thumb;
 
-  /// The halo around the thumb: while a finger holds it, or the pointer is
-  /// over it.
+  /// The circle around the thumb while it is held or under the mouse; null for
+  /// none.
   final Color? halo;
 
-  /// The keyboard focus ring around the thumb.
+  /// The colour of the focus ring; null for none.
   final Color? ring;
 
-  /// The ring's width: `t.focusWidth`.
+  /// The width of the focus ring.
   final double ringWidth;
 
-  /// The track's outline; null, a capsule.
+  /// The shape of the track; null is fully round.
   final OutlinedBorder? slot;
 
-  /// The thumb's diameter.
+  /// The size of the thumb.
   final double knob;
 
-  /// The thumb's border; null, 1.5 px of [fill].
+  /// The thumb's border; null is 1.5 wide in the colour of [fill].
   final BorderSide? knobRim;
 
   @override

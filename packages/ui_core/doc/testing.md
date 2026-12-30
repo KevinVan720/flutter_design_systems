@@ -10,7 +10,7 @@ the page, a pane of glass) shows no edge in the pixels: pass the widget types th
 
 Controls that share a line drift apart in ways no one control's test sees: two controls of "the same size" a few
 pixels apart, a label a pixel low, a field that shrinks on desktop. ui_core_test's label check finds a label off its
-box's centre from the drawn pixels (its README says how it reads a screen). What keeps a line straight:
+box's centre from the drawn pixels ([its guide](https://github.com/wenkaifan0720/flutter_design_systems/blob/main/packages/ui_core_test/doc/checks.md) says how it reads a screen). What keeps a line straight:
 - one control height per size and density, taken by every control that can share a line;
 - content centred in a box of that height, rather than padding added to a line height;
 - even leading (`TextLeadingDistribution.even`) on control labels, so a label's line box is centred on its glyphs;

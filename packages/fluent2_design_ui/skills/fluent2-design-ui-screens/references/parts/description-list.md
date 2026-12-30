@@ -24,12 +24,12 @@ A description list sets labels and their values in pairs.
 
 `Fluent2DescriptionItem(label, value, …)`
 
-- `String label`: The term.
-- `String? value`: The value's words; null shows `child`.
-- `Widget? labelWidget`: `label` as a widget of the app's own, drawn in its place; `label` still names it (for a screen reader, search and type-ahead).
-- `Widget? child`: The value as a widget, when it is more than words.
-- `Widget? icon`: The glyph before `label`; null shows none.
-- `VoidCallback? onPressed`: Called when the item is pressed; null makes it still.
+- `String label`: The label.
+- `String? value`: The value as text.
+- `Widget? labelWidget`: Shown instead of `label`, which still names it for a screen reader.
+- `Widget? child`: Shown instead of `value`, such as a tag.
+- `Widget? icon`: An icon before the value.
+- `VoidCallback? onPressed`: Called when pressed; null makes it plain text.
 
 `Fluent2DescriptionListLayout`: `auto`, `columns`, `stacked`
 

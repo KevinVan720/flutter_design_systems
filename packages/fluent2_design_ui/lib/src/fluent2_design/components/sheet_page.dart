@@ -8,19 +8,17 @@ import '../theme.dart';
 import 'app.dart' show Fluent2PageRoute;
 import 'sheet.dart';
 
-/// The go_router [Page] whose route is Fluent 2's page sheet, created on the
-/// root navigator so it rises over the shell's bar. [drawer] stands it as
-/// tall as its content on a phone and as the end drawer on the desktop;
-/// [fullScreen] raises a full-screen cover on the background instead, drawn as
-/// a pushed page whose exit is the dismiss. Either publishes
-/// `RawRoutePresentation.sheet` around its child, so the screen inside derives
-/// its dismiss, or with [back] the way back.
+/// A page for a router such as go_router that opens as a sheet over the whole
+/// app.
+///
+/// With [drawer] it is as tall as its content on a phone and a side drawer on
+/// the desktop. With [fullScreen] it covers the screen.
 ///
 /// ```dart
 /// Fluent2SheetPage<void>(drawer: true, child: const SharePage())
 /// ```
 class Fluent2SheetPage<T> extends Page<T> {
-  /// A sheet route's page showing [child].
+  /// A sheet with [child].
   const Fluent2SheetPage({
     required this.child,
     this.drawer = false,
@@ -30,19 +28,20 @@ class Fluent2SheetPage<T> extends Page<T> {
     super.name,
   });
 
-  /// What the sheet shows.
+  /// The content.
   final Widget child;
 
-  /// As tall as its content on a phone; the end drawer on the desktop.
+  /// Whether it is as tall as its content on a phone and a drawer at the end on
+  /// the desktop.
   final bool drawer;
 
-  /// A full-screen cover: no overlay, no card.
+  /// Whether it covers the whole screen.
   final bool fullScreen;
 
-  /// Closes by the way back rather than the dismiss.
+  /// Whether it shows a back button instead of a close button.
   final bool back;
 
-  /// Whether the sheet page [context] stands in closes by the way back.
+  /// Whether the sheet around [context] shows a back button.
   static bool closesBack(BuildContext context) =>
       context.getInheritedWidgetOfExactType<_BackExit>() != null;
 

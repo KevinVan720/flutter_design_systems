@@ -15,22 +15,22 @@ A search field narrows a list to what matches the words typed into it.
 `MinimalSearchField(…)`
 
 - `String? hintText`: Prompt shown before a query is entered.
-- `MinimalSearchPresentation presentation = MinimalSearchPresentation.inline`: Inline in a page, or in a bar with a Cancel.
-- `TextEditingController? controller`: The query; null keeps its own.
+- `MinimalSearchPresentation presentation = MinimalSearchPresentation.inline`: Whether it stands in the page or over it.
+- `TextEditingController? controller`: The text; null creates a controller.
 - `ValueChanged<String>? onChanged`: Filters the titles as the query changes.
-- `ValueChanged<String>? onSubmitted`: Reports the query when the keyboard's action is pressed; the field then gives up the focus.
-- `VoidCallback? onEditingComplete`: Runs when the keyboard's action finishes editing, in place of the field's default, which gives up the focus.
+- `ValueChanged<String>? onSubmitted`: Called when the keyboard's action button is pressed.
+- `VoidCallback? onEditingComplete`: Called when the keyboard's action button is pressed, before `onSubmitted`; the field keeps the focus.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `bool enabled = true`: Whether it can be used.
-- `bool showCancel = false`: A Cancel beside the field while it has focus: clears, leaves the field and calls `onCancel`.
+- `bool showCancel = false`: Whether a cancel button shows while the field has the focus.
 - `bool clearable = false`: Includes the action that clears a nonempty query.
-- `VoidCallback? onCancel`: The toolbar's Cancel: it clears the query and gives up focus first.
-- `ValueChanged<bool>? onFocusChange`: Reports when it gains or loses focus.
-- `List<String> scopes = const <String>[]`: What the search runs over (`All`, `Open`, `Done`): two or more print a tab row under the field.
-- `int scopeIndex = 0`: The scope chosen, of the scopes under the field.
-- `ValueChanged<int>? onScopeChanged`: Reports the scope chosen.
-- `String? shortcut`: The keys that summon search, printed as `MinimalKbd` caps (one per space-separated key) while the field is empty and unfocused: `/`, `⌘ K`, `Ctrl K`.
+- `VoidCallback? onCancel`: Called by the cancel button, after the text is cleared.
+- `ValueChanged<bool>? onFocusChange`: Called when it gains or loses the focus.
+- `List<String> scopes = const <String>[]`: What can be searched, such as `All`, `Open` and `Done`.
+- `int scopeIndex = 0`: The index of the selected scope.
+- `ValueChanged<int>? onScopeChanged`: Called with the index of the scope pressed; null disables them.
+- `String? shortcut`: The keyboard shortcut for the search, shown in the empty field: `/` or `⌘ K`.
 
 ## Its pieces
 

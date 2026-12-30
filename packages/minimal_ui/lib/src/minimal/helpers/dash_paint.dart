@@ -1,12 +1,11 @@
-/// The dashed frame of a place something can be dropped in.
+/// The dashed frame of an area that takes files or cards.
 library;
 
 import 'package:flutter/widgets.dart';
 
 import '../shapes.dart';
 
-/// Paints [fill] in [shape] with a dashed edge: where files go
-/// (a file upload's), or a card on a board.
+/// Paints a [shape] with a dashed border.
 class MinimalDashPainter extends CustomPainter {
   /// A dashed [shape].
   const MinimalDashPainter({
@@ -17,13 +16,13 @@ class MinimalDashPainter extends CustomPainter {
     required this.textDirection,
   });
 
-  /// The outline.
+  /// The shape.
   final OutlinedBorder shape;
 
-  /// The dashes' colour.
+  /// The colour of the dashes.
   final Color color;
 
-  /// What is inside them.
+  /// The background.
   final Color fill;
 
   /// How thick they are; 0 draws none.

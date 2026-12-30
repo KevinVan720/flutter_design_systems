@@ -11,14 +11,7 @@ import 'package:flutter/foundation.dart' show setEquals;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
-/// [children] start to end at their natural widths, or narrower in
-/// proportion when the row's width cannot hold them; the children at
-/// [fixed] indices (a hairline, a gap) never give way. With [stretch] every
-/// child takes the row's full height; else each is centred in it.
-///
-/// A [grow] child (a field between its add-ons) takes the space the others
-/// leave in a bounded row, and never less than [growMin]: the others give
-/// way first.
+/// A row whose [children] become narrower together when they don't fit.
 class MinimalGiveWayRow extends MultiChildRenderObjectWidget {
   /// A row of [children].
   const MinimalGiveWayRow({
@@ -120,9 +113,7 @@ class _RenderGiveWayRow extends RenderBox
 
   List<RenderBox> get _children => getChildrenAsList();
 
-  /// Each child's width in [maxWidth]: its natural width, or that width
-  /// scaled down with the others' where they do not fit; the [_grow] child
-  /// takes what is left.
+  /// The width of each child in [maxWidth].
   List<double> _widths(double maxWidth, double height) {
     final kids = _children;
     final natural = [

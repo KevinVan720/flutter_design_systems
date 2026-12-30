@@ -1,7 +1,7 @@
 name: one_design_ui
 description: >-
-  Flutter controls for one hand: a page rests with its name in an empty upper third, white groups on pale grey stand
-  below, and round buttons float over them.
+  A design system for Flutter after One UI 9, made for one hand: large titles above, white groups within reach of the
+  thumb. Not affiliated with or endorsed by Samsung.
 version: 1.1.0
 homepage: https://wenkaifan0720.github.io/flutter_design_systems/one_ui/
 documentation: https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/one_ui/
@@ -21,13 +21,13 @@ environment:
 resolution: workspace
 
 screenshots:
-  - description: "The One UI look on a 1024 × 768 desktop in light mode: projects with their hours on the left, the talk of the open one on the right, on pale grey."
+  - description: "One UI on a 1024 × 768 desktop in light mode: projects with their hours on the left, the chat of the open one on the right, on pale grey."
     path: screenshots/desktop_light.webp
-  - description: "The One UI look on a 402 × 874 phone in light mode: the running timer in the upper third, the buttons within reach of the thumb."
+  - description: "One UI on a 402 × 874 phone in light mode: the running timer in the upper third, the buttons within reach of the thumb."
     path: screenshots/phone_light.webp
-  - description: "The One UI look on a 1024 × 768 desktop in dark mode: the running timer, the week's hours as bars, and questions from agents on dark cards."
+  - description: "One UI on a 1024 × 768 desktop in dark mode: the running timer, the week's hours as bars, and questions from agents on dark cards."
     path: screenshots/desktop_dark.webp
-  - description: "The One UI look on a 402 × 874 phone in dark mode: the week's total alone in the upper third, the days as bars under it, and a floating bar."
+  - description: "One UI on a 402 × 874 phone in dark mode: the week's total alone in the upper third, the days as bars under it, and a floating bar."
     path: screenshots/phone_dark.webp
 
 dependencies:

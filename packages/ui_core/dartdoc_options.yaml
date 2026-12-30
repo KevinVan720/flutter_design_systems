@@ -1,5 +1,7 @@
 dartdoc:
   categories:
+    "Controls":
+      markdown: doc/widgets.md
     "Styles & themes":
       markdown: doc/styles.md
     "Motion & haptics":

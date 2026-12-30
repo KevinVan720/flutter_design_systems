@@ -1,5 +1,4 @@
-/// Static status labels and the tone palette they share: the palette is
-/// here because status, badge and KPI components speak in it too.
+/// Tags, and the colours for good, bad and neutral.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -13,48 +12,48 @@ import '../helpers/styled.dart';
 import '../helpers/slots.dart';
 import '../theme.dart';
 
-/// Semantic colors for statuses, badges, tags and changes in a metric.
+/// What a tag, a badge, a banner or a status means, which gives it its colour.
 enum MinimalTone {
-  /// Plain: no meaning beyond the text.
+  /// Nothing special: grey.
   neutral,
 
-  /// The primary: new, current, chosen.
+  /// New or current: the accent colour.
   primary,
 
-  /// Done or healthy.
+  /// Good or done: green.
   success,
 
-  /// Needs a look.
+  /// Something to watch: amber.
   warning,
 
-  /// Failed or destructive.
+  /// Wrong or destructive: red.
   destructive,
 }
 
-/// The colours one [MinimalTone] resolves to in the active theme.
+/// The colours of a [MinimalTone].
 @immutable
 class MinimalToneColors {
-  /// Creates the resolved colours of a tone.
+  /// Colours given one by one.
   const MinimalToneColors({
     required this.foreground,
     required this.background,
     required this.indicator,
   });
 
-  /// Text and thin-glyph colour: the tone's colour role (`successText`, ...),
-  /// which clears AA on the page background and on [background].
+  /// Text and icons.
   final Color foreground;
 
-  /// The quiet fill behind a tinted label or row.
+  /// The light tint behind them.
   final Color background;
 
-  /// The status dot, bars and small solid marks: the tone's fill colour.
+  /// A dot, a bar or another small mark.
   final Color indicator;
 }
 
-/// Resolves a [MinimalTone] against the theme: `t.tone(MinimalTone.warning).indicator`.
+/// Reads a tone's colours from the theme:
+/// `t.tone(MinimalTone.warning).indicator`.
 extension MinimalToneTheme on MinimalThemeData {
-  /// The colours [tone] resolves to in this theme.
+  /// The colours of [tone].
   MinimalToneColors tone(MinimalTone tone) => switch (tone) {
     // The neutral dot is the quiet ink, as its words are: the placeholder
     // ink (textTertiary) read as disabled, and in dark mode all but sank.
@@ -86,19 +85,11 @@ extension MinimalToneTheme on MinimalThemeData {
   };
 }
 
-/// A small static label ("Paid", "New", "Overdue", "v2.4"): 20 px tall on
-/// the small radius, its tone's quiet fill behind the tone's colour in the
-/// caption register. A tag says what a record IS; it is never a control —
-/// a filter is a chip, a status with a dot is a badge.
+/// A small label on something: "Paid", "New", "v2.4". It can't be pressed; for
+/// that use a chip.
 ///
-/// The neutral tone carries a hairline so it still reads as an object on
-/// the page background, where its fill is nearly the background itself.
-///
-/// [dot] is the LABEL register — a record's category (`Bug`, `Design`)
-/// rather than its state: every label draws the same neutral pill, its
-/// words in the text colour, and only a 6 px dot in the named tone tells them
-/// apart. A column of labels then reads as one thing; tinted fills stay
-/// for states that need the eye.
+/// With [dot] it is grey with a coloured dot, for a category instead of a
+/// status.
 ///
 /// ```dart
 /// MinimalTag(Text('Overdue'), tone: MinimalTone.destructive)
@@ -108,7 +99,7 @@ extension MinimalToneTheme on MinimalThemeData {
 /// MinimalTag(Text('Bug'), dot: MinimalTone.destructive)
 /// ```
 class MinimalTag extends StatelessWidget {
-  /// A tag saying [label].
+  /// A tag labelled [label].
   const MinimalTag(
     this.label, {
     super.key,
@@ -118,31 +109,25 @@ class MinimalTag extends StatelessWidget {
     this.style,
   });
 
-  /// What it says.
+  /// The label.
   final Widget label;
 
-  /// Its tint.
+  /// What it means, which gives it its colour.
   final MinimalTone tone;
 
-  /// Draw the label register: a neutral pill led by a dot in this tone
-  /// ([tone] is then ignored).
+  /// The colour of a dot before the label; the tag itself is then grey, and
+  /// [tone] and [icon] are ignored.
   final MinimalTone? dot;
 
-  /// A 12 px glyph before the label, in the tone's colour; it grows with the
-  /// reader's text, as the label does.
+  /// An icon before the label.
   final Widget? icon;
 
-  /// The pill's style, over `components.tag`: `fill` is the pill (the
-  /// tone's tint unless given), `side` (or `edge`) its border (the neutral
-  /// tag's hairline unless given), `shape`, `borderRadius` and `corners`
-  /// its outline, `depth` and `shadows` lift it, `padding` is its space,
-  /// `minimumSize`, `maximumSize` and `fixedSize` its size, `foreground`
-  /// colours the text and glyph, `textStyle` merges over the text, and
-  /// `iconColor` and `iconSize` set the glyph. The label register's dot
-  /// keeps its tone.
+  /// Its style, over [MinimalComponentThemes.tag].
+  ///
+  /// Doesn't use `overlayColor` and `tapTargetSize`. Also uses `iconColor`.
   final MinimalStyle? style;
 
-  /// The tag's height at the default text scale.
+  /// The height of a tag at normal text size.
   static const double height = 20;
 
   @override
@@ -218,13 +203,13 @@ class MinimalTag extends StatelessWidget {
     );
   }
 
-  /// A tag's glyph: a step under the 14 px pill glyph.
+  /// The size of its icon.
   static const double _glyph = 12;
 
-  /// The label register's dot: a badge's.
+  /// The size of its dot.
   static const double _dot = 6;
 
-  /// The space either side of the label.
+  /// The side padding.
   static const double _padX = 6;
 
   @override

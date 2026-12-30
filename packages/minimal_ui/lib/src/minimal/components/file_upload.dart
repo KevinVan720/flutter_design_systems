@@ -1,4 +1,4 @@
-/// A place to drop or pick files, and the files on their way up.
+/// A place for files.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -21,12 +21,10 @@ import 'icon_button.dart';
 import 'pressable.dart';
 import 'progress.dart';
 
-/// One file in a [MinimalFileUpload]'s list: its [name], its size in
-/// [bytes], and its [progress] (0..1) while it uploads; [error] when it
-/// failed.
+/// A file in the list of a [MinimalFileUpload].
 @immutable
 class MinimalUploadFile {
-  /// A file the upload lists.
+  /// A file called [name].
   const MinimalUploadFile({
     required this.name,
     this.bytes,
@@ -37,36 +35,27 @@ class MinimalUploadFile {
   /// Its name.
   final String name;
 
-  /// Its size, printed beside the name.
+  /// Its size in bytes; null doesn't show it.
   final int? bytes;
 
-  /// 0..1 while it uploads; null once it is up (or before it starts).
+  /// How much is uploaded, from 0 to 1; null shows no progress.
   final double? progress;
 
-  /// Why it failed, printed in the destructive colour.
+  /// What went wrong, shown in red in place of the progress.
   final Widget? error;
 }
 
-/// A drop zone for files — an attachment, an import, a profile picture: a
-/// dashed frame on the `shapes.medium` step with an upload glyph, [title]
-/// and a quiet [hint] (the kinds and the size it takes), and under it the
-/// [files] on their way up, each with its size, its progress and a remove
-/// button.
+/// A place to drop files or to press and choose them, with a list of [files]
+/// below.
 ///
-/// The zone is a control: a tap (or Enter) calls [onBrowse], where the app
-/// opens its file picker. [link] names the text in [title] that say so
-/// (`browse`): they print as a [MinimalLink]'s do, in the accent's colour with
-/// a thin underline, while the whole zone stays the one control. Dropping
-/// is the app's: it wires its platform's drop target and passes [dragOver]
-/// while a drag hovers, and only then the zone's dash and glyph turn to the
-/// full text colour, no tint — the zone saying it will take the drop. A hovering
-/// pointer alone changes nothing.
+/// It doesn't open a file picker and doesn't take a drop by itself. Open the
+/// picker in [onBrowse]; for a drop, use a package and set [dragOver].
 ///
 /// ```dart
 /// MinimalFileUpload(title: 'Drop a CSV here, or browse', link: 'browse', hint: 'Up to 10 MB', onBrowse: pick, files: uploads, onRemove: remove)
 /// ```
 class MinimalFileUpload extends StatelessWidget {
-  /// A drop target titled [title].
+  /// A place for files titled [title].
   const MinimalFileUpload({
     super.key,
     required this.title,
@@ -81,54 +70,44 @@ class MinimalFileUpload extends StatelessWidget {
     this.invalid = false,
   });
 
-  /// What to drop or choose.
+  /// The title, which says what to drop or choose.
   final String title;
 
-  /// The text in [title] that open the picker (`browse`), marked as a
-  /// link's while [onBrowse] is set; null, or words [title] does not hold,
-  /// mark nothing.
+  /// The text in [title] that looks like a link, such as "browse". The whole
+  /// area can be pressed.
   final String? link;
 
-  /// A line under the title: the types and the size allowed.
+  /// A second line, such as the kinds of files and the largest size.
   final String? hint;
 
-  /// Opens the app's file picker; null disables the zone.
+  /// Called when pressed, to open a file picker; null disables it.
   final VoidCallback? onBrowse;
 
-  /// A drag carrying files hovers over the zone.
+  /// Whether files are being dragged over it, which your app has to find out.
   final bool dragOver;
 
-  /// The files chosen so far, listed under it.
+  /// The files listed below it.
   final List<MinimalUploadFile> files;
 
-  /// Removes a file from the list; null shows no remove buttons.
+  /// Called with a file when its remove button is pressed; null leaves the
+  /// buttons out.
   final ValueChanged<MinimalUploadFile>? onRemove;
 
-  /// The zone's style, over `components.fileUpload`, for its state
-  /// (`dragged` while [dragOver], `disabled` without [onBrowse]): `side`
-  /// (or `edge`) its dash's colour and width, `fill` its background, `shape`,
-  /// `borderRadius` and `corners` its outline, `shadows` and `depth` a
-  /// lift, `padding` its space, `minimumSize`, `maximumSize` and
-  /// `fixedSize` its size, `foreground` and `textStyle` the title's colour and
-  /// type (the hint keeps the quiet text colour), `iconColor` and `iconSize` the
-  /// upload glyph, and `overlay` and `tapTargetSize` its press. The file
-  /// rows under it keep the look's list rows.
+  /// Its style, over [MinimalComponentThemes.fileUpload]; [WidgetState.dragged]
+  /// is while [dragOver] is true. `side` is the dashed line, `foregroundColor`
+  /// and `textStyle` are the title's. The list of files doesn't use it.
+  ///
+  /// Also uses `iconColor`.
   final MinimalStyle? style;
 
-  /// What is wrong, under the zone in the destructive colour, as a
-  /// [MinimalFormField] prints it; the zone's dash and focus ring turn destructive and it is
-  /// heard as invalid. Inside a [MinimalFormField], leave it null and give
-  /// the field the error.
+  /// The error text under it. In a [MinimalFormField], give it to the field
+  /// instead.
   final String? errorText;
 
-  /// Whether the value is wrong with no message of its own (shadcn/ui's
-  /// `aria-invalid`): the zone's dash and focus ring in the destructive colour, heard
-  /// as invalid.
+  /// Whether the files are wrong: the border is red, without an error text.
   final bool invalid;
 
-  /// [title], its [link] words in a link's colour and underline (as
-  /// [MinimalLink] draws them) while the zone can browse. Words only: the
-  /// zone takes the tap.
+  /// [title], with [link] in it as a link.
   TextSpan _title(MinimalThemeData t) {
     final link = this.link;
     if (link == null || link.isEmpty || onBrowse == null) {
@@ -390,5 +369,4 @@ class _FileRow extends StatelessWidget {
   }
 }
 
-/// The zone's frame: [fill] inside [shape] and its outline dashed, so the
-/// zone reads as a place to put something rather than a card.
+/// Draws [shape] with a dashed line, filled with [fill].

@@ -1,4 +1,4 @@
-/// A score out of a few stars.
+/// A rating in stars.
 library;
 
 import 'dart:math' as math;
@@ -15,29 +15,14 @@ import '../helpers/tap_band.dart';
 import '../localizations.dart';
 import '../theme.dart';
 
-/// A score out of [max] stars — a review, a difficulty, how a session went:
-/// stars drawn in the text colour when filled and on the control edge when not. A
-/// read-only rating (no [onChanged]) is a mark that can show halves: a
-/// score shown, not a control switched off, so it does not dim.
-///
-/// As a control, a tap on a star sets the score (a tap on the current one
-/// clears it to zero when [allowClear] holds), and a drag sweeps across
-/// the stars; under a mouse, and while a finger is down, the stars the tap
-/// would fill show in the quiet text colour first — the one place Minimal answers a
-/// hovering pointer, because it says what a click will do — and a click
-/// answers at once: the score it set shows in the text colour until the pointer
-/// moves again. It is one
-/// keyboard stop: the arrow keys step the score, a digit sets that many,
-/// Home (or 0) and End go to the ends, and a screen reader hears it as a
-/// slider ("3 of 5"). With [allowClear] off it never goes below one star.
-/// The behaviour is ui_core's ([RawRating]); Minimal paints it, and adds
-/// the clearing tap and the preview under a finger.
+/// A rating in stars, set by pressing or dragging. Without an [onChanged] it
+/// only shows a value, also part of a star.
 ///
 /// ```dart
 /// MinimalRating(value: stars.toDouble(), onChanged: (v) => setState(() => stars = v), semanticLabel: 'Your rating')
 /// ```
 class MinimalRating extends StatefulWidget {
-  /// A rating out of [max] stars.
+  /// A rating of [value] out of [max].
   const MinimalRating({
     super.key,
     required this.value,
@@ -53,34 +38,32 @@ class MinimalRating extends StatefulWidget {
        assert(value >= 0 && value <= max, 'value lies within 0..max'),
        assert(size == null || size > 0, 'a star has a size');
 
-  /// The score, 0..[max]; a read-only rating may show a half.
+  /// The rating, from 0 to [max].
   final double value;
 
-  /// Null makes this a mark.
+  /// Called with the new rating; null only shows [value].
   final ValueChanged<int>? onChanged;
 
-  /// How many stars.
+  /// The number of stars.
   final int max;
 
-  /// A star's size; null takes the style's `iconSize`, else 20.
+  /// The size of a star; null uses the style's `iconSize`, or 20.
   final double? size;
 
-  /// The rating's style, over `components.rating` (`disabled` as a mark):
-  /// `iconColor` (or `foreground`) the filled stars' colour, `edge` the empty
-  /// stars' outline, `side` the outline's colour and width, `iconSize` a
-  /// star's size, and `shape`, `borderRadius` and `corners` the focus
-  /// ring's outline. The stars stand on nothing: `fill`, `padding`,
-  /// `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`, `shadows`
-  /// and `depth` do not apply.
+  /// Its style, over [MinimalComponentThemes.rating]. `iconColor`, or else
+  /// `foregroundColor`, is the colour of the full stars, `side` the outline of
+  /// the empty ones.
+  ///
+  /// Uses only `foregroundColor`, `iconColor`, `sideColor`, `side`, `shape`,
+  /// `borderRadius`, `corners` and `iconSize`.
   final MinimalStyle? style;
 
-  /// What is being rated, for a screen reader.
-  ///
-  /// Leave it null inside a [MinimalFormField]: the field's label names the
-  /// control, and a second name would be read twice.
+  /// The name for a screen reader. Leave it null in a [MinimalFormField], whose
+  /// label is read.
   final String? semanticLabel;
 
-  /// A tap on the current score clears it.
+  /// Whether the rating can go back to 0, as by pressing the current one.
+  /// Otherwise it is at least 1.
   final bool allowClear;
 
   /// {@macro minimal.focusNode}
@@ -293,8 +276,7 @@ class _MinimalRatingState extends State<MinimalRating> {
     );
   }
 
-  /// The star (1..max) under [at] in the row of cells [cell] wide, counted
-  /// from the start edge.
+  /// The star at [at], from 1, in a row with stars [cell] wide.
   int _starAt(Offset at, double cell) {
     final i = (at.dx / cell).floor().clamp(0, widget.max - 1);
     final rtl = Directionality.of(context) == TextDirection.rtl;
@@ -319,7 +301,7 @@ class _Star extends StatelessWidget {
   final double size;
   final double extent;
 
-  /// How much of the star is filled, 0..1 from its start edge.
+  /// How much of the star is full, from 0 to 1.
   final double fill;
   final Color ink;
   final Color edge;

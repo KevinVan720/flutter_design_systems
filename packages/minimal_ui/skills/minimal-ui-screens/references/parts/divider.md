@@ -18,7 +18,7 @@ A divider is a line between two parts of a page.
 - `double endIndent = 0`: Space after it.
 - `double? space`: The extent it takes across its line, the rule in the middle.
 
-`MinimalDivider.vertical(…)`: A rule down the available height, for a row of controls. Without `label`.
+`MinimalDivider.vertical(…)`: A line from top to bottom, for a row of controls. Without `label`.
 
 Used with it: [`MinimalButton`](button.md).
 

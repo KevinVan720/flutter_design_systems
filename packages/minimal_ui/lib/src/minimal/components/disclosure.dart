@@ -1,4 +1,4 @@
-/// A titled row that opens to show more: a disclosure, an accordion's item.
+/// A row that opens to show more, and a list of them.
 library;
 
 import 'dart:math' as math;
@@ -15,23 +15,16 @@ import '../theme.dart';
 import 'pressable.dart';
 import 'state_bleed.dart';
 
-/// A row that opens to show what is under it — an FAQ's answer, advanced
-/// settings, a group of details: the [title] (and a quiet [subtitle]) with
-/// a chevron at the end that turns as it opens, then [child] growing into
-/// place under it in [MinimalMotion.base]. Like every Minimal row it draws
-/// its own bottom rule, so a column of them is an accordion.
+/// A row that opens to show more, such as advanced settings. For several that
+/// belong together use a [MinimalAccordion].
 ///
-/// It keeps its own open state from [initiallyExpanded]; pass [expanded]
-/// and [onExpansionChanged] to hold it in the page instead (an accordion that
-/// closes the others). The whole row is the control, a full-bleed one: its
-/// pressed overlay fills it and its focus ring runs inside its edge. A screen
-/// reader hears the title and whether it is expanded.
+/// It keeps by itself whether it is open; with [expanded] your app does.
 ///
 /// ```dart
 /// MinimalDisclosure(title: Text('Advanced'), child: Text('Webhooks, API keys and audit logs.'))
 /// ```
 class MinimalDisclosure extends StatefulWidget {
-  /// A row titled [title] that opens [child] under it.
+  /// A row titled [title] that opens to show [child].
   const MinimalDisclosure({
     super.key,
     required this.title,
@@ -50,28 +43,28 @@ class MinimalDisclosure extends StatefulWidget {
     this.enabled = true,
   });
 
-  /// What it holds.
+  /// The title.
   final Widget title;
 
-  /// A line under the title.
+  /// A second line under the title.
   final Widget? subtitle;
 
-  /// A glyph before the title.
+  /// An icon before the title.
   final Widget? icon;
 
-  /// What opens under the row.
+  /// What it shows when it is open.
   final Widget child;
 
-  /// Open on first build, when the page does not hold the state.
+  /// Whether it is open at first, when [expanded] is null.
   final bool initiallyExpanded;
 
-  /// The open state, when the page holds it.
+  /// Whether it is open; null keeps it inside.
   final bool? expanded;
 
-  /// Told when the row is pressed: the state to move to.
+  /// Called with the new state when it is pressed.
   final ValueChanged<bool>? onExpansionChanged;
 
-  /// The space around [child] under the row.
+  /// The padding around [child].
   final EdgeInsetsGeometry padding;
 
   /// {@macro minimal.focusNode}
@@ -80,30 +73,22 @@ class MinimalDisclosure extends StatefulWidget {
   /// {@macro minimal.autofocus}
   final bool autofocus;
 
-  /// The row's style, over `components.disclosure`, for its state
-  /// (`selected` while open): `fill` is the row's surface, `side` (or `edge`)
-  /// the rule under the item, `shape`, `borderRadius` and `corners`
-  /// outline the row's surface and pressed overlay, `shadows` and `depth` lift
-  /// the row, `padding` is its space (8 above and below unless given),
-  /// `minimumSize`, `maximumSize` and `fixedSize` its height (the row
-  /// height at least unless given), `foreground` and `textStyle` the
-  /// title's colour and text style, `iconColor` and `iconSize` the glyph's and the
-  /// chevron's, and `tapTargetSize` raises its press target. [padding] is
-  /// the space round what opens.
+  /// Its style, over [MinimalComponentThemes.disclosure];
+  /// [WidgetState.selected] is an open one. `foregroundColor` and `textStyle`
+  /// are the title's, `side` is the line below.
+  ///
+  /// Also uses `iconColor`.
   final MinimalStyle? style;
 
-  /// Which section of a [MinimalAccordion] it is: the accordion keeps its
-  /// open state by this value. Null: it keeps its own, and still joins the
-  /// accordion's arrow keys.
+  /// What tells it from the others in a [MinimalAccordion], which then keeps
+  /// whether it is open.
   final Object? value;
 
-  /// The title's level as a heading (1 to 6), as the page's outline places
-  /// it; a [MinimalAccordion]'s sections take the accordion's. Given, or in
-  /// an accordion, a screen reader hears the title as a heading too.
+  /// The level of the title as a heading for a screen reader, from 1 to 6. When
+  /// null, the accordion's; outside one it isn't a heading.
   final int? headingLevel;
 
-  /// Whether a person may open and shut it; turned off, the row dims and
-  /// takes no press. Defaults to true.
+  /// Whether it can be opened and closed.
   final bool enabled;
 
   @override
@@ -354,26 +339,16 @@ class _MinimalDisclosureFold extends StatelessWidget {
   }
 }
 
-/// A stack of [MinimalDisclosure]s that fold under one set of headings, as
-/// shadcn/ui's Accordion: each section's row and its bottom rule, the
-/// chevron turning as it opens. Several may be open at once ([multiple], the
-/// default) or one ([multiple] false), the open one shutting on its own
-/// press unless [collapsible] is false.
+/// A list of [MinimalDisclosure]s that belong together, such as questions and
+/// answers. Several can be open at once unless [multiple] is false.
 ///
-/// Give each disclosure a `value`: the accordion keeps which are open,
-/// from [initiallyExpanded], or the page does with [expanded] and
-/// [onExpansionChanged]. A disclosure with no value keeps its own state.
-/// Each section's row is a tab stop; with one focused, Up and Down move to
-/// the previous and next row, Home and End to the first and last, wrapping
-/// at the ends. A screen reader hears each row as a heading (at
-/// [headingLevel]), expanded or collapsed, and an open section as a region
-/// named by its title. The behaviour is ui_core's ([RawAccordion]).
+/// Give each a `value`; one without keeps by itself whether it is open.
 ///
 /// ```dart
 /// MinimalAccordion<String>(multiple: false, initiallyExpanded: const {'ship'}, children: const [MinimalDisclosure(value: 'ship', title: Text('Shipping'), child: Text('Ships in two days.')), MinimalDisclosure(value: 'returns', title: Text('Returns'), child: Text('Free for 30 days.'))])
 /// ```
 class MinimalAccordion<T> extends StatelessWidget {
-  /// An accordion of [children], usually [MinimalDisclosure]s.
+  /// An accordion with [children].
   const MinimalAccordion({
     super.key,
     required this.children,
@@ -385,28 +360,27 @@ class MinimalAccordion<T> extends StatelessWidget {
     this.headingLevel,
   });
 
-  /// The sections, top to bottom.
+  /// The rows, usually [MinimalDisclosure]s.
   final List<Widget> children;
 
-  /// The values of the open sections, when the page holds them; null keeps
-  /// them here, from [initiallyExpanded].
+  /// The values of the open rows; null keeps them inside, starting with
+  /// [initiallyExpanded].
   final Set<T>? expanded;
 
-  /// The sections open on first build, when the page does not hold them.
+  /// The values of the rows that are open at first, when [expanded] is null.
   final Set<T> initiallyExpanded;
 
-  /// Told the open sections' values as a person opens or shuts one.
+  /// Called with the values of the open rows when one opens or closes.
   final ValueChanged<Set<T>>? onExpansionChanged;
 
-  /// Whether several sections may be open at once. Defaults to true.
+  /// Whether several rows can be open at once.
   final bool multiple;
 
-  /// Whether the open section of a one-open accordion ([multiple] false)
-  /// shuts on its own press. Defaults to true.
+  /// Whether the open row can be closed when [multiple] is false.
   final bool collapsible;
 
-  /// The sections' level as headings, 1 to 6 (an accordion under a page's
-  /// second-level heading: 3); a disclosure's own `headingLevel` wins.
+  /// The level of the titles as headings for a screen reader, from 1 to 6. A
+  /// row's own wins.
   final int? headingLevel;
 
   @override
@@ -456,8 +430,7 @@ class MinimalAccordion<T> extends StatelessWidget {
   }
 }
 
-/// Tells a [MinimalDisclosure] it is a section of a [MinimalAccordion]: a
-/// heading, at the accordion's level.
+/// Tells a [MinimalDisclosure] that it is in a [MinimalAccordion].
 class _MinimalAccordionScope extends InheritedWidget {
   const _MinimalAccordionScope({
     required this.headingLevel,

@@ -8,28 +8,16 @@ import '../component_themes.dart';
 import '../helpers/cap_label.dart';
 import '../theme.dart';
 
-/// A dense single-line metadata row: small fixed [leading] and [trailing]
-/// adornments around a flexible [middle] that ellipsizes. Only [middle]
-/// absorbs width; keep the fixed slots to a glyph, a tag, an id or a time
-/// so the row always fits its line. At large text (from
-/// [MinimalChromeMetrics.rowStackScale]) the slots flow onto lines of their
-/// own.
+/// A line of details: a text with something short before and after it, such as
+/// an id and a time. The text is cut when there is no room.
 ///
-/// Minimal sets the line's registers: the middle prints in
-/// [MinimalThemeData.bodySmall], the adornments in [MinimalThemeData.mono] in
-/// the quiet
-/// colour (ids and times are figures) — a Text with its own style keeps it.
-/// Each slot's words carry their capitals on the row's middle, so a mono id
-/// and a sans name of different sizes read as one line, level with an avatar
-/// beside the row. Lines whose [leading] adornments differ (an id, a tag, a
-/// glyph, a surface) give each the same [leadingWidth], so their middles start
-/// on one keyline.
+/// At large text sizes it takes more lines.
 ///
 /// ```dart
 /// MinimalMetaRow(leading: Text('1047'), middle: Text('Hanna Berg · 3 loaves'), trailing: Text('09:30'))
 /// ```
 class MinimalMetaRow extends StatelessWidget {
-  /// A line of metadata around [middle].
+  /// A line around [middle].
   const MinimalMetaRow({
     required this.middle,
     this.leading,
@@ -40,30 +28,27 @@ class MinimalMetaRow extends StatelessWidget {
     super.key,
   });
 
-  /// The line's flexible part; it ellipsizes.
+  /// The text in the middle.
   final Widget middle;
 
-  /// What stands before it.
+  /// Something short at the start.
   final Widget? leading;
 
-  /// The width of [leading]'s slot, grown with the text scale as the text
-  /// in it grow: the adornment stands at its start, and a wider one keeps
-  /// its own width. Null gives the adornment its own width.
+  /// The least width of [leading], so that the texts of several lines start at
+  /// the same place; null uses its own width.
   final double? leadingWidth;
 
-  /// What stands after it.
+  /// Something short at the end.
   final Widget? trailing;
 
-  /// Space between the slots.
+  /// The gap between two texts.
   final double spacing;
 
-  /// The row's style, over `components.metaRow`: `foreground` and
-  /// `textStyle` the middle's colour and text style (the adornments keep the quiet
-  /// mono), `padding` the space round the row, and `minimumSize`,
-  /// `maximumSize` and `fixedSize` its size. It draws no surface and no
-  /// glyph of its own: `fill`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `shadows`, `depth`, `iconColor` and `iconSize` do not
-  /// apply.
+  /// Its style, over [MinimalComponentThemes.metaRow]. The colour and the text
+  /// style are those of [middle].
+  ///
+  /// Uses only `foregroundColor`, `textStyle`, `padding`, `minimumSize`,
+  /// `maximumSize` and `fixedSize`.
   final MinimalStyle? style;
 
   @override

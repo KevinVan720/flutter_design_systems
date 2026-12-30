@@ -8,17 +8,14 @@ import 'package:ui_core/ui_core.dart' show RawShellInsets;
 import '../chrome_metrics.dart';
 import 'nav_bar.dart';
 
-/// The bottom allowance the shell asks each branch root to reserve: the
-/// tab bar over the device inset, the act and any accessory over it. The
-/// shell publishes it through the shared `RawShellInsets`; a screen
-/// reads it with [of].
+/// How much height a [Fluent2AppShell]'s tab bar covers at the bottom of a
+/// page.
 abstract final class Fluent2ShellInsets {
-  /// The allowance [context]'s page reserves: the shell's on a branch
-  /// root, 0 on a pushed page, a sheet, at desktop width, or outside a
-  /// shell (`RawShellInsets.of`).
+  /// The height to keep free here; 0 without a tab bar.
   static double of(BuildContext context) => RawShellInsets.of(context);
 
-  /// The allowance of a shell before it has measured itself.
+  /// The height a tab bar takes with its [accessory] and [action], before it
+  /// has been measured.
   static double allowance({
     required double systemInset,
     bool action = false,

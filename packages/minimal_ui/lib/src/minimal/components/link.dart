@@ -1,4 +1,4 @@
-/// An inline action set as words: a link.
+/// A link in text.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -12,23 +12,14 @@ import '../component_themes.dart';
 import '../theme.dart';
 import 'pressable.dart';
 
-/// Words that act: "Forgot password?", "View all", "Terms". The accent's
-/// colour with a thin underline a little below the baseline, in the size of
-/// the line it sits in ([style] unless stated, else the body). A link that
-/// leaves the app ([external]) ends in a small arrow out, mirrored right to
-/// left.
-///
-/// It is a control, not decoration: the pointer turns to a hand over it,
-/// the keyboard focuses it (a ring on the `shapes.mark` step around the
-/// words), Enter follows it, and a press takes the look's faint overlay. It
-/// never changes under a hovering pointer. A screen reader hears a link.
-/// A null [onPressed] prints the text in the quiet text colour with no underline.
+/// An underlined link in the accent colour, in the size of the text around it.
+/// With a null [onPressed] it is plain grey text.
 ///
 /// ```dart
 /// MinimalLink(Text('Forgot password?'), onPressed: reset)
 /// ```
 class MinimalLink extends StatelessWidget {
-  /// A link saying [label].
+  /// A link with the text [label].
   const MinimalLink(
     this.label, {
     super.key,
@@ -40,28 +31,24 @@ class MinimalLink extends StatelessWidget {
     this.autofocus = false,
   });
 
-  /// What it says.
+  /// The text.
   final Widget label;
 
-  /// Follows it; null disables it.
+  /// Called when pressed; null disables the link.
   final VoidCallback? onPressed;
 
-  /// The link leaves the app (a web page, the mail app): an arrow out ends
-  /// it.
+  /// Whether the link leaves the app, which adds a small arrow.
   final bool external;
 
-  /// The text style before the link's colour and underline; null takes
-  /// the theme's body.
+  /// The text style to start from; [MinimalThemeData.body] when null.
   final TextStyle? textStyle;
 
-  /// The link's style, over `components.link` (`disabled` without an
-  /// action): `foreground` the text's and the underline's colour (the accent's
-  /// colour, the quiet text colour when disabled, unless given), `textStyle` merged
-  /// over the text style, `iconColor` and `iconSize` the arrow out,
-  /// `shape`, `borderRadius` and `corners` the pressed overlay's outline,
-  /// `padding` the overlay's reach past the text (2 either side unless given),
-  /// `minimumSize`, `maximumSize` and `fixedSize` the text's box, and
-  /// `tapTargetSize` its press target.
+  /// Its style, over [MinimalComponentThemes.link]. `shape` and `padding` are
+  /// for the highlight while it is pressed.
+  ///
+  /// Uses `foregroundColor`, `iconColor`, `overlayColor`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize` and `tapTargetSize`.
   final MinimalStyle? style;
 
   /// {@macro minimal.focusNode}

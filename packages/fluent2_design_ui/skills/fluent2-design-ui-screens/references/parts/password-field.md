@@ -9,29 +9,29 @@ A password field hides what is typed into it, and shows it when asked.
 `Fluent2TextField(…)`
 
 - `String? semanticLabel`: Optional spoken name. The surrounding Fluent2FormField supplies the visible and spoken label here.
-- `String? value`: The text, when the page owns it.
+- `String? value`: The text.
 - `ValueChanged<String>? onChanged`: Updates the confirmation when the entry becomes empty or nonempty.
 - `ValueChanged<String>? onSubmitted`
 - `TextEditingController? controller`
 - `FocusNode? focusNode`
-- `String? hintText`: What the empty field says, in the fourth text colour.
-- `String? suggestion`: How the text could go on, whole, from its first letter: while the caret is at the end, what it adds stands after it, fainter.
-- `Widget? hint`: `hintText` as a widget of the app's own, drawn in its place in the placeholder's type and text colour; `hintText` (or a `Text`'s words) still names the field to a screen reader.
+- `String? hintText`: Shown while it is empty.
+- `String? suggestion`: The whole text as it could go on, starting with what is already typed.
+- `Widget? hint`: Shown instead of `hintText`, which still names the field for a screen reader.
 - `Fluent2InputAppearance appearance = Fluent2InputAppearance.outline`
-- `Fluent2InputSize size = Fluent2InputSize.medium`: Fluent's `size`: how large it is drawn.
-- `Widget? prefixIcon`: A glyph before the text (a search, a mail, a person).
-- `Widget? suffixIcon`: A glyph after the text (a unit's mark, a lock).
-- `Widget? trailing`: A control at the field's end (a transparent small button).
+- `Fluent2InputSize size = Fluent2InputSize.medium`: The size.
+- `Widget? prefixIcon`: An icon at the start.
+- `Widget? suffixIcon`: An icon at the end.
+- `Widget? trailing`: A small button at the end.
 - `bool password = false`: Conceals the value and adds a keyboard-accessible reveal button.
-- `bool invalid = false`: Draw the error stroke (`paletteRedBorder2`) while not focused.
-- `bool readOnly = false`: Whether its value can be read and selected but not changed.
-- `TextInputType? keyboardType`: The keyboard the platform shows for it; null is the text keyboard.
-- `TextInputAction? textInputAction`: The keyboard's action button; null is the platform's choice.
-- `List<TextInputFormatter>? inputFormatters`: Formatters that check and shape the text as they are typed.
+- `bool invalid = false`: Whether it has a red border for an error.
+- `bool readOnly = false`: Whether the text can be selected but not changed.
+- `TextInputType? keyboardType`: The keyboard to show; the normal one when null.
+- `TextInputAction? textInputAction`: The action of the keyboard's enter key; the platform's choice when null.
+- `List<TextInputFormatter>? inputFormatters`: Limits or changes what is typed.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
-- `bool obscureText = false`: Whether to obscure the text.
-- `String? validationMessage`: A validation message under the field, which also draws the error stroke; inside a `Fluent2FormField` the field's own message stands instead.
-- `Widget? validation`: `validationMessage` as a widget of the app's own, drawn in its place in the message's type and text colour; a `Text`'s words are what a screen reader hears.
+- `bool obscureText = false`: Whether the text is hidden.
+- `String? validationMessage`: An error text below the field, which also makes the border red.
+- `Widget? validation`: Shown instead of `validationMessage`.
 
 ## Its pieces
 

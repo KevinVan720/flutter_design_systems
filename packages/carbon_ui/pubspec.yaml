@@ -1,6 +1,7 @@
 name: carbon_ui
 description: >-
-  IBM Carbon for Flutter, an independent implementation of IBM's Carbon Design System: its four themes, layers, IBM Plex type, icons, sizes, focus and components.
+  IBM's Carbon Design System for Flutter: square grey surfaces, thin lines, IBM Plex and one blue for what can be
+  done. Not affiliated with or endorsed by IBM.
 version: 5.10.0
 homepage: https://wenkaifan0720.github.io/flutter_design_systems/carbon/
 documentation: https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/carbon/
@@ -15,7 +16,7 @@ topics:
 screenshots:
   - description: "IBM Carbon on a 1024 × 768 desktop in light mode: what agents ask in rows on a faint blue light, each with an AI mark and square blue buttons."
     path: screenshots/desktop_light.webp
-  - description: "IBM Carbon on a 402 × 874 phone in light mode: the week's total in large thin figures, and each day as a line with its blocks of work."
+  - description: "IBM Carbon on a 402 × 874 phone in light mode: the week's total in large thin numbers, and each day as a line with its blocks of work."
     path: screenshots/phone_light.webp
   - description: "IBM Carbon on a 1024 × 768 desktop in dark mode: projects in a table with coloured tags for their stage and bars for the hours used."
     path: screenshots/desktop_dark.webp

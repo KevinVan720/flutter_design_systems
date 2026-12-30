@@ -1,23 +1,40 @@
 # carbon_ui
 
-IBM Carbon for Flutter: an independent implementation of IBM's Carbon Design System, not affiliated with or endorsed by
-IBM. carbon_ui follows Carbon v11 as closely as Flutter allows: the White, Gray 10, Gray 90 and Gray 100 themes and
-their layers, IBM Plex and Carbon's productive type, Carbon's icons, spacing, sizes, focus and motion, and each
-component's anatomy and states, every value ported from Carbon's own packages and each part checked beside Carbon's
-React Storybook.
+IBM's Carbon Design System for Flutter: square grey surfaces, thin lines, IBM Plex and one blue for what can be done. It
+follows Carbon v11: its four themes, sizes, spacing and icons. It suits software for work, such as an admin page, a
+dashboard or a tool with large tables.
 
 <p>
 <img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/carbon_ui/screenshots/desktop_light.webp" width="71.9%" alt="IBM Carbon on a 1024 × 768 desktop in light mode: what agents ask in rows on a faint blue light, each with an AI mark and square blue buttons.">
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/carbon_ui/screenshots/phone_light.webp" width="26%" alt="IBM Carbon on a 402 × 874 phone in light mode: the week's total in large thin figures, and each day as a line with its blocks of work.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/carbon_ui/screenshots/phone_light.webp" width="26%" alt="IBM Carbon on a 402 × 874 phone in light mode: the week's total in large thin numbers, and each day as a line with its blocks of work.">
 </p>
 <p>
 <img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/carbon_ui/screenshots/desktop_dark.webp" width="71.9%" alt="IBM Carbon on a 1024 × 768 desktop in dark mode: projects in a table with coloured tags for their stage and bars for the hours used.">
 <img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/carbon_ui/screenshots/phone_dark.webp" width="26%" alt="IBM Carbon on a 402 × 874 phone in dark mode: questions from agents with wide blue buttons, under a header with the running timer.">
 </p>
 
-[Docs and demo](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/carbon/) · [Try it in
-Stint](https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=carbon) · [API
-reference](https://pub.dev/documentation/carbon_ui/latest/)
+[Docs and demo](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/carbon/) · [Try it in Stint](https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=carbon) · [API reference](https://pub.dev/documentation/carbon_ui/latest/)
+
+[Stint](https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=carbon), a sample app, in light and dark mode:
+
+<p>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=carbon&page=today"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/carbon_ui/screenshots/stint/today_light.webp" width="96" alt="Today, light mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=carbon&page=tasks"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/carbon_ui/screenshots/stint/tasks_light.webp" width="96" alt="Tasks, light mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=carbon&page=detail"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/carbon_ui/screenshots/stint/detail_light.webp" width="96" alt="A task, light mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=carbon&page=projects"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/carbon_ui/screenshots/stint/projects_light.webp" width="96" alt="Projects, light mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=carbon&page=time"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/carbon_ui/screenshots/stint/time_light.webp" width="96" alt="Time, light mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=carbon&page=chats"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/carbon_ui/screenshots/stint/chats_light.webp" width="96" alt="Chats, light mode"></a>
+</p>
+<p>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=carbon&page=today"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/carbon_ui/screenshots/stint/today_dark.webp" width="96" alt="Today, dark mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=carbon&page=tasks"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/carbon_ui/screenshots/stint/tasks_dark.webp" width="96" alt="Tasks, dark mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=carbon&page=detail"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/carbon_ui/screenshots/stint/detail_dark.webp" width="96" alt="A task, dark mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=carbon&page=projects"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/carbon_ui/screenshots/stint/projects_dark.webp" width="96" alt="Projects, dark mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=carbon&page=time"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/carbon_ui/screenshots/stint/time_dark.webp" width="96" alt="Time, dark mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=carbon&page=chats"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/carbon_ui/screenshots/stint/chats_dark.webp" width="96" alt="Chats, dark mode"></a>
+</p>
+
+An independent implementation of IBM's Carbon Design System for Flutter, not affiliated with or endorsed by IBM.
 
 ## Install
 
@@ -25,13 +42,7 @@ reference](https://pub.dev/documentation/carbon_ui/latest/)
 flutter pub add carbon_ui
 ```
 
-The package carries a skill that tells a coding agent which part to use and what makes a screen look like IBM Carbon:
-`dart run skills@ get --skill carbon-ui-screens` puts it in your app. In an app with no folder of your agent yet, add
-`--agent claude`, `cursor`, `codex` or another the command lists.
-
-That is all an app needs: IBM Plex and Carbon's icons (`CarbonIcons`, from @carbon/icons) come with the package, so no
-icon package is needed. A project made from Flutter 3.50's template imports material_ui in `lib/main.dart`; replace that
-file with the first app below.
+For a coding agent, the package has a skill: `dart run skills@ get --skill carbon-ui-screens` puts it in your app.
 
 ## A first app
 
@@ -42,126 +53,40 @@ void main() => runApp(
   const CarbonApp(
     home: CarbonScreen(
       topBar: CarbonAppBar(title: Text('Books')),
-      body: CarbonListTile(title: Text('Stoner')),
+      body: CarbonListTile(title: Text('Middlemarch')),
     ),
   ),
 );
 ```
 
-`CarbonApp` takes `WidgetsApp`'s parameters (`home`, `routes`, `CarbonApp.router` for a router, `locale`, `builder`
-and the rest, as `CupertinoApp` does) and Carbon's own: `theme`, `darkTheme` and `brightness` (null follows the
-device). A widget test that draws text in Plex (a golden, say) calls `setUpAll(carbonLoadFonts)`.
+`CarbonApp` is the whole app, with the theme, page transitions and toasts. In a `MaterialApp`, `CupertinoApp` or
+`WidgetsApp`, put a `CarbonHost` in the `builder:`.
 
-`example/lib/main.dart` grows this into Shelf, a reading list: three places in `CarbonScaffold.branches`, a
-list of books that opens each book beside it on a wide window and on its own page on a phone, a removal asked in a
-modal with Undo in a toast, a form in a `RawForm`, and settings for light or dark and two interactive colours.
-`example/lib/gallery.dart` has a page for every group of parts.
+## Components
 
-## What's inside
-
-| Group | Parts |
+| Group | Components |
 |---|---|
-| Shell and navigation | app, host, scaffold, screen, UI shell header, side nav, navigation bar, rail, tabs, breadcrumb, pagination, progress indicator, menu bar, command palette, toolbar and more |
-| Forms | button, icon button, button group, split button, link, checkbox, radio group, toggle, content switcher, text input, text area, password, search, number, select, combobox, date picker, time, slider, file uploader, checkbox group, date-time picker, ruler picker, dial picker, slide to confirm, hold to confirm, mentions and more |
-| Lists and data | contained list, list row, tile, accordion, table, data table, tree, timeline, swipe rows, reorderable list, carousel, avatar, message bubble, animated rows, followed list, code block, sound bars, board, thumbnail and more |
-| Overlays | modal, side and bottom sheets, action sheet, menu, context menu, popover, hover card, tooltip, tour, image viewer |
-| Feedback | inline and toast notifications, tag, badge, loading, skeleton, meter, progress bar, work mark, swap, counter, arriving text |
-| Charts | bar, line, area and pie charts, sparkline, heatmap, gauge, stat |
+| Actions | button, icon button, floating action button, button group, toolbar, toggle group, split button, slide to confirm, link, keyboard key |
+| Inputs | text field, text area, mentions, search field, password field, input group, one-time code, number field, select, combobox, multi-select, checkbox, checkbox group, radio group, switch, slider, range slider, segmented control, chips, rating, file upload, date picker, date range picker, time picker, date-time picker, inline calendar, wheel picker, ruler picker, dial picker, color picker, form field |
+| Navigation | app bar, bottom navigation bar, navigation rail, navigation drawer, tabs, breadcrumbs, pagination, step progress, page indicator dots, menu bar, command palette, app shell |
+| Containers | card, list row, grouped list, section header, disclosure, accordion, table, data table, divider, scroll area, resizable panels, carousel, reorderable list, board, animated rows, swipe actions, pull to refresh, tree view, timeline, chat bubble, followed list, arriving text, code block, sound bars, avatar, avatar group, count badge, tag, media with fallback, empty state, description list |
+| Overlays | dialog, bottom sheet, side sheet, action sheet, popover, hover card, tooltip, tour, image viewer, menu, toast or snackbar, banner |
+| Feedback | linear progress, circular progress, skeleton, status view, work mark, swap, meter |
+| Charts | line chart, bar chart, area chart, scatter chart, pie or donut chart, heatmap, gauge, sparkline, stat tile, counter |
 
-Each part carries Carbon's component under its Flutter name: `CarbonButton` is Carbon's Button (`.primary`,
-`.tertiary` and `.text`, the ghost; `isDestructiveAction` the danger kind), `CarbonTextField` its TextInput,
-`CarbonSelect` its Dropdown, `CarbonSwitch` its Toggle, `CarbonSegmentedButton` its ContentSwitcher, `CarbonDialog`
-its Modal, `CarbonListGroup` its ContainedList, `CarbonCard` its Tile, and `CarbonAppBar` with
-`CarbonSideNavigation` its UI shell. Parts Carbon's web library lacks (a bottom navigation bar, sheets, swipe rows, a
-wheel picker, pull to refresh) are drawn from Carbon's tokens, as Carbon would have grown them for a phone.
+`CarbonIcons` has Carbon's icons.
 
-## Colour
+## Documentation
 
-`CarbonColors` holds Carbon's colour tokens under their Carbon names (`background`, `layer01`..`layer03`,
-`field01`, `borderSubtle01`, `textPrimary`, `interactive`, `focus`, `supportError` and the rest, with their hover,
-active and selected states). The four themes are `CarbonThemeData.white()`, `.g10()`, `.g90()` and `.g100()`; White
-in light mode and Gray 100 in dark mode unless the app says otherwise.
+- [IBM Carbon's page](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/carbon/): its colours, what else can be changed, and how to build an
+  app with it.
+- [Components](https://wenkaifan0720.github.io/flutter_design_systems/docs/): each one live, with its code.
+- [API reference](https://pub.dev/documentation/carbon_ui/latest/)
 
-- **Layers.** A `CarbonLayer` raises the level for what it holds, as Carbon's `<Layer>` does, and `CarbonCard`,
-  `CarbonListGroup`, modals and menus raise it themselves; a part takes its fill, field and border from the level it
-  stands on, so a field inside a tile is `field-02` with no work from the app.
-- **Your brand's colour.** `CarbonThemeData.from(brightness:, primary:)` keeps Carbon's greys and layers and draws the
-  interactive tokens (primary buttons, links, focus, selection) from it; `copyWith` changes any single token.
-- **A palette menu.** `CarbonThemeData.defaultPalette` is Carbon's own as a ui_core `RawNamedPalette`, and
-  `CarbonThemeData.fromPalette` builds a theme from it or from an app's own.
+It needs Flutter 3.47.0 or later and runs on Android, iOS, web, macOS, Windows and Linux.
 
-```dart
-final app = CarbonApp(
-  theme: CarbonThemeData.from(
-    brightness: Brightness.light,
-    primary: const Color(0xFF8A3FFC),
-  ),
-  darkTheme: CarbonThemeData.from(
-    brightness: Brightness.dark,
-    primary: const Color(0xFFA56EFF),
-  ),
-  home: const CarbonScreen(body: Text('Reports')),
-);
-```
+## Licence
 
-## Make it yours
-
-- **Light and dark.** `CarbonApp(brightness:)` left null follows the device; `Brightness.light` or `Brightness.dark`
-  pins it. `theme: CarbonThemeData.g10()` and `darkTheme: CarbonThemeData.g90()` pick Carbon's other two themes.
-- **Type.** Words are set in IBM Plex Sans, code in Plex Mono and Arabic in Plex Sans Arabic, all bundled;
-  `CarbonTextTheme` holds Carbon's productive tokens (`label01`, `helperText01`, `bodyCompact01`, `body01`,
-  `headingCompact01`, `heading01`..`heading07` and the rest). `CarbonThemeData.from(typeface:)` sets an app's own
-  typeface and keeps Carbon's layers, sizes and grid.
-- **Sizes and targets.** Every part keeps Carbon's size under a finger as under a pointer (a small field 32, a medium
-  one 40, a button 48, a tag 24). An app that wants larger targets raises them for everything under one ui_core
-  `RawTapTargetScope`; the parts keep their look and grow only their target.
-- **Metrics, motion, glyphs.** `CarbonThemeData.metrics` (`CarbonMetrics`: the button, field, tag and tab heights),
-  `motion` (`CarbonMotion`, or `CarbonMotion.off`), `density`, and `glyphs` for the icons the parts draw (close,
-  back, chevrons).
-- **One part, or one subtree.** Every part takes a `style` (a `CarbonStyle`, ui_core's `RawStyle`) over the theme's
-  style for it, per state; the theme carries one for each part (`buttonStyle`, `textFieldStyle`, `tabStyle`...).
-- **Presets.** `example/lib/presets/carbon_presets.dart` lists Carbon's four themes, each with its pair for the other
-  brightness.
-
-```dart
-final theme = CarbonThemeData.white().copyWith(
-  metrics: CarbonMetrics.standard.copyWith(buttonHeight: 40),
-  motion: CarbonMotion.off,
-);
-```
-
-## Good to know
-
-- **Imports.** `package:carbon_ui/carbon_ui.dart` holds every part and re-exports Flutter's widgets and the ui_core
-  types the parts take, so a page needs no other import. `CarbonIcon(CarbonIcons.add)` draws one of the icons from
-  @carbon/icons that `CarbonIcons` holds. `package:carbon_ui/carbon_parts.dart` carries what a part is built from.
-- **The app and the host.** `CarbonApp` is the one mount: `CarbonHost` (the theme for the brightness in force and
-  the toasts `showCarbonToast` needs), Carbon's page change, `CarbonScrollBehavior`, ui_core's words and Flutter's
-  widget words in the reader's language. Material or Cupertino widgets of your own under it read their own words:
-  give `CarbonApp` their localization delegates.
-- **The shell.** `CarbonScaffold` puts its destinations at a phone's foot, in a rail from 600 wide and in Carbon's side
-  nav from 1024; `CarbonScaffold.branches` keeps a stack of pages for each. `CarbonAppBar` is Carbon's 48 px header.
-- **Forms.** `CarbonTextField` and `CarbonPasswordField` validate themselves: put them in ui_core's `RawForm` and
-  call `submit()` on Save. An error shows as Carbon shows it: a 2 px `support-error` border, the warning icon inside
-  the field and the message below.
-- **Focus and accessibility.** Carbon's 2 px `focus` border inside the part, shown after a key. Every part answers its
-  keys, pointer and screen reader, holds up at 200% text, and stays still under Reduce Motion.
-- **Where it departs from Carbon.** A badge's square is Red 60 in every theme, so that its white count reads well.
-  Carbon's badge indicator takes `support-error`, which is the lighter Red 50 in Gray 90 and Gray 100.
-- **Languages and right to left.** Give `CarbonApp` `supportedLocales: RawWidgetsLocalizations.supportedLocales`: it
-  brings ui_core's words, dates and digits in its 30 languages and reads Arabic, Hebrew, Persian and Urdu right to
-  left.
-
-## Platforms and requirements
-
-Flutter 3.47.0 or later (Dart 3.13), on Android, iOS, web, macOS, Windows and Linux. It depends on ui_core ^3.18.0.
-
-## Licence and notices
-
-carbon_ui is an independent Flutter implementation of IBM's Carbon Design System, not affiliated with or endorsed by
-IBM, and it carries no IBM logo. The package uses the BSD 3-Clause License. It ports material from Carbon's packages
-(@carbon/themes, @carbon/colors, @carbon/layout, @carbon/type, @carbon/motion, @carbon/styles and @carbon/icons),
-Copyright IBM Corp. and licensed under the Apache License 2.0; Carbon's icons are converted from their SVG files into
-the bundled `CarbonIcons` font. IBM Plex Sans, IBM Plex Mono and IBM Plex Sans Arabic are Copyright IBM Corp. with
-Reserved Font Name "Plex", bundled unmodified under the SIL Open Font License 1.1. The full notices are in
-`THIRD_PARTY_NOTICES/`.
+BSD 3-Clause. What comes from Carbon's own packages, its icons among it, is under the Apache License 2.0, and IBM Plex
+under the SIL Open Font License 1.1. See [THIRD_PARTY_NOTICES](THIRD_PARTY_NOTICES). IBM's logo is not in this
+package.

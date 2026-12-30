@@ -1,5 +1,4 @@
-/// Mentions and commands in a text field: people after `@`, something to insert
-/// after `/`, chosen from a panel at the caret's line.
+/// Mentions after `@` and commands after `/` in a text field.
 library;
 
 import 'dart:math' as math;
@@ -22,13 +21,9 @@ export 'package:ui_core/ui_core.dart'
 /// Mentions and commands in the text field in [child]: people after `@`,
 /// something to insert after `/`.
 ///
-/// Typing one of the [triggers]' signs opens a panel at that line. Typing on
-/// narrows it; the arrow keys and Enter, Tab or a press choose, Escape closes it
-/// for this word. What is chosen is one piece of the text, on a tint: one
-/// Backspace takes it, and it is copied as its words.
-///
-/// Give the field a [RawMentionsController]: its `mentions` are the pieces, with
-/// their places in the text.
+/// Typing the sign of one of the [triggers] opens a list at that line. What is chosen becomes one piece of the text,
+/// which one Backspace removes. Give the field a [RawMentionsController]; its `mentions` are the pieces, with their
+/// places in the text.
 ///
 /// ```dart
 /// MinimalMentions(triggers: const [RawMentionTrigger('@', label: 'People', options: [RawMentionOption('@Ada Lovelace')])], child: MinimalTextArea(labelText: 'Comment', controller: comment))
@@ -43,18 +38,18 @@ class MinimalMentions extends StatelessWidget {
     required this.child,
   });
 
-  /// The signs, and what each offers.
+  /// The signs, and what each of them offers.
   final List<RawMentionTrigger> triggers;
 
-  /// A piece's colour, made to read on its own tint; null: the accent.
+  /// The colour of a mention, made lighter or darker until it can be read; null uses the accent colour.
   final Color Function(RawMention mention)? colorOf;
 
-  /// Holds the field.
+  /// The text field, or a widget around it.
   final Widget child;
 
-  /// The panel's style, over `components.mentions` and `components.menu`.
-  /// It reads `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `padding`, `textStyle`, `iconSize`, `depth` and `shadows`.
+  /// The style of its list, over [MinimalComponentThemes.mentions] and [MinimalComponentThemes.menu].
+  ///
+  /// Doesn't use `foregroundColor`, `overlayColor` and `tapTargetSize`.
   final MinimalStyle? style;
 
   // The panel's width at the reader's normal text size.

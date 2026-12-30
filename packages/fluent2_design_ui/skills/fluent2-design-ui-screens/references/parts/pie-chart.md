@@ -17,19 +17,19 @@ A pie or donut chart shows how a whole is divided.
 - `String? semanticLabel`: Names the budget and plan.
 - `double size = 160`: Sets the diameter of the chart.
 - `double thickness = 24`: Sets the ring thickness.
-- `Widget? center`: What stands in the hole when nothing is hovered.
-- `Color? background`: The colour it stands on; null is the surface.
-- `bool showTableToggle = false`: Whether a "Show data table" disclosure under the chart opens its values as a table for anyone.
-- `String? labelHeader`: The table's first column heading (what the rows are: "Month"); none when null.
+- `Widget? center`: Shown in the middle while no slice is picked.
+- `Color? background`: The background it is on; the surface colour when null.
+- `bool showTableToggle = false`: Whether a "Show data table" button under the chart shows the values as a table.
+- `String? labelHeader`: The heading of the table's first column, such as "Month".
 
 ## Its pieces
 
 `Fluent2PieSlice(label, value, …)`
 
-- `String label`: What it is.
-- `double value`: Its share, against the others'.
-- `String? valueText`: Its value's words; null says the number.
-- `Fluent2ChartHue? hue`: Its colour; null takes the next of the fixed order.
+- `String label`: The name.
+- `double value`: How large it is, compared with the others.
+- `String? valueText`: The value as text, such as "42%"; the plain number when null.
+- `Fluent2ChartHue? hue`: The colour; the next of the charts when null.
 
 Used with it: [`Fluent2Button`](button.md).
 

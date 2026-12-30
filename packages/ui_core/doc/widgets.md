@@ -1,0 +1,101 @@
+# Every widget
+
+What ui_core has, with the classes to use and Flutter's nearest widget. Each class's documentation has an example. They
+are built from `RawButton`, which gives any widget a tap, focus, hover and semantics, and from `RawValueHandle`, for a
+value that is dragged or changed with the keyboard.
+
+| Widget | Class | Flutter's nearest |
+|---|---|---|
+| Anchored overlay (popover, menu surface) | `RawPopover` | `RawMenuAnchor` |
+| A list or a route opened from inside a popover, which leaves it open | `RawPopoverTapRegion`, `RawPopover.stayOpenWhile` | `TapRegion` |
+| Calendar | `RawCalendarDatePicker`, `RawCalendarController` | `CalendarDatePicker` |
+| Carousel | `RawCarousel`, `RawCarouselController` | `CarouselView`, `CarouselController` |
+| Chat message (runs of one sender, its status as text, a retry) | `RawChatMessage` | (none) |
+| Colour picker | `RawColorPicker`, `RawColorArea`, `RawColorSlider` | |
+| Combobox | `RawCombobox` | `RawAutocomplete` |
+| Select (one of fixed options, in a popover, a sheet or a wheel) | `RawSelect`, `RawSelectPresentation`, `RawSelectOpenPlace` | `DropdownMenu`, `DropdownButton` |
+| Command palette | `RawCommandPalette`, `showRawCommandPalette` | |
+| Data table | `RawDataTable`, `RawDataTableController` | `DataTable` |
+| Disclosure and accordion | `RawDisclosure`, `RawAccordion` | `ExpansionTile`, `ExpansionPanelList` |
+| Checkbox group (a fieldset's checkboxes, a parent that checks them all) | `RawCheckboxGroup` | (none) |
+| Form field | `RawInputDecorator`, `RawForm`, `RawFormField` | `InputDecorator`, `Form` |
+| Text field | `RawTextField`, `RawTextFormField`, `RawTextFieldHint` | `TextField`, `TextFormField` |
+| A text field's selection handles, menu and magnifier | `RawTextSelectionControls`, `RawTextSelectionMenu`, `RawTextSelectionMenuBar`, `RawTextMagnifier` | `TextSelectionControls`, `AdaptiveTextSelectionToolbar`, `TextMagnifier` |
+| Input group | `RawInputGroup` | |
+| Menu bar | `RawMenuBar` | `MenuBar` |
+| One-time code | `RawOtpField` | |
+| Pagination (page buttons, back and next, gaps) | `RawPagination`, `RawPageWindow` | (none) |
+| Password reveal | `RawPasswordReveal` | |
+| Progress and meter | `RawProgress`, `RawMeter` | `LinearProgressIndicator`, `CircularProgressIndicator` |
+| Gauge (a meter on an arc, its angles and ticks) | `RawGauge` | (none) |
+| Stat (a number, its change as text, good or bad news; its units and footnote, a row aligned on the numbers, all in one size) | `RawStat`, `RawStatValue`, `RawStatGroup` | (none) |
+| Pull to refresh | `RawRefreshIndicator` | `RefreshIndicator` |
+| Range slider | `RawRangeSlider` | `RangeSlider` |
+| Slider | `RawSlider`, `RawSliderInteraction` | `Slider`, `SliderInteraction` |
+| Ruler and dial pickers (a value on a scrolling scale or round an arc, a slider's keyboard) | `RawRulerPicker`, `RawDialPicker` | (none) |
+| Reorderable list | `RawReorderableList` | `ReorderableListView` |
+| A list's row that presses, with a control of its own at its end | `RawListRow` | `ListTile` |
+| A row's text with a value or a control at its end, or under it where there is no room | `RawBesideOrUnder` | `OverflowBar` |
+| A label's letters drawn whole where it ends in an ellipsis | `RawWholeLetters` | `Text` |
+| Scroll area | `RawScrollArea` | `RawScrollbar` |
+| Side sheet | `RawSideSheetRoute` | |
+| Split button | `RawSplitButton` | |
+| Split view | `RawSplitView` | |
+| Swipe actions | `RawSwipeActions`; `RawSwipeActionsSemantics` inside a row's own semantics node | `Dismissible` |
+| Tag input | `RawTagInput` | `InputChip` |
+| Toasts | `RawToaster` | `ScaffoldMessenger` |
+| A bar toasts keep clear of | `RawToasterKeepClear` | `Scaffold.bottomNavigationBar` |
+| Toggle group | `RawSegmentedButton` | `SegmentedButton` |
+| Toolbar (one tab stop, arrow keys between its controls, a "More" for what does not fit, by rank or from the end) | `RawToolbar`, `RawToolbarOverflow` | (none) |
+| Radio group | `RawRadioGroupTraversal`, inside Flutter's `RadioGroup`, round its `RawRadio`s | `RadioGroup` |
+| Tree | `RawTree`, `RawTreeController` | `TreeSliver` |
+| Blurs and shadows drawn once ahead, so that the first touch doesn't wait for them (on the web) | `RawDrawAhead` | `ShaderWarmUp` |
+| Haptics | `RawHaptics`, `RawHapticsScope` | `HapticFeedback` |
+| A theme whose widgets measure their text again when a font arrives (on the web, after the first frame) | `RawRebuildWhenSystemFontsChangeMixin` | `RelayoutWhenSystemFontsChangeMixin` |
+| The platform the widgets behave as (a preview's, a test's) | `RawPlatformScope` | `ThemeData.platform` |
+| A status-bar tap scrolls the screen to its top (iOS, macOS) | `RawStatusBarScrollToTop` | `Scaffold`'s |
+| Overlay padding (a design system's bars that a surface keeps clear of) | `RawPopoverPadding` | `MediaQuery.padding` |
+| An overlay that asks before it opens or closes (`onOpenChangeRequested`) | `RawOpenChangeRequest`, `RawOpenChangeReason` | `PopScope` |
+| Context menu | `RawContextMenu` | `ContextMenuController` |
+| A row of a menu that a design system builds itself in a `RawPopover` | `RawMenuRow` | `MenuItemButton` |
+| Tooltip | `RawTooltipFocusTrigger`, `RawTooltipPlacement` and `RawTooltipSemantics`, round Flutter's `RawTooltip` | `Tooltip` |
+| Shortcut label (in a menu row) | `rawShortcutLabel`, `rawShortcutKeys` | `MenuItemButton`'s |
+| Bottom sheet | `RawBottomSheetRoute`, `RawBottomSheetController`, `RawBottomSheetDragHandle` | `ModalBottomSheetRoute`, `DraggableScrollableSheet` |
+| Full-screen sheet | `RawSheetRoute` | `PageRoute` |
+| Dialog and alert | `RawModalDialogRoute`, `RawAlertDialog` | `DialogRoute`, `AlertDialog` |
+| Over the on-screen keyboard | `RawAboveKeyboard` | `Dialog`'s `insetPadding` |
+| A panel whose top stays as its list gets shorter | `RawSteadyAlign` | `Align` |
+| A title, content that scrolls and buttons (a dialog's, a sheet's) | `RawScrollingBody` | `AlertDialog.scrollable` |
+| Swipe actions, from outside | `RawSwipeActionsController` | |
+| Tabs | `RawTabController`, `RawTabBar`, `RawTabBarView`; `RawTabGroup<T>`, `RawTabGroupTab<T>` round tabs the caller lays out | `TabController`, `TabBar`, `TabBarView` |
+| A group's arrows (one tab stop) | `RawRovingFocusGroup`, `RawRovingFocusItem`, `RawRovingFocusIntent` | `RadioGroup`'s, `TabBar`'s |
+| Tab to a control the page has been scrolled away from | `rawFocusInView`, a policy's `requestFocusCallback` | `FocusTraversalPolicy.defaultTraversalRequestFocusCallback` |
+| Adaptive shell (a bar, a rail, a sidebar or a header) | `RawAdaptiveShell`, `RawWindowSizeClass`, `RawNavigationMode` | `NavigationBar`, `NavigationRail`, `NavigationDrawer` |
+| List and detail | `RawListDetail` | |
+| Wheel picker | `RawPicker`, `RawPickerColumn` | `CupertinoPicker` |
+| Dialog and sheet actions | `RawActionBar` | `OverflowBar` |
+| Date and time fields | `RawDateField`, `RawTimeField`, `RawTimeOfDay` | `InputDatePickerFormField`, `TimeOfDay` |
+| Date-time picker (a day and a time, one commit) and field | `RawDateTimePicker`, `RawDateTimeField` | (none) |
+| Tour (a spotlight and a card per step over a screen; focus, Escape, step n of m) | `RawTour`, `RawTourStep`, `RawTourBarrier` | (none) |
+| Number field | `RawNumberField` | `TextField` with `keyboardType: number` |
+| Rating | `RawRating` | (none) |
+| Charts (picked by pointer and keyboard, upright or as bars in rows; `RawChartInteraction` leaves a card's taps to the card) | `RawChart`, `RawPieChart`, `RawChartTable`, `RawChartBounds`; `RawLinearScale`, `RawTimeScale`, `RawBandScale` | (none) |
+| Heatmap (a grid of values as colour, picked by pointer and keyboard) | `RawHeatmap` | (none) |
+| Text or an icon that changes in place, its width following | `RawSwap` | `AnimatedSwitcher` |
+| Rows that come, go and move over | `RawAnimatedRows` | `AnimatedList` |
+| A number that rolls to the next | `RawCounter` | (none) |
+| Text that comes in pieces, what is there never moving | `RawArrivingText`, `RawArrivalPainter` | (none) |
+| A list that stays at its newest row until the reader scrolls away | `RawFollowEnd` | (none) |
+| A mark for work: waiting, working, needs you, paused, done, failed | `RawWorkMark`, `RawWorkState` | (none) |
+| Lines of code: numbers, additions, removals, copying | `RawCodeBlock`, `RawCodeLine` | (none) |
+| A recording as bars, played or made | `RawSoundBars` | (none) |
+| A step that takes a slide or a hold | `RawSlideToConfirm`, `RawHoldToConfirm` | (none) |
+| Mentions and commands in a text field | `RawMentions`, `RawMentionsController` | (none) |
+| Enter sends a message, Shift+Enter starts a line | `RawEnterToSend` | (none) |
+| A message field that stays whole in view as it grows, its send button too | `RawWholeInView` | `TextField.scrollPadding` |
+| A picture that opens out of its small one | `RawThumbnail`, `RawImageViewerRoute` | `Hero`, `InteractiveViewer` |
+| A board of cards in columns | `RawBoard` | `Draggable`, `DragTarget` |
+| A meter with several colours | `RawPartsMeter` | (none) |
+| Chips and tags under the minimum tap target | `RawChipGroup` | `Wrap` |
+| A palette's colours (readable tones, a filled control's colour and foreground, tinted backgrounds) | `RawPalette`, `RawAccentRule`, `RawNeutralTones`, `RawHct` | `ColorScheme.fromSeed` |
+| A design system's named palettes, for an app's palette picker | `RawNamedPalette` | (none) |

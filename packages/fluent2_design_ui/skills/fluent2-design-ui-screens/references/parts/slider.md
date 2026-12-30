@@ -17,15 +17,15 @@ A slider sets a value by moving a handle along a track.
 - `required double value`: Current volume on the track.
 - `required ValueChanged<double>? onChanged`: Receives the new volume.
 - `required String semanticLabel`: Names the volume control.
-- `double min = 0`: The value at the track's start.
+- `double min = 0`: The value at the start.
 - `double max = 100`: Highest volume the thumb can reach.
 - `double? step`: Distance between adjacent values.
-- `Fluent2SliderSize size = Fluent2SliderSize.medium`: Fluent's `size`: the track's and thumb's size.
+- `Fluent2SliderSize size = Fluent2SliderSize.medium`: The size.
 - `String Function(double)? valueLabel`: The spoken value; null says the number.
-- `ValueChanged<double>? onChangeEnd`: Called with the value when the thumb is let go.
+- `ValueChanged<double>? onChangeEnd`: Called with the value when the thumb is released.
 - `FocusNode? focusNode`
 - `bool autofocus = false`
-- `MouseCursor? mouseCursor`: The cursor over the rail and the thumb; a `WidgetStateMouseCursor` resolves per state (disabled, dragged), as material_ui's `Slider` resolves its own.
+- `MouseCursor? mouseCursor`: The mouse cursor.
 
 ## Its pieces
 

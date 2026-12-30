@@ -6,24 +6,22 @@ import 'package:flutter/foundation.dart' show SynchronousFuture;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-/// The strings only Fluent 2's parts say when the caller gives none; the strings
-/// every look shares (Cancel, Close, Today) are `RawWidgetsLocalizations`'.
-/// English ships ([Fluent2LocalizationsEn]); another language is a subclass
-/// and a delegate that loads it, listed before [delegate] (the first delegate
-/// for a locale wins). With no delegate installed, the parts speak English.
+/// The texts of the components, such as "Try again" and "Page 4 of 12".
+///
+/// English is included. In other languages many texts come from ui_core's
+/// translations and the rest stay English. To translate them all, extend
+/// [Fluent2LocalizationsEn] and add a delegate that loads your class, before
+/// [delegate].
 ///
 /// ```dart
 /// MaterialApp(localizationsDelegates: const [Fluent2Localizations.delegate], home: home)
 /// ```
 abstract class Fluent2Localizations {
-  /// Const constructor, for subclasses.
+  /// For subclasses.
   const Fluent2Localizations();
 
-  /// The strings in force at [context]: the installed delegate's, else English.
-  /// English's time words ([hour], [minute], [am], [pm]) and calendar words
-  /// ([monthYear], [weekdaysShort]) are those of the `RawWidgetsLocalizations` in
-  /// force at [context], so a time picker and a range picker speak the app's
-  /// language wherever ui_core has it.
+  /// The texts for [context]; see [Fluent2Localizations] for what is
+  /// translated.
   static Fluent2Localizations of(BuildContext context) {
     final words = Localizations.of<Fluent2Localizations>(
       context,
@@ -38,314 +36,306 @@ abstract class Fluent2Localizations {
         : _Fluent2LocalizationsShared(shared);
   }
 
-  /// Loads Fluent 2's English words in any locale, so an app in another
-  /// language installs it without a warning and its parts speak English
-  /// until it gives them words of its own.
+  /// Loads the texts that come with the package. [Fluent2App] already has it;
+  /// in another app, add it to the `localizationsDelegates`.
   static const LocalizationsDelegate<Fluent2Localizations> delegate =
       _Fluent2LocalizationsDelegate();
 
-  /// What goes back to the page called [where].
+  /// "Back to [where]", for the back button.
   String backTo(String where);
 
-  /// What dismisses a notice or a bar.
+  /// "Dismiss", for closing a message.
   String get dismiss;
 
-  /// The error state's way to try again.
+  /// "Try again", after an error.
   String get tryAgain;
 
-  /// A message's send button.
+  /// "Send", for the button of a [Fluent2Composer].
   String get send;
 
-  /// A composer's attachment button.
+  /// "Attach a file", for the button of a [Fluent2Composer].
   String get attachFile;
 
-  /// A composer's emoji button.
+  /// "Emoji", for the button of a [Fluent2Composer].
   String get emoji;
 
-  /// The overflow half of a split button for [label].
+  /// "More options for [label]", for the arrow of a split button.
   String moreOptionsFor(String label);
 
-  /// A button's hint that it opens a menu.
+  /// "Opens a menu", for a screen reader.
   String get opensMenu;
 
-  /// A select's hint that it opens a list.
+  /// "Opens a list", for a screen reader.
   String get opensList;
 
-  /// A date field's hint that it opens a calendar.
+  /// "Opens a calendar", for a screen reader.
   String get opensCalendar;
 
-  /// A search bar's hint that it opens search.
+  /// "Opens search", for a screen reader.
   String get opensSearch;
 
-  /// A search bar's filter button.
+  /// "Filters", for the button of a search bar.
   String get filters;
 
-  /// A removable tag's button for [label].
+  /// "Remove [label]", for the close button of a tag.
   String remove(String label);
 
-  /// A removable tag's screen-reader action.
+  /// "Remove", the action of a tag for a screen reader.
   String get removeAction;
 
-  /// An info button beside the field [label].
+  /// "Information about [label]", for the info button of a form field.
   String informationAbout(String label);
 
-  /// A new item's dot, to a screen reader.
+  /// "New", for a badge that is a dot.
   String get newItem;
 
-  /// A table's select-all box.
+  /// "Select all rows", for the checkbox at the top of a table.
   String get selectAllRows;
 
-  /// A table row's box, for the row called [label].
+  /// "Select [label]", for the checkbox of a table row.
   String selectRow(String label);
 
-  /// A table's generic word for an unnamed row.
+  /// "row", for a table row without a name.
   String get row;
 
-  /// A sortable column's header.
+  /// "Sort by [column]", for the heading of a table column.
   String sortBy(String column);
 
-  /// A folded breadcrumb's button.
+  /// "More places", for the button with the hidden pages of a breadcrumb.
   String get morePlaces;
 
-  /// A folded breadcrumb's name, with how many places it holds.
+  /// "More places", with their number.
   String morePlacesCount(int count);
 
-  /// A breadcrumb's last item.
+  /// "[label], current page", for the last page of a breadcrumb.
   String currentPage(String label);
 
-  /// A teaching popover's step.
+  /// "Step [step] of [steps]". The first is 1.
   String stepOf(int step, int steps);
 
-  /// The notifications region (F6 reaches it).
+  /// "Notifications", for the bell and the list of toasts.
   String get notifications;
 
-  /// A nav pane's account button, named [name].
+  /// "[name], profile and settings", for the account button of the navigation
+  /// pane.
   String accountSettings(String name);
 
-  /// An app bar's account button.
+  /// "Profile and settings", for the account button of the top bar.
   String get profileAndSettings;
 
-  /// A page's number in a pager.
+  /// "Page [page]", for a button of a [Fluent2Pagination].
   String pageNumber(int page);
 
-  /// A pager's or stepper's place, [page] of [count].
+  /// "Page [page] of [count]". The first is 1.
   String pageOf(int page, int count);
 
-  /// A number stepper's more button.
+  /// "Increase", for the button of a [Fluent2SpinButton].
   String get increase;
 
-  /// A number stepper's less button.
+  /// "Decrease", for the button of a [Fluent2SpinButton].
   String get decrease;
 
-  /// A time picker's title.
+  /// "Choose a time", for the time picker.
   String get chooseTime;
 
-  /// A date picker's title.
+  /// "Choose a date", for the date picker.
   String get chooseDate;
 
-  /// A date range picker's title.
+  /// "Choose dates", for the date range picker.
   String get chooseDates;
 
-  /// A time picker's hour.
+  /// "Hour", for the time picker.
   String get hour;
 
-  /// A time picker's minute.
+  /// "Minute", for the time picker.
   String get minute;
 
-  /// The morning half of a twelve-hour clock.
+  /// "AM", for a time before noon.
   String get am;
 
-  /// The afternoon half of a twelve-hour clock.
+  /// "PM", for a time after noon.
   String get pm;
 
-  /// A file drop zone's words.
+  /// "Drag files here", for a [Fluent2FileUpload].
   String get dropFiles;
 
-  /// A file drop zone's button.
+  /// "Browse files", for a [Fluent2FileUpload].
   String get browseFiles;
 
-  /// A file's remove button, for the file called [name].
+  /// "Remove [name]", for a file.
   String removeFile(String name);
 
-  /// A colour picker's name for the hex field.
+  /// "Hex", for the text field of the colour picker.
   String get hexColor;
 
-  /// A carousel's previous slide.
+  /// "Previous slide", for a carousel.
   String get previousSlide;
 
-  /// A carousel's next slide.
+  /// "Next slide", for a carousel.
   String get nextSlide;
 
-  /// A reorderable row's handle.
+  /// "Reorder", for the handle of a list row.
   String get reorder;
 
-  /// A field's menu: cut the selection.
+  /// "Cut", in the menu of a text field.
   String get cut;
 
-  /// A field's menu: copy the selection.
+  /// "Copy", in the menu of a text field.
   String get copy;
 
-  /// A field's menu: paste.
+  /// "Paste", in the menu of a text field.
   String get paste;
 
-  /// A field's menu: select everything.
+  /// "Select all", in the menu of a text field.
   String get selectAll;
 
-  /// A field's menu: look the selection up.
+  /// "Look up", in the menu of a text field.
   String get lookUp;
 
-  /// A field's menu: search the web for the selection.
+  /// "Search the web", in the menu of a text field.
   String get searchWeb;
 
-  /// A field's menu: share the selection.
+  /// "Share", in the menu of a text field.
   String get share;
 
-  /// A field's menu: scan text with the camera.
+  /// "Scan text", in the menu of a text field.
   String get scanText;
 
-  /// A carousel's play button.
+  /// "Play", for a carousel.
   String get play;
 
-  /// A carousel's pause button.
+  /// "Pause", for a carousel.
   String get pause;
 
-  /// A chart's folded rest.
+  /// "Other", for the small slices of a pie chart.
   String get other;
 
-  /// A menu's name when it has no title.
+  /// "Menu", for a menu without a name.
   String get menu;
 
-  /// A tree's and a popover's name when it has no title.
+  /// "Popover", for a panel without a name.
   String get popover;
 
-  /// A select's words before anything is chosen.
+  /// "Select an option", for a [Fluent2Select] without a value.
   String get selectAnOption;
 
-  /// A date field's words before a date is chosen.
+  /// "Select a date...", for a date field without a value.
   String get selectADate;
 
-  /// A tag picker's empty words.
+  /// "Add people", for an empty tag picker.
   String get addPeople;
 
-  /// A composer's empty words.
+  /// "Type a message", for an empty [Fluent2Composer].
   String get typeAMessage;
 
-  /// A composer's name.
+  /// "Message", the name of a [Fluent2Composer].
   String get message;
 
-  /// A toolbar's name.
+  /// "Toolbar", for a toolbar without a name.
   String get toolbar;
 
-  /// A breadcrumb trail's name.
+  /// "Breadcrumb", for a breadcrumb without a name.
   String get breadcrumb;
 
-  /// A progress indicator's name when it has none.
+  /// "Progress", for a progress bar without a name.
   String get progress;
 
-  /// A sparkline's name when it has none.
+  /// "Trend", for a [Fluent2Sparkline] without a name.
   String get trend;
 
-  /// A create button's name when it has none.
+  /// "Create", for a create button without a name.
   String get create;
 
-  /// A nav pane's button that widens it.
+  /// "Expand navigation", for the button of the navigation pane.
   String get expandNavigation;
 
-  /// A nav pane's button that narrows it.
+  /// "Collapse navigation", for the button of the navigation pane.
   String get collapseNavigation;
 
-  /// A teaching popover's acknowledging button.
+  /// "Got it", for the button of a teaching popover.
   String get gotIt;
 
-  /// A teaching popover's scrim, to a screen reader.
+  /// "Teaching tip", for a teaching popover without a name.
   String get teachingTip;
 
-  /// The notifications button with [count] unread.
+  /// "Notifications, [count] unread", for the bell.
   String notificationsUnread(int count);
 
-  /// An info message's glyph, to a screen reader.
+  /// "Information", for an icon.
   String get information;
 
-  /// A success message's glyph, to a screen reader.
+  /// "Success", for an icon.
   String get success;
 
-  /// A warning message's glyph, to a screen reader.
+  /// "Warning", for an icon.
   String get warning;
 
-  /// An error message's glyph, to a screen reader.
+  /// "Error", for an icon.
   String get error;
 
-  /// A week strip's day that holds events, to a screen reader.
+  /// "Has events", for a day of a [Fluent2WeekStrip].
   String get hasEvents;
 
-  /// A task's status glyph, to a screen reader, when the task is not started.
+  /// "Not started", for the icon of a task.
   String get taskNotStarted;
 
-  /// A task's status glyph, to a screen reader, when the task is in progress.
+  /// "In progress", for the icon of a task.
   String get taskInProgress;
 
-  /// A task's status glyph, to a screen reader, when the task is done.
+  /// "Done", for the icon of a task.
   String get taskDone;
 
-  /// A task's status glyph, to a screen reader, when the task is at risk.
+  /// "At risk", for the icon of a task.
   String get taskAtRisk;
 
-  /// A task's status glyph, to a screen reader, when the task is blocked.
+  /// "Blocked", for the icon of a task.
   String get taskBlocked;
 
-  /// A task's status glyph, to a screen reader, when the task is cancelled.
+  /// "Cancelled", for the icon of a task.
   String get taskCancelled;
 
-  /// A presence badge, to a screen reader after a person's name, when they are
-  /// available.
+  /// "available", after the name of a person.
   String get presenceAvailable;
 
-  /// A presence badge, to a screen reader after a person's name, when they are
-  /// away.
+  /// "away", after the name of a person.
   String get presenceAway;
 
-  /// A presence badge, to a screen reader after a person's name, when they are
-  /// busy.
+  /// "busy", after the name of a person.
   String get presenceBusy;
 
-  /// A presence badge, to a screen reader after a person's name, when they are
-  /// set to do not disturb.
+  /// "do not disturb", after the name of a person.
   String get presenceDoNotDisturb;
 
-  /// A presence badge, to a screen reader after a person's name, when they are
-  /// offline.
+  /// "offline", after the name of a person.
   String get presenceOffline;
 
-  /// A presence badge, to a screen reader after a person's name, when they are
-  /// out of office.
+  /// "out of office", after the name of a person.
   String get presenceOutOfOffice;
 
-  /// A presence badge, to a screen reader after a person's name, when they are
-  /// blocked.
+  /// "blocked", after the name of a person.
   String get presenceBlocked;
 
-  /// A presence badge, to a screen reader after a person's name, when they are
-  /// of unknown status.
+  /// "status unknown", after the name of a person.
   String get presenceUnknown;
 
-  /// The day's name, for a [DateTime.weekday] (Monday is 1).
+  /// The names of the months, January first.
   List<String> get months;
 
-  /// The three-letter months, January first.
+  /// The short names of the months, January first.
   List<String> get monthsShort;
 
-  /// Two-letter weekdays, Monday first.
+  /// The short names of the weekdays, Monday first.
   List<String> get weekdaysShort;
 
-  /// [date] as a month and day ("Mar 4, 2026").
+  /// A short date, such as "Mar 4, 2026".
   String shortDate(DateTime date) =>
       '${monthsShort[date.month - 1]} ${date.day}, ${date.year}';
 
-  /// [date] in full ("March 4, 2026").
+  /// A full date, such as "March 4, 2026".
   String fullDate(DateTime date) =>
       '${months[date.month - 1]} ${date.day}, ${date.year}';
 
-  /// A month and year ("March 2026").
+  /// A month with its year, such as "March 2026".
   String monthYear(DateTime date) => '${months[date.month - 1]} ${date.year}';
 
   // The counts below came in 0.2.1, with English bodies here, so a language
@@ -353,54 +343,47 @@ abstract class Fluent2Localizations {
   // its own). Each takes the count itself, for a language that picks its
   // plural form from it.
 
-  /// A rating's score to a screen reader: [value] of [max] stars ("Rated 4.5
-  /// out of 5").
+  /// "Rated [value] out of [max]", for a rating that is only shown.
   String ratedOutOf(String value, int max) => 'Rated $value out of $max';
 
-  /// How many scores a rating is made of ("1 rating", "1,204 ratings"):
-  /// [counted] is [count] as the locale writes its numbers.
+  /// How many ratings there are, such as "1,204 ratings". [counted] is [count]
+  /// as a text.
   String ratingsCount(int count, String counted) =>
       count == 1 ? '$counted rating' : '$counted ratings';
 
-  /// A rating input's value, [value] of [max] stars ("3 of 5").
+  /// "[value] of [max]", for a rating the user sets.
   String ratingValue(String value, int max) => '$value of $max';
 
-  /// An avatar group to a screen reader: the [names] it shows and the [more]
-  /// it folds into its "+N" ("Ana, Kai and 3 more").
+  /// "[names] and [more] more", for a group of avatars.
   String namesAndMore(String names, int more) => '$names and $more more';
 
-  /// A calendar day the app marks, already written ("Monday, 3 June 2026,
-  /// marked").
+  /// "[day], marked", for a day of a calendar with a dot.
   String markedDay(String day) => '$day, marked';
 
-  /// What a chart's line spans, from its first value to its last, both
-  /// already written ("from 3 to 9").
+  /// "from [from] to [to]", for the first and the last value of a chart.
   String fromTo(String from, String to) => 'from $from to $to';
 
-  /// A required field's [label] to a screen reader ("Name, required").
+  /// "[label], required", for a form field.
   String requiredLabel(String label) => '$label, required';
 
-  /// A tag's remove key to a screen reader ("Design, remove").
+  /// "[label], remove", for a tag.
   String removeLabel(String label) => '$label, remove';
 }
 
-/// Fluent 2's English words. As [Fluent2Localizations.of] gives them, their
-/// time words ([hour], [minute], [am], [pm]) and calendar words ([monthYear],
-/// [weekdaysShort]) are ui_core's `RawWidgetsLocalizations`', in the app's
-/// language. A subclass in another
-/// language gives its own time words, or `RawWidgetsLocalizations`'
-/// (`timePickerHourLabel`, `timePickerMinuteLabel`,
-/// `anteMeridiemAbbreviation`, `postMeridiemAbbreviation`).
+/// The English texts. Extend this class to change some of them or to translate
+/// them.
+///
+/// The names for the hour, the minute, the months and the weekdays come from
+/// ui_core when [Fluent2Localizations.of] returns this class.
 class Fluent2LocalizationsEn extends Fluent2Localizations {
-  /// English.
+  /// The English texts.
   const Fluent2LocalizationsEn() : _shared = null;
 
-  /// English with [shared]'s time and calendar words.
+  /// The English texts with the times and dates of [shared].
   const Fluent2LocalizationsEn._time(RawWidgetsLocalizations shared)
     : _shared = shared;
 
-  /// The ui_core words the time and calendar words come from; English's own
-  /// when null.
+  /// Where the times and dates come from; English when null.
   final RawWidgetsLocalizations? _shared;
 
   @override

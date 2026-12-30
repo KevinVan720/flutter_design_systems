@@ -6,12 +6,11 @@ import 'package:flutter/widgets.dart';
 import 'knobs.dart';
 import 'theme.dart' show Fluent2Motion, Fluent2Spacing, Fluent2Stroke;
 
-/// Fluent's type ramp: the seventeen steps a Fluent 2 page sets its text in,
-/// by Fluent's names, each a [TextStyle] of size, line, weight and typeface. The
-/// theme draws every part's words from it ([Fluent2ThemeData.typeRamp]),
-/// coloured in the theme's text colour where a step names none, so a ramp of an
-/// app's own reaches every part. [Fluent2TypeRamp.from] makes Fluent's own in
-/// any surface and at any scale; [copyWith] changes single steps.
+/// The 17 text styles of a theme, by Fluent's names.
+///
+/// [Fluent2TypeRamp.from] makes Fluent's own in any font and at any scale;
+/// [copyWith] changes single styles. A style without a colour gets the theme's
+/// text colour.
 ///
 /// ```dart
 /// final theme = Fluent2ThemeData.lapis().copyWith(
@@ -24,7 +23,7 @@ import 'theme.dart' show Fluent2Motion, Fluent2Spacing, Fluent2Stroke;
 /// ```
 @immutable
 class Fluent2TypeRamp with Diagnosticable {
-  /// A ramp of the given steps.
+  /// The given styles.
   const Fluent2TypeRamp({
     required this.caption2,
     required this.caption2Strong,
@@ -45,9 +44,9 @@ class Fluent2TypeRamp with Diagnosticable {
     required this.display,
   });
 
-  /// Fluent's ramp in [typeface], its sizes and lines times [scale] (1:
-  /// Fluent's own, 10/14 to 68/92); [titles], when given, sets the title
-  /// steps ([subtitle1] up to [display]) in a surface of their own.
+  /// Fluent's text styles in [typeface], with sizes and line heights times
+  /// [scale]. [titles] is another font for [subtitle1], [title3] and everything
+  /// larger.
   factory Fluent2TypeRamp.from(
     Fluent2Typeface typeface, {
     double scale = 1,
@@ -85,61 +84,60 @@ class Fluent2TypeRamp with Diagnosticable {
     );
   }
 
-  /// Fluent's own ramp, in Fluent2 Text.
+  /// Fluent's own text styles, in Fluent2 Text.
   static final Fluent2TypeRamp standard = Fluent2TypeRamp.from(
     Fluent2Typeface.look,
   );
 
-  /// Fluent's `caption2`, 10/14 regular.
+  /// Fluent's `caption2`: 10/14 regular.
   final TextStyle caption2;
 
-  /// `caption2Strong`, 10/14 semibold.
+  /// `caption2Strong`: 10/14 semibold.
   final TextStyle caption2Strong;
 
-  /// `caption1`, 12/16 regular: a timestamp, a hint, a tab bar's label.
+  /// `caption1`: 12/16 regular, for hints and times.
   final TextStyle caption1;
 
-  /// `caption1Strong`, 12/16 semibold: a badge, a small button.
+  /// `caption1Strong`: 12/16 semibold.
   final TextStyle caption1Strong;
 
-  /// `caption1Stronger`, 12/16 bold.
+  /// `caption1Stronger`: 12/16 bold.
   final TextStyle caption1Stronger;
 
-  /// `body1`, 14/20 regular: the running text of every control and row.
+  /// `body1`: 14/20 regular, the text of controls and rows.
   final TextStyle body1;
 
-  /// `body1Strong`, 14/20 semibold: a button, a row's title, a label.
+  /// `body1Strong`: 14/20 semibold, for button labels and row titles.
   final TextStyle body1Strong;
 
-  /// `body1Stronger`, 14/20 bold.
+  /// `body1Stronger`: 14/20 bold.
   final TextStyle body1Stronger;
 
-  /// `body2`, 16/22 regular: a large control, a reading paragraph.
+  /// `body2`: 16/22 regular, for large controls and longer text.
   final TextStyle body2;
 
-  /// `subtitle2`, 16/22 semibold: a card's title, a dialog's section.
+  /// `subtitle2`: 16/22 semibold, for a card's title.
   final TextStyle subtitle2;
 
-  /// `subtitle2Stronger`, 16/22 bold.
+  /// `subtitle2Stronger`: 16/22 bold.
   final TextStyle subtitle2Stronger;
 
-  /// `subtitle1`, 20/28 semibold: a dialog's title, a drawer's title, a
-  /// phone page's title.
+  /// `subtitle1`: 20/28 semibold, for a dialog's title.
   final TextStyle subtitle1;
 
-  /// `title3`, 24/32 semibold: a section's title on the desktop.
+  /// `title3`: 24/32 semibold.
   final TextStyle title3;
 
-  /// `title2`, 28/36 semibold: a page's title on the desktop.
+  /// `title2`: 28/36 semibold, for a page's title on the desktop.
   final TextStyle title2;
 
-  /// `title1`, 32/40 semibold: a hero's title.
+  /// `title1`: 32/40 semibold.
   final TextStyle title1;
 
-  /// `largeTitle`, 40/52 semibold: a lead figure.
+  /// `largeTitle`: 40/52 semibold.
   final TextStyle largeTitle;
 
-  /// `display`, 68/92 semibold: the one display figure of a page.
+  /// `display`: 68/92 semibold, for one large number or heading.
   final TextStyle display;
 
   List<TextStyle> get _all => [
@@ -162,7 +160,7 @@ class Fluent2TypeRamp with Diagnosticable {
     display,
   ];
 
-  /// This with the given steps changed.
+  /// A copy with the given styles replaced.
   Fluent2TypeRamp copyWith({
     TextStyle? caption2,
     TextStyle? caption2Strong,
@@ -201,8 +199,8 @@ class Fluent2TypeRamp with Diagnosticable {
     display: display ?? this.display,
   );
 
-  /// Every step with [style] merged over it, as `TextTheme.apply` reaches
-  /// every style: `ramp.apply(const TextStyle(letterSpacing: 0.2))`.
+  /// Every style with [style] merged over it: `ramp.apply(const
+  /// TextStyle(letterSpacing: 0.2))`.
   Fluent2TypeRamp apply(TextStyle style) {
     TextStyle m(TextStyle s) => s.merge(style);
     return Fluent2TypeRamp(
@@ -226,7 +224,7 @@ class Fluent2TypeRamp with Diagnosticable {
     );
   }
 
-  /// Between [a] and [b], step by step ([TextStyle.lerp]).
+  /// Between [a] and [b], style by style.
   static Fluent2TypeRamp lerp(Fluent2TypeRamp a, Fluent2TypeRamp b, double t) {
     if (identical(a, b) || t == 0) return a;
     if (t == 1) return b;
@@ -288,11 +286,8 @@ class Fluent2TypeRamp with Diagnosticable {
   }
 }
 
-/// Fluent's `strokeWidth*` tokens as the theme's
-/// ([Fluent2ThemeData.strokes]): the outline of a button, a field, a check
-/// box, a card ([thin]); a field's underline and a selected tab's bar
-/// ([thick], [thicker]). The parts draw these, so a theme's strokes reach
-/// every edge; [Fluent2Stroke] holds Fluent's own values.
+/// The theme's widths for borders and lines ([Fluent2ThemeData.strokes]), by
+/// Fluent's names (`strokeWidth*`). [Fluent2Stroke] has Fluent's own values.
 ///
 /// ```dart
 /// final heavy = Fluent2ThemeData.lapis().copyWith(
@@ -301,7 +296,7 @@ class Fluent2TypeRamp with Diagnosticable {
 /// ```
 @immutable
 class Fluent2Strokes with Diagnosticable {
-  /// Strokes; Fluent's own unless given.
+  /// Fluent's own widths unless given.
   const Fluent2Strokes({
     this.thin = Fluent2Stroke.thin,
     this.thick = Fluent2Stroke.thick,
@@ -324,7 +319,7 @@ class Fluent2Strokes with Diagnosticable {
   /// Fluent's `strokeWidthThickest`: 4 unless given.
   final double thickest;
 
-  /// This with the given widths changed.
+  /// A copy with the given widths replaced.
   Fluent2Strokes copyWith({
     double? thin,
     double? thick,
@@ -386,11 +381,9 @@ class Fluent2Strokes with Diagnosticable {
   }
 }
 
-/// Fluent's spacing ramp as the theme's ([Fluent2ThemeData.spacing]): the
-/// gaps and paddings the parts lay out with, by Fluent's names (`spacing*`,
-/// one ramp for both axes), and the two layout steps pages use. The theme's
-/// density still moves a control's own padding on top. [Fluent2Spacing]
-/// holds Fluent's own values.
+/// The theme's spaces inside and between components
+/// ([Fluent2ThemeData.spacing]), by Fluent's names (`spacing*`).
+/// [Fluent2Spacing] has Fluent's own values.
 ///
 /// ```dart
 /// final airy = Fluent2ThemeData.lapis().copyWith(
@@ -399,7 +392,7 @@ class Fluent2Strokes with Diagnosticable {
 /// ```
 @immutable
 class Fluent2SpacingRamp with Diagnosticable {
-  /// A ramp; Fluent's own unless given.
+  /// Fluent's own spaces unless given.
   const Fluent2SpacingRamp({
     this.none = Fluent2Spacing.none,
     this.xxs = Fluent2Spacing.xxs,
@@ -452,10 +445,10 @@ class Fluent2SpacingRamp with Diagnosticable {
   /// `spacingHorizontalXXXL`: 32 unless given.
   final double xxxl;
 
-  /// A layout step, a section's gap on the desktop: 40 unless given.
+  /// A layout step, the space between sections on the desktop: 40 unless given.
   final double x40;
 
-  /// A layout step, a page's foot space on the desktop: 48 unless given.
+  /// A layout step, the space under a page on the desktop: 48 unless given.
   final double x48;
 
   List<double> get _all => [
@@ -490,7 +483,7 @@ class Fluent2SpacingRamp with Diagnosticable {
     x48: v[12],
   );
 
-  /// This with the given steps changed.
+  /// A copy with the given steps replaced.
   Fluent2SpacingRamp copyWith({
     double? none,
     double? xxs,
@@ -551,10 +544,9 @@ class Fluent2SpacingRamp with Diagnosticable {
   }
 }
 
-/// Fluent's motion tokens as the theme's ([Fluent2ThemeData.motion]): the
-/// durations (`duration*`) and curves (`curve*`) the parts move with, by
-/// Fluent's names. [none] makes every change a cut; Reduce Motion still cuts
-/// whatever the tokens say. [Fluent2Motion] holds Fluent's own values.
+/// The theme's durations and curves ([Fluent2ThemeData.motion]), by Fluent's
+/// names (`duration*` and `curve*`). [none] turns animations off.
+/// [Fluent2Motion] has Fluent's own values.
 ///
 /// ```dart
 /// final brisk = Fluent2ThemeData.lapis().copyWith(
@@ -563,7 +555,7 @@ class Fluent2SpacingRamp with Diagnosticable {
 /// ```
 @immutable
 class Fluent2MotionTokens with Diagnosticable {
-  /// Tokens; Fluent's own unless given.
+  /// Fluent's own durations and curves unless given.
   const Fluent2MotionTokens({
     this.ultraFast = Fluent2Motion.ultraFast,
     this.faster = Fluent2Motion.faster,
@@ -584,10 +576,10 @@ class Fluent2MotionTokens with Diagnosticable {
     this.linear = Fluent2Motion.linear,
   });
 
-  /// Fluent's own: 50 to 500 ms, Fluent's curves.
+  /// Fluent's own: 50 to 500 ms.
   static const Fluent2MotionTokens standard = Fluent2MotionTokens();
 
-  /// No motion: every duration zero, so every change is a cut.
+  /// No animations: every duration is zero.
   static const Fluent2MotionTokens none = Fluent2MotionTokens(
     ultraFast: Duration.zero,
     faster: Duration.zero,
@@ -694,7 +686,7 @@ class Fluent2MotionTokens with Diagnosticable {
         linear: c[8],
       );
 
-  /// This with the given tokens changed.
+  /// A copy with the given values replaced.
   Fluent2MotionTokens copyWith({
     Duration? ultraFast,
     Duration? faster,
@@ -733,12 +725,11 @@ class Fluent2MotionTokens with Diagnosticable {
     linear: linear ?? this.linear,
   );
 
-  /// Every duration times [factor], the curves kept.
+  /// Every duration times [factor]; the curves stay.
   Fluent2MotionTokens scaled(double factor) =>
       _with([for (final d in _durations) d * factor], _curves);
 
-  /// Between [a] and [b]: the durations blend, a curve changes at the
-  /// middle.
+  /// Between [a] and [b]. The durations blend; the curves change at the middle.
   static Fluent2MotionTokens lerp(
     Fluent2MotionTokens a,
     Fluent2MotionTokens b,
@@ -770,16 +761,14 @@ class Fluent2MotionTokens with Diagnosticable {
   }
 }
 
-/// When a part draws a Fluent icon's filled twin
-/// ([Fluent2ThemeData.iconFill]).
+/// When a component draws an icon filled ([Fluent2ThemeData.iconFill]).
 enum Fluent2IconFill {
-  /// Fluent's own: the filled design under the pointer, while pressed and
-  /// where the part is chosen (a selected tab); the regular one at rest.
+  /// While it is hovered, pressed or selected, as Fluent does.
   interactive,
 
-  /// The filled design always.
+  /// Always.
   always,
 
-  /// The regular design always.
+  /// Never.
   never,
 }

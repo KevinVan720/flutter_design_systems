@@ -7,7 +7,7 @@ import '../component_themes.dart';
 import '../shapes.dart';
 import '../theme.dart';
 
-/// The states a part resolves its style for.
+/// The states for a style, from a control's own flags.
 Set<WidgetState> minimalStates({
   bool enabled = true,
   bool pressed = false,
@@ -24,32 +24,31 @@ Set<WidgetState> minimalStates({
   if (error) WidgetState.error,
 };
 
-/// What Minimal's parts read from their layers beyond ui_core's getters.
+/// What Minimal's components read from their styles.
 extension MinimalStyleReading on RawStyleOf {
-  /// The first layer's overlay colour in these states.
+  /// The highlight's colour for these states.
   Color? get resolvedOverlayColor =>
       RawStyle.first(layers, (s) => s.overlayColor, states);
 
-  /// The first layer's padding, for [context]'s direction.
+  /// The padding in [context]'s text direction.
   EdgeInsets? paddingIn(BuildContext context) =>
       padding(Directionality.of(context));
 
-  /// Whether a layer names an outline: a `shape`, `borderRadius` or
-  /// `corners`.
+  /// Whether a style sets a `shape`, `borderRadius` or `corners`.
   bool get shaped => shape != null || borderRadius != null || corners != null;
 
-  /// A layer's outline ([outline] at [corner]) when one is named, else the
-  /// part's [own] as it was.
+  /// The shape a style sets, or else [own]. [corner] is the step that its
+  /// `corners` start from.
   OutlinedBorder outlineOr(
     MinimalThemeData t,
     RawCorner corner,
     OutlinedBorder own,
   ) => shaped ? outline(t, corner) : own;
 
-  /// The border: a [side] wins; else an [sideColor] (or the part's [own] colour) at
-  /// [width]; none when neither says a colour. In the error state a side or
-  /// edge the layers give alike with and without the error takes [own], the
-  /// part's error colour ([sideIn], [edgeIn]).
+  /// The border: a style's `side`, or else its `sideColor` or [own] in [width].
+  ///
+  /// In an error state [own] wins, unless the style sets a colour for
+  /// [WidgetState.error] itself.
   BorderSide borderSide(Color? own, double width) {
     final whole = sideIn(own);
     if (whole != null) return whole;
@@ -60,11 +59,8 @@ extension MinimalStyleReading on RawStyleOf {
         : BorderSide(color: colour, width: width);
   }
 
-  /// A layer's [side] in these states. In the error state a side the layers
-  /// give alike with and without the error (an app's plain side) keeps its
-  /// width and style but takes [own], the part's error colour, as Material's
-  /// InputDecorator draws a plain border with no error border; a side given
-  /// for the error state itself is drawn as given.
+  /// A style's `side`. In an error state it takes the colour [own], unless it
+  /// was set for [WidgetState.error] itself.
   BorderSide? sideIn(Color? own) {
     final whole = side;
     return whole != null && own != null && _plainInError((l) => l.side)
@@ -72,14 +68,12 @@ extension MinimalStyleReading on RawStyleOf {
         : whole;
   }
 
-  /// A layer's [sideColor] in these states; null in the error state when the
-  /// layers give it alike with and without the error, so the part's error
-  /// colour shows.
+  /// A style's `sideColor`; null in an error state, unless it was set for
+  /// [WidgetState.error] itself.
   Color? get edgeIn =>
       sideColor != null && _plainInError((l) => l.sideColor) ? null : sideColor;
 
-  /// Whether these states hold an error and [slot] resolves through the
-  /// layers to the same value without it.
+  /// Whether there is an error and [slot] has no value of its own for it.
   bool _plainInError<T>(WidgetStateProperty<T?>? Function(RawStyle l) slot) {
     if (!states.contains(WidgetState.error)) return false;
     final calm = {...states}..remove(WidgetState.error);
@@ -87,21 +81,19 @@ extension MinimalStyleReading on RawStyleOf {
         RawStyle.first(layers, slot, calm);
   }
 
-  /// A one-sided rule (a bar's foot, a rail's end): a layer's [side] as
-  /// given, else [own] in a layer's [sideColor] colour, else [own].
+  /// A line at one side: a style's `side`, or else [own] in the style's
+  /// `sideColor`.
   BorderSide rule(BorderSide own) =>
       side ?? (sideColor == null ? own : own.copyWith(color: sideColor));
 
-  /// The text's style: the look's [own], with a layer's text style merged
-  /// over it and [colour] last.
+  /// [own] with a style's `textStyle` over it, in [colour].
   TextStyle text(TextStyle own, Color colour) {
     final layered = textStyle;
     return (layered == null ? own : own.merge(layered)).copyWith(color: colour);
   }
 
-  /// The overlay, the outline and the tap target of every layer as one style,
-  /// each state falling through the layers as the part's own slots do: what
-  /// its `MinimalPressable` reads. Null when no layer is set.
+  /// The highlight, the shape and the tap target as one style for a
+  /// `MinimalPressable`; null when no style is set.
   RawStyle? get press {
     if (layers.every((l) => l == null)) return null;
     return RawStyle(
@@ -115,9 +107,7 @@ extension MinimalStyleReading on RawStyleOf {
     );
   }
 
-  /// [press] without the outline: the overlay and the tap target of every
-  /// layer, for a part whose cells take their outline from a frame (an
-  /// action sheet's rows). Null when no layer is set.
+  /// As [press], without the shape.
   RawStyle? get pressStyle {
     if (layers.every((l) => l == null)) return null;
     return RawStyle(
@@ -128,10 +118,7 @@ extension MinimalStyleReading on RawStyleOf {
     );
   }
 
-  /// The surface's size: the part's [own], each side a layer's `fixedSize`
-  /// gives taking it (an infinite side keeps [own]'s), then held between
-  /// `minimumSize` and `maximumSize`. A surface this sizes keeps its tap
-  /// target: the press round it grows to the minimum tap target whatever the surface.
+  /// [own] changed by a style's `fixedSize`, `maximumSize` and `minimumSize`.
   Size boxSize(Size own) {
     final fixed = fixedSize;
     var w = fixed != null && fixed.width.isFinite ? fixed.width : own.width;
@@ -147,10 +134,7 @@ extension MinimalStyleReading on RawStyleOf {
     return Size(w, h);
   }
 
-  /// [own], the part's constraints on its surface, with the layers' sizes laid
-  /// over: `minimumSize` raises the least, `maximumSize` lowers the most,
-  /// and each finite side of `fixedSize` holds the surface to it. As given
-  /// when no layer names a size.
+  /// [own] changed by a style's `minimumSize`, `maximumSize` and `fixedSize`.
   BoxConstraints boxConstraints([BoxConstraints? own]) {
     final least = minimumSize, most = maximumSize, fixed = fixedSize;
     final given = own ?? const BoxConstraints();
@@ -183,9 +167,7 @@ extension MinimalStyleReading on RawStyleOf {
     return c;
   }
 
-  /// [child] held to the widths a layer names (`minimumSize`,
-  /// `maximumSize` and `fixedSize` across), for a part whose height is its
-  /// own band; [child] itself when no layer names a width.
+  /// [child] in the widths a style sets; its height stays.
   Widget sizedAcross(Widget child) {
     final box = boxConstraints();
     final widths = BoxConstraints(
@@ -197,8 +179,7 @@ extension MinimalStyleReading on RawStyleOf {
         : ConstrainedBox(constraints: widths, child: child);
   }
 
-  /// [child] held to [boxConstraints] over [own]; [child] itself when no layer
-  /// names a size and [own] is unbounded.
+  /// [child] in [boxConstraints].
   Widget sized(Widget child, [BoxConstraints? own]) {
     final box = boxConstraints(own);
     return box == const BoxConstraints()
@@ -206,15 +187,9 @@ extension MinimalStyleReading on RawStyleOf {
         : ConstrainedBox(constraints: box, child: child);
   }
 
-  /// [rows] under a rule ([own], or a layer's `side` or `edge`; none when
-  /// [own] is null) with a layer's `padding` round them: with
-  /// [ruleTakesRoom] the rule stands above the rows, as a `Container`'s
-  /// border does, else it is painted over the first row's top edge; or,
-  /// when a layer names a `fill` or an
-  /// outline (`shape`, `borderRadius`, `corners`), framed as one group at
-  /// [corner]: the surface, its border (`side` or `edge`) and its lift
-  /// (`shadows` or `depth`), the rows clipped to its outline so their
-  /// overlays keep inside its corners.
+  /// [rows] under the line [own], or in a frame when a style sets a background
+  /// or a shape. [ruleTakesRoom] puts the line above the rows instead of on
+  /// them.
   Widget group(
     BuildContext context,
     MinimalThemeData t,
@@ -244,10 +219,8 @@ extension MinimalStyleReading on RawStyleOf {
     );
   }
 
-  /// The shadows a part casts: a layer's `shadows` as given; else at a
-  /// layer's `depth`, the part's [own] scaled by it (0 casts none; a part
-  /// that lies flat, [own] null, takes the theme's small elevation at that
-  /// depth); else [own].
+  /// The shadows: a style's `shadows`, or else [own] as strong as its `depth`.
+  /// When [own] is null, a `depth` scales the theme's small shadow.
   List<BoxShadow>? lift(MinimalThemeData t, List<BoxShadow>? own) {
     if (shadows case final given?) return given;
     final d = depth;
@@ -257,35 +230,29 @@ extension MinimalStyleReading on RawStyleOf {
   }
 }
 
-/// What Minimal's parts read of their corners.
+/// What Minimal's components read of their corners.
 extension MinimalCornerReading on RawStyleOf {
-  /// The outline a part whose own step is [own] draws: a layer's `shape`
-  /// as given (it wins); else a layer's `corners`, each held to Minimal's
-  /// steps over the part's own and drawn in [t]'s scale, start and end as
-  /// the part reads; else [t]'s own outline at [own].
+  /// The shape: a style's `shape`, or else its `borderRadius`, or else its
+  /// `corners` over the step [own].
   OutlinedBorder outline(MinimalThemeData t, RawCorner own) =>
       shape ?? radiusOutline(t) ?? minimalCornersOutline(t, corners, own);
 
-  /// A layer's `borderRadius`, each corner drawn in [t]'s corner style (a
-  /// bevel's cut, a squircle's curve); null when no layer gives one. A
-  /// layer's `shape` wins over it, and it wins over `corners`.
+  /// A style's `borderRadius` as a shape; null when there is none.
   OutlinedBorder? radiusOutline(MinimalThemeData t) {
     final radius = borderRadius;
     return radius == null ? null : minimalRadiusOutline(t, radius);
   }
 
-  /// The corners a layer names, laid over the part's
-  /// own [own]; null when a layer's `shape` wins or none names corners
-  /// (the part draws its own outline).
+  /// A style's `corners` over the step [own]; null when there are none, or when
+  /// a `shape` or `borderRadius` wins.
   RawCorners? heldCorners(MinimalThemeData t, RawCorner own) =>
       shape != null || borderRadius != null
       ? null
       : minimalHeldCorners(t, corners, own);
 }
 
-/// The outline of a track or a page's dot whose layers are [so]: a layer's own
-/// as given; else round at both ends, which says what it is, whatever the
-/// scale's `fullMaxRadius`. Square under a square scheme.
+/// The shape of a track or a page dot: the one in [so], or else round ends.
+/// Square in a theme with square corners.
 OutlinedBorder minimalTrackOutline(MinimalThemeData t, RawStyleOf so) =>
     so.shaped || t.shapes.square
     ? so.outline(t, RawCorner.full)
@@ -295,9 +262,8 @@ OutlinedBorder minimalTrackOutline(MinimalThemeData t, RawStyleOf so) =>
 RawCorner _ownStep(MinimalThemeData t, RawCorner own) =>
     own == RawCorner.full && t.shapes.square ? RawCorner.none : own;
 
-/// The tap target a part's `tapTargetSize` asks for in [context]: [want]
-/// raised to the minimum tap target where it is smaller (a target never falls under the
-/// minimum tap target); null, the minimum tap target itself.
+/// The tap target [want], never below the minimum at [context]; null stays
+/// null.
 Size? minimalRaisedTarget(BuildContext context, Size? want) {
   if (want == null) return null;
   final floor = RawTapTargets.of(context).sizeOn();
@@ -307,9 +273,7 @@ Size? minimalRaisedTarget(BuildContext context, Size? want) {
   );
 }
 
-/// [radius], each corner drawn in [t]'s corner style: a rounded
-/// rectangle in the look's own round style (the frame it paints pixel for
-/// pixel), a [RawCornerBorder] in any other.
+/// [radius] as a shape, with the theme's kind of corners.
 OutlinedBorder minimalRadiusOutline(
   MinimalThemeData t,
   BorderRadiusGeometry radius,
@@ -320,8 +284,7 @@ OutlinedBorder minimalRadiusOutline(
       : RawCornerBorder(style: style, borderRadius: radius);
 }
 
-/// [corners] laid over a part's own [own]; null when
-/// [corners] names none.
+/// [corners] over the step [own]; null when they are empty.
 RawCorners? minimalHeldCorners(
   MinimalThemeData t,
   RawCorners? corners,
@@ -331,9 +294,7 @@ RawCorners? minimalHeldCorners(
   return corners.over(RawCorners.all(_ownStep(t, own)));
 }
 
-/// The outline a part whose own step is [own] draws for [corners]: its own
-/// ([MinimalShapes.at]) when [corners] names none, else each corner at its
-/// held step in [t]'s scale.
+/// The shape of [corners] over the step [own].
 OutlinedBorder minimalCornersOutline(
   MinimalThemeData t,
   RawCorners? corners,
@@ -343,12 +304,8 @@ OutlinedBorder minimalCornersOutline(
   return held == null ? t.shapes.at(own) : t.shapeScheme.corners.borderOf(held);
 }
 
-/// Cell [index] of [count] laid edge to edge along [axis] inside a frame
-/// whose corners are [held] (a part's own, [MinimalCornerReading.heldCorners]),
-/// [inset] px within it: the first cell takes the frame's start (or top)
-/// corners, the last its end (or bottom) corners, each shrunk by [inset] so
-/// the outlines stay concentric; every corner that faces a neighbour is
-/// square.
+/// The shape of cell [index] of [count] in a frame with the corners [held],
+/// [inset] px inside it. Only the outer corners are round.
 OutlinedBorder minimalHeldCell(
   MinimalThemeData t,
   RawCorners held, {
@@ -375,13 +332,9 @@ OutlinedBorder minimalHeldCell(
   return inset == 0 ? border : border.inset(EdgeInsets.all(inset));
 }
 
-/// Key [index] of [count] standing apart inside a frame whose corners are
-/// [held] ([MinimalCornerReading.heldCorners]), [inset] px within it (a
-/// segmented control's thumb, a menu bar's item): a key at either end takes
-/// the frame's corners on that end, every other corner the part's own
-/// [own], each shrunk by [inset] so the key stays concentric with the
-/// frame. In a frame with one corner all round every key has that corner all
-/// round, as under a style's `shape`: a pill's keys are pills.
+/// The shape of item [index] of [count] in a frame with the corners [held],
+/// [inset] px inside it. The items stand apart, so their inner corners take
+/// [own].
 OutlinedBorder minimalHeldKey(
   MinimalThemeData t,
   RawCorners held,
@@ -413,9 +366,8 @@ OutlinedBorder minimalHeldKey(
   return inset == 0 ? border : border.inset(EdgeInsets.all(inset));
 }
 
-/// [layers] as one style, every slot falling through them state by state
-/// as a part's own reading does: for a part that hands its style on to
-/// another (a list section to its card). Null when no layer is set.
+/// [layers] as one style, the first one that sets a value winning; null when
+/// all are null.
 MinimalStyle? minimalLayered(List<MinimalStyle?> layers) {
   final set = [for (final l in layers) ?l];
   if (set.isEmpty) return null;
@@ -463,17 +415,12 @@ MinimalStyle? minimalLayered(List<MinimalStyle?> layers) {
   );
 }
 
-/// A line [width] wide in [color], or none at all at 0: a theme's hairline,
-/// border or focus ring set to 0 draws nothing (a [BorderSide] of width 0 would
-/// paint a device hairline).
+/// A line of [width] in [color]; none when the width is 0.
 BorderSide minimalLineSide(Color color, double width) =>
     width <= 0 ? BorderSide.none : BorderSide(color: color, width: width);
 
-/// What a framed part paints on [shape]: its [fill], its border ([side]) and
-/// [shadows]. A rounded rectangle paints as a [BoxDecoration], the look's
-/// own path pixel for pixel; any other outline, and a border outside the edge
-/// ([minimalRimmed]), as a [ShapeDecoration]. A [side] that is
-/// [BorderSide.none] keeps the shape's own.
+/// [shape] with a background, a border and shadows. Without a [side] it keeps
+/// its own.
 Decoration minimalFrame(
   OutlinedBorder shape, {
   Color? fill,
@@ -496,10 +443,8 @@ Decoration minimalFrame(
   );
 }
 
-/// [shape] with [side] on it. Outside the edge Flutter's own borders add their
-/// distance to every corner, so round a square part a line would be round, and
-/// round a cut corner cut too deep; ui_core's keeps a square corner square and
-/// runs along a cut one.
+/// [shape] with the border [side]. Square corners stay square when the border
+/// is outside.
 OutlinedBorder minimalRimmed(OutlinedBorder shape, BorderSide side) =>
     (side.strokeOutset > 0 &&
                 (shape is RoundedRectangleBorder ||
@@ -508,21 +453,15 @@ OutlinedBorder minimalRimmed(OutlinedBorder shape, BorderSide side) =>
             : shape)
         .copyWith(side: side);
 
-/// [shape] grown or shrunk by [factor] (a 20 px check on a 16 px scale):
-/// its corners and border; as given at 1, or when it does not scale to an
-/// outline.
+/// [shape] made larger or smaller by [factor].
 OutlinedBorder minimalScaled(OutlinedBorder shape, double factor) {
   if (factor == 1) return shape;
   final scaled = shape.scale(factor);
   return scaled is OutlinedBorder ? scaled : shape;
 }
 
-/// Cell [index] of [count] laid edge to edge along [axis] inside [frame],
-/// [inset] px within it: the first cell keeps the frame's start (or top)
-/// corners, the last its end (or bottom) corners, each shrunk by [inset] so
-/// the two outlines stay concentric, and every corner that faces a
-/// neighbour is square. The frame's kind carries over (a bevel's cut, a
-/// squircle's curve); a capsule's ends stay round.
+/// The shape of cell [index] of [count] in [frame], [inset] px inside it. Only
+/// the outer corners are round.
 OutlinedBorder minimalCell(
   OutlinedBorder frame, {
   required int index,
@@ -555,8 +494,7 @@ OutlinedBorder minimalCell(
   };
 }
 
-/// [child] clipped to [shape]: a rounded rectangle by its radii, any other
-/// outline by its path.
+/// [child] cut to [shape].
 Widget minimalClip(OutlinedBorder shape, {required Widget child}) =>
     switch (shape) {
       RoundedRectangleBorder(:final borderRadius) => ClipRRect(

@@ -1,5 +1,4 @@
-/// A month grid in the page, and a row that opens one to choose a range of
-/// days, painted on ui_core's calendar.
+/// A calendar in the page, and a field for a range of days.
 library;
 
 import 'dart:math' as math;
@@ -34,27 +33,20 @@ export 'package:ui_core/ui_core.dart' show RawDateRange, RawNamedDateRange;
 
 const double _mark = MinimalChromeMetrics.control;
 
-/// A day's slot round its 32 px mark: the minimum tap target in force (a day is a
-/// finger's target), and never less than the mark with 4 px of space each
-/// side, so two marks stand apart.
+/// The height of a day.
 double _slotOf(BuildContext context) =>
     math.max(minimalTapTargetHeight(context), _mark + MinimalSpacing.s8);
 
-/// One month's width: seven slots.
+/// The width of a month.
 double _monthWidthOf(BuildContext context) => 7 * _slotOf(context);
 
-/// The gutter between months side by side: wider than a column step, so
-/// two months read as two grids, not one of fourteen columns.
+/// The gap between two months.
 const double _monthGap = MinimalSpacing.s32;
 
 // The list of ranges with a name beside the months.
 const double _namedWidth = 152;
 
-/// The look of every Minimal calendar grid: a month's name over its
-/// weekdays in mono, days as 32 px marks in slots at the minimum tap target. The chosen day is
-/// the accent; today a short bar under its figure; a range is a quiet band from its start
-/// to its end, the ends on the accent; the band a resting pointer
-/// previews while the end is still to choose is fainter.
+/// The months as grids of days.
 class _Grid extends StatelessWidget {
   const _Grid({
     required this.controller,
@@ -68,15 +60,14 @@ class _Grid extends StatelessWidget {
   final RawCalendarController controller;
   final int months;
 
-  /// Null: the locale's ([MinimalLocalizations.firstDayOfWeek]).
+  /// The first day of a week; null uses the language's.
   final int? firstWeekday;
 
-  /// The day a press or Enter chose; [controller] holds what it made of it.
+  /// Called with the day that is pressed.
   final ValueChanged<DateTime> onChanged;
   final bool autofocus;
 
-  /// The days' styles, the first set slot winning: the part's, then its
-  /// theme's.
+  /// The styles of a day; the first that sets a property counts.
   final List<MinimalStyle?> styles;
 
   @override
@@ -311,23 +302,17 @@ class _Grid extends StatelessWidget {
       a.year == b.year && a.month == b.month && a.day == b.day;
 }
 
-/// A month in the page to choose a day on: a booking's date, a journal's
-/// day. Minimal's month grid (the chosen day on the accent, today a bar under its figure)
-/// under the month's name and two small chevrons; [months] above 1 sets
-/// that many side by side.
+/// A calendar in the page for choosing a day. For a form row that opens one,
+/// use a [MinimalDatePicker]; for a range of days, a [MinimalDateRangePicker].
 ///
-/// One tab stop for the grid; the arrows move a day or a week, Page Up and
-/// Down a month, Home and End to the week's ends, Enter or Space chooses;
-/// the keyboard's day wears the focus ring and a screen reader hears each
-/// day by its full date. The behaviour is ui_core's ([RawCalendarDatePicker]);
-/// Minimal paints it. A form row that opens a calendar is
-/// [MinimalDatePicker]; a range, [MinimalDateRangePicker].
+/// It is one Tab stop; the arrow keys move by a day or a week, Page Up and Page
+/// Down by a month.
 ///
 /// ```dart
 /// MinimalCalendar(firstDate: DateTime(2026), lastDate: DateTime(2027), value: day, onChanged: setDay)
 /// ```
 class MinimalCalendar extends StatefulWidget {
-  /// A calendar between [firstDate] and [lastDate].
+  /// A calendar from [firstDate] to [lastDate].
   const MinimalCalendar({
     super.key,
     required this.firstDate,
@@ -350,35 +335,27 @@ class MinimalCalendar extends StatefulWidget {
   /// The chosen day.
   final DateTime? value;
 
-  /// Called with the day chosen; null shows the month without choosing.
+  /// Called with the day that is chosen; null only shows the days.
   final ValueChanged<DateTime>? onChanged;
 
-  /// The day marked as today (a bar under its figure); the device's unstated.
+  /// The day marked as today; null uses the device's date.
   final DateTime? currentDate;
 
-  /// How many months it shows: side by side where they fit, a 32 px gutter
-  /// between them, stacked in a narrow column.
+  /// How many months it shows, side by side where there is room.
   final int months;
 
-  /// The weekday a week starts on ([DateTime.monday] … [DateTime.sunday]);
-  /// null takes the locale's ([MinimalLocalizations.firstDayOfWeek]: Sunday
-  /// in English). Pass it only to override the locale.
+  /// The first day of a week, from [DateTime.monday] to [DateTime.sunday]; null
+  /// uses the language's.
   final int? firstWeekday;
 
-  /// Which days can be chosen, beside the bounds; null for all.
+  /// Which days between [firstDate] and [lastDate] can be chosen; null for all.
   final bool Function(DateTime day)? selectable;
 
-  /// The days' style, over `components.calendar`, for each day's state
-  /// (`selected` for the chosen day and a range's ends, `disabled` outside
-  /// the bounds, `hovered`, `pressed` and `focused` as the pointer and the
-  /// keyboard reach it): `fill` a day's mark, `foreground` and `textStyle`
-  /// its figure, `side` (or `edge`) its border, `shape`, `borderRadius` and
-  /// `corners` its outline, `shadows` and `depth` a lift, `overlay` its
-  /// overlay, `minimumSize`, `maximumSize` and `fixedSize` the mark's size,
-  /// and `padding` space round the grid. The month's name, the weekdays and a
-  /// range's band keep the look's own. The days take their taps from
-  /// ui_core's calendar and carry no glyph: `tapTargetSize`, `iconColor` and
-  /// `iconSize` do not apply.
+  /// The style of its days, over [MinimalComponentThemes.calendar];
+  /// [WidgetState.selected] is the chosen one. `padding` is the space around
+  /// the grid.
+  ///
+  /// Doesn't use `iconSize` and `tapTargetSize`.
   final MinimalStyle? style;
 
   @override
@@ -471,23 +448,14 @@ class _MinimalCalendarState extends State<MinimalCalendar> {
   }
 }
 
-/// A range of days from a form row: a stay, a report's period, a leave. A
-/// boxed row like a [MinimalDatePicker]'s, the range in mono (`12 Mar – 18
-/// Mar 2026`) or the hint; a press opens Minimal's panel under it with two
-/// months side by side (one where the window is narrow). The first press
-/// chooses the start, the next the end, a band previewing the range
-/// between; the panel closes on the end, and the row reports the range.
-///
-/// The grid takes the keyboard as a [MinimalCalendar]'s; Escape closes the
-/// panel and focus goes back to the row. The behaviour is ui_core's
-/// ([RawCalendarDatePicker] in range mode, in a [RawPopover]); Minimal
-/// paints it.
+/// A field that shows a range of days, such as a stay, and opens a calendar to
+/// choose it: the first press is the start, the second the end.
 ///
 /// ```dart
 /// MinimalDateRangePicker(labelText: 'Stay', firstDate: DateTime(2026), lastDate: DateTime(2027), value: stay, onChanged: setStay)
 /// ```
 class MinimalDateRangePicker extends StatefulWidget {
-  /// A range picker between [firstDate] and [lastDate].
+  /// A field for a range from [firstDate] to [lastDate].
   const MinimalDateRangePicker({
     super.key,
     required this.firstDate,
@@ -511,52 +479,42 @@ class MinimalDateRangePicker extends StatefulWidget {
   /// The last day that can be chosen.
   final DateTime lastDate;
 
-  /// The chosen range: ui_core's [RawDateRange], its first and last day.
+  /// The chosen range; null shows [hintText].
   final RawDateRange? value;
 
-  /// Called with the range once its end is chosen; null disables the row.
+  /// Called with the range when its end is chosen; null disables it.
   final ValueChanged<RawDateRange>? onChanged;
 
-  /// The row's name, over the box; also its name for a screen reader.
+  /// The label above it, also the name for a screen reader.
   final String? labelText;
 
-  /// What the row shows with no range.
+  /// Shown while [value] is null; [MinimalLocalizations.choose] when null.
   final String? hintText;
 
-  /// The day marked as today (a bar under its figure); the device's unstated.
+  /// The day marked as today; null uses the device's date.
   final DateTime? currentDate;
 
-  /// The weekday a week starts on; null takes the locale's
-  /// ([MinimalLocalizations.firstDayOfWeek]: Sunday in English).
+  /// The first day of a week, from [DateTime.monday] to [DateTime.sunday]; null
+  /// uses the language's.
   final int? firstWeekday;
 
-  /// Which days can be chosen, beside the bounds; null for all.
+  /// Which days between [firstDate] and [lastDate] can be chosen; null for all.
   final bool Function(DateTime day)? selectable;
 
-  /// Ranges to choose by their names, such as "Last 7 days", beside the months
-  /// or in a row over them, the one with the days chosen marked. None by
-  /// default.
+  /// Ranges that can be chosen by name, such as "Last 7 days".
   final List<RawNamedDateRange> namedRanges;
 
-  /// The field's style, over `components.dateRangePicker`, for its state
-  /// (`focused` while its panel is open, `disabled` without [onChanged]):
-  /// `fill` its surface, `side` (or `edge`) its border, `shape`, `borderRadius`
-  /// and `corners` its outline, `shadows` and `depth` a lift, `padding` its
-  /// space, `minimumSize`, `maximumSize` and `fixedSize` its height,
-  /// `foreground` and `textStyle` the range's colour and text style, `iconColor` and
-  /// `iconSize` its glyphs, and `overlay` and `tapTargetSize` its press. The
-  /// panel's days take `components.calendar`.
+  /// Its style, over [MinimalComponentThemes.dateRangePicker]. The calendar
+  /// uses [MinimalComponentThemes.calendar] instead.
+  ///
+  /// Also uses `iconColor`.
   final MinimalStyle? style;
 
-  /// What is wrong, under the field in the destructive colour, as a
-  /// [MinimalFormField] prints it; the field's border and focus ring turn
-  /// destructive and it is heard as invalid. Inside a [MinimalFormField],
-  /// leave it null and give the field the error.
+  /// The error text under it. In a [MinimalFormField], give it to the field
+  /// instead.
   final String? errorText;
 
-  /// Whether the range is wrong with no message of its own (shadcn/ui's
-  /// `aria-invalid`): the border and the focus ring in the destructive
-  /// colour, heard as invalid.
+  /// Whether the range is wrong: the border is red, without an error text.
   final bool invalid;
 
   @override
@@ -823,7 +781,7 @@ class _MinimalDateRangePickerState extends State<MinimalDateRangePicker> {
   }
 }
 
-/// Ranges to choose by their names beside [grid], or in a row of chips over it.
+/// The named ranges, beside the calendar or above it.
 class _NamedRanges extends StatelessWidget {
   const _NamedRanges({
     required this.controller,
@@ -840,7 +798,7 @@ class _NamedRanges extends StatelessWidget {
   final List<RawNamedDateRange> ranges;
   final int months;
 
-  /// How wide [grid]'s months are.
+  /// The width of the months.
   final double width;
   final bool beside;
   final int? firstWeekday;

@@ -1,6 +1,7 @@
 name: neumorphism_ui
 description: >-
-  Neumorphism for Flutter: every part is moulded from one wall colour, raised or pressed in by paired light and shadow, with one pigment marking what acts.
+  A soft design system for Flutter: every component has the colour of the page and stands out by light and shadow
+  alone, with one accent colour.
 version: 5.11.0
 homepage: https://wenkaifan0720.github.io/flutter_design_systems/neumorphism/
 documentation: https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/neumorphism/

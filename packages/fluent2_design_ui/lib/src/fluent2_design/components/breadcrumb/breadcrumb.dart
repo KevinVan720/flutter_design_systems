@@ -13,29 +13,26 @@ import '../../styled.dart';
 import '../icon/icon.dart';
 import '../../parts/words.dart';
 
-/// A breadcrumb's size, Fluent's `size`: [small] 24 tall in caption1 with
-/// 12 chevrons, [medium] 32 in body1 with 16 chevrons (the default),
-/// [large] 40 in body2 with 20 chevrons.
+/// The size of a breadcrumb.
 enum Fluent2BreadcrumbSize {
-  /// The small size.
+  /// 24 tall, with small text.
   small,
 
-  /// The medium size.
+  /// 32 tall, the default.
   medium,
 
-  /// The large size.
+  /// 40 tall, with larger text.
   large,
 }
 
-/// One place on a [Fluent2Breadcrumb]'s path: its [label], a glyph before
-/// it ([icon]) and where a press leads ([onPressed]).
+/// A page in a [Fluent2Breadcrumb].
 ///
 /// ```dart
 /// Fluent2BreadcrumbItem('Files', icon: Fluent2Icon(Fluent2Icons.folder), onPressed: openFiles)
 /// ```
 @immutable
 class Fluent2BreadcrumbItem {
-  /// A crumb labelled [label].
+  /// A page with [label].
   const Fluent2BreadcrumbItem(
     this.label, {
     this.labelWidget,
@@ -43,33 +40,27 @@ class Fluent2BreadcrumbItem {
     this.icon,
   });
 
-  /// The crumb's words.
+  /// The label.
   final String label;
 
-  /// [label] as a widget of the app's own, drawn in its place; [label]
-  /// still names it (for a screen reader, search and type-ahead).
+  /// Shown instead of [label], which still names it for a screen reader.
   final Widget? labelWidget;
 
-  /// Called when the crumb is pressed; null for the current page.
+  /// Called when pressed; null disables it. The last page can't be pressed.
   final VoidCallback? onPressed;
 
-  /// The glyph before [label]; null shows none.
+  /// An icon before [label].
   final Widget? icon;
 }
 
-/// Fluent 2's Breadcrumb: the path to the current page as its [items]
-/// with a chevron between each pair, every ancestor a subtle button in the
-/// second text colour and the last, the current page, in the strong cut and inert.
-/// When the path is longer than its space (or than [maxDisplayedItems]) the
-/// middle folds into Fluent's overflow button (the more glyph) after the
-/// first item, which opens a [Fluent2Menu] of the hidden places. Read as a
-/// navigation path of links, the current page said.
+/// The path to the current page, such as Files > Projects > Budget. When it is too long, the pages in the middle move
+/// into a menu.
 ///
 /// ```dart
 /// Fluent2Breadcrumb(items: [Fluent2BreadcrumbItem('Northwind', onPressed: openRoot), Fluent2BreadcrumbItem('Design', onPressed: openDesign), const Fluent2BreadcrumbItem('Brand guidelines.pdf')])
 /// ```
 class Fluent2Breadcrumb extends StatelessWidget {
-  /// A breadcrumb of [items].
+  /// A breadcrumb with [items].
   const Fluent2Breadcrumb({
     required this.items,
     this.size = Fluent2BreadcrumbSize.medium,
@@ -79,18 +70,16 @@ class Fluent2Breadcrumb extends StatelessWidget {
     super.key,
   });
 
-  /// The path, the current page last.
+  /// The pages, the current one last.
   final List<Fluent2BreadcrumbItem> items;
 
-  /// Fluent's `size`: the crumbs' height and type.
+  /// The size.
   final Fluent2BreadcrumbSize size;
 
-  /// At most this many places shown (the overflow button aside); null
-  /// shows as many as the space holds.
+  /// The most pages to show, the others are in the menu; as many as fit when null.
   final int? maxDisplayedItems;
 
-  /// What a screen reader calls the path; null is "Breadcrumb" in the app's
-  /// language.
+  /// The name for a screen reader; "Breadcrumb" in the app's language when null.
   final String? semanticLabel;
 
   double get _height => switch (size) {
@@ -121,10 +110,7 @@ class Fluent2Breadcrumb extends StatelessWidget {
     Fluent2BreadcrumbSize.large => current ? t.subtitle2 : t.body2,
   };
 
-  /// How it looks over its component theme
-  /// ([Fluent2ComponentThemes.breadcrumb]): a plate, border, outline, padding and
-  /// least size round the whole part, and the text colour of the text and icons it
-  /// leaves unstyled ([Fluent2Styled]).
+  /// Its style, over [Fluent2ComponentThemes.breadcrumb], around the whole component; see [Fluent2Styled].
   final Fluent2Style? style;
 
   @override

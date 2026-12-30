@@ -1,4 +1,4 @@
-/// What a list of options says while its search runs, and when it failed.
+/// What a list of options says while it searches and after an error.
 library;
 
 import 'package:flutter/widgets.dart';
@@ -11,7 +11,7 @@ import '../localizations.dart';
 import '../theme.dart';
 import 'kit_paint.dart';
 
-/// A line in place of the rows of a panel, [start] from its edge: [lead], then
+/// A line in place of the rows of a list, [start] from its edge: [lead], then
 /// [words].
 Widget minimalPanelLine(
   BuildContext context,
@@ -38,7 +38,7 @@ Widget minimalPanelLine(
   );
 }
 
-/// A search on its way: a small spinner and its word.
+/// The line while a list searches.
 Widget minimalSearching(
   BuildContext context, {
   double start = MinimalSpacing.s8,
@@ -49,8 +49,7 @@ Widget minimalSearching(
   start: start,
 );
 
-/// A search that failed, then "Try again" as a row: lit while the keys are on
-/// it (ui_core moves them there on Down), run by Enter or a tap.
+/// The line after a search that failed, and a row to try again.
 Widget minimalSearchFailed(
   BuildContext context,
   RawSearchError failed, {

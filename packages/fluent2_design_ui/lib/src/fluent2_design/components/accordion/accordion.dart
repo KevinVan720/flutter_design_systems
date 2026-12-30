@@ -9,45 +9,38 @@ import '../../styled.dart';
 import '../icon/icon.dart';
 import '../../parts/words.dart';
 
-/// An accordion header's size, Fluent's `size`: [small] 32 tall in
-/// caption1 (44 on a phone), [medium] 44 in body1 (the default), [large]
-/// 44 in body2, [extraLarge] 44 in subtitle1's 20/28 regular.
+/// The size of an accordion's headers.
 enum Fluent2AccordionSize {
-  /// The small size.
+  /// 32 tall, with small text.
   small,
 
-  /// The medium size.
+  /// 44 tall, the default.
   medium,
 
-  /// The large size.
+  /// 44 tall, with larger text.
   large,
 
-  /// The extra-large size.
+  /// 44 tall, with the largest text.
   extraLarge,
 }
 
-/// Which end of a header its chevron stands at, Fluent's
-/// `expandIconPosition`: at the [start], pointing at its text and turning
-/// down when open (the default), or at the [end], down when shut and up
-/// when open.
+/// Where the arrow of a header is.
 enum Fluent2ExpandIconPosition {
-  /// The chevron at the header's start.
+  /// At the start, the default.
   start,
 
-  /// The chevron at the header's end.
+  /// At the end.
   end,
 }
 
-/// One section of a [Fluent2Accordion]: its [value], the [title] its header
-/// says (an [icon] before it), the [child] its panel shows while open, and
-/// whether it can be opened ([enabled]).
+/// A section of a [Fluent2Accordion].
 ///
 /// ```dart
 /// Fluent2AccordionItem(value: 'agenda', title: 'Agenda', icon: Fluent2Icon(Fluent2Icons.textBulletListLtr), child: Text('Roadmap review, then Q&A'))
 /// ```
 @immutable
 class Fluent2AccordionItem {
-  /// An accordion section for [value], headed [title].
+  /// A section with [title] and [child].
   const Fluent2AccordionItem({
     this.titleWidget,
     required this.value,
@@ -57,44 +50,36 @@ class Fluent2AccordionItem {
     this.enabled = true,
   });
 
-  /// The value that names the section in the accordion's open set.
+  /// The value that identifies the section.
   final Object value;
 
-  /// The header's words.
+  /// The title.
   final String title;
 
-  /// [title] as a widget of the app's own, drawn in its place; [title]
-  /// still names it (for a screen reader, search and type-ahead).
+  /// Shown instead of [title], which still names it for a screen reader.
   final Widget? titleWidget;
 
-  /// What the section shows while open.
+  /// The content, shown while the section is open.
   final Widget child;
 
-  /// The glyph before [title]; null shows none.
+  /// An icon before [title].
   final Widget? icon;
 
-  /// False draws the header disabled; it does not open or shut.
+  /// Whether it can be opened and closed.
   final bool enabled;
 }
 
-/// Fluent 2's Accordion: [items] as sections that open and shut, each a
-/// header (the chevron, the title, 10 in at the start and 12 at the end, 44
-/// tall) over its panel 12 in from either side. One open at a time unless
-/// [multiple]; the open one shuts again only when [collapsible]. Open
-/// state is the caller's ([expanded], told through [onExpansionChanged]) or the
-/// accordion's own from [initiallyExpanded]. Panels open with Fluent's collapse
-/// motion (`durationNormal`), at once under Reduce Motion.
-/// Read as headings (at [headingLevel]) that say whether they are expanded;
-/// an open panel is a region named by its header. Each header is a Tab
-/// stop; while one has the focus, Down and Up move to the next and the
-/// previous header, round the ends, and Home and End to the first and the
-/// last, as Fluent's accordion navigates.
+/// Sections that open and close under their titles, such as questions with
+/// their answers.
+///
+/// The accordion remembers what is open, from [initiallyExpanded] on. To keep
+/// that yourself, set [expanded] and change it in [onExpansionChanged].
 ///
 /// ```dart
 /// Fluent2Accordion(items: [Fluent2AccordionItem(value: 'agenda', title: 'Agenda', child: Text('Roadmap review')), Fluent2AccordionItem(value: 'notes', title: 'Notes', child: Text('Shared after the call'))], initiallyExpanded: const {'agenda'})
 /// ```
 class Fluent2Accordion extends StatefulWidget {
-  /// An accordion of [items].
+  /// An accordion with [items].
   const Fluent2Accordion({
     required this.items,
     this.multiple = false,
@@ -115,37 +100,34 @@ class Fluent2Accordion extends StatefulWidget {
   /// The sections, in order.
   final List<Fluent2AccordionItem> items;
 
-  /// Whether more than one section may stand open.
+  /// Whether several sections can be open at once.
   final bool multiple;
 
-  /// Whether the open section may be shut again (with none open after).
+  /// Whether the last open section can be closed too.
   final bool collapsible;
 
-  /// The open sections' values when the caller keeps them; null keeps them
-  /// here, starting from [initiallyExpanded].
+  /// The values of the open sections; when null, the accordion remembers them
+  /// itself.
   final Set<Object>? expanded;
 
-  /// The sections open at first, by value.
+  /// The values of the sections that are open at first, without [expanded].
   final Set<Object> initiallyExpanded;
 
-  /// Told the section pressed and whether it is now open.
+  /// Called with the value of the pressed section and whether it is now open.
   final void Function(Object value, bool open)? onExpansionChanged;
 
-  /// Fluent's `size`: the headers' height and type.
+  /// The size of the headers.
   final Fluent2AccordionSize size;
 
-  /// Fluent's `expandIconPosition`: the chevron at the start or the end.
+  /// Where the arrow is.
   final Fluent2ExpandIconPosition expandIconPosition;
 
-  /// Each header's level as a heading to a screen reader, 1 to 6, where the
-  /// page's outline places it (Fluent's `AccordionHeader` `as="h3"`: 3).
-  /// Null: a heading with no level.
+  /// The heading level of the titles for a screen reader, from 1 to 6; none
+  /// when null.
   final int? headingLevel;
 
-  /// How it looks over its component theme
-  /// ([Fluent2ComponentThemes.accordion]): a plate, border, outline, padding and
-  /// least size round the whole part, and the text colour of the text and icons it
-  /// leaves unstyled ([Fluent2Styled]).
+  /// Its style, over [Fluent2ComponentThemes.accordion], around the whole
+  /// component; see [Fluent2Styled].
   final Fluent2Style? style;
 
   @override

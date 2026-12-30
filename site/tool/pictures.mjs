@@ -79,10 +79,11 @@ export async function camera({reducedMotion = 'reduce'} = {}) {
 
   // The page at [url] in a window [width] × [height] large, at two pixels a point, once it is drawn and stands still:
   // its fonts are in and its parts have arrived. The timer's figures go on, unless it is [held]: then the app's clocks
-  // stand from the start, and every picture says the same time. The buttons named by [press] are pressed
-  // first, one after another; then a finger comes to rest on the one named by [touch], which answers it in full.
+  // stand from the start, and every picture says the same time. The page is scrolled by [scroll] first, up where that is
+  // under 0; then the buttons named by [press] are pressed, one after another; then a finger comes to rest on the one
+  // named by [touch], which answers it in full.
   // With [night] true or false the app is on the drawn phone, whose signs stand over it in the ink the app asks for.
-  async function still(url, {width, height, press = [], touch, night, darkFoot = false, held = false}) {
+  async function still(url, {width, height, press = [], scroll = 0, touch, night, darkFoot = false, held = false}) {
     const context = await browser.newContext({
       viewport: {width, height}, deviceScaleFactor: 2, hasTouch: Boolean(touch), reducedMotion: touch ? 'no-preference' : reducedMotion,
     });
@@ -135,6 +136,12 @@ export async function camera({reducedMotion = 'reduce'} = {}) {
         return {x: box.x + box.width / 2, y: box.y + box.height / 2};
       };
       let picture = await rest();
+      if (scroll) {
+        await page.mouse.move(width * .6, height / 2);
+        await page.mouse.wheel(0, scroll);
+        await page.mouse.move(0, 0);
+        picture = await rest();
+      }
       for (const name of press) {
         const {x, y} = await middleOf(name);
         await page.mouse.click(x, y);

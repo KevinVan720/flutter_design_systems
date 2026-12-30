@@ -1,7 +1,7 @@
 name: streamline_ui
 description: >-
-  Flutter controls in 1930s-50s streamline chrome: polished bezels, enamel panels and cast catalin keys that travel when
-  pressed, in light mode and a Space-age dark mode.
+  A design system for Flutter like a machine of the 1930s: cream enamel, polished chrome, heavy buttons that go down
+  and one warm lamp.
 version: 5.9.0
 homepage: https://wenkaifan0720.github.io/flutter_design_systems/streamline/
 documentation: https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/streamline/
@@ -17,9 +17,9 @@ topics:
 screenshots:
   - description: "Streamline on a 1024 × 768 desktop in light mode: the running timer on a chrome-rimmed dial, the day's plan as stops on a line, a red Stop button."
     path: screenshots/desktop_light.webp
-  - description: "Streamline on a 402 × 874 phone in light mode: chrome keys for Timesheet and Report, the week's hours in red, and each day as a line."
+  - description: "Streamline on a 402 × 874 phone in light mode: chrome buttons for Timesheet and Report, the week's hours in red, and each day as a line."
     path: screenshots/phone_light.webp
-  - description: "Streamline on a 1024 × 768 desktop in dark mode: the days of a week as lines with blocks of work on navy enamel, under chrome keys."
+  - description: "Streamline on a 1024 × 768 desktop in dark mode: the days of a week as lines with blocks of work on navy enamel, under chrome buttons."
     path: screenshots/desktop_dark.webp
   - description: "Streamline on a 402 × 874 phone in dark mode: the running timer on a chrome-rimmed dial, over an orange Stop button."
     path: screenshots/phone_dark.webp

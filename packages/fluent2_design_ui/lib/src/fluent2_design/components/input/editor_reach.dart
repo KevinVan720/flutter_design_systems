@@ -1,9 +1,7 @@
 import 'package:flutter/widgets.dart';
 
-/// Focuses the first text editor under [context] and puts its caret where
-/// [position] is nearest its words, as a tap on Flutter's TextField's
-/// decoration does: a field's frame, its label and the lines under it reach
-/// the editor they stand round. Not exported.
+/// Focuses the first text field below [context] and puts the caret nearest to
+/// [position].
 void fluent2ReachEditor(BuildContext context, Offset position) {
   EditableTextState? editor;
   void visit(Element e) {

@@ -1,6 +1,4 @@
-/// The cells of a place in Minimal's navigation (a bar's tab, a rail's
-/// cell, a sidebar's row), shared by the standalone bar, rail and sidebar
-/// and by the app shell, which paints them for the states it hands over.
+/// How a page looks in the bar, the rail and the sidebar.
 library;
 
 import 'dart:math' as math;
@@ -18,9 +16,8 @@ import 'cap_label.dart';
 import 'face.dart';
 import '../components/nav_item.dart';
 
-/// The rail's cell side for [items] at the text size in force: the 56 px
-/// cell, wider when a label's longest word outgrows it at a large text size
-/// (up to half the window).
+/// The width of a page in the rail: 56, or more when a word is wider at a large
+/// text size.
 double minimalRailCellWidth(BuildContext context, List<MinimalNavItem> items) {
   const cell = 56.0;
   final t = context.minimalTheme;
@@ -49,9 +46,7 @@ double minimalRailCellWidth(BuildContext context, List<MinimalNavItem> items) {
   return cellWidth;
 }
 
-/// The current place's plate, where [styles] give one: a fill of its own for
-/// `selected`, in their outline (else [corner]'s). A fill that is the same in
-/// every state is the bar's, the rail's or the sidebar's own.
+/// The background of the current page, when [styles] set one for it alone.
 ShapeDecoration? _plate(
   MinimalThemeData t,
   List<MinimalStyle?> styles, {
@@ -67,10 +62,8 @@ ShapeDecoration? _plate(
   return ShapeDecoration(color: fill, shape: so.outline(t, corner));
 }
 
-/// How far the tabs of a bar in [styles] run down into the safe area under
-/// them. Where the current place's plate reaches its tab's lower corners, all
-/// the way: it would end above the bar's foot. Else, and in a bar with room of
-/// its own under the tabs, not at all.
+/// How far the pages of a bar reach into the safe area below, so that the
+/// background of the current page ends at the edge of the screen.
 double minimalTabFoot(BuildContext context, List<MinimalStyle?> styles) {
   final plate = _plate(
     context.minimalTheme,
@@ -92,10 +85,9 @@ double minimalTabFoot(BuildContext context, List<MinimalStyle?> styles) {
       : 0;
 }
 
-/// A bar's tab: the 20 px glyph over its 10.5 px label, the text colour when
-/// [selected], the quiet text colour otherwise, fading between them.
+/// A page in the bar: the icon above the label.
 class MinimalTabCell extends StatelessWidget {
-  /// The tab cell of [item].
+  /// [item] in the bar.
   const MinimalTabCell({
     super.key,
     required this.item,
@@ -104,19 +96,16 @@ class MinimalTabCell extends StatelessWidget {
     this.foot = 0,
   });
 
-  /// The place.
+  /// The page.
   final MinimalNavItem item;
 
-  /// Whether it is the current place.
+  /// Whether it is the current page.
   final bool selected;
 
-  /// The bar's styles, first winning: their `foreground`, `iconColor`,
-  /// `iconSize` and `textStyle` for the place's state, and a `fill` of its own
-  /// for `selected`: its plate.
+  /// The bar's styles; the first that sets a property counts.
   final List<MinimalStyle?> styles;
 
-  /// How far it runs down into the safe area ([minimalTabFoot]), the glyph and
-  /// the label where they were.
+  /// How far it reaches into the safe area, from [minimalTabFoot].
   final double foot;
 
   @override
@@ -166,10 +155,9 @@ class MinimalTabCell extends StatelessWidget {
   }
 }
 
-/// A rail's cell: the glyph over its label in a cell [width] wide and at
-/// least 56 px tall, the label at medium weight when [selected].
+/// A page in the rail: the icon above the label.
 class MinimalRailCell extends StatelessWidget {
-  /// The rail cell of [item].
+  /// [item] in the rail.
   const MinimalRailCell({
     super.key,
     required this.item,
@@ -178,18 +166,16 @@ class MinimalRailCell extends StatelessWidget {
     this.styles = const [],
   });
 
-  /// The place.
+  /// The page.
   final MinimalNavItem item;
 
-  /// Whether it is the current place.
+  /// Whether it is the current page.
   final bool selected;
 
-  /// The cell's width ([minimalRailCellWidth]).
+  /// The width, from [minimalRailCellWidth].
   final double width;
 
-  /// The rail's styles, first winning: their `foreground`, `iconColor`,
-  /// `iconSize` and `textStyle` for the place's state, and a `fill` of its own
-  /// for `selected`: its plate.
+  /// The rail's styles; the first that sets a property counts.
   final List<MinimalStyle?> styles;
 
   @override
@@ -241,10 +227,9 @@ class MinimalRailCell extends StatelessWidget {
   }
 }
 
-/// A sidebar's row: a 16 px glyph and the label on one line, a control
-/// tall, the label at medium weight when [selected].
+/// A page in the sidebar: the icon beside the label.
 class MinimalSidebarRow extends StatelessWidget {
-  /// The sidebar cell of [item].
+  /// [item] in the sidebar.
   const MinimalSidebarRow({
     super.key,
     required this.item,
@@ -252,14 +237,13 @@ class MinimalSidebarRow extends StatelessWidget {
     this.styles = const [],
   });
 
-  /// The place.
+  /// The page.
   final MinimalNavItem item;
 
-  /// Whether it is the current place.
+  /// Whether it is the current page.
   final bool selected;
 
-  /// The sidebar's styles, first winning: their `foreground`,
-  /// `iconColor`, `iconSize` and `textStyle` for the place's state.
+  /// The sidebar's styles; the first that sets a property counts.
   final List<MinimalStyle?> styles;
 
   @override

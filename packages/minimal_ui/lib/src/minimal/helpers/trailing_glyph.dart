@@ -4,24 +4,19 @@ import 'package:ui_core/ui_core.dart';
 import '../glyphs.dart';
 import '../theme.dart';
 
-/// The empty share of Lucide's chevron box past its colour's end edge: on the
-/// 24-unit grid it is drawn on, the stroke ends at 16.
+/// The empty space at the end of the arrow icon, as a share of its size.
 const double minimalChevronBearing = 8 / 24;
 
-/// The same for Lucide's cross (a close): its stroke ends at 19.
+/// The empty space at the end of the close icon, as a share of its size.
 const double minimalCrossBearing = 5 / 24;
 
-/// The same for Lucide's up-down chevrons (a menu select's): their strokes
-/// end at 18.
+/// The empty space at the end of the up and down arrows, as a share of their
+/// size.
 const double minimalUpDownBearing = 6 / 24;
 
-/// A row's trailing chevron, its colour (not its box) ending on the row's
-/// trailing keyline, where a switch's or a count's edge stands: the forward
-/// chevron of a row that opens a page, or the up-down pair of a row that
-/// opens a menu. Only the paint moves: the row lays out the glyph's box as
-/// before.
+/// The arrow at the end of a row, which ends exactly at the row's edge.
 class MinimalTrailingChevron extends StatelessWidget {
-  /// The chevron at [size] in [color].
+  /// An arrow in [color].
   const MinimalTrailingChevron({
     super.key,
     required this.color,
@@ -29,14 +24,13 @@ class MinimalTrailingChevron extends StatelessWidget {
     this.upDown = false,
   });
 
-  /// The glyph's colour.
+  /// Its colour.
   final Color color;
 
-  /// The glyph's box.
+  /// Its size.
   final double size;
 
-  /// Whether it is the up-down pair (a row that opens a menu) rather than
-  /// the forward chevron.
+  /// Whether it is the pair of arrows of a row that opens a menu.
   final bool upDown;
 
   @override

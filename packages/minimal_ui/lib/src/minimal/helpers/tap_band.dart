@@ -16,14 +16,10 @@ import '../chrome_metrics.dart';
 import '../theme.dart';
 import 'controls.dart';
 
-/// [child] ([childHeight] tall, or its own height when null) laid out with
-/// as much space above and below as brings it up to the minimum tap target
-/// height at the context ([minimalTapTargetHeight]), and, when [childWidth]
-/// is set, as much at either side as brings a child [childWidth] wide up to
-/// it. A tap in that space, or on the child's outermost [inset], lands
-/// [inset] inside the child's nearest edge, where its own control takes it.
+/// Adds space around a small control, up to the least size a target needs. A
+/// tap in it counts as one on the control, [inset] inside its nearest edge.
 class MinimalTapBand extends SingleChildRenderObjectWidget {
-  /// The band round [child].
+  /// Adds space around the child.
   const MinimalTapBand({
     super.key,
     this.childHeight,
@@ -32,15 +28,13 @@ class MinimalTapBand extends SingleChildRenderObjectWidget {
     required Widget super.child,
   });
 
-  /// The child's height the space above and below is measured from; null:
-  /// the child's own.
+  /// The height the space is measured from; the child's own when null.
   final double? childHeight;
 
-  /// The child's width the space at either side is measured from; null: no
-  /// space at the sides.
+  /// The width the space is measured from; null adds none at the sides.
   final double? childWidth;
 
-  /// How far inside the child's nearest edge a tap in the added space lands.
+  /// How far inside the nearest edge a tap in the space counts.
   final double inset;
 
   @override
@@ -61,15 +55,15 @@ class MinimalTapBand extends SingleChildRenderObjectWidget {
   }
 }
 
-/// [MinimalTapBand]'s render object.
+/// The render object of a [MinimalTapBand].
 class _RenderTapBand extends RenderShiftedBox {
-  /// A band reckoned from a minimum tap target.
+  /// Adds space up to a least size.
   _RenderTapBand(this._floor, this._face, this._across, this._inset)
     : super(null);
 
   double _floor;
 
-  /// Sets the minimum tap target.
+  /// The least size of a target.
   set floor(double v) {
     if (v == _floor) return;
     _floor = v;
@@ -78,7 +72,7 @@ class _RenderTapBand extends RenderShiftedBox {
 
   double? _face;
 
-  /// Sets the surface.
+  /// The height the space is measured from.
   set face(double? v) {
     if (v == _face) return;
     _face = v;
@@ -87,7 +81,7 @@ class _RenderTapBand extends RenderShiftedBox {
 
   double? _across;
 
-  /// Sets the across.
+  /// The width the space is measured from.
   set across(double? v) {
     if (v == _across) return;
     _across = v;
@@ -96,7 +90,7 @@ class _RenderTapBand extends RenderShiftedBox {
 
   double _inset;
 
-  /// Sets the inset.
+  /// How far inside the nearest edge a tap counts.
   set inset(double v) {
     if (v == _inset) return;
     _inset = v;
@@ -197,21 +191,17 @@ class _RenderTapBand extends RenderShiftedBox {
   }
 }
 
-/// [child] reached from anywhere its parent lets a tap through: a tap past
-/// its box, or in its space between and round its parts, lands [inset] inside
-/// the nearest part's nearest edge (past its border). For a run of controls
-/// smaller than the box they stand in (a field's tags and entry, a short
-/// tag beside a taller entry), so a tap in the box's space above or below
-/// them reaches the one under it.
+/// Lets a tap beside or between small controls count for the nearest one, such
+/// as for the tags in a field.
 class MinimalTapReach extends SingleChildRenderObjectWidget {
-  /// [child] reached from its parent's whole box.
+  /// Lets the taps in its box count for the child's controls.
   const MinimalTapReach({
     super.key,
     this.inset = MinimalSpacing.s4,
     required Widget super.child,
   });
 
-  /// How far inside the run's nearest edge a tap past it lands.
+  /// How far inside the nearest edge such a tap counts.
   final double inset;
 
   @override
@@ -223,12 +213,12 @@ class MinimalTapReach extends SingleChildRenderObjectWidget {
       (renderObject as _RenderTapReach).inset = inset;
 }
 
-/// [MinimalTapReach]'s render object.
+/// The render object of a [MinimalTapReach].
 class _RenderTapReach extends RenderProxyBox {
-  /// A reach landing [inset] inside the run.
+  /// Lets a tap count [inset] inside the nearest control.
   _RenderTapReach(this.inset);
 
-  /// How far inside the run's nearest edge a tap past it lands.
+  /// How far inside the nearest edge a tap counts.
   double inset;
 
   @override
@@ -290,14 +280,9 @@ class _RenderTapReach extends RenderProxyBox {
   }
 }
 
-/// [child] (the controls inside a compact surface: a field's clear glyph, its
-/// password eye) under minimum tap targets of [height]: each control keeps the minimum tap target's
-/// width, laid out, and stands no taller than the surface, whose
-/// [MinimalTapBand] gives it the minimum tap target's height. Pass the surface's height
-/// inside its border as [height] where a key is shorter than the surface (a 28
-/// glyph in a 40 toolbar field), so the surface's space above and below the key
-/// is the key's, not the field's. The minimum tap targets outside stay readable
-/// ([minimalBandTapTargetHeight]).
+/// Controls inside a small surface, such as the clear button of a field: as
+/// wide as a target needs, but no taller than [height]. The [MinimalTapBand]
+/// around the surface adds the rest.
 Widget minimalInlineTargets(
   BuildContext context,
   Widget child, {
@@ -316,10 +301,8 @@ Widget minimalInlineTargets(
   );
 }
 
-/// [target] as its one screen-reader node, as tall as the band it stands
-/// in under [minimalInlineTargets] (a field's clear glyph, its eye): the
-/// band's space reaches it, so the box a screen reader outlines is the one a
-/// tap reaches. Elsewhere [target] as it is.
+/// [target] for a screen reader, as tall as the space whose taps it gets under
+/// [minimalInlineTargets]; elsewhere as it is.
 Widget minimalInlineNode(BuildContext context, Widget target) {
   if (_BandTargets.maybeOf(context) == null) return target;
   return _BandNode(floor: minimalBandTapTargetHeight(context), child: target);
@@ -367,8 +350,8 @@ class _RenderBandNode extends RenderProxyBox {
   }
 }
 
-/// The minimum tap target's height of the band a surface stands in: under
-/// [minimalInlineTargets], the minimum tap target outside it, else [minimalTapTargetHeight].
+/// The least height of a target around a surface, also under
+/// [minimalInlineTargets].
 double minimalBandTapTargetHeight(BuildContext context) =>
     _BandTargets.maybeOf(context)?.sizeOn().height ??
     minimalTapTargetHeight(context);
@@ -386,17 +369,13 @@ class _BandTargets extends InheritedWidget {
       targets != oldWidget.targets;
 }
 
-/// A compact surface of several controls (a strip of joined toggles, a field
-/// with its steppers) as one band: its controls keep the minimum tap target's width
-/// ([minimalInlineTargets]) and the band round the surface gives them the
-/// minimum tap target's height ([MinimalTapBand]).
+/// [face], a surface with several controls, with the space that their targets
+/// need.
 Widget minimalTapStrip(BuildContext context, Widget face) =>
     MinimalTapBand(child: minimalInlineTargets(context, face));
 
-/// The gap between two small buttons side by side on an end keyline (a
-/// month's arrows), both surfaces on their targets' end: none where a finger's
-/// targets already hold the surfaces apart, [MinimalSpacing.s8] where a
-/// pointer's do not.
+/// The gap between two small buttons beside each other; 0 when their targets
+/// already keep them apart.
 double minimalArrowGap(BuildContext context) => math.max(
   0,
   MinimalSpacing.s8 -
@@ -406,22 +385,20 @@ double minimalArrowGap(BuildContext context) => math.max(
       ),
 );
 
-/// Where the surfaces of the controls under it stand in their tap targets
-/// ([MinimalPressable.tapAlignment] for the ones that do not say): a list
-/// row's trailing slot stands its control on the end keyline, a field its
-/// trailing keys. Not exported: the parts set it.
+/// Where the controls below it stand in their targets, unless they set it
+/// themselves. Not exported.
 class MinimalTapAlignment extends InheritedWidget {
-  /// [child]'s controls placed by [alignment].
+  /// Places the controls below it by [alignment].
   const MinimalTapAlignment({
     super.key,
     required this.alignment,
     required super.child,
   });
 
-  /// Where a surface stands in its target.
+  /// Where a control stands in its target.
   final AlignmentGeometry alignment;
 
-  /// The alignment over [context], or null.
+  /// The alignment around [context], or null.
   static AlignmentGeometry? maybeOf(BuildContext context) => context
       .dependOnInheritedWidgetOfExactType<MinimalTapAlignment>()
       ?.alignment;

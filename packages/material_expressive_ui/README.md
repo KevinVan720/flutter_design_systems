@@ -1,7 +1,8 @@
 # material_expressive_ui
 
-Material 3 Expressive for Flutter, after the AndroidX Compose implementation: buttons that morph on springs, form
-fields, pickers, charts and adaptive navigation. An independent package, not affiliated with or endorsed by Google.
+Google's Material 3 Expressive for Flutter: large round shapes, heavy text and buttons that change shape when pressed.
+Size and shape say what matters most, and the rest of a page stays plain Material. It suits an Android app, or any app
+that should feel lively.
 
 <p>
 <img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/material_expressive_ui/screenshots/desktop_light.webp" width="71.9%" alt="Material 3 Expressive on a 1024 × 768 desktop in light mode: the running timer in a scalloped pink shape beside questions from agents.">
@@ -12,9 +13,29 @@ fields, pickers, charts and adaptive navigation. An independent package, not aff
 <img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/material_expressive_ui/screenshots/phone_dark.webp" width="26%" alt="Material 3 Expressive on a 402 × 874 phone in dark mode: the running timer in a large scalloped shape over Switch task and Stop.">
 </p>
 
-[Docs and demo](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/material_expressive/) · [Try it in
-Stint](https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=material_expressive) · [API
-reference](https://pub.dev/documentation/material_expressive_ui/latest/)
+[Docs and demo](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/material_expressive/) · [Try it in Stint](https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=material_expressive) · [API reference](https://pub.dev/documentation/material_expressive_ui/latest/)
+
+[Stint](https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=material_expressive), a sample app, in light and dark mode:
+
+<p>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=material_expressive&page=today"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/material_expressive_ui/screenshots/stint/today_light.webp" width="96" alt="Today, light mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=material_expressive&page=tasks"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/material_expressive_ui/screenshots/stint/tasks_light.webp" width="96" alt="Tasks, light mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=material_expressive&page=detail"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/material_expressive_ui/screenshots/stint/detail_light.webp" width="96" alt="A task, light mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=material_expressive&page=projects"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/material_expressive_ui/screenshots/stint/projects_light.webp" width="96" alt="Projects, light mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=material_expressive&page=time"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/material_expressive_ui/screenshots/stint/time_light.webp" width="96" alt="Time, light mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=material_expressive&page=chats"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/material_expressive_ui/screenshots/stint/chats_light.webp" width="96" alt="Chats, light mode"></a>
+</p>
+<p>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=material_expressive&page=today"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/material_expressive_ui/screenshots/stint/today_dark.webp" width="96" alt="Today, dark mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=material_expressive&page=tasks"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/material_expressive_ui/screenshots/stint/tasks_dark.webp" width="96" alt="Tasks, dark mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=material_expressive&page=detail"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/material_expressive_ui/screenshots/stint/detail_dark.webp" width="96" alt="A task, dark mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=material_expressive&page=projects"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/material_expressive_ui/screenshots/stint/projects_dark.webp" width="96" alt="Projects, dark mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=material_expressive&page=time"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/material_expressive_ui/screenshots/stint/time_dark.webp" width="96" alt="Time, dark mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=material_expressive&page=chats"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/material_expressive_ui/screenshots/stint/chats_dark.webp" width="96" alt="Chats, dark mode"></a>
+</p>
+
+An independent implementation of Google's Material 3 Expressive for Flutter, after Android's Jetpack Compose, not
+affiliated with or endorsed by Google.
 
 ## Install
 
@@ -22,9 +43,7 @@ reference](https://pub.dev/documentation/material_expressive_ui/latest/)
 flutter pub add material_expressive_ui
 ```
 
-The package carries a skill that tells a coding agent which part to use and what makes a screen look like Material 3
-Expressive: `dart run skills@ get --skill material-expressive-ui-screens` puts it in your app. In an app with no folder
-of your agent yet, add `--agent claude`, `cursor`, `codex` or another the command lists.
+For a coding agent, the package has a skill: `dart run skills@ get --skill material-expressive-ui-screens` puts it in your app.
 
 ## A first app
 
@@ -33,103 +52,42 @@ import 'package:material_expressive_ui/material_expressive_ui.dart';
 
 void main() => runApp(
   const ExpressiveApp(
-    title: 'Books',
     home: ExpressiveScaffold(
       topBar: ExpressiveAppBar(title: Text('Books')),
-      body: ExpressiveListTile(title: Text('Stoner')),
+      body: ExpressiveListTile(title: Text('Middlemarch')),
     ),
   ),
 );
 ```
 
-In the example, `lib/main.dart` is this app with a button that adds books, `lib/shelf.dart` is a reading list
-and `lib/gallery.dart` shows every part.
+`ExpressiveApp` is the whole app, with the theme, page transitions and toasts. In a `MaterialApp`, `CupertinoApp` or
+`WidgetsApp`, put an `ExpressiveHost` in the `builder:`.
 
-## What's inside
+## Components
 
-| Group | Parts |
+| Group | Components |
 |---|---|
-| Shell and navigation | app, adaptive shell, scaffold, app bar, navigation bar, rail and drawer, tabs, menu bar, search bar, toolbars, pagination, breadcrumb, steps, splash screen, floating toolbar, docked toolbar |
-| Forms | buttons of every kind, floating action button and menu, text fields, one-time code, selects, comboboxes, file upload, checkboxes, radios, switches, segmented buttons, chips, sliders, rating, colour picker, date and time pickers, checkbox group, date-time picker, ruler picker, dial picker, slide to confirm, hold to confirm, mentions |
-| Lists and data | list sections and tiles, swipe actions, reorderable lists, disclosure, grid, cards, carousel, timeline, data tables, stats, avatars, media, message bubbles, accordion, message bubble, animated rows, followed list, code block, sound bars, board, thumbnail |
-| Overlays | dialogs, bottom and side sheets, menus, popovers, tooltips, coach marks, tour, image viewer |
-| Feedback | snackbars, banners, status views, tags, badges, skeletons, progress indicators, meters, pull to refresh, work mark, swap, counter, arriving text |
-| Charts | line, area, bar and pie charts, sparklines, scatter chart, heatmap, gauge, stat |
+| Actions | button, icon button, floating action button, button group, toolbar, toggle group, split button, slide to confirm, link, keyboard key |
+| Inputs | text field, text area, mentions, search field, password field, input group, one-time code, number field, select, combobox, multi-select, checkbox, checkbox group, radio group, switch, slider, range slider, segmented control, chips, rating, file upload, date picker, date range picker, time picker, date-time picker, inline calendar, wheel picker, ruler picker, dial picker, color picker, form field |
+| Navigation | app bar, bottom navigation bar, navigation rail, navigation drawer, tabs, breadcrumbs, pagination, step progress, page indicator dots, menu bar, command palette, app shell |
+| Containers | card, list row, grouped list, section header, disclosure, accordion, table, data table, divider, scroll area, resizable panels, carousel, reorderable list, board, animated rows, swipe actions, pull to refresh, tree view, timeline, chat bubble, followed list, arriving text, code block, sound bars, avatar, avatar group, count badge, tag, media with fallback, empty state, description list |
+| Overlays | dialog, bottom sheet, side sheet, action sheet, popover, hover card, tooltip, tour, image viewer, menu, toast or snackbar, banner |
+| Feedback | linear progress, circular progress, skeleton, status view, work mark, swap, meter |
+| Charts | line chart, bar chart, area chart, scatter chart, pie or donut chart, heatmap, gauge, sparkline, stat tile, counter |
 
-## Colour
+It also has 35 shapes in `ExpressiveMaterialShape`, and the icons of `ExpressiveSymbols`.
 
-`ExpressiveThemeData.baseline(brightness)` is Material's baseline scheme (seed #6750A4); `baseline(brightness, 1)` is
-its high-contrast form. `ExpressiveThemeData.from(seed:, brightness:)` grows a scheme from a brand colour in any of
-Material's nine variants (`variant:`, `tonalSpot` by default) at a contrast level from -1 to 1 (`contrastLevel:`).
-Success and warning stay Baseline's unless `harmonizeStatus: true` pulls them toward the seed; give a green or amber
-seed its own with `copyWith(status:)`. `ExpressiveApp(theme:, darkTheme:)` takes one
-per brightness, and `brightness:` pins one.
+## Documentation
 
-The example's `lib/presets/expressive_presets.dart` has five presets written with the public API (Ledger, Playground,
-Reader, Monochrome and Vivid); each preset's style goes over any palette.
+- [Material 3 Expressive's page](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/material_expressive/): its colours, what else can be changed, and how to build an
+  app with it.
+- [Components](https://wenkaifan0720.github.io/flutter_design_systems/docs/): each one live, with its code.
+- [API reference](https://pub.dev/documentation/material_expressive_ui/latest/)
 
-## Make it yours
+It needs Flutter 3.47.0 or later and runs on Android, iOS, web, macOS, Windows and Linux.
 
-Each of these is a theme value, set with `copyWith`.
+## Licence
 
-- **Corners.** `shapeScheme: RawShapeScheme(corners: RawCornerScale(...))` sets the five steps and a corner `style`:
-  `round`, `continuous`, `bevel`, `notch`, `step` or `concave`. Pills and circles stay round. `fullMaxRadius` caps a
-  pill's ends, `stroke` scales outlines and `depth` shadows.
-- **Shapes.** Any of Material's 35 shapes goes on a part as a part theme's `shape`:
-  `ExpressiveMaterialShapeBorder(ExpressiveMaterialShape.cookie9Sided)`. A press still morphs it.
-- **Motion.** `ExpressiveMotion(scheme:)` is `expressive` (springs that overshoot), `standard` or `none`. A
-  `RawMotionScope` over the app calms or stops every part, and a part theme's `motion`
-  gives one part its own curve.
-- **Density and state layers.** `ExpressiveDensity.compact`, `comfortable` or `ExpressiveDensity(horizontal:,
-  vertical:)`. `ExpressiveStateLayers` sets the state-layer opacities.
-- **Type.** `type: theme.type.copyWith(display:, text:, overrides:)` takes a ui_core `RawTypeface` per role group.
-  `ExpressiveTextTheme.robotoFlex` and `ExpressiveTextTheme.jost` come with the package; `overrides` lays a
-  `TextStyle` over an `ExpressiveTextRole`.
-- **Icons.** `ExpressiveIcon(ExpressiveSymbols.add)` fills its glyph when its part is selected. The theme's `glyphs`
-  maps ui_core's `RawGlyph` roles (back, close, check) to icons.
-- **One part.** Every part takes a `style` (`ExpressiveComponentThemeData`), read before its part theme
-  (`cardTheme`) and then the theme: colours, shape, padding, sizes, text, elevation, motion
-  and more, each by `WidgetState`.
-- **Your own values and parts.** `extensions: RawThemeExtensions([...])` carries an app's own tokens on the theme.
-  `ExpressivePressable` gives a widget Expressive's press, and `ExpressiveSpringValue` animates a value on the theme's
-  springs.
-- **Copying a part.** Copy a component's source into your app and import
-  `package:material_expressive_ui/material_expressive_parts.dart`: it exports the drawing and animation helpers and
-  the token tables a component reads.
-
-## Good to know
-
-- **The app.** `ExpressiveApp` (and `.router`) is a `WidgetsApp` with Expressive installed. It mounts an
-  `ExpressiveHost`, which `showExpressiveSnackBar` needs; an app that keeps its `MaterialApp` puts `ExpressiveHost` in
-  its `builder:`. Its typefaces come with the package and need no setup; a widget test that draws text in them (a
-  golden, say) calls `setUpAll(expressiveLoadFonts)`.
-- **The shell.** `ExpressiveAppShell` puts its destinations in a navigation bar on a phone, a rail from 600 wide and an
-  expanded rail from 1200. `ExpressiveAppShell.branches` gives each destination its own navigator, whose pages keep
-  their state: clear a form there after a save.
-- **Rows.** `ExpressiveSwipeActions` hides a row's
-  actions behind it, so give a desktop row a visible action too.
-- **Forms.** `ExpressiveTextField` joins an enclosing `Form` only when it has a `validator`, `onSaved` or
-  `autovalidateMode`; without them, `validate()` and `reset()` pass it by. Selects, pickers, radio groups,
-  segmented buttons and switch and checkbox rows are not form fields: check their values on save, give each problem to
-  `errorText` (wrap a picker in `ExpressiveFormField` for it), and after a save clear the controllers and values
-  yourself.
-- **Dialogs.** `showExpressiveDialog` returns the chosen `ExpressiveDialogAction`'s `value`, or null when dismissed.
-- **Keyboard and touch.** Give icon-only controls a `semanticLabel`. Touch targets are at least 48 dp, and
-  `RawTapTargetScope` raises them. For an in-app text size, put a `MediaQuery` text scaler in `ExpressiveApp(builder:)`.
-- **Languages.** Set `supportedLocales: RawWidgetsLocalizations.supportedLocales`;
-  `flutter_localizations` isn't needed. Roboto Flex covers Latin, Greek and Cyrillic; other scripts fall back to the
-  platform's fonts, or to the `fallback` of the typefaces you give `ExpressiveTextTheme`.
-
-## Platforms and requirements
-
-Flutter 3.47.0 or later (Dart 3.13), on Android, iOS, web, macOS, Windows and Linux. It depends on ui_core ^3.18.0
-and material_color_utilities alone. An app that puts Material or Cupertino widgets under the look gives them their words
-itself (`GlobalMaterialLocalizations.delegates` in `ExpressiveApp(localizationsDelegates:)`).
-
-## Licence and notices
-
-The package uses the BSD 3-Clause License. It is an independent implementation of Material 3 Expressive. Its ripple, iOS
-page slide and predictive back are copied from Flutter's Material and Cupertino libraries, under Flutter's BSD license
-(in `LICENSE`). Roboto Flex, Roboto Mono and Jost use the SIL Open Font License 1.1. Material Symbols Rounded and the
-AndroidX graphics-shapes port use the Apache License 2.0, and the material_new_shapes port the MIT license. Full notices
-are in `THIRD_PARTY_NOTICES/`.
+BSD 3-Clause. Some code is copied from Flutter, under its own BSD licence in [LICENSE](LICENSE). Roboto Flex, Roboto
+Mono and Jost come with the package under the SIL Open Font License 1.1, Android's icons and shapes under the Apache
+License 2.0, and more shapes under the MIT License. See [THIRD_PARTY_NOTICES](THIRD_PARTY_NOTICES).

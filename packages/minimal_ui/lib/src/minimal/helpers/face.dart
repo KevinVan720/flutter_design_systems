@@ -1,23 +1,14 @@
-/// Minimal's one motion for a change of state: a part's box lerps.
+/// A box that fades from one state to the next.
 library;
 
 import 'package:flutter/widgets.dart';
 
 import '../theme.dart';
 
-/// A part's box, which moves to each new state the way Minimal moves: a
-/// short plain fade. The box's whole style (its decoration, so its fill,
-/// border, focus ring and any shadow, and the [foregroundColor] its text and
-/// icon are drawn in) lerps from where it is to where the new state puts it,
-/// in [MinimalMotion.base] on [MinimalMotion.curve]. It is an implicit
-/// animation over the style, not a tween per widget, so a change that comes
-/// mid-way turns from where the box is, with no jump back; with reduced
-/// motion ([MinimalMotionContext.minimalStill]) it switches at once.
-///
-/// It lays out as a [Container] with the same box fields. [builder] draws
-/// the content, in the [foregroundColor] of the moment.
+/// A [Container] whose colours, border and shadow fade to new values. With
+/// Reduce Motion on, they change at once.
 class MinimalAnimatedBox extends StatelessWidget {
-  /// A box wearing [decoration], its text in [foregroundColor].
+  /// A box with [decoration], its text in [foregroundColor].
   const MinimalAnimatedBox({
     super.key,
     this.decoration,
@@ -33,13 +24,13 @@ class MinimalAnimatedBox extends StatelessWidget {
     required this.builder,
   });
 
-  /// The box's fill, border, focus ring and shadow.
+  /// The background, border and shadow.
   final Decoration? decoration;
 
-  /// What is painted over the box.
+  /// What is painted over the content.
   final Decoration? foregroundDecoration;
 
-  /// The colour the box's text and icon are drawn in.
+  /// The colour for the text and icon, passed to [builder].
   final Color? foregroundColor;
 
   /// The box's width.
@@ -54,16 +45,16 @@ class MinimalAnimatedBox extends StatelessWidget {
   /// The padding inside the box.
   final EdgeInsetsGeometry? padding;
 
-  /// Where the content stands in the box.
+  /// Where the content stands in the box; null fills it.
   final AlignmentGeometry? alignment;
 
-  /// How long a change takes; null is [MinimalMotion.base].
+  /// How long a change takes; [MinimalMotion.base] when null.
   final Duration? duration;
 
-  /// Whether the box clips its content to its outline.
+  /// Whether the content is cut off at the box's shape.
   final Clip clipBehavior;
 
-  /// The box's content, drawn in the [foregroundColor] of the moment.
+  /// Builds the content with the colour of the moment.
   final Widget Function(BuildContext context, Color? foregroundColor) builder;
 
   @override
@@ -110,9 +101,7 @@ class _FaceMotionState extends AnimatedWidgetBaseState<_FaceMotion> {
     ) as ColorTween?;
   }
 
-  /// A box that is only a clear fill (a row's selection faded out) paints
-  /// nothing at all, rather than an invisible rect over the page's rules. It
-  /// keeps its place in the tree, so what is inside keeps its state.
+  /// [d], or nothing at all when it is only a transparent colour.
   static Decoration? _visible(Decoration? d) =>
       d is BoxDecoration &&
           (d.color == null || d.color!.a == 0) &&

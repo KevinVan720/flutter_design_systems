@@ -16,26 +16,25 @@ import '../pressable/pressable.dart';
 import '../icon/icon.dart';
 import '../../parts/words.dart';
 
-/// A segmented control's height: 24, 32 or 40.
+/// A segmented control's height.
 enum Fluent2SegmentedButtonSize {
-  /// The small size.
+  /// 24 tall.
   small,
 
-  /// The medium size.
+  /// 32 tall.
   medium,
 
-  /// The large size.
+  /// 40 tall.
   large,
 }
 
-/// One choice of a [Fluent2SegmentedButton]: its [value], its text, an optional
-/// glyph before them.
+/// An option of a [Fluent2SegmentedButton].
 ///
 /// ```dart
 /// Fluent2ButtonSegment('week', 'Week')
 /// ```
 class Fluent2ButtonSegment<T> {
-  /// A segment for [value], labelled [label].
+  /// An option for [value] with [label].
   const Fluent2ButtonSegment(
     this.value,
     this.label, {
@@ -44,43 +43,30 @@ class Fluent2ButtonSegment<T> {
     this.enabled = true,
   });
 
-  /// The value the segment stands for.
+  /// The value it stands for.
   final T value;
 
-  /// The segment's words.
+  /// The label.
   final String label;
 
-  /// [label] as a widget of the app's own, drawn in its place; [label]
-  /// still names it (for a screen reader, search and type-ahead).
+  /// Shown instead of [label], which still names it for a screen reader.
   final Widget? labelWidget;
 
-  /// The glyph before [label]; null shows none.
+  /// An icon before [label].
   final Widget? icon;
 
-  /// False draws the segment disabled; it cannot be chosen.
+  /// Whether it can be selected.
   final bool enabled;
 }
 
-/// A segmented control in Fluent 2's terms: a TabList of the
-/// filled-circular appearance joined into one strip, since Fluent on the
-/// web has no segmented control of its own: under a finger a pill, as
-/// Fluent 2's iOS and Android segmented control; with a pointer the
-/// buttons' medium corner, as Fluent's toggle buttons on the web and
-/// Windows. One grey track (Fluent's grey step laid over the background it
-/// stands on, so it shows on the page, a card or a tinted background) holding
-/// [segments] of one width, the chosen one on a brand thumb that slides
-/// to the choice, its text in body1 strong in the on-brand text colour; the
-/// others in body1 in the second text colour, tinted under the pointer. 32 tall
-/// (24 small, 40 large); [expand] fills the row's width, else the widest
-/// segment sets every segment's width. The arrows move the choice. Read
-/// as a group named [semanticLabel] of radios, the chosen one checked, as
-/// ui_core's `RawSegmentedButton` reads a one-choice set.
+/// A few options in one bar from which the user selects one. For the pages of a
+/// section, use tabs; for many options, [Fluent2Select].
 ///
 /// ```dart
 /// Fluent2SegmentedButton(semanticLabel: 'Calendar view', segments: const [Fluent2ButtonSegment('day', 'Day'), Fluent2ButtonSegment('week', 'Week')], value: view, onChanged: (v) => setState(() => view = v))
 /// ```
 class Fluent2SegmentedButton<T> extends StatelessWidget {
-  /// A segmented button of [segments], [value] chosen.
+  /// A segmented control with [segments], of which [value] is selected.
   const Fluent2SegmentedButton({
     required this.segments,
     required this.value,
@@ -92,32 +78,30 @@ class Fluent2SegmentedButton<T> extends StatelessWidget {
     super.key,
   });
 
-  /// The segments, in order.
+  /// The options, in order. At least two.
   final List<Fluent2ButtonSegment<T>> segments;
 
-  /// The chosen segment's value.
+  /// The value of the selected option.
   final T value;
 
-  /// Called with the value of the segment chosen; null puts it out of use.
+  /// Called with the value of the selected option; null disables the control.
   final ValueChanged<T>? onChanged;
 
   /// The name for a screen reader.
   final String semanticLabel;
 
-  /// Fluent's `size`: how large it is drawn.
+  /// The size.
   final Fluent2SegmentedButtonSize size;
 
-  /// Whether it fills its row's width, the segments sharing it.
+  /// Whether it fills the width on a phone. From a window width of 600 it is as
+  /// wide as its options.
   final bool expand;
 
-  /// The strip's own look over `Fluent2ThemeData.segmentedButtonTheme`:
-  /// `fill` (the track at rest, the thumb when [WidgetState.selected]),
-  /// `foreground` and `overlay` (a segment's text and overlay in its
-  /// states), `shape` (the corner of the strip and its thumb, at most a
-  /// pill; without one a pill under a finger and the medium corner with a
-  /// pointer).
+  /// Its style, over [Fluent2ThemeData.segmentedButtonTheme].
   ///
-  /// Doesn't use `edge`, `iconSize` and `tapTargetSize`. Also uses `overlay`.
+  /// `fill` is the bar, and the selected option in the state
+  /// [WidgetState.selected]. Doesn't use `edge`, `iconSize` and
+  /// `tapTargetSize`. Also uses `overlay`.
   final Fluent2Style? style;
 
   void _move(int by) {

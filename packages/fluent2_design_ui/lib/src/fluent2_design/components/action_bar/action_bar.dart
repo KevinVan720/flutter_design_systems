@@ -9,23 +9,14 @@ import '../button/button.dart';
 import '../../styled.dart';
 import '../../parts/words.dart';
 
-/// The acts pinned at a page's foot in Fluent 2's idiom: the [primaryLabel] act
-/// (the brand's button, the one the page exists for) and an optional
-/// [secondaryLabel] one beside it, with a [summary] (and its quieter [detail])
-/// at the start where the page has a figure to stand by them. It goes in a
-/// [Fluent2Scaffold]'s `footer`, which draws the band (the surface over a
-/// hairline, the safe area under it); the bar lays out its acts only. On
-/// the desktop the acts stand at the band's end, the primary last, at the
-/// medium size; under 480 wide (or with large text) they stack the
-/// width of the page, the primary on top, at the large size (40). Outside
-/// a footer it draws the band itself. Read as its summary, then its
-/// buttons.
+/// The buttons at the bottom of a page: a main one, and optionally a second one
+/// and a text such as a total. Put it in the `footer` of a [Fluent2Scaffold].
 ///
 /// ```dart
 /// Fluent2BottomActionBar(primaryLabel: Text('Send invite'), onPrimaryPressed: send, secondaryLabel: Text('Cancel'), onSecondaryPressed: cancel)
 /// ```
 class Fluent2BottomActionBar extends StatelessWidget {
-  /// A bar of a page's acts pinned at its foot.
+  /// A bar with a main button.
   const Fluent2BottomActionBar({
     required this.primaryLabel,
     required this.onPrimaryPressed,
@@ -38,31 +29,29 @@ class Fluent2BottomActionBar extends StatelessWidget {
     super.key,
   });
 
-  /// The primary act's words.
+  /// The label of the main button.
   final Widget primaryLabel;
 
-  /// What it does; null draws it disabled (a form not yet complete).
+  /// Called when the main button is pressed; null disables it.
   final VoidCallback? onPrimaryPressed;
 
-  /// The secondary act's words.
+  /// The label of the second button; null shows none.
   final Widget? secondaryLabel;
 
-  /// Called by the second act; null shows none.
+  /// Called when the second button is pressed; null disables it.
   final VoidCallback? onSecondaryPressed;
 
-  /// A glyph before the primary act's words.
+  /// An icon in the main button.
   final Widget? primaryIcon;
 
-  /// A figure or a line the acts stand by (3 people invited).
+  /// A text beside the buttons, such as "3 people invited".
   final Widget? summary;
 
-  /// The quiet line under the summary.
+  /// A smaller line under [summary]; not shown without one.
   final Widget? detail;
 
-  /// How it looks over its component theme
-  /// ([Fluent2ComponentThemes.toolbar]): a plate, border, outline, padding and
-  /// least size round the whole part, and the text colour of the text and icons it
-  /// leaves unstyled ([Fluent2Styled]).
+  /// Its style, over [Fluent2ComponentThemes.toolbar], around the whole
+  /// component; see [Fluent2Styled].
   final Fluent2Style? style;
 
   @override

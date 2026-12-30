@@ -1,4 +1,4 @@
-/// A count out of a small whole as segments, and a week as seven squares.
+/// A count as segments, and a week as squares.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -11,23 +11,14 @@ import '../component_themes.dart';
 import '../theme.dart';
 import 'tag.dart';
 
-/// A count out of a small whole as a row of segments — `3/5 kept` as three
-/// filled of five: one 6 px segment per unit with 3 px between, filled in
-/// the tone from the start, the rest in the hairline colour. Past 24 units
-/// the segments would be slivers, so use [MinimalLinearProgressIndicator]
-/// instead.
-///
-/// With [label] the bar leads with its figure (`3` in the text colour, `/5 kept`
-/// quiet); [showPercent] ends it with the mono percentage. The percentage stands in a slot as wide as `100%`, so the
-/// bar's end holds still as the figure changes. Bars stacked in a column
-/// give each the same [labelWidth], so their segments start on one line
-/// too.
+/// A count out of a few, such as 3 of 5, with a segment for each. For more than
+/// 24 use a [MinimalLinearProgressIndicator].
 ///
 /// ```dart
 /// MinimalSegmentBar(value: 3, total: 5, label: 'done', showPercent: true)
 /// ```
 class MinimalSegmentBar extends StatelessWidget {
-  /// A count out of a whole, as segments.
+  /// The segments for [value] of [total].
   const MinimalSegmentBar({
     super.key,
     required this.value,
@@ -41,53 +32,52 @@ class MinimalSegmentBar extends StatelessWidget {
   }) : assert(total >= 0 && total <= 24, 'a segment bar holds 0–24 units'),
        assert(value >= 0, 'a segment bar counts up from zero');
 
-  /// How many units are filled; clamped to [total].
+  /// How many segments are filled.
   final int value;
 
-  /// How many units the whole has. Zero draws one empty track (`0/0`).
+  /// How many segments there are, at most 24. With 0 there is one empty
+  /// segment.
   final int total;
 
-  /// The filled segments' colour.
+  /// What it means, which gives the filled segments their colour.
   final MinimalTone tone;
 
-  /// The noun after the figure (`kept`, `done`); null draws the bar alone.
+  /// A word after the numbers, such as "done"; null shows no numbers.
   final String? label;
 
-  /// The width of the figure and its noun, grown with the text scale as
-  /// the text grows: the text stands at its start, and longer ones keep
-  /// their own width. Null gives them their own width.
+  /// The width of the numbers with [label], so that several bars below each
+  /// other line up. It grows with the reader's text size; null uses the width
+  /// they need.
   final double? labelWidth;
 
-  /// End with the mono percentage.
+  /// Whether the percentage stands at the end.
   final bool showPercent;
 
-  /// What a screen reader announces; null composes `3 of 5 kept`.
+  /// What a screen reader reads; [MinimalLocalizations.countOf] when null.
   final String? semanticLabel;
 
-  /// The bar's style, over `components.segmentBar` (`selected` for a
-  /// filled segment): `fill` a segment's colour (the tone filled, the hairline
-  /// colour else, unless given), `shape`, `borderRadius` and `corners` its
-  /// outline, `minimumSize`, `maximumSize` and `fixedSize` its thickness,
-  /// and `foreground` and `textStyle` the figure's colour and text style. The
-  /// segments stand on nothing: `edge`, `side`, `padding`, `iconColor`,
-  /// `iconSize`, `shadows` and `depth` do not apply.
+  /// Its style, over [MinimalComponentThemes.segmentBar];
+  /// [WidgetState.selected] is a filled segment. `foregroundColor` and
+  /// `textStyle` are the number's.
+  ///
+  /// Uses only `backgroundColor`, `foregroundColor`, `shape`, `borderRadius`,
+  /// `corners`, `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
   final MinimalStyle? style;
 
-  /// A segment's height, and the gap between two.
+  /// The height of a segment.
   static const double thickness = 6;
 
   /// The gap between two segments.
   static const double gap = 3;
 
-  /// The space between the figure, the bar and the percentage.
+  /// The gap between the numbers, the segments and the percentage.
   static const double spacing = 10;
 
-  /// A segment's corner: half the small radius, a square with its edges
-  /// softened, shared with [MinimalWeekDots].
+  /// The radius of the corners of a segment.
   static double cornerOf(MinimalThemeData t) => t.smallRadius / 2;
 
-  /// The slot every percentage stands in: the widest one, `100%`, at the
-  /// text scale.
+  /// The width of "100%", so that the segments keep their place when the
+  /// percentage changes.
   static double _percentSlot(BuildContext context, TextStyle style) {
     final painter = TextPainter(
       text: TextSpan(
@@ -252,7 +242,7 @@ class MinimalSegmentBar extends StatelessWidget {
       );
   }
 
-  /// One segment, filled or not, in its state's colour and outline.
+  /// A segment; [on] is whether it is filled.
   Widget _segment(
     MinimalThemeData t,
     bool on,
@@ -277,17 +267,13 @@ class MinimalSegmentBar extends StatelessWidget {
   }
 }
 
-/// A week at a glance — seven 7 px squares, oldest first: the days marked
-/// done in the text colour, the rest in the hairline colour, and today ringed in the
-/// colour with its own day inside (done or not, as the heatmap marks today), so
-/// the week never loses its place and a done today shows. In a list row it
-/// sits [MinimalSegmentBar.spacing] before the row's trailing part.
+/// A week as seven small squares: the days that are done, and today.
 ///
 /// ```dart
 /// MinimalWeekDots(completedDays: [false, true, true, true, true, false, false], currentDay: 4)
 /// ```
 class MinimalWeekDots extends StatelessWidget {
-  /// A week as seven squares.
+  /// The squares for [completedDays].
   const MinimalWeekDots({
     super.key,
     required this.completedDays,
@@ -297,34 +283,33 @@ class MinimalWeekDots extends StatelessWidget {
     this.style,
   });
 
-  /// Whether each day of the week was done, oldest first.
+  /// Whether each of the seven days is done, from the first to the last.
   final List<bool> completedDays;
 
-  /// The index of today, ringed; null when the week is past.
+  /// The index of today; null when today isn't in this week.
   final int? currentDay;
 
-  /// The kept days' colour; null takes the style's `fill`, else the text colour.
+  /// The colour of a day that is done; null uses the style's, or the text
+  /// colour.
   final Color? color;
 
-  /// The squares' style, over `components.weekDots` (`selected` for a kept
-  /// day): `fill` a square's colour (under [color] for a kept day), `side`
-  /// today's ring (colour and width), `shape`, `borderRadius` and `corners`
-  /// a square's outline, and `minimumSize`, `maximumSize` and `fixedSize`
-  /// its size. The squares stand on nothing and say no words: `edge`,
-  /// `padding`, `foreground`, `textStyle`, `iconColor`, `iconSize`,
-  /// `shadows` and `depth` do not apply.
+  /// Its style, over [MinimalComponentThemes.weekDots]; [WidgetState.selected]
+  /// is a day that is done. `side` is the ring around today.
+  ///
+  /// Uses only `backgroundColor`, `side`, `shape`, `borderRadius`, `corners`,
+  /// `minimumSize`, `maximumSize` and `fixedSize`.
   final MinimalStyle? style;
 
-  /// What a screen reader announces; null composes `4 of 7 days kept`.
+  /// What a screen reader reads; [MinimalLocalizations.daysKept] when null.
   final String? semanticLabel;
 
-  /// A square's side, and the gap between two.
+  /// The width and height of a square.
   static const double square = 7;
 
   /// The gap between two squares.
   static const double gap = 2;
 
-  /// Today's ring, drawn inside the square.
+  /// The width of the ring around today.
   static const double ring = 1.5;
 
   @override
@@ -368,7 +353,7 @@ class MinimalWeekDots extends StatelessWidget {
       );
   }
 
-  /// A day's square: kept or not, and ringed when it is today.
+  /// How a day is drawn; [kept] is whether it is done.
   Decoration _day(MinimalThemeData t, bool kept, bool today, double corner) {
     final so = RawStyleOf(
       [style, t.components.weekDots],

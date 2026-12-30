@@ -15,10 +15,10 @@ A rating gives a mark on a short scale, such as one to five stars.
 
 - `required double value`: Score currently shown by the marks.
 - `ValueChanged<int>? onChanged`: Receives the new score.
-- `int max = 5`: How many stars.
-- `double? size`: A star's size; null takes the style's `iconSize`, else 20.
+- `int max = 5`: The number of stars.
+- `double? size`: The size of a star; null uses the style's `iconSize`, or 20.
 - `String? semanticLabel`: Names what the reader is rating.
-- `bool allowClear = true`: A tap on the current score clears it.
+- `bool allowClear = true`: Whether the rating can go back to 0, as by pressing the current one.
 - `FocusNode? focusNode`
 - `bool autofocus = false`
 

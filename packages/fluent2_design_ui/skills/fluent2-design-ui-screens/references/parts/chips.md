@@ -17,14 +17,14 @@ Chips are small labels that each turn a filter on or off.
 - `Widget label`: Condition applied by the chip.
 - `required VoidCallback? onPressed`: Updates the filter when the reader activates the chip.
 - `bool? selected`: Whether the saved-items filter is active.
-- `VoidCallback? onDeleted`: What the secondary part does (remove the tag); null draws none.
-- `Widget? secondary`: A second line under the label (the medium size only).
-- `Widget? icon`: The glyph before `label`; null shows none.
-- `String? avatar`: A person's name: their avatar before the text.
+- `VoidCallback? onDeleted`: Called when the remove button is pressed; null shows none.
+- `Widget? secondary`: A second line under the label, only at `Fluent2TagSize.medium`.
+- `Widget? icon`: An icon before `label`.
+- `String? avatar`: A person's name, to show their avatar before the label.
 - `Fluent2TagAppearance appearance = Fluent2TagAppearance.filled`
-- `Fluent2TagSize size = Fluent2TagSize.medium`: Fluent's `size`: how large it is drawn.
-- `Fluent2TagShape shape = Fluent2TagShape.rounded`: Fluent's `shape`: its corners.
-- `String? deleteLabel`: What a screen reader says for the secondary part; null says "Remove `label`".
+- `Fluent2TagSize size = Fluent2TagSize.medium`: The size.
+- `Fluent2TagShape shape = Fluent2TagShape.rounded`: The corners.
+- `String? deleteLabel`: The name of the remove action for a screen reader; when null, made from the label.
 - `FocusNode? focusNode`
 - `bool autofocus = false`
 

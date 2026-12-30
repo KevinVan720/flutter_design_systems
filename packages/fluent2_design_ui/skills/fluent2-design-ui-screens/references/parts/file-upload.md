@@ -12,10 +12,10 @@ A file upload takes a file from someone’s device.
 - `bool autofocus = false`
 - `required VoidCallback? onPressed`: Opens the browser’s file chooser.
 - `Widget? label`: Identifies the attachment field.
-- `Widget? hint`: What it takes.
-- `Widget? browseLabel`: The link's words; null is `Fluent2Localizations.browseFiles`.
-- `bool invalid = false`: The last file was refused: the danger stroke.
-- `bool dragging = false`: Whether a dragged file is over it: the plane takes its hover shade and the hairline Fluent's brand stroke, until the file leaves or is let go.
+- `Widget? hint`: A second text, such as "PDF, up to 10 MB".
+- `Widget? browseLabel`: The text of the link; "Browse files" in the app's language when null.
+- `bool invalid = false`: Whether it has a red border for an error.
+- `bool dragging = false`: Whether a dragged file is over it.
 
 ## Attach a file
 

@@ -3,22 +3,20 @@ import 'package:flutter/widgets.dart';
 
 import '../components/pressable/pressable.dart' show Fluent2FocusRing;
 
-/// A labelled choice's surface (a check box's, a radio's or a switch's
-/// indicator with its text) at its own width at the start of its row, the
-/// keyboard's focus ring round the whole of it while [focused], as Fluent
-/// React's focus outline wraps the control's root.
+/// A focus ring around a check box, a radio button or a switch together with
+/// its label.
 class Fluent2ChoiceFocusRing extends StatelessWidget {
-  /// [child] ringed while [focused].
+  /// [child], with a focus ring while [focused].
   const Fluent2ChoiceFocusRing({
     required this.child,
     required this.focused,
     super.key,
   });
 
-  /// The surface: the indicator in its space and the text.
+  /// The control and its label.
   final Widget child;
 
-  /// Whether the keyboard's focus is on the control.
+  /// Whether it shows the keyboard focus.
   final bool focused;
 
   @override

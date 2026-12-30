@@ -1,8 +1,8 @@
 # fluent2_design_ui
 
-Fluent for Flutter: an independent implementation of Microsoft's Fluent 2 design system, with an app shell, forms,
-lists, menus, data grids, charts and dialogs on acrylic surfaces with Fluent's icons, in light and dark mode, in
-Fluent's own colours or your brand's. It is not affiliated with or endorsed by Microsoft.
+A design system for Flutter after Microsoft's Fluent 2: white cards on soft grey, small quiet controls and one blue. The
+blue is for the one thing that a page is for, and people are shown by their faces. It suits an app for work with others,
+such as mail, a calendar, tasks or files.
 
 <p>
 <img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/fluent2_design_ui/screenshots/desktop_light.webp" width="71.9%" alt="Fluent on a 1024 × 768 desktop in light mode: questions from agents with blue buttons, the running timer beside them, and a bar of commands above.">
@@ -13,9 +13,28 @@ Fluent's own colours or your brand's. It is not affiliated with or endorsed by M
 <img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/fluent2_design_ui/screenshots/phone_dark.webp" width="26%" alt="Fluent on a 402 × 874 phone in dark mode: the running timer over a blue Stop button, and questions from agents on cards.">
 </p>
 
-[Docs and demo](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/fluent2/) · [Try it in
-Stint](https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=fluent2) · [API
-reference](https://pub.dev/documentation/fluent2_design_ui/latest/)
+[Docs and demo](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/fluent2/) · [Try it in Stint](https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=fluent2) · [API reference](https://pub.dev/documentation/fluent2_design_ui/latest/)
+
+[Stint](https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=fluent2), a sample app, in light and dark mode:
+
+<p>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=fluent2&page=today"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/fluent2_design_ui/screenshots/stint/today_light.webp" width="96" alt="Today, light mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=fluent2&page=tasks"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/fluent2_design_ui/screenshots/stint/tasks_light.webp" width="96" alt="Tasks, light mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=fluent2&page=detail"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/fluent2_design_ui/screenshots/stint/detail_light.webp" width="96" alt="A task, light mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=fluent2&page=projects"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/fluent2_design_ui/screenshots/stint/projects_light.webp" width="96" alt="Projects, light mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=fluent2&page=time"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/fluent2_design_ui/screenshots/stint/time_light.webp" width="96" alt="Time, light mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=fluent2&page=chats"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/fluent2_design_ui/screenshots/stint/chats_light.webp" width="96" alt="Chats, light mode"></a>
+</p>
+<p>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=fluent2&page=today"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/fluent2_design_ui/screenshots/stint/today_dark.webp" width="96" alt="Today, dark mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=fluent2&page=tasks"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/fluent2_design_ui/screenshots/stint/tasks_dark.webp" width="96" alt="Tasks, dark mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=fluent2&page=detail"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/fluent2_design_ui/screenshots/stint/detail_dark.webp" width="96" alt="A task, dark mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=fluent2&page=projects"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/fluent2_design_ui/screenshots/stint/projects_dark.webp" width="96" alt="Projects, dark mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=fluent2&page=time"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/fluent2_design_ui/screenshots/stint/time_dark.webp" width="96" alt="Time, dark mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=fluent2&page=chats"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/fluent2_design_ui/screenshots/stint/chats_dark.webp" width="96" alt="Chats, dark mode"></a>
+</p>
+
+An independent implementation of Microsoft's Fluent 2 for Flutter, not affiliated with or endorsed by Microsoft.
 
 ## Install
 
@@ -23,9 +42,7 @@ reference](https://pub.dev/documentation/fluent2_design_ui/latest/)
 flutter pub add fluent2_design_ui
 ```
 
-The package carries a skill that tells a coding agent which part to use and what makes a screen look like Fluent:
-`dart run skills@ get --skill fluent2-design-ui-screens` puts it in your app. In an app with no folder of your agent yet, add
-`--agent claude`, `cursor`, `codex` or another the command lists.
+For a coding agent, the package has a skill: `dart run skills@ get --skill fluent2-design-ui-screens` puts it in your app.
 
 ## A first app
 
@@ -42,120 +59,35 @@ void main() => runApp(
 );
 ```
 
-`Fluent2App` is the whole app: Fluent's theme in light and dark mode, its page motion, its thin scroll bar on a
-desktop, its words and each language's reading direction, with no other import.
+`Fluent2App` is the whole app, with the theme, page transitions and toasts. In a `MaterialApp`, `CupertinoApp` or
+`WidgetsApp`, put a `Fluent2Host` in the `builder:`.
 
-`example/lib/main.dart` grows this into Shelf, a reading list.
+## Components
 
-## What's inside
-
-| Group | Parts |
+| Group | Components |
 |---|---|
-| Shell and navigation | app, host, app shell, shell action, navigation bar, navigation rail, navigation drawer, scaffold, app bar, tab list, breadcrumb, pagination, section header, toolbar |
-| Forms | button, icon button, toggle button, compound button, menu button, split button, link, floating action button, form, form field, form section, label, file upload, text field, text form field, text area, checkbox group, date-time picker, ruler picker, dial picker, slide to confirm, hold to confirm, mentions and more |
-| Lists and data | list item, list group, list section, swipe actions, description list, table, data grid, tree, timeline, card, avatar, avatar group, persona, icon tile, image, kbd, accordion, message bubble, animated rows, follow end, code block, sound bars, board, thumbnail and more |
-| Overlays | dialog, menu, popover, teaching popover, tooltip, tour, image viewer |
-| Feedback | label badge, badge, status glyph, tag, message bar, empty state, error state, loading state, skeleton, progress bar, spinner, step progress, swap, counter, arriving text |
-| Charts | line chart, area chart, bar chart, pie chart, sparkline, segment bar, heatmap, gauge, stat |
+| Actions | button, icon button, floating action button, button group, toolbar, toggle group, split button, slide to confirm, link, keyboard key |
+| Inputs | text field, text area, mentions, search field, password field, input group, one-time code, number field, select, combobox, multi-select, checkbox, checkbox group, radio group, switch, slider, range slider, segmented control, chips, rating, file upload, date picker, date range picker, time picker, date-time picker, inline calendar, wheel picker, ruler picker, dial picker, color picker, form field |
+| Navigation | app bar, bottom navigation bar, navigation rail, navigation drawer, tabs, breadcrumbs, pagination, step progress, page indicator dots, menu bar, command palette, app shell |
+| Containers | card, list row, grouped list, section header, disclosure, accordion, table, data table, divider, scroll area, resizable panels, carousel, reorderable list, board, animated rows, swipe actions, pull to refresh, tree view, timeline, chat bubble, followed list, arriving text, code block, sound bars, avatar, avatar group, count badge, tag, media with fallback, empty state, description list |
+| Overlays | dialog, bottom sheet, side sheet, action sheet, popover, hover card, tooltip, tour, image viewer, menu, toast or snackbar, banner |
+| Feedback | linear progress, circular progress, skeleton, status view, work mark, swap, meter |
+| Charts | line chart, bar chart, area chart, scatter chart, pie or donut chart, heatmap, gauge, sparkline, stat tile, counter |
 
-## Colour
+`Fluent2Icons` has Fluent's icons, regular and filled.
 
-Fluent's own colours are the default: `Fluent2ThemeData.lapis(brightness)`, Fluent's blue (#0F6CBD) on its neutral
-backgrounds, which `Fluent2App` and `Fluent2Host` use when you give no theme.
+## Documentation
 
-```dart
-Fluent2App(
-  light: Fluent2ThemeData.from(brand: const Color(0xFF038387)),
-  dark: Fluent2ThemeData.from(
-    brand: const Color(0xFF038387),
-    brightness: Brightness.dark,
-  ),
-  home: const Fluent2Scaffold(
-    topBar: Fluent2AppBar(title: Text('Books')),
-    body: Fluent2ListItem(title: Text('Middlemarch')),
-  ),
-)
-```
+- [Fluent's page](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/fluent2/): its colours, what else can be changed, and how to build an
+  app with it.
+- [Components](https://wenkaifan0720.github.io/flutter_design_systems/docs/): each one live, with its code.
+- [API reference](https://pub.dev/documentation/fluent2_design_ui/latest/)
 
-## Make it yours
+It needs Flutter 3.47.0 or later and runs on Android, iOS, web, macOS, Windows and Linux.
 
-Every value Fluent draws is open.
+## Licence
 
-- **Light and dark.** `Fluent2App(brightness:)` left null follows the platform; `Brightness.light` or
-  `Brightness.dark` pins it.
-- **Density.** `Fluent2App(density:)` sets both appearances, at every window width.
-- **Through the app.** `Fluent2App(customize: (theme) => theme.copyWith(...))` changes both themes, in light and dark
-  mode, so a palette picker keeps your density, corners and typeface.
-- **Brand.** `Fluent2ThemeData.from(brand:, brightness:)` builds Fluent's brand ramp from any colour, each alias on a
-  fixed shade of it in light and dark mode.
-- **Flavour.** `flavor: Fluent2Flavor.windows` (or `Fluent2App(flavor:)`) takes the desktop flavour.
-- **Corners.** `shapeScheme` holds Fluent's radius tokens, `borderRadiusSmall` to `borderRadius2XLarge` (2, 4, 6, 8,
-  12).
-- **Strokes.** `strokes: Fluent2Strokes(thin:, thick:, thicker:, thickest:)`, Fluent's 1, 2, 3 and 4 unless given:
-  every rim, divider, focus ring and selection bar reads them.
-- **Shadows.** `shadows:` and `brandShadows:` take the six elevations: `Fluent2Shadows.of(ambient, key)` builds
-  Fluent's from two colours of your own (a brand tint, a deeper key), and `Fluent2Shadows.flat` lays every part flat,
-  strokes and backgrounds alone setting what floats.
-- **Type.** `typeface:` (and `monoTypeface:` for figures and code) takes a typeface from your app's assets.
-- **Motion.** `motion: Fluent2MotionTokens.none` stills every ease.
-- **Words and glyphs as widgets.** Every label, title, message and glyph takes a widget.
-- **Component themes and states.** Each part has its part theme in the theme's `components` (`copyWith(components:
-  theme.components.copyWith(checkbox: Fluent2Style(...)))`), or takes a `Fluent2Style` as its `style:`.
-
-## Good to know
-
-- **Imports.** `package:fluent2_design_ui/fluent2_design_ui.dart` holds every part and re-exports Flutter's widgets
-  and the ui_core types the parts take, so a page needs no other import.
-  `package:fluent2_design_ui/fluent2_design_parts.dart` carries what a part is built from, for parts of your own.
-- **Icons.** Fluent draws its own glyphs (`Fluent2Icons`, Fluent's regular and filled icon fonts).
-- **The app and the host.** `Fluent2App` is a `WidgetsApp` with Fluent installed, as `CupertinoApp` is Cupertino's,
-  with a `.router` constructor for a go_router.
-- **The shell.** `Fluent2AppShell` puts its destinations in a tab bar along the bottom of a phone, in a rail from 640
-  wide and in the navigation pane (Fluent's sidebar) from 1024.
-- **Pages and rows.** A page is a `Fluent2Scaffold`: its top bar, its body and a `footer` for its buttons.
-- **Forms.** `Fluent2Form` is the form: `Fluent2Form.submit(context)` checks every `Fluent2TextFormField`, shows each
-  error under its field and moves focus to the first, or saves each field and calls `onSubmitted`.
-- **Dialogs and toasts.** `showFluent2Dialog<T>(context, builder:)` is the way to raise a `Fluent2Dialog(title:,
-  message:, actions:)` over the whole app; it completes with what it pops, null when dismissed.
-- **Keys, touch and motion.** Tab moves between controls, and the two-tone focus ring shows on light and dark
-  backgrounds.
-- **Languages.** `Fluent2App` brings ui_core's shared labels and Flutter's widget words in 30 languages; Fluent's own
-  words are English in any locale (extend `Fluent2LocalizationsEn` for another).
-
-## Platforms and requirements
-
-Flutter 3.47.0 or later (Dart 3.13), on Android, iOS, web, macOS, Windows and Linux. It depends on ui_core ^3.18.0 and
-lucide_icons_flutter.
-
-## Licence and notices
-
-The package is BSD-3-Clause. It is drawn from Fluent's tokens and component styles under the MIT License:
-
-> @fluentui/tokens, @fluentui/react-components. Copyright (c) Microsoft Corporation. All rights reserved. MIT License.
-> Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated
-> documentation files (the "Software"), to deal in the Software without restriction, including without limitation the
-> rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to
-> permit persons to whom the Software is furnished to do so, subject to the following conditions: The above copyright
-> notice and this permission notice shall be included in all copies or substantial portions of the Software. THE
-> SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE
-> WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR
-> COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR
-> OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
-
-Its Windows flavour is drawn from WinUI's theme resources under the MIT License:
-
-> microsoft-ui-xaml. Copyright (c) Microsoft Corporation. All rights reserved. MIT License.
-> Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated
-> documentation files (the "Software"), to deal in the Software without restriction, including without limitation the
-> rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to
-> permit persons to whom the Software is furnished to do so, subject to the following conditions: The above copyright
-> notice and this permission notice shall be included in all copies or substantial portions of the Software. THE
-> SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE
-> WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR
-> COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR
-> OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
-
-It bundles Fluent2 Text, made from Selawik 1.01 with the boxes of its … and „ corrected, under the SIL Open Font License
-1.1, Cascadia Mono for code under the same license, and a subset of Fluent UI System Icons under the MIT License. The
-full texts are in `LICENSE` and `THIRD_PARTY_NOTICES/`. Fluent and the names of Microsoft products are trademarks of
-Microsoft Corporation; this package uses the name only to say which design system it implements.
+BSD 3-Clause. What comes from Fluent UI and WinUI, with the icons, is under Microsoft's MIT License, and the
+typefaces, Fluent2 Text and Cascadia Mono, are under the SIL Open Font License 1.1. Full texts are in
+[LICENSE](LICENSE) and [THIRD_PARTY_NOTICES](THIRD_PARTY_NOTICES). Fluent and the names of Microsoft's products are
+its trademarks.

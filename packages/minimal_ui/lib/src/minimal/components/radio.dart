@@ -1,4 +1,4 @@
-/// A single choice among a few visible options: radios.
+/// Radios, for one choice of a few.
 library;
 
 import 'dart:math' as math;
@@ -23,11 +23,10 @@ import 'form_field.dart';
 import 'pressable.dart';
 import '../helpers/pointer_tint.dart';
 
-/// One option of a [MinimalRadioGroup]: the [value] it stands for, its
-/// [label], and a quiet [subtitle] under it.
+/// An option of a [MinimalRadioGroup].
 @immutable
 class MinimalRadioOption<T> {
-  /// An option of a [MinimalRadioGroup].
+  /// An option of [value], labelled [label].
   const MinimalRadioOption({
     required this.value,
     required this.label,
@@ -36,44 +35,31 @@ class MinimalRadioOption<T> {
     this.enabled = true,
   });
 
-  /// The value it stands for.
+  /// Its value.
   final T value;
 
-  /// What it says.
+  /// The label.
   final Widget label;
 
-  /// A line under the label.
+  /// A second line.
   final Widget? subtitle;
 
-  /// What shows after the label, as `RadioListTile.secondary` does: a
-  /// palette's swatches, say. It only shows; a screen reader hears the
-  /// label.
+  /// Something after the label, as `RadioListTile.secondary`. A screen reader
+  /// doesn't read it.
   final Widget? secondary;
 
-  /// False greys this option alone.
+  /// Whether it can be chosen.
   final bool enabled;
 }
 
-/// Minimal's radio: a 16 px circle on the control edge that takes the
-/// accent border and a dot when it is the choice. Round by meaning in every
-/// corner family, so it never reads as a checkbox. Its pressed overlay and its
-/// focus ring are circles too, the ring concentric outside the edge.
-///
-/// Stand radios in a [MinimalRadioGroup], which lays out their labels and
-/// walks them with the arrow keys; this alone is for a row that draws its
-/// own words. Such rows make one group in Flutter's [RadioGroup], with
-/// ui_core's [RawRadioGroupTraversal] round them: each row a `RawRadio` that
-/// draws [MinimalRadio.mark] as its mark. A null [onPressed] turns the radio
-/// off, as `Radio(onChanged: null)` does: it dims, takes no press and a
-/// screen reader hears it disabled. [style] dresses one radio, `components.radio` every one,
-/// resolved with [WidgetState.selected] when chosen: fill, foreground (the
-/// dot), edge or side, overlay and shape.
+/// One radio without a label, for a row that has its own. Usually take a
+/// [MinimalRadioGroup], which has the labels and the arrow keys.
 ///
 /// ```dart
 /// MinimalRadio(selected: plan == 'pro', semanticLabel: 'Pro', onPressed: () => setPlan('pro'))
 /// ```
 class MinimalRadio extends StatelessWidget {
-  /// A radio showing whether it is [selected].
+  /// A radio that is on when [selected] is true.
   const MinimalRadio({
     super.key,
     required this.selected,
@@ -86,10 +72,8 @@ class MinimalRadio extends StatelessWidget {
     this.invalid = false,
   }) : _mark = null;
 
-  /// The radio's circle alone, for a row that is the control: a `RawRadio`
-  /// row draws it as its mark, and the row takes the press, the focus and
-  /// what a screen reader hears. `enabled: false` paints the mark of a row
-  /// that is off, dimmed as an off radio is.
+  /// Only the circle, for a row that is itself the control. A screen reader
+  /// doesn't read it.
   ///
   /// ```dart
   /// MinimalRadio.mark(selected: value == plan)
@@ -107,21 +91,22 @@ class MinimalRadio extends StatelessWidget {
        autofocus = false,
        _mark = enabled;
 
-  /// Whether this is the choice.
+  /// Whether it is the chosen one.
   final bool selected;
 
-  /// Choose this option; null turns the radio off.
+  /// Called when pressed; null disables it.
   final VoidCallback? onPressed;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// The circle's diameter.
+  /// Its width and height.
   final double size;
 
-  /// This radio's style, over `components.radio`.
-  /// It reads `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `minimumSize`, `maximumSize`, `fixedSize` and `tapTargetSize`.
+  /// Its style, over [MinimalComponentThemes.radio]. `foregroundColor` is the
+  /// dot's colour.
+  ///
+  /// Doesn't use `padding`, `textStyle`, `iconSize`, `depth` and `shadows`.
   final MinimalStyle? style;
 
   /// The focus node; null creates one.
@@ -130,8 +115,7 @@ class MinimalRadio extends StatelessWidget {
   /// {@macro minimal.autofocus}
   final bool autofocus;
 
-  /// Whether the choice is wrong (shadcn/ui's `aria-invalid`): the circle in
-  /// the destructive colour, its focus ring too, and heard as invalid.
+  /// Whether the choice is wrong: the circle is red.
   final bool invalid;
 
   // Null for the control; for a mark, whether its row is on.
@@ -240,8 +224,7 @@ class MinimalRadio extends StatelessWidget {
   }
 }
 
-/// A radio's outline: a disc by role, but a layer's `shape` or
-/// `borderRadius` as given, and its `corners` held over the full step.
+/// The shape of a radio: a circle, unless a style sets another.
 OutlinedBorder _disc(MinimalThemeData t, RawStyleOf so) =>
     so.shape ??
     so.radiusOutline(t) ??
@@ -249,25 +232,16 @@ OutlinedBorder _disc(MinimalThemeData t, RawStyleOf so) =>
         ? const CircleBorder()
         : minimalCornersOutline(t, so.corners, RawCorner.full));
 
-/// A single choice among a few options, all in view — a plan, a delivery
-/// speed, a theme: a column (or a row) of [MinimalRadio]s, each followed by
-/// its label in the body type and a quiet description. A tap anywhere on an
-/// option's words chooses it. The group is Flutter's [RadioGroup], each
-/// option a `RawRadio`, with ui_core's [RawRadioGroupTraversal] round them:
-/// Tab lands on the choice (the first option while there is none, or while
-/// the choice is disabled) and leaves the group next. The arrow keys choose
-/// the next or the previous option, skipping disabled ones and wrapping at
-/// the ends: Down and Right the next, Up and Left the previous (Left the next
-/// in a right-to-left layout). Space chooses the focused option. More than
-/// five or six options, or long ones, belong in a `MinimalSelect`.
+/// Radios with labels, for one choice of a few. For more than about six
+/// options, use a `MinimalSelect`.
 ///
-/// [style] dresses every radio of the group, over `components.radio`.
+/// It is one Tab stop; the arrow keys choose the next or previous option.
 ///
 /// ```dart
 /// MinimalRadioGroup<String>(value: plan, onChanged: setPlan, options: const [MinimalRadioOption(value: 'free', label: Text('Free')), MinimalRadioOption(value: 'pro', label: Text('Pro'))])
 /// ```
 class MinimalRadioGroup<T> extends StatelessWidget {
-  /// Radios for [options], one chosen.
+  /// A radio for each of the [options].
   const MinimalRadioGroup({
     super.key,
     required this.options,
@@ -281,47 +255,38 @@ class MinimalRadioGroup<T> extends StatelessWidget {
     this.invalid = false,
   });
 
-  /// The options, top to bottom.
+  /// The options.
   final List<MinimalRadioOption<T>> options;
 
-  /// The option chosen now; null while none is.
+  /// The value of the chosen option; null when there is none.
   final T? value;
 
-  /// Null shows the choice without letting it change.
+  /// Called with the value that is chosen; null only shows the choice.
   final ValueChanged<T>? onChanged;
 
-  /// Options in a column (the default) or along a row.
+  /// Whether the options stand below each other or in a row, which continues on
+  /// the next line when it is full.
   final Axis direction;
 
-  /// The group's name, for a screen reader.
-  ///
-  /// Leave it null inside a [MinimalFormField]: the field's label names the
-  /// control, and a second name would be read twice.
+  /// The name for a screen reader. Leave it null in a [MinimalFormField], whose
+  /// label is read.
   final String? semanticLabel;
 
-  /// Every radio's style, over `components.radio`.
-  /// It reads `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle` and
+  /// The style of its radios and labels, over [MinimalComponentThemes.radio].
+  ///
+  /// Doesn't use `padding`, `iconSize`, `depth`, `shadows`, `overlayColor` and
   /// `tapTargetSize`.
-  /// `padding` doesn't apply: the options keep the form's start edge, the text
-  /// 28 px in, as the checkbox rows beside them do.
-  /// It also reads `overlay`.
   final MinimalStyle? style;
 
-  /// The focus of the chosen option, or of the first enabled one while none
-  /// is chosen, for a caller that moves focus to the group: a `RawFormField`
-  /// round it, which a failed submit focuses; null keeps the options' own.
+  /// The focus node of the chosen option, or of the first enabled one; null
+  /// creates one.
   final FocusNode? focusNode;
 
-  /// What is wrong, under the options in the destructive colour, as a
-  /// [MinimalFormField] prints it; every circle turns destructive and each
-  /// option is heard as invalid. Inside a [MinimalFormField], leave it null
-  /// and give the field the error.
+  /// The error text under it. In a [MinimalFormField], give it to the field
+  /// instead.
   final String? errorText;
 
-  /// Whether the choice is wrong with no message of its own (shadcn/ui's
-  /// `aria-invalid` on each item): the circles in the destructive colour,
-  /// each option heard as invalid.
+  /// Whether the choice is wrong: the circles are red, without an error text.
   final bool invalid;
 
   @override
@@ -443,9 +408,7 @@ class _Option<T> extends StatefulWidget {
   @override
   State<_Option<T>> createState() => _OptionState<T>();
 
-  /// The middle of the label's first line below the option's top, where the
-  /// circle's centre stands (a 20 px line, 2 px of leading over the cap
-  /// height): a 16 px circle 3 px down.
+  /// How far below an option's top the middle of its first line is.
   static const double _lineMiddle = 11;
 }
 

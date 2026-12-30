@@ -21,17 +21,14 @@ import 'pressable/pressable.dart';
 import 'icon/icon.dart';
 import '../parts/words.dart';
 
-/// A destination in the tab bar or navigation pane. [label] provides the
-/// visible name and screen reader label. [key] identifies its hit target.
-/// The selected destination uses the brand color and [selectedIcon], or
-/// the filled variant of [icon] when available.
+/// A destination in the tab bar or the navigation pane.
 ///
 /// ```dart
 /// Fluent2NavItem(Fluent2Icon(Fluent2Icons.home), 'Home', ValueKey('open-home'))
 /// ```
 @immutable
 class Fluent2NavItem {
-  /// A destination showing [icon] and [label].
+  /// A destination with [icon] and [label].
   const Fluent2NavItem(
     this.icon,
     this.label, [
@@ -40,44 +37,30 @@ class Fluent2NavItem {
     this.labelWidget,
   ]);
 
-  /// The destination's glyph.
+  /// The icon.
   final Widget icon;
 
-  /// The destination's word, under the glyph and spoken.
+  /// The label, also the name for a screen reader.
   final String label;
 
-  /// [label] as a widget of the app's own, drawn in its place; [label]
-  /// still names it (for a screen reader, search and type-ahead).
+  /// Shown instead of [label], which still names it for a screen reader.
   final Widget? labelWidget;
 
-  /// The glyph while selected (Fluent's filled design); null wears
-  /// [icon]'s filled twin.
+  /// The icon while selected; when null, [icon] is drawn filled.
   final Widget? selectedIcon;
 
-  /// The key on its hit target, for tests and walkthroughs.
+  /// The key of the tab or row that is pressed, for tests and tours.
   final Key? key;
 }
 
-/// The phone tab bar, Fluent 2's mobile tab bar: the acrylic under a hairline
-/// along its top, 56 tall over the device inset; the tabs share its width
-/// evenly, each its glyph 2 over its word in caption1 (every word whole and
-/// at one size, 8 in from its tab's sides: as the reader's text grows the
-/// words grow only while all of them fit, as iOS keeps a tab bar's), at rest the regular
-/// glyph in the third text colour, selected the filled glyph and the word in the
-/// brand under a short brand mark along the bar's top. An [accessory]
-/// stands 8 over the bar; the shell's act floats over its end
-/// ([Fluent2FloatingActionButton]). On the media background ([solid]) the bar, and the space
-/// over it the act and accessory stand in, are the dark surface and
-/// nothing blurs.
-///
-/// The shell mounts the one bar at the foot of every root; a page never
-/// composes navigation.
+/// A tab bar for the bottom of a phone's screen. [Fluent2AppShell] shows one by itself, so you only need it for a
+/// layout of your own.
 ///
 /// ```dart
 /// Fluent2NavigationBar(items: tabs, selectedIndex: 0, onDestinationSelected: select)
 /// ```
 class Fluent2NavigationBar extends StatelessWidget {
-  /// A phone tab bar of [items].
+  /// A tab bar with [items].
   const Fluent2NavigationBar({
     required this.items,
     required this.selectedIndex,
@@ -89,38 +72,33 @@ class Fluent2NavigationBar extends StatelessWidget {
     super.key,
   });
 
-  /// The destinations, three to five.
+  /// The tabs, three to five.
   final List<Fluent2NavItem> items;
 
   /// The index of the selected tab.
   final int selectedIndex;
 
-  /// Called with a tab's index when it is pressed.
+  /// Called with the index of the pressed tab.
   final ValueChanged<int> onDestinationSelected;
 
-  /// What rides over the bar (a now-playing strip, a call in progress).
+  /// Shown above the bar, such as a player or a call in progress.
   final Widget? accessory;
 
-  /// The shell's act, floating over the bar's end.
+  /// The app's main action, a floating button above the bar.
   final Fluent2ShellAction? action;
 
-  /// Paint the solid background and blur nothing (the media background).
+  /// Whether it has a solid background instead of a blurred one.
   final bool solid;
 
-  /// The bar's height over a bottom [inset]: the bar and the inset under
-  /// it.
+  /// The bar's height with a bottom [inset] of the device.
   static double heightIn(double inset) =>
       Fluent2ChromeMetrics.tabBarHeight + inset;
 
-  /// How far the shell's act rises over the bar's top: the button and the
-  /// gap under it.
+  /// How much height the floating button adds above the bar.
   static const double actionRise =
       Fluent2ChromeMetrics.fab + Fluent2ChromeMetrics.fabInset;
 
-  /// How it looks over its component theme
-  /// ([Fluent2ComponentThemes.navigationBar]): a plate, border, outline, padding and
-  /// least size round the whole part, and the text colour of the text and icons it
-  /// leaves unstyled ([Fluent2Styled]).
+  /// Its style, over [Fluent2ComponentThemes.navigationBar], around the whole component; see [Fluent2Styled].
   final Fluent2Style? style;
 
   @override
@@ -265,7 +243,7 @@ class _Tab extends StatelessWidget {
   final Fluent2NavItem item;
   final bool selected;
 
-  /// The text scale the bar's labels share.
+  /// The text scale of all labels.
   final double scale;
   final VoidCallback onTap;
 
@@ -287,16 +265,13 @@ class _Tab extends StatelessWidget {
   );
 }
 
-/// Fluent 2's floating action button, the shell's act on a phone: a 56
-/// disc of the brand with its glyph 24 in the text colour on brand, in the brand's
-/// `shadow8`; with [label] the extended button, a 48 pill with the glyph 8
-/// before the text. Read as a button named [label] (or [semanticLabel]).
+/// A round floating button for a screen's main action, or a wider one with a [label].
 ///
 /// ```dart
 /// Fluent2FloatingActionButton(icon: Fluent2Icon(Fluent2Icons.edit), label: Text('New message'), onPressed: compose)
 /// ```
 class Fluent2FloatingActionButton extends StatelessWidget {
-  /// A floating action button showing [icon].
+  /// A floating button with [icon].
   const Fluent2FloatingActionButton({
     required this.icon,
     required this.onPressed,
@@ -308,16 +283,16 @@ class Fluent2FloatingActionButton extends StatelessWidget {
     super.key,
   });
 
-  /// The glyph on its typeface.
+  /// The icon.
   final Widget icon;
 
-  /// Called when it is pressed.
+  /// Called when pressed; null disables the button.
   final VoidCallback? onPressed;
 
-  /// The text of the extended button; null draws the disc.
+  /// The label; when null the button is round and shows only its icon.
   final Widget? label;
 
-  /// What a screen reader says; null says [label].
+  /// The name for a screen reader; when null [label], or else "Create" in the app's language.
   final String? semanticLabel;
 
   /// {@macro fluent2.focusNode}
@@ -326,10 +301,7 @@ class Fluent2FloatingActionButton extends StatelessWidget {
   /// {@macro fluent2.autofocus}
   final bool autofocus;
 
-  /// How it looks over its component theme
-  /// ([Fluent2ComponentThemes.fab]): a plate, border, outline, padding and
-  /// least size round the whole part, and the text colour of the text and icons it
-  /// leaves unstyled ([Fluent2Styled]).
+  /// Its style, over [Fluent2ComponentThemes.fab], around the whole component; see [Fluent2Styled].
   ///
   /// Also uses `depth` and `shadows`.
   final Fluent2Style? style;
@@ -451,8 +423,7 @@ class Fluent2FloatingActionButton extends StatelessWidget {
   }
 }
 
-/// The least a tab bar's allowance can be: its bar over [inset], and the
-/// act's rise when it floats over it. Plumbing of the shell.
+/// The height to keep free for a tab bar with a bottom [inset], and with [action] for its floating button.
 double fluent2BarAllowance(double inset, {bool action = false}) =>
     Fluent2NavigationBar.heightIn(inset) +
     (action ? math.max(0, Fluent2NavigationBar.actionRise) : 0);

@@ -3,17 +3,12 @@ import 'package:flutter/widgets.dart';
 import '../components/pressable/pressable.dart' show Fluent2FocusRing;
 import '../theme.dart';
 
-/// Hangs a labelled choice's leading space in the gutter, so its indicator's
-/// text colour starts on the column's keyline with the text above and below it. The
-/// focus ring follows the label and indicator, even when the pointer target
-/// fills a row.
-///
-/// The look's own checkbox, radio and switch keep Fluent React's layout (the
-/// indicator 8 in from the start, the ring round the whole control); wrap a
-/// row of your own in this where a design hangs it instead.
+/// Moves a control 8 towards the start, so that its mark, not its padding,
+/// lines up with the text above and below. Use it around a check box, a radio
+/// button or a switch in a form of your own.
 class Fluent2HangingIndent extends StatelessWidget {
-  /// The leading indicator's padding hangs in the gutter. When [focused] is
-  /// supplied, the ring follows the surface.
+  /// Moves [child] towards the start. With `focused` it also draws the focus
+  /// ring.
   const Fluent2HangingIndent({
     required this.child,
     this._focused,

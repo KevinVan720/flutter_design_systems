@@ -1,0 +1,116 @@
+In dark mode the enamel is navy and the lamps are brass. It suits an app for something people love to handle, such as a radio, a coffee machine or a car.
+
+## Change the colours
+
+`accent` colours the main button and what is on; `enamel`, `page` and `ink` change the panels, the page and the text:
+
+```dart
+StreamlineApp(
+  theme: StreamlineThemeData.from(
+    accent: const Color(0xFF1F5E7A),
+    brightness: Brightness.light,
+  ),
+  darkTheme: StreamlineThemeData.from(
+    accent: const Color(0xFFE0A84A),
+    brightness: Brightness.dark,
+  ),
+  home: const HomePage(),
+)
+```
+
+The chrome is a colour too. This makes it copper:
+
+```dart
+final colors = const StreamlineColors.light().copyWith(
+  chrome: const Color(0xFFB87333),
+);
+```
+
+## Change the shine
+
+`StreamlineEffects.vivid`, `standard`, `quiet` and `plain` go from mirror chrome to brushed metal without ornament:
+
+```dart
+StreamlineApp(
+  theme: StreamlineThemeData.light(
+    effects: StreamlineEffects.quiet,
+  ),
+  darkTheme: StreamlineThemeData.dark(
+    effects: StreamlineEffects.quiet,
+  ),
+  home: const HomePage(),
+)
+```
+
+`asStyle()` sets it for one component or, from the theme, for all of its kind:
+
+```dart
+StreamlineButton.chrome(
+  style: StreamlineFinish.brushed.asStyle(),
+  onPressed: open,
+  child: const Text('Open'),
+)
+```
+
+## Change the rest
+
+`StreamlineDensity.compact` as the theme's `density` makes controls lower, `motion` sets how fast a button goes down and comes back, and `StreamlineTextTheme.from` takes your own typeface.
+
+On a card a button sits in a recess instead of a chrome ring. To draw it as on the page, put it in a `StreamlineMergeScope` with `StreamlineMerge.separate`.
+
+## Draw something of your own
+
+`StreamlinePaint` is a `CustomPaint` for your own drawing. In its painter, `StreamlineCanvas` draws boxes, circles and lines in a colour or a gradient, and shadows outside and inside a box, as in Streamline's components:
+
+```dart
+class LampPainter extends CustomPainter {
+  const LampPainter(this.color);
+
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final lamp = RRect.fromRectAndRadius(
+      Offset.zero & size,
+      Radius.circular(size.shortestSide / 2),
+    );
+    StreamlineCanvas(canvas)
+      ..shadow(
+        lamp,
+        BoxShadow(color: color, blurRadius: 8),
+      )
+      ..box(lamp, color: color);
+  }
+
+  @override
+  bool shouldRepaint(LampPainter old) =>
+      old.color != color;
+}
+```
+
+```dart
+StreamlinePaint(
+  size: const Size.square(16),
+  painter: LampPainter(
+    StreamlineTheme.of(context).colors.lamp,
+  ),
+)
+```
+
+On the web a browser stops for a moment at every new kind of gradient or shadow. Everything drawn this way uses one shader, which Streamline's components have already prepared. Text and other shapes go on the `Canvas` itself, in the same painter.
+
+## Build an app
+
+`StreamlineScaffold` shows an app's main pages in a bar at the bottom of a phone, in a rail from 600 wide and in a sidebar from 1024.
+
+There is no component for a whole page: put a `StreamlineAppBar` over a scroll view, and keep its content at most 1200 wide, or 760 for a form.
+
+## Languages and accessibility
+
+- For more languages set `supportedLocales: RawWidgetsLocalizations.supportedLocales`. The components' own texts come in 30 of them, and dates and numbers follow.
+- Give every control without text a `semanticLabel`.
+- A warm light round the control shows the focus. Tab and the arrow keys reach every control.
+- A switch says I and O as well as changing its colour.
+- The area that takes a tap is at least 36 by 36. For the 48 of Android or the 44 of iOS put a `RawTapTargetScope` round the app.
+
+In a widget test that draws text, load the fonts first: `setUpAll(streamlineLoadFonts)`.

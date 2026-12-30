@@ -10,22 +10,15 @@ import '../helpers/slots.dart';
 import '../theme.dart';
 import 'button.dart';
 
-/// A page's persistent commit strip: a summary of what is about to happen
-/// on the leading side (a total, a count, the one line that matters) and
-/// the primary action on the trailing side. In `MinimalScaffold(footer:)` leave
-/// [floating] false — the screen owns the background, the hairline and the
-/// insets; `floating: true` stands it on its own bordered card for a body
-/// that keeps its edges.
-///
-/// Without a summary the action takes the whole width. At large text
-/// scales, or narrower than [stackBelow], the summary stacks over the
-/// action rather than squeezing it.
+/// A bar with the main button of a page and what it is about, such as a total.
+/// Usually it is the `MinimalScaffold.footer`; [floating] gives it a card of
+/// its own.
 ///
 /// ```dart
 /// MinimalActionBar(summary: Text('3 of 5 kept'), detail: Text('Two to go'), label: Text('Log all'), onPressed: logAll)
 /// ```
 class MinimalActionBar extends StatelessWidget {
-  /// A bar holding the page's one action, [label].
+  /// A bar with a button labelled [label], or with your own [action].
   const MinimalActionBar({
     super.key,
     this.label,
@@ -40,48 +33,43 @@ class MinimalActionBar extends StatelessWidget {
     this.style,
   }) : assert(action != null || label != null);
 
-  /// What the action says; null with [action].
+  /// The label of the button.
   final Widget? label;
 
-  /// The summary's figure — a total, a count, a time — printed in the mono
-  /// [MinimalThemeData.figure].
+  /// The number or text beside the button, such as a total.
   final Widget? summary;
 
-  /// The quiet prose line under the [summary].
+  /// A second line under [summary].
   final Widget? detail;
 
-  /// A composed summary in place of [summary] and [detail].
+  /// Your own content in place of [summary] and [detail].
   final Widget? summaryContent;
 
-  /// A composed action in place of the built-in button.
+  /// Your own button in place of the built-in one.
   final Widget? action;
 
-  /// Runs the action; null disables it.
+  /// Called when the button is pressed; null disables it.
   final VoidCallback? onPressed;
 
-  /// Busy state for the built-in button; a custom action owns its state.
+  /// Whether the action is running: the button shows a spinner and can't be
+  /// pressed. Not for an [action] of your own.
   final bool busy;
 
-  /// Set while the action runs: the button says it, with a spinner, and takes
-  /// no presses.
+  /// The label of the button while it is [busy]; [MinimalLocalizations.working]
+  /// when null.
   final Widget? busyLabel;
 
-  /// Whether it stands on its own bordered card over the body, rather than on
-  /// the screen's footer band.
+  /// Whether it stands on a card of its own, over the page.
   final bool floating;
 
-  /// The bar's style, over `components.actionBar` (`disabled` when the
-  /// built-in action has nothing to run): `fill` its surface, `side` (or
-  /// `edge`) its border, `shape`, `borderRadius` and `corners` its outline,
-  /// `shadows` and `depth` a lift, `padding` its space, `minimumSize`,
-  /// `maximumSize` and `fixedSize` its size, and `foreground` and
-  /// `textStyle` the summary's figure. Floating, they restyle its card; on
-  /// the footer band they draw a band of its own only when given. It draws
-  /// no glyph of its own: `iconColor` and `iconSize` do not apply (the
-  /// button reads `components.button`).
+  /// Its style, over [MinimalComponentThemes.actionBar]. `foregroundColor` and
+  /// `textStyle` are for [summary]. The button uses
+  /// [MinimalComponentThemes.primaryButton].
+  ///
+  /// Doesn't use `iconSize`, `overlayColor` and `tapTargetSize`.
   final MinimalStyle? style;
 
-  /// The width under which the summary stacks over the action.
+  /// The width below which the button stands under [summary].
   static const double stackBelow = 320;
 
   @override

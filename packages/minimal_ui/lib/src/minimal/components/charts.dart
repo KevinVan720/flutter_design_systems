@@ -1,4 +1,4 @@
-/// Bar charts in the quiet text colour with one bar in the full text colour, and sparklines.
+/// A bar chart, and a small line without axes.
 library;
 
 import 'dart:math' as math;
@@ -18,15 +18,8 @@ import '../localizations.dart';
 import '../theme.dart';
 import 'pressable.dart';
 
-/// A bar chart for a short series — a week of check-ins, a day of orders:
-/// thin square-shouldered bars on a hairline baseline, mono axis labels
-/// under them, and exactly one bar in the full text colour, the highest unless
-/// [highlight] names another. Every other bar stays in the quiet text colour; a
-/// zero draws no bar at all.
-///
-/// With [onBarPressed] each bar is a control (the overlay, the focus ring, a
-/// hit column at the minimum tap target): a page keeps the tapped index and passes it back as
-/// [highlight] to read one bar out.
+/// A bar chart for a few values, such as a week. The highest bar is in the text
+/// colour, or the one of [highlight]; the others are grey.
 ///
 /// ```dart
 /// MinimalBarChart([4, 9, 6, 12], labels: ['M', 'T', 'W', 'T'])
@@ -47,58 +40,48 @@ class MinimalBarChart extends StatelessWidget {
     this.labelHeader,
   });
 
-  /// The bars' values, in order.
+  /// The values.
   final List<double> values;
 
-  /// One short axis label per bar (`M`, `09`, `W34`), printed in mono.
+  /// A short label for each bar.
   final List<String>? labels;
 
-  /// The plot's height, above the label strip; null takes the style's
-  /// size, else 120.
+  /// The height of the bars, without the labels; null uses the style's size, or
+  /// 120.
   final double? height;
 
-  /// The chart's style, over `components.barChart` (`selected` for the bar
-  /// read out): `fill` the bars' colour (the full text colour read out, the faint one
-  /// else, unless given), `shape`, `borderRadius` and `corners` a bar's
-  /// outline, `side` (or `edge`) the baseline, `foreground` and
-  /// `textStyle` the axis labels' colour and text style, `minimumSize`,
-  /// `maximumSize` and `fixedSize` the plot's height, and `tapTargetSize`
-  /// a pressable bar's target. A bar is a mark, not a glyph or a card:
-  /// `padding`, `iconColor`, `iconSize`, `shadows` and `depth` do not
-  /// apply.
+  /// Its style, over [MinimalComponentThemes.barChart]; [WidgetState.selected]
+  /// is the bar of [highlight]. `backgroundColor` is a bar's colour, `side` the
+  /// line below the bars, the height that of the bars.
+  ///
+  /// Doesn't use `padding`, `iconSize`, `depth` and `shadows`.
   final MinimalStyle? style;
 
-  /// The bar drawn in the full text colour; null takes the highest.
+  /// The index of the bar in the text colour; null is the highest.
   final int? highlight;
 
-  /// Makes every bar a control that reports its index.
+  /// Called with the index of the bar that is pressed; null for a chart that
+  /// can't be pressed.
   final ValueChanged<int>? onBarPressed;
 
-  /// Writes a bar's value as a screen reader hears it, with its unit
-  /// (`2h 30m`); null writes the figure in the reader's digits.
+  /// The text of a value for a screen reader, with its unit; null reads the
+  /// plain number.
   final String Function(double value)? format;
 
-  /// What a screen reader announces for the chart as a whole; each bar
-  /// reads its own label and value after it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// The widest a bar paints, however wide its slot: the chart stays an
-  /// instrument, never a wall of blocks.
+  /// The most a bar's width can be.
   static const double maxBarWidth = 12;
 
-  /// The most the axis labels grow with the reader's text size, as Material's
-  /// navigation bar labels do: a week's names (`Mon`) stay whole in their
-  /// seventh of a phone at 300%. The chart's semantics carry each bar's
-  /// label and value at any size.
+  /// How much the labels grow at most with the reader's text size.
   static const double maxLabelScale = 1.3;
 
-  /// Whether a "Show data table" disclosure under the chart opens its values
-  /// as a table for anyone. A screen reader's "Show data table" opens the
-  /// table either way.
+  /// Whether a button under the chart shows its values as a table. A screen
+  /// reader can always open it.
   final bool showTableToggle;
 
-  /// The table's first column heading (what the rows are: "Month"); none when
-  /// null.
+  /// The heading of the table's first column, such as "Month"; null for none.
   final String? labelHeader;
 
   @override
@@ -437,10 +420,8 @@ class MinimalBarChart extends StatelessWidget {
   }
 }
 
-/// Where each of [names] starts in its own column, [column] wide, centred
-/// and held inside the row's sides: every one, or every second, third...
-/// counted from the one to [keep] when they are wider than their columns, so
-/// none is cut or runs into the next. A name left out has no start.
+/// Where the names under the bars start. When they don't all fit, only every
+/// second or third is shown, always with the one of [keep].
 List<({double? start, double column, double width})> _namePlaces(
   BuildContext context,
   List<String> names,
@@ -489,8 +470,7 @@ List<({double? start, double column, double width})> _namePlaces(
   ];
 }
 
-/// [child], [width] wide, at [start] from its column's reading start; it
-/// may reach past the [column].
+/// [child] in a column, from [start]; it can be wider than the column.
 class _OwnPlace extends StatelessWidget {
   const _OwnPlace({
     required this.start,
@@ -517,8 +497,8 @@ class _OwnPlace extends StatelessWidget {
   }
 }
 
-/// Builds [builder] with whether the keys' focus shows on the chart under
-/// it (a pointer's press focuses a chart without showing it).
+/// Tells [builder] whether to show the focus, which only the keyboard makes
+/// visible.
 class _FocusShown extends StatefulWidget {
   const _FocusShown({required this.builder});
 
@@ -549,14 +529,8 @@ class _FocusShownState extends State<_FocusShown> {
   );
 }
 
-/// A trend line with no axes — the shape of a series inside a stat, a KPI
-/// cell or a row, never a chart in its own right: a 1.6 px line with round
-/// joins over a faint area, ending on a dot where the series stands now.
-/// The line spans the series' own range; a flat series (every value
-/// equal) runs through the middle of the box, steady, and a series of
-/// zeros lies along its foot.
-/// Time runs from the start edge, as in Minimal's bar and line charts: right
-/// to left, the series begins at the right and stands now on the left.
+/// A small line that shows how a value changed, without axes, for a card or a
+/// row.
 ///
 /// ```dart
 /// MinimalSparkline(weekly, height: 26, color: t.success)
@@ -574,34 +548,31 @@ class MinimalSparkline extends StatelessWidget {
     this.style,
   });
 
-  /// The values, in order.
+  /// The values, oldest first.
   final List<double> data;
 
-  /// Its height; null takes the style's size, else 40.
+  /// Its height; null uses the style's size, or 40.
   final double? height;
 
-  /// Null takes the style's `foreground`, else the text colour: Minimal's
-  /// charts are monochrome, the accent left for what is acted on.
+  /// Its colour; null uses the style's `foregroundColor`, or the text colour.
   final Color? color;
 
-  /// The line's style, over `components.sparkline`: `foreground` the line's
-  /// colour (under [color]) and `minimumSize`, `maximumSize` and `fixedSize`
-  /// its box's height. It draws only the line: `fill`, `edge`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `padding`, `textStyle`,
-  /// `iconColor`, `iconSize`, `shadows` and `depth` do not apply.
+  /// Its style, over [MinimalComponentThemes.sparkline].
+  ///
+  /// Uses only `foregroundColor` and the height of `minimumSize`, `maximumSize`
+  /// and `fixedSize`.
   final MinimalStyle? style;
 
-  /// Fill the faint area under the line.
+  /// Whether the area under the line has a light tint.
   final bool area;
 
-  /// Mark the last point, where the series stands now.
+  /// Whether the last value has a dot.
   final bool endDot;
 
-  /// What a screen reader announces ('Revenue, rising'); null keeps the
-  /// line out of the semantics tree as the decoration it usually is.
+  /// The name for a screen reader; null hides it from one.
   final String? semanticLabel;
 
-  /// The line's stroke.
+  /// The width of the line.
   static const double stroke = 1.6;
 
   @override
@@ -656,7 +627,7 @@ class _SparklinePainter extends CustomPainter {
   final bool area;
   final bool endDot;
 
-  /// Whether time runs from the right.
+  /// Whether it starts at the right.
   final bool rtl;
 
   static const double _dot = 2.2;

@@ -17,12 +17,12 @@ A banner is a message in the page that stays while it matters.
 - `required Widget body`: Explanation of what the connection change means.
 - `Widget? title`: Heading that names the condition.
 - `Fluent2MessageIntent intent = Fluent2MessageIntent.info`: Chooses the informational, warning, error or success treatment.
-- `List<Widget> actions = const []`: The acts (buttons) after the text, the primary last.
+- `List<Widget> actions = const []`: The buttons, the main one last.
 - `VoidCallback? onDismiss`: Handles the notice’s dismiss action.
-- `Fluent2MessageLayout layout = Fluent2MessageLayout.auto`: Fluent's `layout`: one line, several, or picked by the space.
-- `bool square = false`: Square corners (Fluent's `shape: square`), for a bar spanning a pane's top edge.
-- `Widget? icon`: The glyph; null wears the intent's.
-- `String? dismissLabel`: What a screen reader says for the dismiss; null is "Dismiss" in the app's language.
+- `Fluent2MessageLayout layout = Fluent2MessageLayout.auto`: How the text and the buttons are placed.
+- `bool square = false`: Whether its corners are square, for a bar along the edge of a pane.
+- `Widget? icon`: The icon; when null, the one for `intent`.
+- `String? dismissLabel`: The name of the close button for a screen reader; "Dismiss" in the app's language when null.
 
 ## Its pieces
 

@@ -1,4 +1,4 @@
-/// A notice that stands in the page: an inline alert.
+/// A message that stays in the page.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -19,27 +19,17 @@ import 'button.dart';
 import 'icon_button.dart';
 import 'tag.dart';
 
-/// A notice that stands in the page until it is dealt with — a trial that
-/// ends Friday, a sync that failed, a setting that needs a look: a framed
-/// block on the `shapes.medium` step, the [tone]'s glyph at its start, a
-/// [title] in the text colour, a quiet [message], at most two [actions] under them
-/// (Minimal's buttons, small), and a close button at its end when
-/// [onDismissed] is given.
+/// A message that stays in the page, such as "Your trial ends Friday", with an
+/// icon in the colour of its [tone]. For a short message that goes away, use
+/// `showMinimalSnackBar`.
 ///
-/// It stays calm: the surface with a hairline and the tone in the glyph
-/// alone, never a tinted slab or a coloured stripe — a page with a warning
-/// is still the page. A screen reader hears it when it appears.
-/// For a passing confirmation use `showMinimalSnackBar`; for a choice the
-/// person must make now, a dialog.
-///
-/// [style] dresses one banner, `components.banner` every one: fill, edge
-/// or side, shape, padding and textStyle.
+/// A screen reader reads it when it appears.
 ///
 /// ```dart
 /// MinimalBanner(tone: MinimalTone.warning, title: Text('Your trial ends Friday'), message: Text('Add a card to keep your projects.'), actions: [MinimalButton(size: MinimalButtonSize.small, onPressed: billing, child: Text('Add card'))])
 /// ```
 class MinimalBanner extends StatelessWidget {
-  /// A banner saying [title].
+  /// A message that says [title].
   const MinimalBanner({
     super.key,
     required this.title,
@@ -51,29 +41,29 @@ class MinimalBanner extends StatelessWidget {
     this.style,
   });
 
-  /// What it says.
+  /// The message, kept short.
   final Widget title;
 
-  /// A line under the title.
+  /// More text under [title].
   final Widget? message;
 
-  /// What kind of notice: neutral information, accent news, success,
-  /// warn or danger.
+  /// What it means, which gives the icon and its colour.
   final MinimalTone tone;
 
-  /// The glyph at its start; null takes the tone's own.
+  /// The icon at the start; null uses the one of [tone].
   final Widget? icon;
 
-  /// At most two small buttons under the text.
+  /// One or two small buttons under the text.
   final List<Widget> actions;
 
-  /// Shows a close button that calls this.
+  /// Called by a close button; null leaves the button out. Your app removes the
+  /// message.
   final VoidCallback? onDismissed;
 
-  /// This banner's style, over `components.banner`.
-  /// It reads `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`,
-  /// `iconSize`, `depth` and `shadows`.
+  /// Its style, over [MinimalComponentThemes.banner]. `textStyle` is for
+  /// [title].
+  ///
+  /// Doesn't use `foregroundColor`, `overlayColor` and `tapTargetSize`.
   final MinimalStyle? style;
 
   // The tone's mark: the theme's status glyph, the accent's own sparkle.

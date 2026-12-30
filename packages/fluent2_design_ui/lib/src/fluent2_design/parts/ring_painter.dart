@@ -2,10 +2,9 @@ import 'dart:math' as math;
 
 import 'package:flutter/widgets.dart';
 
-/// A spinner's ring: an arc on its track, [phase] of the way round, or standing
-/// at [fraction] from the top.
+/// Paints a spinner's ring: turning at [phase], or filled up to [fraction].
 class Fluent2RingPainter extends CustomPainter {
-  /// A ring in [track] and [arc].
+  /// A ring in [track] with an [arc].
   Fluent2RingPainter({
     required this.phase,
     required this.track,
@@ -14,19 +13,19 @@ class Fluent2RingPainter extends CustomPainter {
     this.fraction,
   });
 
-  /// How far round it has turned, 0 to 1.
+  /// How far it has turned, 0 to 1.
   final double phase;
 
-  /// The whole ring's colour.
+  /// The colour of the whole ring.
   final Color track;
 
-  /// The arc's.
+  /// The colour of the arc.
   final Color arc;
 
-  /// How thick both are.
+  /// The line width.
   final double stroke;
 
-  /// The share that is done; null: it turns.
+  /// How much is done, 0 to 1; when null it turns instead.
   final double? fraction;
 
   @override

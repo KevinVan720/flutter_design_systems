@@ -1,5 +1,4 @@
-/// Slides turned one at a time, with arrows, dots and play, painted on
-/// ui_core's carousel.
+/// A carousel.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -18,19 +17,11 @@ import 'button.dart';
 import 'icon_button.dart';
 import 'pagination.dart';
 
-/// Slides one at a time, a swipe or a press apart: a product's pictures, an
-/// onboarding's cards, featured items. Each slide stands on the card's
-/// outline (`shapes.medium`, clipped); under them, two small outlined
-/// arrows, Minimal's page dots between them on the slides' middle, and a
-/// pause button beside the next arrow when it plays on its own. Under 1,
-/// [viewportFraction] shows the neighbours' edges: the frame cuts them
-/// square, and they fade at the cut, as every sideways cut does.
+/// A carousel: one slide at a time, turned with a swipe, the arrow keys or the
+/// buttons below.
 ///
-/// The slides are one tab stop the arrows turn (a focus ring round them
-/// while the keyboard is there); a screen reader hears "Slide 2 of 5". With
-/// [autoplay] it turns every so long, pausing under a pointer or the
-/// keyboard, and never on its own under Reduce Motion. The behaviour is
-/// ui_core's ([RawCarousel]); Minimal paints it.
+/// With [autoplay] it also turns by itself, but not under the mouse, with the
+/// focus, or when the device reduces motion.
 ///
 /// ```dart
 /// MinimalCarouselView(height: 220, children: [for (final photo in photos) MinimalMedia.photo(photo)])
@@ -54,37 +45,35 @@ class MinimalCarouselView extends StatelessWidget {
     this.style,
   });
 
-  /// The carousel's keyboard stop (the arrow keys turn the slides).
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
   /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// The slides, in order.
+  /// The slides.
   final List<Widget> children;
 
-  /// The slides' height; null takes the style's size, else 200.
+  /// The height of the slides; null uses the style's size, or 200.
   final double? height;
 
-  /// Each slide's share of the width.
+  /// Each slide's share of the width. Below 1 the edges of the next ones show
+  /// too.
   final double viewportFraction;
 
-  /// Whether the last slide turns on to the first, and back.
+  /// Whether the first slide follows the last one.
   final bool loop;
 
-  /// How long each slide shows while it plays; null: it does not play.
+  /// How long each slide shows before the next one; null doesn't turn by
+  /// itself.
   final Duration? autoplay;
 
-  /// The slide it starts on.
+  /// The index of the first slide. Leave it at 0 with a [controller], which has
+  /// its own.
   final int initialPage;
 
-  /// Drives the carousel from outside, as a [PageController] drives a
-  /// [PageView]: an app's own pager turns it ([RawCarouselController.nextPage],
-  /// [RawCarouselController.animateToPage]) and reads the slide in view from
-  /// [RawCarouselController.page], which a swipe moves too. The carousel starts
-  /// on the controller's page, so leave [initialPage] at 0 with one. The caller
-  /// disposes it, as a [PageController]. ui_core's [RawCarouselController]
-  /// shows a carousel with a pager of an app's own.
+  /// Turns the slides from elsewhere, as a [PageController] does for a
+  /// [PageView]. Dispose it yourself.
   ///
   /// ```dart
   /// MinimalCarouselView(
@@ -94,25 +83,20 @@ class MinimalCarouselView extends StatelessWidget {
   /// ```
   final RawCarouselController? controller;
 
-  /// Called when the slide shown changes.
+  /// Called with the index of the slide that shows.
   final ValueChanged<int>? onPageChanged;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Whether the arrows, dots and pause stand under the slides.
+  /// Whether it has buttons and dots under the slides.
   final bool showControls;
 
-  /// The slides' frame, over `components.carousel` (`focused` while the
-  /// keyboard is on the slides): `shape`, `borderRadius` and `corners` its
-  /// outline, `side` (or `edge`) a border over the slides, `fill` the background
-  /// under them, `shadows` and `depth` a lift, `overlay` its focus overlay,
-  /// `minimumSize`, `maximumSize` and `fixedSize` its height (under
-  /// [height]), and `padding` each slide's inset (the gap between peeking
-  /// slides). The arrows and the dots are a `MinimalIconButton`'s and
-  /// `MinimalPageDots`' and take their themes; the frame carries no words,
-  /// glyph or press of its own: `foreground`, `textStyle`, `iconColor`,
-  /// `iconSize` and `tapTargetSize` do not apply.
+  /// The style of the slides' frame, over [MinimalComponentThemes.carousel].
+  /// `padding` is around each slide; only the height of the size counts.
+  ///
+  /// Doesn't use `foregroundColor`, `textStyle`, `iconSize` and
+  /// `tapTargetSize`.
   final MinimalStyle? style;
 
   @override

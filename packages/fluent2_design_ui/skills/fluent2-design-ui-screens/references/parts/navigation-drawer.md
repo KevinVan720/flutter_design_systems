@@ -17,22 +17,22 @@ A navigation drawer lists the places of an app at the side, with room for full n
 - `required List<Fluent2NavItem> items`: The destinations in reading order.
 - `required int selectedIndex`: Zero-based index of the visible page.
 - `required ValueChanged<int> onDestinationSelected`: Receives the index of the chosen destination.
-- `Fluent2ShellAction? action`: The shell's act: the primary button under the head.
-- `Widget? brand`: The app's name at the head.
-- `bool collapsed = false`: Folded to the rail of glyphs.
-- `VoidCallback? onToggle`: What the hamburger does; null draws no hamburger.
-- `bool profileCurrent = false`: Whether the account's profile is the page shown.
-- `bool noneCurrent = false`: Whether no destination is current (the notifications are shown).
-- `bool solid = false`: Stand on the dark surface (the media background).
+- `Fluent2ShellAction? action`: The app's main action, a button above the destinations.
+- `Widget? brand`: The app's name at the top; hidden while `collapsed`.
+- `bool collapsed = false`: Whether it is a narrow rail that shows only icons.
+- `VoidCallback? onToggle`: Called when the menu button is pressed, to change `collapsed`; null hides the button.
+- `bool profileCurrent = false`: Whether the account at the bottom is selected instead of a destination.
+- `bool noneCurrent = false`: Whether no destination is selected, as on a page that isn't one of them.
+- `bool solid = false`: Whether it uses a neutral surface colour instead of the page colour, as over a photo or a video.
 
 ## Its pieces
 
 `Fluent2NavItem(icon, label, selectedIcon, labelWidget)`
 
-- `Widget icon`: The destination's glyph.
-- `String label`: The destination's word, under the glyph and spoken.
-- `Widget? selectedIcon`: The glyph while selected (Fluent's filled design); null wears `icon`'s filled twin.
-- `Widget? labelWidget`: `label` as a widget of the app's own, drawn in its place; `label` still names it (for a screen reader, search and type-ahead).
+- `Widget icon`: The icon.
+- `String label`: The label, also the name for a screen reader.
+- `Widget? selectedIcon`: The icon while selected; when null, `icon` is drawn filled.
+- `Widget? labelWidget`: Shown instead of `label`, which still names it for a screen reader.
 
 Used with it: [`Fluent2ShellAction`](page.md).
 

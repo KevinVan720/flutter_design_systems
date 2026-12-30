@@ -15,26 +15,26 @@ A menu is a list of commands or choices that opens from a button.
 `MinimalMenu(…)`
 
 - `required List<MinimalMenuItem> items`: Commands in display order. `selected` marks the one in force.
-- `required Widget child`: What opens the menu.
-- `MinimalMenuTrigger trigger = MinimalMenuTrigger.tap`: What opens it: a tap or a long press.
+- `required Widget child`: What the menu opens from, such as an icon.
+- `MinimalMenuTrigger trigger = MinimalMenuTrigger.tap`: What opens it.
 - `String? semanticLabel`: Accessible name for the sort action.
-- `String? regionLabel`: With `MinimalMenuTrigger.longPress`, what a screen reader calls the region the menu opens over, for a `child` of several parts each heard inside it; null: the words of the parts in it.
-- `bool mergeSemantics = false`: With `MinimalMenuTrigger.longPress`, whether `child` and the menu's "Show menu" are heard as one node, the child's words and actions with the menu's: for a child that is one thing (a message, a file's tile).
+- `String? regionLabel`: With `MinimalMenuTrigger.longPress`, the name for a screen reader of a `child` that holds several things; null reads those.
+- `bool mergeSemantics = false`: With `MinimalMenuTrigger.longPress`, whether a screen reader reads `child` as one thing, such as a message.
 
-`MinimalMenu.button(…)`: A menu on Minimal's own trigger: `icon` alone in the outlined 32 px square, or with `text` a 32 px pill of the glyph and the text; 28 with `small`. Also takes `Widget icon`, `Widget? text`, `bool small = false`. Without `child`, `trigger`, `regionLabel`, `mergeSemantics`.
+`MinimalMenu.button(…)`: A menu with a button: only `icon`, or `icon` and `text`. Also takes `Widget icon`, `Widget? text`, `bool small = false`. Without `child`, `trigger`, `regionLabel`, `mergeSemantics`.
 
 ## Its pieces
 
 `MinimalMenuItem(label, …)`
 
-- `String label`: What it says: the text drawn, heard and found by a letter key.
-- `Widget? labelWidget`: A widget drawn in `label`'s place (as Flutter's `DropdownMenuEntry.labelWidget`), in the item's type and colour; `label` stays what a screen reader hears and a letter key finds.
-- `VoidCallback? onPressed`: What the item performs once the menu has closed; null disables it.
-- `Widget? icon`: A glyph before the label.
-- `bool selected = false`: The current choice of a menu that picks one: its text in the full text colour at medium weight and a check at the end, the other items muted.
-- `bool isDestructiveAction = false`: The destructive register: the label and glyph in the destructive colour.
-- `bool startsGroup = false`: Draw a hairline above this item, opening a new group.
-- `MenuSerializableShortcut? shortcut`: The keys that perform it elsewhere, printed as key caps at the end in the platform's order and the reader's words (`⌘ D` on a Mac, `Ctrl D` elsewhere; ui_core's `rawShortcutKeys`): a hint, not a binding.
+- `String label`: The label.
+- `Widget? labelWidget`: Something to show in place of `label`, which a screen reader still reads.
+- `VoidCallback? onPressed`: Called when it is chosen, after the menu has closed; null disables it.
+- `Widget? icon`: An icon before the label.
+- `bool selected = false`: Whether it is the chosen one, in a menu to choose from.
+- `bool isDestructiveAction = false`: Whether it deletes something: it is red.
+- `bool startsGroup = false`: Whether it starts a new group, with a line above it.
+- `MenuSerializableShortcut? shortcut`: Its shortcut, shown at the end.
 
 `MinimalMenuTrigger`: `tap`, `longPress`
 

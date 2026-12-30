@@ -19,10 +19,10 @@ A stat tile shows one figure with its name, and often its change.
 - `Widget? unit`: A unit after the figure, set smaller in body1: h, GB.
 - `Fluent2StatDelta? delta`: The change: its words with their sign (+12%), up or down, and whether that is good (good: true for Refunds' fall). A tint badge in success's green or danger's red with its arrow; a screen reader hears up or down.
 - `Widget? caption`: A quiet line under the figure: vs last month, Goal 20 h.
-- `Widget? icon`: A glyph before the label, in the brand.
+- `Widget? icon`: An icon before the label.
 - `List<double>? trend`: Recent values, drawn as a sparkline at the foot; the tile says the figure, not the trend.
 - `Fluent2StatSize size = Fluent2StatSize.medium`: medium (title1) for a tile in a row, large (largeTitle) for the one lead figure of a view.
-- `bool framed = true`: Draw the card round it.
+- `bool framed = true`: Whether it is on a card.
 - `VoidCallback? onPressed`: Opens what it counts: the card is a button that says the same sentence.
 - `FocusNode? focusNode`
 - `bool autofocus = false`
@@ -31,10 +31,10 @@ A stat tile shows one figure with its name, and often its change.
 
 `Fluent2StatDelta(text, …)`
 
-- `String text`: The change's words, such as "+12% vs last week".
-- `Widget? child`: `text` as a widget of the app's own, drawn in its place; `text` still names it (for a screen reader, search and type-ahead).
-- `bool up = true`: Whether the figure went up.
-- `bool? good`: Whether the change is good; null takes up as good.
+- `String text`: The text.
+- `Widget? child`: Shown instead of `text`, which still names it for a screen reader.
+- `bool up = true`: Whether the number went up; false for down.
+- `bool? good`: Whether the change is good, which makes it green instead of red.
 
 `Fluent2StatSize`: `medium`, `large`
 

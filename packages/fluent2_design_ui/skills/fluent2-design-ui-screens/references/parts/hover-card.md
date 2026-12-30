@@ -12,16 +12,16 @@ A hover card previews what is behind a name while someone points at it.
 
 `Fluent2Popover(…)`
 
-- `required String semanticLabel`: The popover's name, read as it opens.
+- `required String semanticLabel`: The name of the panel for a screen reader.
 - `required Widget Function(BuildContext, void Function()) trigger`: Builds the link under the pointer.
 - `required Widget content`: Profile preview inside the flyout.
 - `RawPopoverSide side = RawPopoverSide.below`: Chooses the preferred side of the anchor.
-- `RawPopoverAlign align = RawPopoverAlign.start`: How it lines up with the trigger along that side.
-- `double width = 288`: Its width, never wider than the window leaves.
-- `Fluent2FlyoutAppearance appearance = Fluent2FlyoutAppearance.neutral`: Fluent's surface: neutral, brand or inverted.
-- `Fluent2FlyoutSize size = Fluent2FlyoutSize.medium`: Its padding, Fluent's `size`.
+- `RawPopoverAlign align = RawPopoverAlign.start`: Which edges line up with the button.
+- `double width = 288`: The width; less in a narrow window.
+- `Fluent2FlyoutAppearance appearance = Fluent2FlyoutAppearance.neutral`: The colours: normal, the brand colour, or dark on light and light on dark.
+- `Fluent2FlyoutSize size = Fluent2FlyoutSize.medium`: The space around the content.
 - `bool openOnHover = false`: Shows the flyout on pointer entry.
-- `Duration mouseLeaveDelay = const Duration(milliseconds: 500)`: How long a hover card stays once the pointer leaves the trigger and the card, Fluent's `mouseLeaveDelay`.
+- `Duration mouseLeaveDelay = const Duration(milliseconds: 500)`: How long it stays open after the pointer has left, with `openOnHover`.
 
 ## Its pieces
 

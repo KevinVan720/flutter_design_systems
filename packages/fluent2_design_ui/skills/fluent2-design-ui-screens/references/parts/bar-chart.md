@@ -15,21 +15,21 @@ A bar chart compares amounts by the length of their bars.
 `Fluent2BarChart(…)`
 
 - `required List<Fluent2Bar> bars`: Pairs a month name with its order count.
-- `int? highlight`: The bar drawn in the full hue; null draws them all full.
-- `ValueChanged<int>? onHighlight`: Told the bar pressed; null leaves the bars still.
-- `Fluent2ChartHue hue = Fluent2ChartHue.brand`: The bars' colour.
+- `int? highlight`: The index of a bar to highlight; when null, all look the same.
+- `ValueChanged<int>? onHighlight`: Called with the index of a pressed bar, usually to change `highlight`; null makes the bars no buttons.
+- `Fluent2ChartHue hue = Fluent2ChartHue.brand`: The colour.
 - `double height = 160`: Sets the plot height.
 - `String? semanticLabel`: Names the chart and period.
-- `bool showTableToggle = false`: Whether a "Show data table" disclosure under the chart opens its values as a table for anyone.
-- `String? labelHeader`: The table's first column heading (what the rows are: "Month"); none when null.
+- `bool showTableToggle = false`: Whether a "Show data table" button under the chart shows the values as a table.
+- `String? labelHeader`: The heading of the table's first column, such as "Month".
 
 ## Its pieces
 
 `Fluent2Bar(label, value, …)`
 
-- `String label`: The bar's name, beside or under it.
-- `double value`: The bar's value.
-- `String? valueText`: The value's words; null prints `value`.
+- `String label`: The label under it.
+- `double value`: The value.
+- `String? valueText`: The value as text, such as "3 h"; the plain number when null.
 
 `Fluent2ChartHue`: `brand`, `cornflower`, `pumpkin`, `magenta`, `forest`, `lavender`, `neutral`
 

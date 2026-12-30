@@ -15,29 +15,29 @@ A select holds one answer from a fixed list that opens when it is pressed.
 `MinimalSelect<T>(…)`
 
 - `required String labelText`: Visible name of the selection field.
-- `Widget? label`: The row's label as a widget, drawn in `labelText`'s place in the label's type and colour; `labelText` stays what a screen reader hears.
+- `Widget? label`: Custom label content; a screen reader still reads `labelText`.
 - `required T? value`: Currently committed paper size.
 - `required List<MinimalSelectOption<T>> options`: Paper sizes in menu order.
 - `ValueChanged<T>? onChanged`: Runs when the reader chooses a paper size.
-- `MinimalSelectPresentation presentation = MinimalSelectPresentation.menu`: Where the choices open: a menu or a sheet.
-- `String? hintText`: What the row prints while nothing is chosen.
-- `Widget? hint`: The hint as a widget, drawn in `hintText`'s place while nothing is chosen; `hintText` (else "Choose") stays what a screen reader hears.
-- `Widget? icon`: A glyph before the label, the property-row register.
+- `MinimalSelectPresentation presentation = MinimalSelectPresentation.menu`: Whether the options open in a menu or in a sheet.
+- `String? hintText`: Shown while nothing is selected; `MinimalLocalizations.choose` when null.
+- `Widget? hint`: Custom hint content; a screen reader still reads `hintText`.
+- `Widget? icon`: An icon before the label.
 - `FocusNode? focusNode`
 - `bool autofocus = false`
-- `String? errorText`: What is wrong, under the row in the destructive colour, as a `MinimalFormField` prints it; the row's rule and focus ring turn destructive and it is heard as invalid.
-- `bool invalid = false`: Whether the choice is wrong with no message of its own (shadcn/ui's `aria-invalid` on the trigger): the rule and the focus ring in the destructive colour, heard as invalid.
+- `String? errorText`: The error text under it.
+- `bool invalid = false`: Whether the row is red without an error text, for an app that shows the error elsewhere.
 
 ## Its pieces
 
 `MinimalSelectOption<T>(value, label, …)`
 
-- `T value`: What choosing this option reports.
-- `String label`: What it says: the text drawn, heard and found by a letter key.
-- `Widget? labelWidget`: A widget drawn in `label`'s place (as Flutter's `DropdownMenuEntry.labelWidget`), in the menu, the sheet and the row; `label` stays what a screen reader hears.
-- `Widget? subtitle`: A line under the label, in the sheet's list (a menu prints labels only).
+- `T value`: Its value.
+- `String label`: Its label, also read by a screen reader and found by typing.
+- `Widget? labelWidget`: Custom content in place of `label`, as `DropdownMenuEntry.labelWidget`.
+- `Widget? subtitle`: A second line.
 - `bool enabled = true`: Whether it can be chosen.
-- `Widget? icon`: A glyph before the label.
+- `Widget? icon`: An icon before the label.
 
 `MinimalSelectPresentation`: `menu`, `sheet`
 

@@ -1,15 +1,5 @@
-/// Fluent 2's selected list item, as its mail and chat lists draw the item in
-/// hand: under the row the subtle brand fill (`brandBackground2`, its hover
-/// and pressed steps), at its leading edge the selection indicator (a 3 × 16
-/// pill of `compoundBrandStroke`, the tab's and the nav item's), and the
-/// check in the brand. The pointer over another row only steps the neutral
-/// fill and the keyboard's focus is a ring round the whole row: neither
-/// wears the brand fill or the pill, so neither reads as a second choice.
-///
-/// The look's own open lists on the web (a select's, a combobox's, a menu
-/// with a choice) mark the chosen option as Fluent React's Option does, with
-/// its check alone; Windows' lists wear this fill and pill. An app's own
-/// list of items in hand can draw it with these.
+/// How a selected row of a list looks: a pale brand background, a short line at
+/// its start and a check mark in the brand colour.
 library;
 
 import 'package:flutter/widgets.dart';
@@ -17,9 +7,8 @@ import 'package:flutter/widgets.dart';
 import '../colors.dart';
 import '../components/pressable/pressable.dart';
 
-/// The fill under a list row in [press]: the brand's subtle fill while it is
-/// [chosen], else the neutral fill under the pointer and the press
-/// ([resting] at rest).
+/// The background of a row in [press]: pale brand colour when [chosen],
+/// otherwise [resting] or its hovered and pressed grey.
 Color fluent2RowFill(
   Fluent2Colors c,
   Fluent2Press press, {
@@ -39,9 +28,7 @@ Color fluent2RowFill(
         resting,
       );
 
-/// The text colour of a row's words in [press], on the row's own fill in that
-/// state: `neutralForeground1` with its hover, pressed and, while the row is
-/// [chosen], selected steps.
+/// The text colour of a row in [press].
 Color fluent2RowInk(
   Fluent2Colors c,
   Fluent2Press press, {
@@ -53,8 +40,7 @@ Color fluent2RowInk(
   c.neutralForegroundDisabled,
 );
 
-/// [fluent2RowInk] for a row's second words and its glyph: the steps of
-/// `neutralForeground2`.
+/// The colour of a row's icon and second line in [press].
 Color fluent2RowQuietInk(
   Fluent2Colors c,
   Fluent2Press press, {
@@ -66,16 +52,14 @@ Color fluent2RowQuietInk(
   c.neutralForegroundDisabled,
 );
 
-/// The text colour of a chosen row's check in [press]: the brand's, out of use the
-/// disabled text colour.
+/// The colour of a selected row's check mark in [press].
 Color fluent2ChosenColor(Fluent2Colors c, Fluent2Press press) =>
     press == Fluent2Press.disabled
     ? c.neutralForegroundDisabled
     : c.compoundBrandForeground1;
 
-/// [row] with the selection indicator at its leading edge while [chosen],
-/// in [color] when given (Windows' accent), else the brand's stroke and out of
-/// use the disabled text colour.
+/// [row], with a short line at its start when [chosen], in [color] or else the
+/// brand colour.
 Widget fluent2ChosenRow({
   required Widget row,
   required bool chosen,

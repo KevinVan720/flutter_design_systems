@@ -17,11 +17,11 @@ A bottom navigation bar keeps the main places of an app within reach of the thum
 - `required List<MinimalNavItem> items`: The destinations in reading order.
 - `required int selectedIndex`: Zero-based index of the visible page.
 - `ValueChanged<int>? onDestinationSelected`: Receives the index of the chosen destination.
-- `Widget? action`: The trailing square's glyph, or null for a bar of tabs alone.
-- `VoidCallback? onAction`: The create square's press; null hides it.
-- `String? actionLabel`: What the action does, announced for the icon-only square.
-- `bool actionAccent = false`: Accent-fill the square; otherwise it wears the text colour.
-- `Key? actionKey`: A key for the create square, for tests to find it.
+- `Widget? action`: The icon of a button at the end, such as to create something; null for none.
+- `VoidCallback? onAction`: Called when that button is pressed; null disables it.
+- `String? actionLabel`: The name of that button for a screen reader; `MinimalLocalizations.create` when null.
+- `bool actionAccent = false`: Whether that button is in the accent colour.
+- `Key? actionKey`: The key of that button.
 
 Used with it: [`MinimalNavItem`](page.md).
 

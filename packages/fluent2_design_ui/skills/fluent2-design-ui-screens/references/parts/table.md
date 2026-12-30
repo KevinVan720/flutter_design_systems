@@ -31,27 +31,27 @@ A table sets the same facts of several items side by side.
 
 `Fluent2TableCell(text, …)`
 
-- `String text`: The cell's words.
-- `Widget? child`: `text` as a widget of the app's own, drawn in its place; `text` still names it (for a screen reader, search and type-ahead).
-- `String? description`: A quieter line under `text`; null shows none.
-- `Widget? media`: What leads the cell (an icon, an avatar); null shows nothing.
-- `bool primary = false`: Whether this is the row's main cell, its text in the stronger weight.
+- `String text`: The text.
+- `Widget? child`: Shown instead of `text`, which still names it for a screen reader.
+- `String? description`: A small line below the text.
+- `Widget? media`: An icon or an avatar before the text.
+- `bool primary = false`: Whether it is the main cell of the row, with bold text.
 
 `Fluent2TableColumn(label, …)`
 
-- `String label`: The header's words.
-- `Widget? labelWidget`: `label` as a widget of the app's own, drawn in its place; `label` still names it (for a screen reader, search and type-ahead).
-- `double? width`: A fixed width; null takes a `flex` share.
-- `int flex = 1`: The column's share of the space left when it has no fixed width.
-- `double minWidth = 96`: The narrowest the column stands.
-- `bool numeric = false`: Whether it holds figures, set at the end in tabular digits.
-- `bool sortable = false`: Whether its header sorts the table.
+- `String label`: The heading.
+- `Widget? labelWidget`: Shown instead of `label`, which still names it for a screen reader.
+- `double? width`: A fixed width; when null, the column takes a share of the space by `flex`.
+- `int flex = 1`: The share of the free space, without a `width`.
+- `double minWidth = 96`: The least width, without a `width`.
+- `bool numeric = false`: Whether it holds numbers, which are aligned at the end.
+- `bool sortable = false`: Whether a press on the heading calls `Fluent2Table.onSort`.
 
 `Fluent2TableRow(…)`
 
-- `required List<Fluent2TableCell> cells`: The row's cells, one per column.
-- `VoidCallback? onPressed`: Called when the row is pressed; null makes it still.
-- `String? semanticLabel`: What a screen reader says for the row; null says its cells.
+- `required List<Fluent2TableCell> cells`: The cells, one for each column.
+- `VoidCallback? onPressed`: Called when the row is pressed.
+- `String? semanticLabel`: The name for a screen reader; when null, the text of the cells.
 
 `Fluent2TableSelectionAppearance`: `neutral`, `brand`
 

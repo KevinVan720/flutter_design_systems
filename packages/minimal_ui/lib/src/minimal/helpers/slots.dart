@@ -1,4 +1,4 @@
-/// How a part draws a widget slot that took words or a glyph before 2.0.
+/// How a component shows a widget that is usually a text or an icon.
 library;
 
 import 'package:flutter/widgets.dart';
@@ -6,9 +6,7 @@ import 'package:flutter/widgets.dart';
 import '../glyphs.dart';
 import '../theme.dart';
 
-/// The text [slot] says when it is a [Text] (its data, or its span's
-/// plain text), else null: what a part speaks, measures or searches when it
-/// was handed a widget.
+/// The text of [slot] when it is a [Text], otherwise null.
 ///
 /// For example, `minimalSlotText(const Text('Save'))` gives `'Save'`.
 String? minimalSlotText(Widget? slot) => switch (slot) {
@@ -17,13 +15,11 @@ String? minimalSlotText(Widget? slot) => switch (slot) {
   _ => null,
 };
 
-/// [slot] drawn as a part's words, taking [Text]'s parameters. A [Text] is
-/// drawn as the part drew its text before 2.0: in [style] under the Text's
-/// own, with the part's settings where the Text gives none. Any other widget
-/// sits under [style] and the settings as its default text style.
+/// [slot] with [style] and the other settings of a [Text], where it has none of
+/// its own. A widget that isn't a [Text] gets them as its default text style.
 ///
-/// For example, a part draws its label slot with
-/// `minimalText(label, style: t.body)`.
+/// For example, a component shows its label with `minimalText(label, style:
+/// t.body)`.
 Widget minimalText(
   Widget slot, {
   TextStyle? style,
@@ -100,14 +96,11 @@ Widget minimalText(
         );
 }
 
-/// [slot] drawn as a part's glyph, taking [MinimalIcon]'s parameters. An
-/// [Icon] is drawn as a [MinimalIcon] (at the theme's stroke), and a
-/// [MinimalGlyph] as the theme's glyph for its role, each in its own size and
-/// colour where it gives them. Any other widget (an SVG, a picture,
-/// an app's own glyph) is drawn as given, under an [IconTheme] of [size] and
-/// [color].
+/// [slot] as an icon, with [size] and [color] where it has none of its own. An
+/// [Icon] gets the theme's line width, a [MinimalGlyph] the theme's icon. Any
+/// other widget stays as it is, under an [IconTheme].
 ///
-/// For example, `minimalGlyph(const Icon(LucideIcons.bell), size: 16)` draws
+/// For example, `minimalGlyph(const Icon(LucideIcons.bell), size: 16)` shows
 /// the bell at 16.
 Widget minimalGlyph(
   Widget slot, {

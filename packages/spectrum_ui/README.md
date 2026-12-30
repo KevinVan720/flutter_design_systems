@@ -1,22 +1,40 @@
 # spectrum_ui
 
-Flutter controls after Adobe's Spectrum 2: grey frames round white panels, black headings, pills for what a page is for
-and square boxes for its tools. Colour comes with the work, not with the frame.
-
-An independent Flutter look after Adobe's Spectrum, not affiliated with or endorsed by Adobe.
+A design system for Flutter after Adobe's Spectrum 2: a grey frame round white panels, black headings and rounded
+buttons. Colour is kept for what people make and for the one button that a page is for. It suits an app in which people
+create or manage things, such as an editor or a library of pictures.
 
 <p>
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/spectrum_ui/screenshots/desktop_light.webp" width="71.9%" alt="The Spectrum look on a 1024 × 768 desktop in light mode: a project's talk on a white sheet over a grey workspace, faint coloured light in the message field.">
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/spectrum_ui/screenshots/phone_light.webp" width="26%" alt="The Spectrum look on a 402 × 874 phone in light mode: the running timer on a grey card with a black Stop button, and questions from agents.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/spectrum_ui/screenshots/desktop_light.webp" width="71.9%" alt="Adobe Spectrum on a 1024 × 768 desktop in light mode: a project's chat on a white sheet over a grey workspace, faint coloured light in the message field.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/spectrum_ui/screenshots/phone_light.webp" width="26%" alt="Adobe Spectrum on a 402 × 874 phone in light mode: the running timer on a grey card with a black Stop button, and questions from agents.">
 </p>
 <p>
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/spectrum_ui/screenshots/desktop_dark.webp" width="71.9%" alt="The Spectrum look on a 1024 × 768 desktop in dark mode: the week's hours as bars on a near-black sheet, today's in blue.">
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/spectrum_ui/screenshots/phone_dark.webp" width="26%" alt="The Spectrum look on a 402 × 874 phone in dark mode: a chat with an agent, with coloured light in the message field at the foot.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/spectrum_ui/screenshots/desktop_dark.webp" width="71.9%" alt="Adobe Spectrum on a 1024 × 768 desktop in dark mode: the week's hours as bars on a near-black sheet, today's in blue.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/spectrum_ui/screenshots/phone_dark.webp" width="26%" alt="Adobe Spectrum on a 402 × 874 phone in dark mode: a chat with an agent, with coloured light in the message field.">
 </p>
 
-[Docs and demo](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/spectrum/) · [Try it in
-Stint](https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=spectrum) · [API
-reference](https://pub.dev/documentation/spectrum_ui/latest/)
+[Docs and demo](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/spectrum/) · [Try it in Stint](https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=spectrum) · [API reference](https://pub.dev/documentation/spectrum_ui/latest/)
+
+[Stint](https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=spectrum), a sample app, in light and dark mode:
+
+<p>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=spectrum&page=today"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/spectrum_ui/screenshots/stint/today_light.webp" width="96" alt="Today, light mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=spectrum&page=tasks"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/spectrum_ui/screenshots/stint/tasks_light.webp" width="96" alt="Tasks, light mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=spectrum&page=detail"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/spectrum_ui/screenshots/stint/detail_light.webp" width="96" alt="A task, light mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=spectrum&page=projects"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/spectrum_ui/screenshots/stint/projects_light.webp" width="96" alt="Projects, light mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=spectrum&page=time"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/spectrum_ui/screenshots/stint/time_light.webp" width="96" alt="Time, light mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=spectrum&page=chats"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/spectrum_ui/screenshots/stint/chats_light.webp" width="96" alt="Chats, light mode"></a>
+</p>
+<p>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=spectrum&page=today"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/spectrum_ui/screenshots/stint/today_dark.webp" width="96" alt="Today, dark mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=spectrum&page=tasks"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/spectrum_ui/screenshots/stint/tasks_dark.webp" width="96" alt="Tasks, dark mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=spectrum&page=detail"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/spectrum_ui/screenshots/stint/detail_dark.webp" width="96" alt="A task, dark mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=spectrum&page=projects"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/spectrum_ui/screenshots/stint/projects_dark.webp" width="96" alt="Projects, dark mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=spectrum&page=time"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/spectrum_ui/screenshots/stint/time_dark.webp" width="96" alt="Time, dark mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=spectrum&page=chats"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/spectrum_ui/screenshots/stint/chats_dark.webp" width="96" alt="Chats, dark mode"></a>
+</p>
+
+An independent design system for Flutter after Adobe's Spectrum, not affiliated with or endorsed by Adobe.
 
 ## Install
 
@@ -24,12 +42,7 @@ reference](https://pub.dev/documentation/spectrum_ui/latest/)
 flutter pub add spectrum_ui
 ```
 
-The typefaces come with the package: Frame Sans, made from Source Sans 3, and Frame Code, made from Source Code Pro. So
-do 374 icons and 86 pictures for empty pages.
-
-The package carries a skill that tells a coding agent which part to use and what makes a screen look like Adobe
-Spectrum: `dart run skills@ get --skill spectrum-ui-screens` puts it in your app. In an app with no folder of your
-agent yet, add `--agent claude`, `cursor`, `codex` or another the command lists.
+For a coding agent, the package has a skill: `dart run skills@ get --skill spectrum-ui-screens` puts it in your app.
 
 ## A first app
 
@@ -37,114 +50,45 @@ agent yet, add `--agent claude`, `cursor`, `codex` or another the command lists.
 import 'package:spectrum_ui/spectrum_ui.dart';
 
 void main() => runApp(
-  SpectrumApp(
-    title: 'Hello',
-    theme: SpectrumThemeData.light(),
-    darkTheme: SpectrumThemeData.dark(),
-    home: Builder(
-      builder: (context) => Center(
-        child: SpectrumButton(
-          variant: SpectrumButtonVariant.accent,
-          onPressed: () => showSpectrumToast(
-            context,
-            const Text('Saved'),
-            variant: SpectrumToastVariant.positive,
-          ),
-          child: const Text('Save'),
-        ),
-      ),
+  const SpectrumApp(
+    home: Column(
+      children: [
+        SpectrumAppBar(title: Text('Books')),
+        SpectrumListTile(title: Text('Middlemarch')),
+      ],
     ),
   ),
 );
 ```
 
-## Making it yours
+`SpectrumApp` is the whole app, with the theme, page transitions and toasts. In a `MaterialApp`, `CupertinoApp` or
+`WidgetsApp`, put a `SpectrumHost` in the `builder:`.
 
-```dart
-SpectrumThemeData.light(
-  accent: SpectrumHue.indigo, // one of Spectrum's eighteen hues
-  corners: const SpectrumCorners.all(4),
-  scale: SpectrumScale.medium, // a pointer's sizes on every device
-  typeface: const RawTypeface(family: 'Inter'), // from ui_core
-)
-```
+## Components
 
-For a colour of your own give `accentColor` in place of `accent`. A style changes one kind of part in the theme, or one
-part where it stands, and the nearest one wins:
-
-```dart
-// Every card.
-SpectrumThemeData.light(
-  cardStyle: SpectrumStyle.from(borderRadius: BorderRadius.circular(4)),
-)
-
-// One card.
-SpectrumCard(
-  style: SpectrumStyle.from(backgroundColor: const Color(0xFFF3F3F3)),
-  title: const Text('Harbour film'),
-)
-```
-
-## Using it well
-
-- Give a page one button with `SpectrumButtonVariant.accent`, for what the page is for. Others are `primary` or
-  `secondary`.
-- Use `SpectrumButton`, the pill, for what decides something, and `SpectrumActionButton`, the box, for tools.
-- Keep the frame grey and quiet: the colours belong to what people make in the app.
-- Use a tone only for what it says: `positive` for done, `notice` for care, `negative` for wrong.
-
-## Pages
-
-`SpectrumApp` is the whole app, and `SpectrumApp.router` takes a router. `SpectrumScaffold` puts the app's places at a
-phone's foot, in a column of icons from 600 wide and with their names from 1000; `SpectrumScaffold.branches` keeps a
-navigator for each of them. A page opens with `SpectrumPageRoute`, or as a `SpectrumPage` in a router's list.
-
-In an app that stands on another app widget, one `SpectrumHost` goes round every page:
-
-```dart
-CupertinoApp(
-  localizationsDelegates: RawWidgetsLocalizations.delegates,
-  builder: (context, page) => SpectrumHost(child: page!),
-  home: const Today(),
-)
-```
-
-What stands in a `SpectrumSliverPage` is at most 1200 wide, in the middle of a wide window. Give it `maxWidth: 760` for a
-form or a page of settings.
-
-## Pointer and finger
-
-Spectrum has two sizes, one for a pointer and one a quarter larger for a finger. The parts take the one the device is
-mainly used with: a phone and a tablet get the larger. `scale` sets it for an app.
-
-- Every part is used from the keyboard, and a blue ring shows where the focus is.
-- A screen reader hears each control by its own name. A button with only an icon needs a `semanticLabel`.
-- Under a right-to-left `Directionality` every part mirrors, and figures are in the reader's digits. The parts speak
-  ui_core's languages; an app adds its own words in `localizationsDelegates`.
-- Text up to 200 % makes a control taller; it does not cut its words.
-- With Reduce Motion pages and dialogs fade in place. With more contrast asked for, lines and words get stronger.
-
-## What's inside
-
-| Group | Parts |
+| Group | Components |
 |---|---|
-| App and navigation | app, host, scaffold, page route, app bar, navigation bar, side navigation, tabs, breadcrumbs, pagination, page dots, step progress, menu bar, toolbar, action bar |
-| Actions | button, button group, action button, action button group, toggle button, toggle button group, split button, link, close button, floating action button, slide and hold to confirm |
-| Forms | form, text field, search, password, number, one-time code and tag fields, picker, combo box, checkbox, checkbox group, radio group, switch, slider, range slider, rating, segmented control, select boxes, drop zone, colour picker and swatches, dial, wheel and ruler pickers |
-| Dates and times | calendar, date field, time field, and pickers for a date, a range of dates, and a date with its time |
-| Lists and data | card, list, list tile, section header, disclosure, accordion, table, data table, labeled value, reorderable list, swipe actions, refresh indicator, tree, timeline, board |
-| Pictures and small parts | avatar, avatar group, badge, notification badge, status light, tag, tag group, divider, keyboard key, media, carousel, image viewer, scroll area, split view |
-| Over the page | dialog, alert dialog, bottom sheet, side sheet, action sheet, popover, contextual help, hover card, tooltip, tour, menu, context menu, command palette, toast |
-| Feedback | inline alert, illustrated message, progress bar and circle, skeleton, meter |
-| People and agents | prompt field with its light, pixel loader, chat bubble, mentions, arriving text, code block, sound bars, work mark, follow end, animated rows, counter, swap |
-| Charts | line, bar, area, scatter and donut chart, heatmap, gauge, sparkline, stat |
+| Actions | button, icon button, floating action button, button group, toolbar, toggle group, split button, slide to confirm, link, keyboard key |
+| Inputs | text field, text area, mentions, search field, password field, input group, one-time code, number field, select, combobox, multi-select, checkbox, checkbox group, radio group, switch, slider, range slider, segmented control, chips, rating, file upload, date picker, date range picker, time picker, date-time picker, inline calendar, wheel picker, ruler picker, dial picker, color picker, form field |
+| Navigation | app bar, bottom navigation bar, navigation rail, navigation drawer, tabs, breadcrumbs, pagination, step progress, page indicator dots, menu bar, command palette, app shell |
+| Containers | card, list row, grouped list, section header, disclosure, accordion, table, data table, divider, scroll area, resizable panels, carousel, reorderable list, board, animated rows, swipe actions, pull to refresh, tree view, timeline, chat bubble, followed list, arriving text, code block, sound bars, avatar, avatar group, count badge, tag, media with fallback, empty state, description list |
+| Overlays | dialog, bottom sheet, side sheet, action sheet, popover, hover card, tooltip, tour, image viewer, menu, toast or snackbar, banner |
+| Feedback | linear progress, circular progress, skeleton, status view, work mark, swap, meter |
+| Charts | line chart, bar chart, area chart, scatter chart, pie or donut chart, heatmap, gauge, sparkline, stat tile, counter |
 
-## Platforms and requirements
+It comes with 374 icons and 86 pictures for empty pages.
 
-Flutter 3.47.0 or later (Dart 3.13), on Android, iOS, web, macOS, Windows and Linux. It depends on ui_core ^3.18.0.
+## Documentation
+
+- [Adobe Spectrum's page](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/spectrum/): its colours, what else can be changed, and how to build an
+  app with it.
+- [Components](https://wenkaifan0720.github.io/flutter_design_systems/docs/): each one live, with its code.
+- [API reference](https://pub.dev/documentation/spectrum_ui/latest/)
+
+It needs Flutter 3.47.0 or later and runs on Android, iOS, web, macOS, Windows and Linux.
 
 ## Licence
 
-BSD 3-Clause. What comes from Adobe's open-source Spectrum (Apache License 2.0) and the typefaces (SIL Open Font License
-1.1) keep their own licences; see [THIRD_PARTY_NOTICES](THIRD_PARTY_NOTICES). Adobe and Spectrum are trademarks of Adobe.
-Its logos and its typeface Adobe Clean are not in this package.
+BSD 3-Clause. What comes from Adobe's open-source Spectrum is under the Apache License 2.0, and the typefaces are under the
+SIL Open Font License 1.1. See [THIRD_PARTY_NOTICES](THIRD_PARTY_NOTICES). Adobe and Spectrum are trademarks of Adobe.
+Its logos and its typeface are not in this package.

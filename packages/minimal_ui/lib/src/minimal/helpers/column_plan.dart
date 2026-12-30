@@ -1,6 +1,5 @@
-/// How a table's columns share its width. MinimalTable and MinimalDataTable
-/// lay their columns out by this one plan, and stand on one background when they
-/// scroll sideways ([MinimalTableBackground]). Not exported.
+/// How the columns of a table share its width, and the background of a table
+/// that scrolls sideways.
 library;
 
 import 'dart:math' as math;
@@ -9,30 +8,24 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
-/// The plan's measure: the space between two columns where there is space,
-/// the least it closes to, and the least a shared column of words is cut to
-/// before the table scrolls sideways.
+/// Gaps and widths of columns.
 abstract final class MinimalColumnMetrics {
-  /// A real gap, so an id and the name after it read as two fields. The gap
-  /// after a column of figures or ids always keeps it: 8 px is about one
-  /// mono space, and `24 10:00` or `ORD-1042 Ana` would read as one.
+  /// The gap between two columns. After a column of numbers or ids it never
+  /// gets smaller.
   static const double gap = 16;
 
-  /// The gap once space is short, before any column's words are cut; never
-  /// after a column of figures.
+  /// The gap when there is little room.
   static const double tightGap = 8;
 
-  /// The least a shared column's words are cut to at 1×; a table grows it
-  /// with the text scale, as the text grows.
+  /// The least width of a column that has none of its own, at normal text size.
   static const double minShared = 72;
 }
 
-/// One column as the plan sees it.
+/// What a column needs.
 @immutable
 class MinimalPlanColumn {
-  /// A column of its own [width], which gives way down to [least] (what its
-  /// content needs) before any other column is cut. With no [least] it
-  /// keeps its width.
+  /// A column of [width], which can shrink to [least]; without one it keeps its
+  /// width.
   const MinimalPlanColumn.fixed(
     double this.width, {
     double? least,
@@ -42,9 +35,8 @@ class MinimalPlanColumn {
        flex = 0,
        assert(least == null || least <= width);
 
-  /// A column sharing what the fixed ones leave: it wants [want] (its
-  /// widest words), is cut no further than [least], and takes the width
-  /// over every column's want by [flex].
+  /// A column that needs [want], never gets less than [least], and shares what
+  /// is left over by [flex].
   const MinimalPlanColumn.shared({
     required this.want,
     required this.least,
@@ -53,49 +45,46 @@ class MinimalPlanColumn {
   }) : width = null,
        assert(least <= want);
 
-  /// Its own width; null for a shared column.
+  /// Its own width; null for one that shares the rest.
   final double? width;
 
-  /// The least it takes before the table scrolls.
+  /// The least width it gets.
   final double least;
 
-  /// The width its content asks for.
+  /// The width its content needs.
   final double want;
 
-  /// A shared column's weight.
+  /// Its share of what is left over.
   final int flex;
 
-  /// Whether it prints figures (a quantity, a time, an id, in mono): the gap
-  /// after it keeps its full width.
+  /// Whether it holds numbers or ids, so that the gap after it never gets
+  /// smaller.
   final bool figures;
 
-  /// Whether it shares what the fixed columns leave.
+  /// Whether it shares the rest.
   bool get shared => width == null;
 }
 
-/// A table's columns laid out: each one's width and the gaps between them.
+/// The widths of the columns and the gaps between them.
 @immutable
 class MinimalColumnPlan {
-  /// [widths] in column order, [gaps] between them.
+  /// [widths] with [gaps] between them.
   const MinimalColumnPlan(this.widths, this.gaps);
 
-  /// Each column's width.
+  /// The width of each column.
   final List<double> widths;
 
-  /// The space between each column and the next: one fewer than [widths].
+  /// The gap after each column but the last.
   final List<double> gaps;
 
-  /// The space before column [i], which is not the first.
+  /// The gap before column [i], which can't be the first.
   double gapBefore(int i) => gaps[i - 1];
 }
 
-/// Whether the gap before column [i] of [columns] follows a column of
-/// figures or ids, and so never closes.
+/// Whether the gap before column [i] never gets smaller.
 bool _held(List<MinimalPlanColumn> columns, int i) => columns[i - 1].figures;
 
-/// The narrowest [columns] lay out with nothing cut that must stay whole:
-/// each at its least, the tight gap between (the full gap after a column of
-/// figures).
+/// The least width of [columns]. A table with less room scrolls sideways.
 double minimalLeastExtent(List<MinimalPlanColumn> columns) {
   var extent = 0.0;
   for (final (i, column) in columns.indexed) {
@@ -109,10 +98,7 @@ double minimalLeastExtent(List<MinimalPlanColumn> columns) {
   return extent;
 }
 
-/// The width [columns] take with every word whole: each at its want (a
-/// fixed column at its width), 16 px apart. A table too narrow for its
-/// [minimalLeastExtent] scrolls at this width: once it scrolls, cutting a
-/// name gains nothing, so nothing is cut.
+/// The width of [columns] with nothing cut, for a table that scrolls sideways.
 double minimalWholeExtent(List<MinimalPlanColumn> columns) {
   var extent = math.max(columns.length - 1, 0) * MinimalColumnMetrics.gap;
   for (final column in columns) {
@@ -121,16 +107,9 @@ double minimalWholeExtent(List<MinimalPlanColumn> columns) {
   return extent;
 }
 
-/// [columns] laid out across [room], the width of the columns and the gaps
-/// between them.
-///
-/// Where there is space, every fixed column takes its width and every shared
-/// one its want, 16 px apart, and the shared columns take what is over by
-/// flex. Where space is short, it gives in this order: the fixed columns'
-/// space past their content, then the gaps down to 8 (the gap after a column
-/// of figures keeps its 16), then the shared columns' words, the widest
-/// cut first and none below its least. Below [minimalLeastExtent] the table
-/// scrolls, laid out at [minimalWholeExtent].
+/// The widths of [columns] in [room]. When there is too little, the columns
+/// with their own width shrink to their content first, then the gaps, then the
+/// others.
 MinimalColumnPlan minimalPlanColumns(
   List<MinimalPlanColumn> columns,
   double room,
@@ -185,9 +164,7 @@ MinimalColumnPlan minimalPlanColumns(
   );
 }
 
-/// What each shared column of [columns] takes of [free]: its want and the
-/// rest by flex when [free] covers all their [wants], else one level cut
-/// that spares the narrower columns, none under its least.
+/// How much of [free] each column that shares it gets.
 Map<int, double> _share(
   List<MinimalPlanColumn> columns,
   double free,
@@ -227,22 +204,18 @@ Map<int, double> _share(
   return {for (final (i, column) in shared) i: at(low, column)};
 }
 
-/// What a table that scrolls sideways stands on: its header's band, a
-/// picked row's overlay and its rules, drawn across the whole frame the table
-/// scrolls in, under the strip. The strip's edge fade masks all it holds,
-/// so a band or a rule drawn in the strip would fade with the text and
-/// stop short of the frame's edge; drawn here they reach it, and only the
-/// words fade. A row on one hands its background to it through a
-/// [MinimalTableBackgroundRow] and paints none itself.
+/// The background of a table that scrolls sideways. It draws the header, the
+/// selected rows and the lines across the whole width, while the text fades at
+/// the edge.
 class MinimalTableBackground extends StatefulWidget {
-  /// [child], the faded strip, on the table's background.
+  /// A background below [child].
   const MinimalTableBackground({super.key, required this.child});
 
-  /// The strip: an edge fade round a sideways scroll view.
+  /// The table that scrolls.
   final Widget child;
 
-  /// Whether [context] stands on a table's background: a row there hands its
-  /// band, overlay and rules to it rather than painting them.
+  /// Whether [context] is on one, which then draws the colours and the lines of
+  /// a row.
   static bool of(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<_GroundScope>() != null;
 
@@ -284,7 +257,7 @@ class _Ground extends SingleChildRenderObjectWidget {
 }
 
 class _RenderGround extends RenderProxyBox {
-  /// The rows standing on it, in the order they came.
+  /// The rows on it.
   final Set<_RenderGroundRow> _rows = <_RenderGroundRow>{};
 
   // Its own layer, so rows moving under a held header repaint the ground
@@ -343,13 +316,10 @@ class _RenderGround extends RenderProxyBox {
   }
 }
 
-/// One row of a table on a [MinimalTableBackground]: [fill] across the frame
-/// (the header's band, a picked row's overlay), [top] and [bottom] rules on
-/// its edges, at [opacity] (a faded row's). [header] is the band, drawn over
-/// any row scrolled up under it. Off a background it draws nothing; the row
-/// paints its own.
+/// Gives the colour and the lines of a row to the [MinimalTableBackground]
+/// around it. Without one it draws nothing.
 class MinimalTableBackgroundRow extends SingleChildRenderObjectWidget {
-  /// [child]'s background.
+  /// The background of [child].
   const MinimalTableBackgroundRow({
     super.key,
     this.fill,
@@ -360,19 +330,19 @@ class MinimalTableBackgroundRow extends SingleChildRenderObjectWidget {
     super.child,
   });
 
-  /// The fill across the row; null for none.
+  /// Its colour; null for none.
   final Color? fill;
 
-  /// The rule on the row's top edge.
+  /// The line above it.
   final BorderSide top;
 
-  /// The rule on the row's foot.
+  /// The line below it.
   final BorderSide bottom;
 
-  /// The strength it is drawn at.
+  /// Its opacity.
   final double opacity;
 
-  /// Whether the row is the header's band.
+  /// Whether it is the header, which is drawn over the other rows.
   final bool header;
 
   @override
@@ -404,7 +374,7 @@ class _RenderGroundRow extends RenderProxyBox {
     required this._header,
   });
 
-  /// The background it stands on, while attached under one.
+  /// The background it is on.
   _RenderGround? _ground;
 
   Color? _fill;

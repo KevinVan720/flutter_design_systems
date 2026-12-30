@@ -8,23 +8,13 @@ import '../pressable/pressable.dart';
 import '../../styled.dart';
 import '../../parts/subtle.dart';
 
-/// One week as a row of days to pick from, the strip a phone's calendar
-/// heads its agenda with: seven equal cells, each the short
-/// weekday in caption1 (the third text colour) over the day's number in a 32
-/// circle and a 4 dot under it when [hasEvents] says the day holds
-/// something. The [value] day is the brand's fill with its number in the
-/// on-brand text colour, strong; [today] (when not picked) has its number in the
-/// brand's text colour, strong. The week shown is the one holding [value],
-/// starting on [firstDayOfWeek] (Monday by default). A press picks a day
-/// through [onChanged]; with none it is inert. Derived: Fluent has no week
-/// strip; it is composed from its calendar's day button. Each day reads
-/// as a button, "Monday, November 3", selected when picked.
+/// The seven days of a week in a row, from which the user picks one.
 ///
 /// ```dart
 /// Fluent2WeekStrip(value: DateTime(2026, 11, 3), today: DateTime(2026, 11, 3), onChanged: (day) {})
 /// ```
 class Fluent2WeekStrip extends StatelessWidget {
-  /// A week strip holding [value].
+  /// The week of [value].
   const Fluent2WeekStrip({
     required this.value,
     this.onChanged,
@@ -35,24 +25,22 @@ class Fluent2WeekStrip extends StatelessWidget {
     super.key,
   });
 
-  /// The day picked; its week is the one shown.
+  /// The selected day.
   final DateTime value;
 
-  /// Told the day pressed; null makes the strip inert.
+  /// Called with the pressed day; null disables it.
   final ValueChanged<DateTime>? onChanged;
 
   /// The day marked as today; null marks none.
   final DateTime? today;
 
-  /// Whether a day holds something (a meeting, a deadline); null marks
-  /// none.
+  /// Whether a day has events, shown by a dot.
   final bool Function(DateTime day)? hasEvents;
 
-  /// The weekday the week starts on, [DateTime.monday] to
-  /// [DateTime.sunday].
+  /// The first day of the week, from [DateTime.monday] to [DateTime.sunday].
   final int firstDayOfWeek;
 
-  /// The seven days of the week holding [value], from [firstDayOfWeek].
+  /// The seven days of the week of [value].
   static List<DateTime> weekOf(
     DateTime value, {
     int firstDayOfWeek = DateTime.monday,
@@ -69,10 +57,7 @@ class Fluent2WeekStrip extends StatelessWidget {
   static bool _same(DateTime a, DateTime? b) =>
       b != null && a.year == b.year && a.month == b.month && a.day == b.day;
 
-  /// How it looks over its component theme
-  /// ([Fluent2ComponentThemes.calendar]): a plate, border, outline, padding and
-  /// least size round the whole part, and the text colour of the text and icons it
-  /// leaves unstyled ([Fluent2Styled]).
+  /// Its style, over [Fluent2ComponentThemes.calendar], around the whole component; see [Fluent2Styled].
   final Fluent2Style? style;
 
   @override

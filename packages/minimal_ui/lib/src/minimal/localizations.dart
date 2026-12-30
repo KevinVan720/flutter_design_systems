@@ -1,6 +1,5 @@
-/// Every word Minimal's parts say on their own: a back and a close, a
-/// loading line, a search field's hint, a date picker's months. A part
-/// takes the caller's words when given and these otherwise.
+/// The texts Minimal's components show when you give none, such as Back, Loading
+/// or the hint of a search field.
 library;
 
 import 'package:flutter/foundation.dart' show SynchronousFuture;
@@ -13,28 +12,23 @@ import 'package:ui_core/ui_core.dart';
 export 'package:ui_core/ui_core.dart'
     show DefaultRawWidgetsLocalizations, RawWidgetsLocalizations;
 
-/// The strings Minimal's parts say when the caller gives none.
+/// The texts Minimal's components show when you give none.
 ///
-/// The strings every look shares (Back, Close, Search, Today, Next month,
-/// the month and weekday names, the first day of the week) come from
-/// [RawWidgetsLocalizations.of]: an app in another language extends
-/// [DefaultRawWidgetsLocalizations], overrides the strings it translates and adds
-/// a delegate for it to `localizationsDelegates`, and every part speaks
-/// them. The strings only Minimal says (Try again, Copy, the composer's
-/// buttons) are translated the same way: extend [MinimalLocalizationsEn],
-/// override them, and add [MinimalLocalizations.delegateOf] your words.
+/// Common ones such as Back, Close, Search and the names of months come from
+/// [RawWidgetsLocalizations]; ui_core translates them. Texts only Minimal has,
+/// such as Copy or a composer's buttons, and the names of weekdays are in
+/// English. To translate those, extend [MinimalLocalizationsEn] and add it with
+/// [delegateOf].
 ///
 /// ```dart
 /// Text(MinimalLocalizations.of(context).back)
 /// ```
 abstract class MinimalLocalizations {
-  /// Const constructor, for subclasses.
+  /// For subclasses.
   const MinimalLocalizations();
 
-  /// The strings in force at [context]: the app's own, when its
-  /// `localizationsDelegates` load a [MinimalLocalizations]
-  /// ([delegateOf]); else the shared words of [RawWidgetsLocalizations.of], and
-  /// Minimal's own in English ([delegate], or no delegate at all).
+  /// The texts at [context]: your app's, when a delegate of
+  /// `localizationsDelegates` loads them, or else Minimal's own.
   static MinimalLocalizations of(BuildContext context) {
     final words = Localizations.of<MinimalLocalizations>(
       context,
@@ -48,10 +42,8 @@ abstract class MinimalLocalizations {
         : _MinimalLocalizationsShared(shared);
   }
 
-  /// Loads Minimal's words for every locale: the strings every look shares in
-  /// the locale's language, from the [RawWidgetsLocalizations] in force (ui_core's
-  /// translations, or an app's own), and Minimal's own in English. The
-  /// same words [of] gives with no delegate registered.
+  /// Loads Minimal's own texts for every locale, the same that [of] gives
+  /// without a delegate.
   ///
   /// ```dart
   /// MaterialApp(localizationsDelegates: const [MinimalLocalizations.delegate, RawWidgetsLocalizations.delegate])
@@ -59,8 +51,8 @@ abstract class MinimalLocalizations {
   static const LocalizationsDelegate<MinimalLocalizations> delegate =
       _SharedWordsDelegate();
 
-  /// A delegate that loads [words] for the locales [isSupported] accepts
-  /// (every locale when null), for an app's `localizationsDelegates`.
+  /// A delegate for your own [words], for the locales that [isSupported]
+  /// accepts; null accepts every locale.
   ///
   /// ```dart
   /// MaterialApp(localizationsDelegates: [MinimalLocalizations.delegateOf(const MinimalLocalizationsEn(), isSupported: (l) => l.languageCode == 'en'), RawWidgetsLocalizations.delegate])
@@ -70,173 +62,170 @@ abstract class MinimalLocalizations {
     bool Function(Locale locale)? isSupported,
   }) => _MinimalWordsDelegate(words, isSupported);
 
-  /// A month and its year, as a calendar heads its grid ("August 2026").
+  /// The month and year above a calendar: "August 2026".
   String monthYear(DateTime month);
 
-  /// A day in full, as a screen reader hears a calendar's day
-  /// ("Friday, 28 August 2026").
+  /// A day in full, for a screen reader: "Friday, 28 August 2026".
   String fullDate(DateTime day);
 
-  /// A top bar's way back a page.
+  /// The back button.
   String get back;
 
-  /// What closes a raised card: a sheet, a page raised as one.
+  /// The button that closes a sheet.
   String get close;
 
-  /// What a scrim is called: a tap on it dismisses.
+  /// What covers the page behind a dialog or a sheet, for a screen reader.
   String get dismiss;
 
-  /// The loading state's line, and what a screen reader hears meanwhile.
+  /// Something that is loading.
   String get loading;
 
-  /// The error state's way to try again.
+  /// The button that tries again after an error.
   String get tryAgain;
 
-  /// A search field's hint.
+  /// The hint of a search field.
   String get search;
 
-  /// A search field's clear glyph.
+  /// The button that clears a search field.
   String get clearSearch;
 
-  /// A text field's clear glyph, for the field [name] names (null: "text").
+  /// The button that clears the field called [name]; "text" when null.
   String clear(String? name);
 
-  /// A search's or a picker's way out without a change.
+  /// The button that cancels a search or a picker.
   String get cancel;
 
-  /// A picker's confirming button.
+  /// The button that confirms a picker.
   String get done;
 
-  /// A dialog's confirming button, when the caller names none.
+  /// The button that confirms a dialog.
   String get ok;
 
-  /// A select's prompt.
+  /// The hint of a select with no value.
   String get choose;
 
-  /// A menu's trigger, when the caller names none.
+  /// The button that opens a menu.
   String get moreActions;
 
-  /// An anchored menu's name, when the caller gives none.
+  /// The name of a menu.
   String get actions;
 
-  /// The shell's create action, when the app names none.
+  /// The app shell's main action.
   String get create;
 
-  /// A stepper's name, when the caller gives none.
+  /// The name of a stepper.
   String get quantity;
 
-  /// A stepper's two buttons, for the value [name] names.
+  /// The button that lowers the value [name].
   String decrease(String name);
 
-  /// A stepper's more button.
+  /// The button that raises the value [name].
   String increase(String name);
 
-  /// A swipe's destructive act.
+  /// The delete action of a swiped row.
   String get delete;
 
-  /// An empty table's line.
+  /// A table with no rows.
   String get noRows;
 
-  /// An empty activity feed's line.
+  /// An activity list with no entries.
   String get noActivity;
 
-  /// An empty property's placeholder.
+  /// A property with no value.
   String get empty;
 
-  /// An action bar's busy line.
+  /// An action bar while its action runs.
   String get working;
 
-  /// A code block's copy button.
+  /// The copy button of a code block.
   String get copy;
 
-  /// What a copy confirms.
+  /// The message after copying.
   String get copied;
 
-  /// A code block's name, after its [language] when given.
+  /// The name of a code block in [language].
   String code(String? language);
 
-  /// A key cap chord's name, its [keys] spoken.
+  /// The name of the shortcut [keys].
   String shortcut(String keys);
 
-  /// A breadcrumb trail's name.
+  /// The name of a breadcrumb.
   String get breadcrumb;
 
-  /// A bar of a bar chart with no name, by its [position] from 1.
+  /// A bar without a label in a bar chart, by its [position] from 1.
   String bar(int position);
 
-  /// A heatmap legend's two ends.
+  /// The low end of a heatmap's legend.
   String get less;
 
-  /// A heatmap legend's far end.
+  /// The high end of a heatmap's legend.
   String get more;
 
-  /// A search scope menu's name.
+  /// The name of the menu that chooses where to search.
   String get searchScope;
 
-  /// A search field's filters button, with filters on or off.
+  /// The filter button of a search field. [active] says whether filters are on.
   String filters({required bool active});
 
-  /// The command palette's sheet title.
+  /// The title of the command palette.
   String get commands;
 
-  /// The command palette's search hint.
+  /// The hint of the command palette's field.
   String get commandHint;
 
-  /// The command palette's empty title.
+  /// The command palette with no results.
   String get noMatchingCommands;
 
-  /// The command palette's empty line, for what was typed.
+  /// The line under [noMatchingCommands] for what was typed.
   String nothingMatches(String query);
 
-  /// A composer's hint: a message, or a comment to the assistant.
+  /// The hint of a composer: for a comment to an [assistant], or for a message.
   String composerHint({required bool assistant});
 
-  /// A composer's attach button.
+  /// The composer's button that adds an attachment.
   String get addAttachment;
 
-  /// An attachment's remove button.
+  /// The button that removes an attachment.
   String get removeAttachment;
 
-  /// A composer's stop button while the assistant answers.
+  /// The composer's button that stops the assistant's answer.
   String get stopResponse;
 
-  /// A composer's voice button.
+  /// The composer's button for a voice message.
   String get voiceMessage;
 
-  /// A composer's dictation button.
+  /// The composer's button for dictation.
   String get dictateMessage;
 
-  /// A composer's send button.
+  /// The composer's send button.
   String get sendMessage;
 
-  /// A sign-in button, for the [provider] it names.
+  /// A sign-in button for [provider].
   String continueWith(String provider);
 
-  /// A date picker's step back a month.
+  /// The button for the previous month.
   String get previousMonth;
 
-  /// A date picker's step on a month.
+  /// The button for the next month.
   String get nextMonth;
 
-  /// A time picker's hours column.
+  /// The hours of a time picker.
   String get hour;
 
-  /// A time picker's minutes column.
+  /// The minutes of a time picker.
   String get minute;
 
-  /// The date part of a date picker, after its name ("Due, date"), as a
-  /// screen reader says it. Concrete, so a subclass written before it still
-  /// builds.
+  /// The date in a picker for date and time, read after its name: "Due, date".
   String get date => 'date';
 
-  /// The time part of a date picker, after its name ("Due, time").
+  /// The time in a picker for date and time, read after its name: "Due, time".
   String get time => 'time';
 
-  /// A table column's sort action, after its name ("Due, sort"), while the
-  /// table is sorted by another column.
+  /// The sort action of a table column that isn't sorted, read after its name:
+  /// "Due, sort".
   String get sort => 'sort';
 
-  /// A stat's change as a screen reader says it: "up 12%", "down 3".
+  /// A stat's change for a screen reader: "up 12%".
   @Deprecated(
     "MinimalStat says its change in ui_core's words: "
     'RawWidgetsLocalizations.statIncreaseLabel and statDecreaseLabel. '
@@ -245,229 +234,219 @@ abstract class MinimalLocalizations {
   String trend(String change, {required bool up}) =>
       '${up ? 'up' : 'down'} $change';
 
-  /// A 12-hour clock's mark before noon ("AM").
+  /// Before noon on a 12-hour clock.
   String get anteMeridiem => 'AM';
 
-  /// A 12-hour clock's mark from noon ("PM").
+  /// After noon on a 12-hour clock.
   String get postMeridiem => 'PM';
 
-  /// [value] (zero or more) in the reader's digits, at least [width] of
-  /// them, with no separators: an hour (7), a minute (07), a calendar's day.
-  /// ASCII digits here; [MinimalLocalizationsEn] writes the shared words'
-  /// (Arabic's ٧ and ٠٧).
+  /// [value] with at least [width] digits and no separators: "07". [value]
+  /// can't be negative. Here in ASCII digits, in [MinimalLocalizationsEn] in
+  /// the app's own.
   String digits(int value, {int width = 1}) =>
       value.toString().padLeft(width, '0');
 
-  /// The months, January first.
+  /// The months, from January.
   List<String> get months;
 
-  /// The months short, January first ("Nov").
+  /// The months in short, from January.
   List<String> get monthsShort;
 
-  /// The weekdays, Monday first.
+  /// The weekdays, from Monday; in English until you translate them.
   List<String> get weekdays;
 
-  /// The weekdays in two letters, Monday first: a calendar's head.
+  /// The weekdays in short, from Monday, above a calendar.
   List<String> get weekdaysShort;
 
-  /// The day a week starts on here ([DateTime.monday] … [DateTime.sunday]),
-  /// which a calendar and a date picker show first unless told otherwise:
-  /// Sunday in English.
+  /// The first day of the week, [DateTime.monday] to [DateTime.sunday], for a
+  /// calendar that sets none.
   int get firstDayOfWeek;
 
-  /// A day relative to today: today, yesterday, tomorrow, or [days] on.
+  /// The day [days] from today, negative for the past; empty from a week on.
   String relativeDay(int days);
 
-  /// A pagination's step back.
+  /// The button for the previous page.
   String get previousPage;
 
-  /// A pagination's step on.
+  /// The button for the next page.
   String get nextPage;
 
-  /// A page's place: page [page] of [count] (both from 1).
+  /// Page [page] of [count], from 1.
   String pageOf(int page, int count);
 
-  /// A step's place in a step progress: step [step] of [count] (from 1).
+  /// Step [step] of [count], from 1.
   String stepOf(int step, int count);
 
-  /// A finished step, after its name.
+  /// A finished step, read after its name.
   String get completed;
 
-  /// The step being worked on, after its name.
+  /// The current step, read after its name.
   String get current;
 
-  /// A rating's value: [value] of [max].
+  /// A rating of [value] out of [max].
   String ratingOf(String value, int max);
 
-  /// A file's remove button, for the file [name] names.
+  /// The button that removes the file [name].
   String removeFile(String name);
 
-  /// An inline alert's close button.
+  /// The button that closes a banner.
   String get dismissAlert;
 
-  /// A chart's line with no data.
+  /// A chart with no values.
   String get noData;
 
-  /// A disclosure's state, said after its title.
+  /// Whether a disclosure is open, read after its title.
   String expandedState({required bool expanded});
 
-  /// A password field's button that shows the password.
+  /// The button that shows the password.
   String get showPassword;
 
-  /// A password field's button that hides it again.
+  /// The button that hides the password.
   String get hidePassword;
 
-  /// What a screen reader calls a one-time code field.
+  /// The name of a field for a one-time code.
   String get oneTimeCode;
 
-  /// A tag's remove button, for the tag [name] names.
+  /// The button that removes the tag [name].
   String removeItem(String name);
 
-  /// What a screen reader calls a tag's remove action.
+  /// The action that removes a tag, for a screen reader.
   String get remove;
 
-  /// A range slider's lower thumb, after its label.
+  /// The lower thumb of a range slider, read after its label.
   String get minimum;
 
-  /// A range slider's upper thumb, after its label.
+  /// The upper thumb of a range slider, read after its label.
   String get maximum;
 
-  /// What a screen reader calls a colour picker's hex field.
+  /// The name of a colour picker's hex field.
   String get hexColour;
 
-  /// A required field's hint, after its label.
+  /// A required field, read after its label.
   String get required;
 
-  /// Said when a form is sent with [count] fields still wrong.
+  /// Read when a form is sent with [count] fields that are wrong.
   String fieldsNeedAttention(int count);
 
-  /// What a screen reader calls a menu bar.
+  /// The name of a menu bar.
   String get menuBar;
 
-  /// A sorted column's hint.
+  /// A column sorted from the lowest, for a screen reader.
   String get sortedAscending;
 
-  /// A column sorted the other way.
+  /// A column sorted from the highest, for a screen reader.
   String get sortedDescending;
 
-  /// A data table's select-all box.
+  /// The checkbox that selects every row of a data table.
   String get selectAllRows;
 
-  /// A data table's pager: rows [first] to [last] of [count].
+  /// Rows [first] to [last] of [count], below a data table.
   String rowsOf(int first, int last, int count);
 
-  /// What a screen reader calls a divider that resizes two panes.
+  /// The name of a divider that resizes two panes.
   String get resize;
 
-  /// What a screen reader calls a carousel.
+  /// The name of a carousel.
   String get carousel;
 
-  /// A carousel's slide [index] (from 0) of [count].
+  /// Slide [index] of [count]; [index] counts from 0.
   String slideOf(int index, int count);
 
-  /// A carousel's step back.
+  /// The button for the previous slide.
   String get previousSlide;
 
-  /// A carousel's step on.
+  /// The button for the next slide.
   String get nextSlide;
 
-  /// A carousel's pause.
+  /// The button that pauses a carousel.
   String get pause;
 
-  /// A carousel's play.
+  /// The button that starts a carousel.
   String get play;
 
-  /// A reorderable row's grip.
+  /// The handle that moves a row.
   String get reorder;
 
-  /// Said when [label] moved to [position] of [count] (from 1).
+  /// Read when [label] has moved to [position] of [count], from 1.
   String movedTo(String label, int position, int count);
 
-  /// A list's refresh action.
+  /// The action that refreshes a list.
   String get refresh;
 
-  /// Said when a refresh starts.
+  /// Read when a refresh starts.
   String get refreshing;
 
-  /// Said when it is done.
+  /// Read when a refresh is done.
   String get refreshed;
 
-  /// A tree row's place: [level] (from 1), [position] of [count].
+  /// Where a row stands in a tree: its [level], and [position] of [count], all
+  /// from 1.
   String treeLevel(int level, int position, int count);
 
-  /// What a screen reader calls the toasts' region.
+  /// The name of the area with the toasts.
   String get notifications;
 
-  /// Said when a palette's results change: how many match.
+  /// Read when a command palette's results change: how many there are.
   String results(int count);
 
   // A status's and a priority's names are words of their own, not a method
   // on the enum: a component copied into an app (its enums renamed) still
   // speaks the app's words through them.
 
-  /// A backlog task's name, as a row, a badge or a screen reader says it
-  /// (MinimalTaskStatus.labelIn picks a status's word).
+  /// A task in the backlog.
   String get taskBacklog => 'Backlog';
 
-  /// A task's name while it is planned, not started.
+  /// A task that hasn't started.
   String get taskTodo => 'Todo';
 
-  /// A task's name while it is worked on.
+  /// A task in progress.
   String get taskActive => 'In progress';
 
-  /// A finished task's name.
+  /// A task that is done.
   String get taskDone => 'Done';
 
-  /// A task's name once started, then put aside.
+  /// A task that is paused.
   String get taskPaused => 'Paused';
 
-  /// A dropped task's name.
+  /// A task that was cancelled.
   String get taskCancelled => 'Cancelled';
 
-  /// The urgent priority's name, as a menu or a row prints it
-  /// (MinimalPriority.labelIn picks a priority's word).
+  /// The highest priority.
   String get priorityUrgent => 'Urgent';
 
-  /// The high priority's name.
+  /// The second priority.
   String get priorityHigh => 'High';
 
-  /// The medium priority's name.
+  /// The third priority.
   String get priorityMedium => 'Medium';
 
-  /// The low priority's name.
+  /// The lowest priority.
   String get priorityLow => 'Low';
 
-  /// What a task with no priority set says, in a menu and to a screen
-  /// reader.
+  /// A task with no priority.
   String get priorityNone => 'No priority';
 
-  /// What a screen reader hears for a count out of a total: "4 of 5
-  /// kept", with the [noun] when given.
+  /// A number out of a total, for a screen reader: "4 of 5", with a [noun] "4
+  /// of 5 kept".
   String countOf(int value, int total, {String? noun}) =>
       '$value of $total${noun == null ? '' : ' $noun'}';
 
-  /// What a screen reader hears for a record of days: "71 of 81 days
-  /// kept", "1 of 1 day kept". Both counts come as numbers, so a
-  /// translation says the days in its own plural forms.
+  /// Days kept out of a total, for a screen reader: "71 of 81 days kept".
   String daysKeptOf(int kept, int total) =>
       '$kept of $total ${total == 1 ? 'day' : 'days'} kept';
 
-  /// What a screen reader hears for a week's dots: "4 of 7 days kept".
+  /// Days kept in a week, for a screen reader: "4 of 7 days kept".
   String daysKept(int count) => daysKeptOf(count, 7);
 
-  /// What a screen reader hears for a row of avatars: the [names] shown, then
-  /// how many [more] there are ("Ana, Ben and 3 more"). The count comes as
-  /// a number, so a translation says it in its own plural forms.
+  /// The people in a group of avatars, for a screen reader: "Ana, Ben and 3
+  /// more".
   String namesAndMore(List<String> names, int more) =>
       more > 0 ? '${names.join(', ')} and $more more' : names.join(', ');
 
-  /// What a screen reader hears for a priority's glyph, [priority] its
-  /// name: "High priority" ([priorityNone] is heard alone).
+  /// A priority's icon, for a screen reader: "High priority".
   String priorityNamed(String priority) => '$priority priority';
 
-  /// How a screen reader names a shortcut's [key]: the modifier symbols by
-  /// their names (`⌘` is "Command", `⇧` "Shift", `⌥` "Option", `⌃`
-  /// "Control"), any other key as it prints.
+  /// A [key] of a shortcut, for a screen reader: "Command" for ⌘.
   String keyName(String key) => switch (key) {
     '⌘' => 'Command',
     '⇧' => 'Shift',
@@ -476,20 +455,19 @@ abstract class MinimalLocalizations {
     _ => key,
   };
 
-  /// What a screen reader hears for a property pill with no value, [label]
-  /// its name ("Due date, not set").
+  /// A property with no value, for a screen reader: "Due date, not set".
   String notSet(String label) => '$label, not set';
 }
 
-/// Minimal's words: the [shared] ones from ui_core, Minimal's own in
-/// English.
+/// Minimal's texts in English, with the common ones from [shared]. Extend it to
+/// translate them.
 class MinimalLocalizationsEn extends MinimalLocalizations {
-  /// The strings over [shared], English unless given.
+  /// Minimal's texts in English, with [shared] for the common ones.
   const MinimalLocalizationsEn([
     this.shared = const DefaultRawWidgetsLocalizations(),
   ]);
 
-  /// The strings every look shares, in the app's language.
+  /// The texts that ui_core has, in the app's language.
   final RawWidgetsLocalizations shared;
 
   // A count in the reader's digits.
@@ -512,16 +490,15 @@ class MinimalLocalizationsEn extends MinimalLocalizations {
   // MinimalHeatmap reads them from the app's words when they extend it and
   // in English otherwise.
 
-  /// A contribution grid's week, said with a picked day ([MinimalHeatmap]):
-  /// `Week 3`, counted from the oldest.
+  /// A week of a heatmap, for a screen reader: "Week 3", from the oldest.
   String heatmapWeek(int week) => 'Week ${_n(week)}';
 
-  /// A contribution grid's length, said after its record: `4 weeks`.
+  /// The length of a heatmap, for a screen reader: "4 weeks".
   String heatmapWeeks(int weeks) =>
       '${_n(weeks)} ${weeks == 1 ? 'week' : 'weeks'}';
 
-  /// A contribution grid's day level, said with a picked day
-  /// ([MinimalHeatmap]): 0 `Not kept`, 1 `Partly kept`, 2 `Kept`.
+  /// A day's level in a heatmap, for a screen reader: 0 not kept, 1 partly, 2
+  /// kept.
   String heatmapLevel(int level) => switch (level) {
     <= 0 => 'Not kept',
     1 => 'Partly kept',
@@ -777,7 +754,7 @@ class MinimalLocalizationsEn extends MinimalLocalizations {
   String results(int count) => shared.commandPaletteResultsMessage(count);
 }
 
-/// Loads one set of Minimal's words: [MinimalLocalizations.delegateOf].
+/// The delegate of [MinimalLocalizations.delegateOf].
 class _MinimalWordsDelegate
     extends LocalizationsDelegate<MinimalLocalizations> {
   const _MinimalWordsDelegate(this.words, this.supports);
@@ -799,10 +776,8 @@ class _MinimalWordsDelegate
   String toString() => 'MinimalLocalizations.delegateOf(${words.runtimeType})';
 }
 
-/// Minimal's words outside English with no translation of the app's own:
-/// a page's and a step's place in the shared words' own form ("٦ من ١٢") and
-/// a shortcut's modifier keys by the shared words' names, the rest as
-/// [MinimalLocalizationsEn] says them.
+/// Minimal's texts in a language the app hasn't translated: ui_core's where it
+/// has them, or else English.
 class _MinimalLocalizationsShared extends MinimalLocalizationsEn {
   const _MinimalLocalizationsShared(super.shared);
 
@@ -838,13 +813,13 @@ class _MinimalLocalizationsShared extends MinimalLocalizationsEn {
   };
 }
 
-/// What [MinimalLocalizations.delegate] loads: a mark that [MinimalLocalizations.of]
-/// reads as the shared words in force at its context.
+/// What [MinimalLocalizations.delegate] loads. [MinimalLocalizations.of]
+/// replaces it with the texts for its context.
 class _SharedWords extends MinimalLocalizationsEn {
   const _SharedWords();
 }
 
-/// [MinimalLocalizations.delegate]: every locale.
+/// [MinimalLocalizations.delegate], for every locale.
 class _SharedWordsDelegate extends LocalizationsDelegate<MinimalLocalizations> {
   const _SharedWordsDelegate();
 

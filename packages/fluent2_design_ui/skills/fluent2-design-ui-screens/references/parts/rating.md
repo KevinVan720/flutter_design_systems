@@ -16,10 +16,10 @@ A rating gives a mark on a short scale, such as one to five stars.
 - `required double value`: Score currently shown by the marks.
 - `required ValueChanged<double>? onChanged`: Receives the new score.
 - `required String semanticLabel`: Names what the reader is rating.
-- `int max = 5`: How many stars it has.
-- `bool allowHalf = false`: Whether half stars can be picked.
-- `Fluent2RatingColor color = Fluent2RatingColor.neutral`: Fluent's `color`: the stars' colour.
-- `Fluent2RatingSize size = Fluent2RatingSize.extraLarge`: Fluent's `size`: how large it is drawn.
+- `int max = 5`: The number of stars.
+- `bool allowHalf = false`: Whether half stars can be given.
+- `Fluent2RatingColor color = Fluent2RatingColor.neutral`: The colour of the stars.
+- `Fluent2RatingSize size = Fluent2RatingSize.extraLarge`: The size of the stars.
 - `FocusNode? focusNode`
 - `bool autofocus = false`
 

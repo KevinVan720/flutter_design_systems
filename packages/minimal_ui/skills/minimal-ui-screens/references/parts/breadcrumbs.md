@@ -19,9 +19,9 @@ Breadcrumbs show where a page lies and lead back to the levels above it.
 
 `MinimalBreadcrumbItem(label, …)`
 
-- `String label`: What it says.
-- `bool mono = false`: An identifier: printed in mono so ids read as data.
-- `VoidCallback? onPressed`: Go to this step; null for a step that is only context.
+- `String label`: The label.
+- `bool mono = false`: Whether the label is in Geist Mono, for an id.
+- `VoidCallback? onPressed`: Called when pressed; null for a step that can't be pressed.
 
 Used with it: [`MinimalButton`](button.md).
 

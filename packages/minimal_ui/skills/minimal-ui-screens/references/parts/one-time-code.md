@@ -14,19 +14,19 @@ A one-time code field takes a code of a known length, with a place for each char
 `MinimalInputOtp(…)`
 
 - `int length = 6`: Number of digits expected.
-- `int? groupSize`: How many boxes a group joins; null: halves for an even `length` of 6 or 8, one group otherwise.
+- `int? groupSize`: How many boxes are joined; when null, two groups for a `length` of 6 or 8 and one group otherwise.
 - `String? labelText`: Names the single code entry.
-- `String? errorText`: The message under the boxes; also turns their borders to the destructive colour.
+- `String? errorText`: The error text under it; the borders turn red.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `ValueChanged<String>? onChanged`: Receives the whole value after each edit.
-- `ValueChanged<String>? onCompleted`: Called once each time the code becomes whole.
-- `ValueChanged<String>? onSubmitted`: Called with the code when the keyboard's action key is pressed.
-- `List<TextInputFormatter> inputFormatters = const []`: The caller's formatters (upper-casing letters, say), run before the code's own filter and length, which have the last word.
-- `Iterable<String> autofillHints = const [AutofillHints.oneTimeCode]`: What autofill may offer; a one-time code by default.
+- `ValueChanged<String>? onCompleted`: Called with the code when it is complete.
+- `ValueChanged<String>? onSubmitted`: Called with the code when the keyboard's action button is pressed.
+- `List<TextInputFormatter> inputFormatters = const []`: Your own rules for what can be typed, such as capitals only.
+- `Iterable<String> autofillHints = const [AutofillHints.oneTimeCode]`: What autofill can offer.
 - `bool enabled = true`: Whether it can be used.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
-- `bool obscureText = false`: Whether the figures are hidden (a PIN).
-- `TextInputType keyboardType = TextInputType.number`: The keyboard the platform shows.
+- `bool obscureText = false`: Whether the characters are hidden, as for a PIN.
+- `TextInputType keyboardType = TextInputType.number`: The keyboard to show; it also decides which characters can be typed.
 
 ## Enter a code
 

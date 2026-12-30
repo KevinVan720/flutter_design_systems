@@ -1,7 +1,4 @@
-/// The bottom allowance a bar drawn over the pages asks each page to keep
-/// clear. A page or a toast reads it; a preview that stands the bar under a
-/// lone page publishes it. [MinimalAppShell] lays its pages above its bar,
-/// so its pages keep none.
+/// The room that pages keep free at the bottom for a bar over them.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -9,24 +6,21 @@ import 'package:flutter/widgets.dart';
 
 import 'app_shell.dart';
 
-/// The bottom allowance a bar drawn over the pages asks every first page to
-/// reserve: published by a shell whose bar overlays its pages (and by a
-/// preview that stands the bar under a lone page), spent by [MinimalScaffold]
-/// on its scroll padding and by [showMinimalSnackBar] on its inset.
+/// Tells the pages in [child] how much room to keep free at the bottom, for a
+/// bar of your own that lies over them. A [MinimalAppShell] doesn't need it.
 class MinimalShellInsets extends InheritedWidget {
-  /// Publishes [allowance] to the pages under [child].
+  /// Keeps [allowance] free in the pages in [child].
   const MinimalShellInsets({
     required this.allowance,
     required super.child,
     super.key,
   });
 
-  /// The reserved height above the screen's bottom edge, the bottom safe
-  /// area included.
+  /// The height to keep free, with the safe area.
   final double allowance;
 
-  /// The published allowance, or 0 outside any shell and on a pushed route,
-  /// where the bar has yielded.
+  /// The height to keep free in [context]; 0 without one, and on any page but
+  /// the first.
   static double of(BuildContext context) =>
       ModalRoute.of(context)?.isFirst == false
       ? 0

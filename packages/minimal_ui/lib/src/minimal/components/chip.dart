@@ -12,31 +12,14 @@ import '../helpers/slots.dart';
 import '../theme.dart';
 import 'pressable.dart';
 
-/// A filter pill — the control a filter strip or a single-choice row is made
-/// of: 28 px, a hairline edge with 7 px corners, a 12.5 px medium label, an
-/// optional 14 px glyph before it and an optional mono [count] after it.
-/// Put a set of them in a [MinimalChipRow].
-///
-/// A selected chip says so in colour alone — its hairline, label and glyph turn
-/// to [MinimalThemeData.foreground] on the same plain surface, no tint — and
-/// announces itself selected; the rest stay paper-quiet in the muted text colour on
-/// a plain hairline. Counts print in the secondary colour either way. A null
-/// [onPressed] disables the chip: it dims, its text stays in the muted text colour
-/// and a chosen one keeps only its hairline, in the muted text colour too, so a
-/// disabled chip never reads stronger than an enabled one. The hit area
-/// pads out to the minimum tap target; a [MinimalChipRow] spaces its chips so
-/// neighbouring targets meet rather than overlap.
-///
-/// [style] dresses one chip, `components.chip` every one, resolved with
-/// [WidgetState.selected] when chosen: every slot. Its outline is the
-/// theme's capsule, `shapes.pill` (square under a square scale); `density`
-/// moves its height and side padding; `t.borderWidth` is its border.
+/// A chip that switches a filter or picks one of a few choices, with an
+/// optional [count]. Put several in a [MinimalChipRow].
 ///
 /// ```dart
 /// MinimalChip(const Text('Open'), count: 2, selected: filter == 1, onPressed: () => setFilter(1))
 /// ```
 class MinimalChip extends StatelessWidget {
-  /// A chip saying [label].
+  /// A chip labelled [label].
   const MinimalChip(
     this.label, {
     super.key,
@@ -50,30 +33,26 @@ class MinimalChip extends StatelessWidget {
     this.autofocus = false,
   });
 
-  /// What it says.
+  /// The label.
   final Widget label;
 
   /// Whether it is on.
   final bool selected;
 
-  /// Null disables the chip.
+  /// Called when pressed; null disables the chip.
   final VoidCallback? onPressed;
 
-  /// A glyph before the label, drawn at 14.
+  /// An icon before the label.
   final Widget? icon;
 
-  /// A drawn mark before the label in place of [icon]: a chip by status
-  /// leads with `MinimalStatusIcon(status, size: 14)`.
+  /// Something before the label in place of [icon], such as
+  /// `MinimalStatusIcon(status, size: 14)`.
   final Widget? leading;
 
-  /// How many things the filter matches, in mono after the label.
+  /// A number after the label: how many results the filter has.
   final int? count;
 
-  /// This chip's style, over `components.chip`.
-  /// It reads `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize`, `depth`, `shadows` and `tapTargetSize`.
-  /// It also reads `overlay`.
+  /// Its style, over [MinimalComponentThemes.chip].
   final MinimalStyle? style;
 
   /// {@macro minimal.focusNode}
@@ -221,17 +200,13 @@ class MinimalChip extends StatelessWidget {
   }
 }
 
-/// A chip strip that cannot overflow: its chips wrap onto new lines, their
-/// surfaces 6 px apart each way (the rhythm of the create form's property
-/// pills), or as far apart as their tap targets need. Each chip's target
-/// takes the space between the surfaces (ui_core's RawChipGroup), so a row of
-/// chips reads as one group and every chip keeps the minimum tap target.
+/// A row of chips that continues on the next line when it is full.
 ///
 /// ```dart
 /// MinimalChipRow(children: [for (final f in filters) MinimalChip(Text(f.name), count: f.count, selected: f == on, onPressed: () => pick(f))])
 /// ```
 class MinimalChipRow extends StatelessWidget {
-  /// Lays out [children] in rows that wrap.
+  /// The chips in [children].
   const MinimalChipRow({
     super.key,
     required this.children,
@@ -242,10 +217,11 @@ class MinimalChipRow extends StatelessWidget {
   /// The chips.
   final List<Widget> children;
 
-  /// Space between two chips' surfaces in a row.
+  /// The space between two chips. It grows where their tap targets need more.
   final double spacing;
 
-  /// Space between two rows' surfaces.
+  /// The space between two lines of chips. It grows where their tap targets
+  /// need more.
   final double runSpacing;
 
   @override
