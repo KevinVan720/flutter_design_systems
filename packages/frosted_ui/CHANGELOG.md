@@ -13,6 +13,8 @@
   Frosted. A switch, a slider, a progress bar, a radio button and a person's picture stay round.
 - The cards of a `FrostedBoard`, a `FrostedThumbnail` and the small pictures under a `FrostedImageViewer`'s take their
   corners from the theme's scale. They had the same corner in every theme.
+- What stands at the end of a `FrostedTextField` with several lines, a send button say, keeps to the last line, and one
+  line stands in the middle beside it. It stayed at the top while the field grew.
 - What a shadow draws outside a square corner is square. It was rounded by the shadow's spread.
 - What a pointer and a finger bring to a `FrostedSelect` and a date field has the shape of the field's style. It had
   Frosted's corner.

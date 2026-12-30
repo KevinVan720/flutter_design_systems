@@ -37,12 +37,9 @@ Widget frostedCapCentredSnapped(Text label) => RawCapCenter(
 /// cap height of the surface [style] names (as [frostedCapCentred] finds it);
 /// the caret, the selection and taps
 /// move with them. A field beside a button then holds their capitals on one
-/// line. A field of more than one line is returned as it is.
-Widget frostedCapCentredEntry(
-  TextStyle style,
-  Widget field, {
-  bool one = true,
-}) => one ? RawCapCenter(capHeightFactor: frostedSansCap, child: field) : field;
+/// line, and a field of more than one line does so on each of its lines.
+Widget frostedCapCentredEntry(TextStyle style, Widget field) =>
+    RawCapCenter(capHeightFactor: frostedSansCap, child: field);
 
 /// [height] grown by the line its text in [style] gain as the reader's text
 /// grows: the same at 1x, and at 200% a pill, a plate or a keycap is as much
