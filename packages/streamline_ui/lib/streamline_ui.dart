@@ -31,6 +31,8 @@ export 'package:ui_core/ui_core.dart' show RawTapTargetScope, RawTapTargets;
 export 'src/app.dart' show StreamlineApp, StreamlineHost, StreamlinePageRoute;
 export 'src/icons.dart'
     show StreamlineIcon, StreamlineIconData, StreamlineIcons, streamlineGlyphs;
+export 'src/material/canvas.dart';
+export 'src/material/ink.dart' show StreamlinePaint;
 export 'src/parts/actions.dart';
 export 'src/parts/board.dart';
 export 'src/parts/button.dart';

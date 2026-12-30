@@ -121,7 +121,9 @@ class StreamlineDonutChart extends StatelessWidget {
                 ),
               ),
               Positioned.fill(
-                child: RepaintBoundary(child: InkPaint(painter: _Ring(m, d))),
+                child: RepaintBoundary(
+                  child: StreamlinePaint(painter: _Ring(m, d)),
+                ),
               ),
               Positioned.fill(
                 child: Center(

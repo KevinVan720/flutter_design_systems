@@ -1398,7 +1398,7 @@ class _Nameplate extends StatelessWidget {
   Widget build(BuildContext context) {
     final m = Metal.of(context);
     final scaler = MediaQuery.textScalerOf(context);
-    return InkPaint(
+    return StreamlinePaint(
       painter: _NameplatePainter(m),
       child: ConstrainedBox(
         constraints: BoxConstraints(

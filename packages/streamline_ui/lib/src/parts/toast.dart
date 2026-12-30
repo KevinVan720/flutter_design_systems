@@ -72,7 +72,7 @@ class _Toast extends StatelessWidget {
         container: true,
         child: StreamlineTheme(
           data: theme,
-          child: InkPaint(
+          child: StreamlinePaint(
             painter: _Panel(m, focus),
             child: ConstrainedBox(
               constraints: const BoxConstraints(minHeight: 56),
@@ -82,7 +82,7 @@ class _Toast extends StatelessWidget {
                   // As wide as its words need, up to the toaster's greatest width.
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    InkPaint(
+                    StreamlinePaint(
                       size: const Size.square(20),
                       painter: _Lamp(m, c.teal),
                     ),

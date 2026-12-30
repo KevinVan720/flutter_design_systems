@@ -399,7 +399,7 @@ class _Layout extends StatelessWidget {
           top: 0,
           child: shown(
             from: -12,
-            InkPaint(
+            StreamlinePaint(
               painter: _BarPainter(m),
               child: Padding(
                 padding: EdgeInsets.only(

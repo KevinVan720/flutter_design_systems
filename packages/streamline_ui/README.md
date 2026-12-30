@@ -149,6 +149,50 @@ StreamlineThemeData.light().copyWith(
 StreamlineSeat(child: StreamlineSlider(value: 0.4, onChanged: (v) {}))
 ```
 
+## A part of your own
+
+A `StreamlinePaint` is a `CustomPaint` whose painter draws with what Streamline's own parts are drawn with. Its
+`StreamlineCanvas` has boxes, circles and lines, in a colour or a gradient, the shadow a box casts and the shade inside
+one:
+
+```dart
+class LampPainter extends CustomPainter {
+  const LampPainter(this.color);
+
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final lamp = RRect.fromRectAndRadius(
+      Offset.zero & size,
+      Radius.circular(size.shortestSide / 2),
+    );
+    StreamlineCanvas(canvas)
+      ..shadow(lamp, BoxShadow(color: color, blurRadius: 8))
+      ..box(
+        lamp,
+        gradient: RadialGradient(
+          colors: [Color.lerp(color, const Color(0xFFFFFFFF), .5)!, color],
+        ),
+      );
+  }
+
+  @override
+  bool shouldRepaint(LampPainter old) => old.color != color;
+}
+```
+
+```dart
+StreamlinePaint(
+  size: const Size.square(16),
+  painter: LampPainter(StreamlineTheme.of(context).colors.lamp),
+)
+```
+
+On the web a browser builds a program for every kind of gradient, shadow and clip as it first meets it, and the page
+stands still for each, a tenth of a second or more on a phone. All of this is one program, which Streamline's own parts
+have built already. Words and free paths go on the `Canvas` itself, in the same painter.
+
 ## Your own palette
 
 Streamline ships one palette in light mode and one in dark mode. Build your own from a few colours; the rest follow:

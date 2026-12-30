@@ -60,7 +60,7 @@ class _SharedBezel extends StatelessWidget {
   final Widget child;
 
   @override
-  Widget build(BuildContext context) => InkPaint(
+  Widget build(BuildContext context) => StreamlinePaint(
     painter: _SharedBezelPainter(
       Metal.of(context),
       streamlineSeated(context, kind),
@@ -661,7 +661,7 @@ class StreamlineLink extends StatelessWidget {
                       ? 0.6 * v.on + (0.45 - 0.2 * v.on) * v.press
                       : 0.1 * v.on + 0.25 * v.press,
                 )!;
-          return InkPaint(
+          return StreamlinePaint(
             foregroundPainter: _InkReflectionPainter(m, v.touch),
             child: Padding(
               padding: const EdgeInsets.symmetric(vertical: 2),

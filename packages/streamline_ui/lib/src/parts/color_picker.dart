@@ -176,11 +176,13 @@ class _ColorPickerState extends State<StreamlineColorPicker> {
         showAlpha: widget.showAlpha,
         areaHeight: 168,
         areaBuilder: (context, area) =>
-            InkPaint(painter: _Plate(m, seated, area.color.hue)),
+            StreamlinePaint(painter: _Plate(m, seated, area.color.hue)),
         areaThumbBuilder: (context, area) => knob(area.states, onPlate: true),
         trackBuilder: (context, channel, hsv) => SizedBox(
           height: 14,
-          child: InkPaint(painter: _Slot(m, seated, channel, hsv, rtl: rtl)),
+          child: StreamlinePaint(
+            painter: _Slot(m, seated, channel, hsv, rtl: rtl),
+          ),
         ),
         thumbBuilder: (context, states) => knob(states),
         layoutBuilder: (context, parts) => Column(
@@ -202,7 +204,7 @@ class _ColorPickerState extends State<StreamlineColorPicker> {
                 SizedBox(
                   width: 52,
                   height: 30,
-                  child: InkPaint(painter: _Shown(m, seated, color)),
+                  child: StreamlinePaint(painter: _Shown(m, seated, color)),
                 ),
                 const Gap(10),
                 Flexible(

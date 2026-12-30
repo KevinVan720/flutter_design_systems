@@ -92,7 +92,7 @@ class StreamlineAppBar extends StatelessWidget {
               )
             : null);
     final name = title;
-    return InkPaint(
+    return StreamlinePaint(
       painter: _BarPainter(m),
       child: StreamlineSeat(
         child: Padding(
@@ -513,7 +513,7 @@ class _BottomBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final m = Metal.of(context);
-    return InkPaint(
+    return StreamlinePaint(
       painter: _FootPainter(m),
       child: StreamlineSeat(
         child: Padding(
@@ -605,7 +605,7 @@ class _Side extends StatelessWidget {
           ).clamp(96.0, 168.0);
     return SizedBox(
       width: width,
-      child: InkPaint(
+      child: StreamlinePaint(
         painter: _SidePainter(m, rtl),
         child: StreamlineSeat(
           child: Padding(
@@ -1003,7 +1003,7 @@ class StreamlinePagination extends StatelessWidget {
             spacing: 8,
             children: [
               ?parts.previous,
-              InkPaint(
+              StreamlinePaint(
                 painter: _PageBankPainter(
                   m,
                   streamlineSeated(context, StreamlinePagination),
@@ -1342,7 +1342,7 @@ class StreamlineStepProgress extends StatelessWidget {
                   return rtl ? w - a : a;
                 }
 
-                return InkPaint(
+                return StreamlinePaint(
                   painter: _StepsPainter(
                     m: m,
                     seated: seated,

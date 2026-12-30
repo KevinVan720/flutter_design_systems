@@ -775,7 +775,7 @@ class _Cartesian extends StatelessWidget {
               ),
               Positioned.fill(
                 child: RepaintBoundary(
-                  child: InkPaint(
+                  child: StreamlinePaint(
                     painter: _Card(
                       m: m,
                       d: d,
@@ -789,7 +789,9 @@ class _Cartesian extends StatelessWidget {
               if (a != null)
                 Positioned.fill(
                   child: RepaintBoundary(
-                    child: InkPaint(painter: _Pick(m, d, mark, highlighted)),
+                    child: StreamlinePaint(
+                      painter: _Pick(m, d, mark, highlighted),
+                    ),
                   ),
                 ),
               if (empty)
@@ -1331,7 +1333,7 @@ class StreamlineSparkline extends StatelessWidget {
     return Semantics(
       label: semanticLabel,
       image: true,
-      child: InkPaint(
+      child: StreamlinePaint(
         size: Size(width, height),
         painter: _Spark(
           values,

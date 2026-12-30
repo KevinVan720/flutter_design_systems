@@ -587,7 +587,7 @@ class _Place extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final m = Metal.of(context);
-    return InkPaint(
+    return StreamlinePaint(
       painter: _PlacePainter(m, glass),
       child: Center(
         child: KeyIcon(

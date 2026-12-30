@@ -148,7 +148,7 @@ class StreamlineRangeSlider extends StatelessWidget {
             child: OverflowBox(
               minWidth: w,
               maxWidth: w,
-              child: InkPaint(
+              child: StreamlinePaint(
                 size: Size(w, _height),
                 painter: _RangePainter(
                   Metal.of(context),
@@ -645,7 +645,7 @@ class StreamlineFileUpload extends StatelessWidget {
       window: Semantics(
         container: true,
         label: label,
-        child: InkPaint(
+        child: StreamlinePaint(
           painter: _DropPainter(
             m,
             theme.shapes.card,

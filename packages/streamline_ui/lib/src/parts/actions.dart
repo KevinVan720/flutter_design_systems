@@ -131,7 +131,7 @@ class StreamlineToolbar extends StatelessWidget {
       semanticLabel: semanticLabel,
       child: InToolbar(
         child: framed
-            ? InkPaint(
+            ? StreamlinePaint(
                 painter: _PlatePainter(Metal.of(context), radius),
                 child: StreamlineSeat(child: line),
               )
@@ -185,7 +185,7 @@ class StreamlineToolbarDivider extends StatelessWidget {
       child: SizedBox(
         width: across ? 2 : 28,
         height: across ? 28 : 2,
-        child: InkPaint(
+        child: StreamlinePaint(
           painter: _CutPainter(Metal.of(context), across: across),
         ),
       ),

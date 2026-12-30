@@ -4,9 +4,14 @@
 
 - `StreamlineStatGroup` round `StreamlineStat`s that stand beside each other draws their figures in one size. Each
   shrank to its own tile, so the longer figure was the smaller one.
+- `StreamlinePaint` and `StreamlineCanvas`, for a part of your own in Streamline's light: boxes, circles and lines in a
+  colour or a gradient, shadows and shades. On the web they add no program to the one the parts share, so a dial or a
+  lamp of an app's own doesn't hold up its first page.
+- `StreamlineMedia.clipBehavior`: `Clip.none` for a picture that is round by itself.
 
 ### Changed
 
+- The light on the glass of a `StreamlineAvatar` and a `StreamlineStatusView` takes no program of its own on the web.
 - On the web the parts take about a third of the graphics chip's time they took: a line, a shade and what another layer
   hides are drawn round their edge alone. They look as before.
 

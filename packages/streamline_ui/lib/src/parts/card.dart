@@ -67,7 +67,7 @@ class StreamlineCard extends StatelessWidget {
         .add(_padding ?? look.padding(direction) ?? padding);
     final face = _CardFace(m, m.theme.shapes.card);
     final flush = face.cuts(room.resolve(direction));
-    return InkPaint(
+    return StreamlinePaint(
       painter: _CardPainter(m, m.theme.shapes.card),
       child: StreamlineSeat(
         child: ClipRRect(
@@ -175,7 +175,7 @@ class StreamlineDialog extends StatelessWidget {
     final c = theme.colors;
     return ConstrainedBox(
       constraints: BoxConstraints(maxWidth: maxWidth),
-      child: InkPaint(
+      child: StreamlinePaint(
         painter: _DialogPainter(m, theme.shapes.dialog),
         child: StreamlineSeat(
           child: RawScrollingBody(
@@ -209,7 +209,7 @@ class StreamlineDialog extends StatelessWidget {
                         _LinesPainter.top +
                         _LinesPainter.height +
                         streamlineFieldSpacing,
-                    child: InkPaint(painter: _LinesPainter(m)),
+                    child: StreamlinePaint(painter: _LinesPainter(m)),
                   ),
               ],
             ),
@@ -445,7 +445,7 @@ class _ProgressState extends State<StreamlineProgressBar>
                       ? Duration.zero
                       : const Duration(milliseconds: 600),
                   curve: Curves.easeOut,
-                  builder: (context, t, _) => InkPaint(
+                  builder: (context, t, _) => StreamlinePaint(
                     painter: _Strip(m, seated, rtl, (i, n) {
                       return (t * n - i).clamp(0.0, 1.0);
                     }),
@@ -453,7 +453,7 @@ class _ProgressState extends State<StreamlineProgressBar>
                 )
               : AnimatedBuilder(
                   animation: _chase,
-                  builder: (context, _) => InkPaint(
+                  builder: (context, _) => StreamlinePaint(
                     painter: _Strip(m, seated, rtl, (i, n) {
                       final d = _chase.value * (n + 8) - 4 - i;
                       if (d < 0) return 0;
