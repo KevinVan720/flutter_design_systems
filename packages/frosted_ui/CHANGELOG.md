@@ -19,6 +19,7 @@
   their words on the same line, and the value's row not held as the list opens.
 - The words of a row in a `FrostedMenuBar`, a `FrostedContextMenu`, a `FrostedSplitButton`'s menu and a `FrostedCommand`
   stand in the middle of the row by their capitals, as in a `FrostedMenu`.
+- A press at the edge of a `FrostedMultiSelect`'s well goes to its field, as in a `FrostedTextField`. It did nothing.
 
 ## 5.11.1
 

@@ -708,43 +708,51 @@ class _FrostedMultiSelectState<T extends Object>
             0.0,
             FrostedBreakpoints.hitTargetOf(context) - tag,
           );
-          return ConstrainedBox(
-            constraints: BoxConstraints(minHeight: frostedFieldHeight(context)),
-            child: FrostedWell(
-              focused: _focus.hasFocus,
-              error: fw.hasError || RawInputDecorator.isErrorOf(context),
-              // In by a field's inset, so its words (the first tag's
-              // face, the typed words, the hint) start where every
-              // field's words do and its list lies as every field's
-              // list (ui_core's lists sweep: 4 px in short of them).
-              padding: EdgeInsets.symmetric(
-                horizontal: FrostedChromeMetrics.fieldInset,
-                vertical: math.max(0.0, FrostedSpacing.s8 - past / 2),
+          // A press at the well's edge, or between the runs, is the field's.
+          return GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            excludeFromSemantics: true,
+            onTap: _focus.requestFocus,
+            child: ConstrainedBox(
+              constraints: BoxConstraints(
+                minHeight: frostedFieldHeight(context),
               ),
-              child: Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: _TagFlow(
-                  spacing: FrostedSpacing.s6,
-                  runSpacing: math.max(0.0, FrostedSpacing.s6 - past),
-                  fieldMin: 96,
-                  children: [
-                    ...tags,
-                    // The field fills the rest of the last run, in a
-                    // lane a touch target tall that its line answers
-                    // across, beside the tags rather than under them.
-                    FrostedFieldLineBox(
-                      child: ConstrainedBox(
-                        constraints: BoxConstraints(
-                          minHeight: FrostedBreakpoints.hitTargetOf(context),
-                        ),
-                        child: Align(
-                          alignment: AlignmentDirectional.centerStart,
-                          heightFactor: 1,
-                          child: field,
+              child: FrostedWell(
+                focused: _focus.hasFocus,
+                error: fw.hasError || RawInputDecorator.isErrorOf(context),
+                // In by a field's inset, so its words (the first tag's
+                // face, the typed words, the hint) start where every
+                // field's words do and its list lies as every field's
+                // list (ui_core's lists sweep: 4 px in short of them).
+                padding: EdgeInsets.symmetric(
+                  horizontal: FrostedChromeMetrics.fieldInset,
+                  vertical: math.max(0.0, FrostedSpacing.s8 - past / 2),
+                ),
+                child: Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: _TagFlow(
+                    spacing: FrostedSpacing.s6,
+                    runSpacing: math.max(0.0, FrostedSpacing.s6 - past),
+                    fieldMin: 96,
+                    children: [
+                      ...tags,
+                      // The field fills the rest of the last run, in a
+                      // lane a touch target tall that its line answers
+                      // across, beside the tags rather than under them.
+                      FrostedFieldLineBox(
+                        child: ConstrainedBox(
+                          constraints: BoxConstraints(
+                            minHeight: FrostedBreakpoints.hitTargetOf(context),
+                          ),
+                          child: Align(
+                            alignment: AlignmentDirectional.centerStart,
+                            heightFactor: 1,
+                            child: field,
+                          ),
                         ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),
