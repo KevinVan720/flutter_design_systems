@@ -1,6 +1,5 @@
-/// Lacquer's other fields: a text area, a search, a password, a field with
-/// add-ons, a one-time code, a number between two plates, a combobox, tags
-/// in a well and a place to drop a file.
+/// Text areas, and fields for a search, a password, a code, a number, options,
+/// tags and files.
 library;
 
 import 'dart:math' as math;
@@ -25,7 +24,7 @@ import 'theme.dart';
 
 String _words(Object option) => option.toString();
 
-/// Owns a controller and a focus node when the caller gives none.
+/// Creates a controller and a focus node where none are given.
 mixin _OwnsEntry<W extends StatefulWidget> on State<W> {
   TextEditingController? get givenController;
   FocusNode? get givenFocusNode;
@@ -45,8 +44,8 @@ mixin _OwnsEntry<W extends StatefulWidget> on State<W> {
   }
 }
 
-/// A field for a few lines of text: the text field's well, growing from
-/// [minLines] as the text runs on.
+/// A field for several lines of text, which grows from [minLines] as they are
+/// typed.
 ///
 /// ```dart
 /// const LacquerTextArea(labelText: 'Note', hintText: 'What stayed with you')
@@ -72,7 +71,7 @@ class LacquerTextArea extends StatelessWidget {
     this.style,
   }) : assert(minLines > 0);
 
-  /// The text; null creates a controller.
+  /// The controller of the text; null creates one.
   final TextEditingController? controller;
 
   /// {@macro design.focusNode}
@@ -87,38 +86,39 @@ class LacquerTextArea extends StatelessWidget {
   /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, under it; the seal stands at its end.
+  /// The error text under it.
   final String? errorText;
 
-  /// Called as its text changes.
+  /// Called when the text changes.
   final ValueChanged<String>? onChanged;
 
-  /// In a `RawForm`: what is wrong with its text, or null.
+  /// Checks the text in a `RawForm`: it returns the error text, or null when
+  /// all is well.
   final FormFieldValidator<String>? validator;
 
-  /// In a `RawForm`: called with its text when the form saves.
+  /// Called with the text when the form is saved.
   final FormFieldSetter<String>? onSaved;
 
   /// Whether it can be used.
   final bool enabled;
 
-  /// Whether its text can be read and copied but not changed.
+  /// Whether the text can be selected but not changed.
   final bool readOnly;
 
-  /// The lines it shows while empty.
+  /// The least number of lines it is high.
   final int minLines;
 
-  /// The most lines it grows to before it scrolls; null: any.
+  /// The most lines before it scrolls; null has no limit.
   final int? maxLines;
 
-  /// How the text could go on, whole, from its first letter
-  /// ([LacquerTextField.suggestion]); null: none.
+  /// How the text could go on: the whole text, with what is typed at its
+  /// beginning.
+  ///
+  /// The rest is shown after the caret, and Tab takes it. A phone shows a
+  /// button. See [LacquerTextField.suggestion].
   final String? suggestion;
 
-  /// Overrides, over [LacquerThemeData.textFieldStyle].
-  ///
-  /// Also `padding` the space inside it; `iconSize` its glyphs; and `fixedSize`
-  /// or `maximumSize` its size.
+  /// Its style, over [LacquerThemeData.textFieldStyle].
   final LacquerStyle? style;
 
   @override
@@ -154,8 +154,7 @@ class LacquerTextArea extends StatelessWidget {
   }
 }
 
-/// A search: the text field's well with a lens at its start and a key at
-/// its end that clears it once it holds text.
+/// A search field, with a button that clears it once it has text.
 ///
 /// ```dart
 /// LacquerSearchField(hintText: 'Search your shelf', onChanged: filter)
@@ -175,19 +174,20 @@ class LacquerSearchField extends StatefulWidget {
     this.style,
   });
 
-  /// The text; null creates a controller.
+  /// The controller of the text; null creates one.
   final TextEditingController? controller;
 
   /// {@macro design.focusNode}
   final FocusNode? focusNode;
 
-  /// What the empty field says; null: "Search".
+  /// Shown while it is empty; "Search" in the app's language when null.
   final String? hintText;
 
-  /// Called as the query changes, and with '' when it is cleared.
+  /// Called when the text changes, also with an empty text when it is cleared.
   final ValueChanged<String>? onChanged;
 
-  /// Called on the keyboard's search key.
+  /// Called with the text when the user presses Enter, or the button for done
+  /// on an on-screen keyboard.
   final ValueChanged<String>? onSubmitted;
 
   /// Whether it can be used.
@@ -196,13 +196,10 @@ class LacquerSearchField extends StatefulWidget {
   /// {@macro design.autofocus}
   final bool autofocus;
 
-  /// Its name to a screen reader; null: [hintText].
+  /// The name for a screen reader; [hintText] when null.
   final String? semanticLabel;
 
-  /// Overrides, over [LacquerThemeData.textFieldStyle].
-  ///
-  /// Also `padding` the space inside it; `iconSize` its glyphs; and `fixedSize`
-  /// or `maximumSize` its size.
+  /// Its style, over [LacquerThemeData.textFieldStyle].
   final LacquerStyle? style;
 
   @override
@@ -253,8 +250,7 @@ class _LacquerSearchFieldState extends State<LacquerSearchField>
   }
 }
 
-/// A password: the text field's well with a key at its end that shows and
-/// hides the text, the caret staying where it was.
+/// A text field for a password, with a button that shows it.
 ///
 /// ```dart
 /// LacquerPasswordField(labelText: 'Password', onChanged: (value) {})
@@ -279,7 +275,7 @@ class LacquerPasswordField extends StatefulWidget {
     this.style,
   });
 
-  /// The text; null creates a controller.
+  /// The controller of the text; null creates one.
   final TextEditingController? controller;
 
   /// {@macro design.focusNode}
@@ -297,32 +293,31 @@ class LacquerPasswordField extends StatefulWidget {
   /// The error text under it.
   final String? errorText;
 
-  /// Called as the password changes.
+  /// Called when the text changes.
   final ValueChanged<String>? onChanged;
 
-  /// Called on the keyboard's action key.
+  /// Called with the text when the user presses Enter, or the button for done
+  /// on an on-screen keyboard.
   final ValueChanged<String>? onSubmitted;
 
-  /// In a `RawForm`: what is wrong with the password, or null.
+  /// Checks the text in a `RawForm`: it returns the error text, or null when
+  /// all is well.
   final FormFieldValidator<String>? validator;
 
-  /// In a `RawForm`: called with the password when the form saves.
+  /// Called with the text when the form is saved.
   final FormFieldSetter<String>? onSaved;
 
   /// Whether it can be used.
   final bool enabled;
 
-  /// What autofill may offer: a password by default; give
+  /// What autofill can offer: a saved password by default. Use
   /// [AutofillHints.newPassword] where one is made.
   final Iterable<String> autofillHints;
 
-  /// Whether a shown password hides again when the focus leaves it.
+  /// Whether the password is hidden again when the field loses the focus.
   final bool hideOnBlur;
 
-  /// Overrides, over [LacquerThemeData.textFieldStyle].
-  ///
-  /// Also `padding` the space inside it; `iconSize` its glyphs; and `fixedSize`
-  /// or `maximumSize` its size.
+  /// Its style, over [LacquerThemeData.textFieldStyle].
   final LacquerStyle? style;
 
   @override
@@ -370,8 +365,8 @@ class _LacquerPasswordFieldState extends State<LacquerPasswordField>
   );
 }
 
-/// A field with its add-ons, one control: text at the well's start or end
-/// behind a brass hairline (https://, pages, min), or a glyph or a key.
+/// A text field with a fixed text before or after it, such as "https://" or
+/// "kg".
 ///
 /// ```dart
 /// const LacquerInputGroup(labelText: 'Goal', suffixText: 'pages', keyboardType: TextInputType.number)
@@ -420,51 +415,48 @@ class LacquerInputGroup extends StatefulWidget {
   /// The error text under it.
   final String? errorText;
 
-  /// Text at the well's start, behind a hairline (https://).
+  /// A fixed text at the start.
   final String? prefixText;
 
-  /// Text at the well's end, behind a hairline (pages, min).
+  /// A fixed text at the end.
   final String? suffixText;
 
-  /// A widget at the well's start, behind a hairline, in the add-on's
-  /// text; wins over [prefixText].
+  /// A widget at the start, in place of [prefixText].
   final Widget? prefix;
 
-  /// A widget at the well's end, behind a hairline, in the add-on's text;
-  /// wins over [suffixText].
+  /// A widget at the end, in place of [suffixText].
   final Widget? suffix;
 
-  /// A glyph at the start, inside the well.
+  /// An icon at the start.
   final Widget? leading;
 
-  /// A glyph or a key at the end, inside the well.
+  /// Something at the end, such as an icon or a button.
   final Widget? trailing;
 
-  /// The keyboard it asks for.
+  /// The on-screen keyboard to show.
   final TextInputType? keyboardType;
 
-  /// What its input passes through.
+  /// Rules for what can be typed.
   final List<TextInputFormatter>? inputFormatters;
 
-  /// Called as its text changes.
+  /// Called when the text changes.
   final ValueChanged<String>? onChanged;
 
-  /// Called on the keyboard's action key.
+  /// Called with the text when the user presses Enter, or the button for done
+  /// on an on-screen keyboard.
   final ValueChanged<String>? onSubmitted;
 
-  /// In a `RawForm`: what is wrong with its text, or null.
+  /// Checks the text in a `RawForm`: it returns the error text, or null when
+  /// all is well.
   final FormFieldValidator<String>? validator;
 
-  /// In a `RawForm`: called with its text when the form saves.
+  /// Called with the text when the form is saved.
   final FormFieldSetter<String>? onSaved;
 
   /// Whether it can be used.
   final bool enabled;
 
-  /// Overrides, over [LacquerThemeData.textFieldStyle].
-  ///
-  /// Also `padding` the space inside it; `iconSize` its glyphs; and `fixedSize`
-  /// or `maximumSize` its size.
+  /// Its style, over [LacquerThemeData.textFieldStyle].
   final LacquerStyle? style;
 
   @override
@@ -582,15 +574,14 @@ class _Hairline extends StatelessWidget {
   }
 }
 
-/// A one-time code: a sunk well for each character, the brass band of
-/// focus in the next one to fill. Paste fills them all; a wrong code sets
-/// the vermilion seal after the last.
+/// A field for a one-time code, with a box for each character. Pasting fills
+/// them all.
 ///
 /// ```dart
 /// LacquerOtpField(length: 6, onCompleted: (code) {})
 /// ```
 class LacquerOtpField extends StatelessWidget {
-  /// A code of [length] characters.
+  /// A field for a code of [length] characters.
   const LacquerOtpField({
     super.key,
     this.length = 6,
@@ -606,25 +597,25 @@ class LacquerOtpField extends StatelessWidget {
     this.style,
   }) : assert(length > 0);
 
-  /// How many characters.
+  /// The number of characters.
   final int length;
 
-  /// The code, for a caller that reads or sets it.
+  /// The code; null creates a controller.
   final RawOtpController? controller;
 
   /// {@macro design.focusNode}
   final FocusNode? focusNode;
 
-  /// Called as the code changes.
+  /// Called when the code changes.
   final ValueChanged<String>? onChanged;
 
-  /// Called with the whole code once every well is filled.
+  /// Called with the code when it is complete.
   final ValueChanged<String>? onCompleted;
 
   /// Whether it can be used.
   final bool enabled;
 
-  /// Whether the code was wrong: the seal stands after the last well.
+  /// Whether the code was wrong; it then has a red mark at its end.
   final bool error;
 
   /// Whether the characters are hidden.
@@ -633,18 +624,13 @@ class LacquerOtpField extends StatelessWidget {
   /// {@macro design.autofocus}
   final bool autofocus;
 
-  /// Its name to a screen reader; null reads
-  /// [RawWidgetsLocalizations.oneTimeCodeLabel], "One-time code" in English,
-  /// in the app's language.
+  /// The name for a screen reader; [RawWidgetsLocalizations.oneTimeCodeLabel]
+  /// when null.
   final String? semanticLabel;
 
-  /// Overrides, over [LacquerThemeData.textFieldStyle]: `fill` the wells,
-  /// `textStyle` the characters.
+  /// Its style, over [LacquerThemeData.textFieldStyle].
   ///
-  /// Also `padding` the space inside it; and `fixedSize`, `minimumSize` or
-  /// `maximumSize` its size.
-  ///
-  /// Doesn't use `foreground` and `iconSize`.
+  /// Doesn't use `foregroundColor` and `iconSize`.
   final LacquerStyle? style;
 
   @override
@@ -754,15 +740,14 @@ class LacquerOtpField extends StatelessWidget {
   }
 }
 
-/// A number between two lacquer plates: − and + stand either side of the
-/// well it is typed in. Up and Down step it from the keyboard; a plate held
-/// repeats.
+/// A text field for a number, with buttons for less and more. The up and down
+/// arrow keys change it too.
 ///
 /// ```dart
 /// LacquerNumberField(value: 20, min: 1, max: 200, onChanged: (value) {}, semanticLabel: 'Pages a day')
 /// ```
 class LacquerNumberField extends StatelessWidget {
-  /// A number field at [value].
+  /// A number field with [value].
   const LacquerNumberField({
     super.key,
     required this.value,
@@ -780,28 +765,28 @@ class LacquerNumberField extends StatelessWidget {
     this.errorText,
   });
 
-  /// The number; null for none yet.
+  /// The number; null when there is none yet.
   final double? value;
 
-  /// Called with the new number; null turns the field off.
+  /// Called with the new number; null disables it.
   final ValueChanged<double?>? onChanged;
 
-  /// The least it may be.
+  /// The lowest number; null has no limit.
   final double? min;
 
-  /// The most it may be.
+  /// The highest number; null has no limit.
   final double? max;
 
-  /// How far a plate or an arrow moves it.
+  /// How much a button or an arrow key changes it.
   final double step;
 
-  /// The places after the point it keeps.
+  /// How many decimals it keeps.
   final int fractionDigits;
 
-  /// The well's width between the plates.
+  /// The width of the field between the buttons.
   final double width;
 
-  /// The text; null creates a controller.
+  /// The controller of the text; null creates one.
   final TextEditingController? controller;
 
   /// {@macro design.focusNode}
@@ -813,17 +798,11 @@ class LacquerNumberField extends StatelessWidget {
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Overrides, over [LacquerThemeData.textFieldStyle]: `fill` the well,
-  /// `foreground` the plates' glyphs.
-  ///
-  /// Also `padding` the space inside it; and `fixedSize`, `minimumSize` or
-  /// `maximumSize` its size.
+  /// Its style, over [LacquerThemeData.textFieldStyle].
   final LacquerStyle? style;
 
-  /// What is wrong, under the field after the seal glyph, as a [LacquerField]
-  /// writes it: the seal is set at the well's end, as a text field's, and the
-  /// number is heard as invalid. Inside a [LacquerField], leave it null and
-  /// give the field the error.
+  /// The error text under it; null when there is no error. In a [LacquerField],
+  /// set the error of the field instead.
   final String? errorText;
 
   @override
@@ -1052,16 +1031,14 @@ LacquerMenuRow _option(String label, Set<WidgetState> states) => LacquerMenuRow(
       states.contains(WidgetState.pressed),
 );
 
-/// A field that suggests as you type: the text field's well with the
-/// options in a lacquer panel under it, as wide as the field. The pointer
-/// and the keys light one row; Enter takes it and keeps the focus in the
-/// field.
+/// A text field with a list of matching options, which opens while typing.
+/// Enter takes the highlighted option.
 ///
 /// ```dart
 /// const LacquerCombobox<String>(labelText: 'Genre', options: ['Essay', 'Fiction', 'Poetry'])
 /// ```
 class LacquerCombobox<T extends Object> extends StatefulWidget {
-  /// A combobox over [options] or [search].
+  /// A combobox with [options], or with those that [search] finds.
   const LacquerCombobox({
     super.key,
     this.options = const [],
@@ -1083,32 +1060,34 @@ class LacquerCombobox<T extends Object> extends StatefulWidget {
     this.style,
   });
 
-  /// The options, filtered by the text typed.
+  /// The options. The typed text filters them.
   final Iterable<T> options;
 
-  /// Finds the options for a query itself (a server's search), in place of
-  /// filtering [options].
+  /// Finds the options for a text, such as on a server, in place of filtering
+  /// [options].
   final RawOptionSearch<T>? search;
 
   /// The option taken.
   final T? value;
 
-  /// Called with the option taken.
+  /// Called with the option that is selected.
   final ValueChanged<T>? onSelected;
 
-  /// An option's text; null: its `toString`.
+  /// The text of an option; its `toString` when null.
   final String Function(T option)? displayStringForOption;
 
-  /// Whether an option can be taken; null: all can.
+  /// Whether an option can be chosen; null means that all can.
   final bool Function(T option)? isOptionEnabled;
 
-  /// Whether the field must hold an option's text when it loses the focus.
+  /// Whether it can only hold an option, and not other text, when it loses the
+  /// focus.
   final bool requireSelection;
 
-  /// How long the typing rests before [search] runs; null runs it at once.
+  /// How long the user must stop typing before [search] runs; null runs it at
+  /// once.
   final Duration? debounceDuration;
 
-  /// The text; null creates a controller.
+  /// The text controller; null creates one.
   final TextEditingController? controller;
 
   /// {@macro design.focusNode}
@@ -1129,13 +1108,10 @@ class LacquerCombobox<T extends Object> extends StatefulWidget {
   /// Whether it can be used.
   final bool enabled;
 
-  /// The name for a screen reader; null uses [labelText].
+  /// The name for a screen reader; [labelText] when null.
   final String? semanticLabel;
 
-  /// Overrides, over [LacquerThemeData.textFieldStyle].
-  ///
-  /// Also `padding` the space inside it; `iconSize` its glyphs; and `fixedSize`
-  /// or `maximumSize` its size.
+  /// Its style, over [LacquerThemeData.textFieldStyle].
   final LacquerStyle? style;
 
   @override
@@ -1215,15 +1191,14 @@ class _LacquerComboboxState<T extends Object>
   }
 }
 
-/// Values chosen as tags in one well: each a small lacquer plate with a key
-/// that removes it, and a line after them that suggests and makes more.
-/// Backspace on an empty line takes the last tag.
+/// A text field for several values, each shown as a tag. Backspace in the empty
+/// field removes the last one.
 ///
 /// ```dart
 /// LacquerTagInput<String>(labelText: 'Shelves', values: shelves, options: const ['Essays', 'Poetry'], onChanged: setShelves)
 /// ```
 class LacquerTagInput<T extends Object> extends StatelessWidget {
-  /// A tag input over [values].
+  /// A field with [values].
   const LacquerTagInput({
     super.key,
     required this.values,
@@ -1252,29 +1227,30 @@ class LacquerTagInput<T extends Object> extends StatelessWidget {
   /// Called with the new tags; a disabled input ignores it.
   final ValueChanged<List<T>> onChanged;
 
-  /// Suggestions, filtered by the text typed.
+  /// The options that are suggested while the user types.
   final Iterable<T> options;
 
-  /// Finds the suggestions for a query itself.
+  /// Finds the suggestions for a text, in place of filtering [options].
   final RawOptionSearch<T>? search;
 
-  /// Makes a tag of typed text, or null to refuse them; null: only
-  /// suggestions become tags.
+  /// Makes a value from typed text, or returns null to refuse it. When null,
+  /// only suggestions can be added.
   final T? Function(String text)? onCreate;
 
-  /// A value's text; null: its `toString`.
+  /// The text of a value; its `toString` when null.
   final String Function(T value)? displayStringForOption;
 
-  /// Whether a suggestion can be taken; null: all can.
+  /// Whether a suggestion can be chosen; null means that all can.
   final bool Function(T option)? isOptionEnabled;
 
-  /// The most tags it holds; null: any.
+  /// The most tags; null has no limit.
   final int? maxTags;
 
-  /// How long the typing rests before [search] runs; null runs it at once.
+  /// How long the user must stop typing before [search] runs; null runs it at
+  /// once.
   final Duration? debounceDuration;
 
-  /// The line's text, when the caller reads or sets them.
+  /// The controller of the text; null creates one.
   final TextEditingController? controller;
 
   /// {@macro design.focusNode}
@@ -1283,7 +1259,7 @@ class LacquerTagInput<T extends Object> extends StatelessWidget {
   /// The label above it.
   final String? labelText;
 
-  /// Text shown while it holds no tag.
+  /// Shown while there are no tags.
   final String? hintText;
 
   /// The help text under it.
@@ -1295,13 +1271,10 @@ class LacquerTagInput<T extends Object> extends StatelessWidget {
   /// Whether it can be used.
   final bool enabled;
 
-  /// The name for a screen reader; null uses [labelText].
+  /// The name for a screen reader; [labelText] when null.
   final String? semanticLabel;
 
-  /// Overrides, over [LacquerThemeData.textFieldStyle]: `fill` the well.
-  ///
-  /// Also `padding` the space inside it; `iconSize` its glyphs; and `fixedSize`,
-  /// `minimumSize` or `maximumSize` its size.
+  /// Its style, over [LacquerThemeData.textFieldStyle].
   ///
   /// Also uses `iconColor`.
   final LacquerStyle? style;
@@ -1610,14 +1583,10 @@ class _Tag extends StatelessWidget {
   }
 }
 
-/// A place to drop a file: a sunk well ruled with a dashed brass border, a
-/// glyph, what it takes, and a plate that opens the app's own picker. The
-/// files chosen stand under it, each with a key that removes it.
+/// An area for adding files, with the chosen ones listed below.
 ///
-/// Picking a file is the app's (`file_selector` or its platform's): the
-/// well calls [onChoose] and shows the names the app gives back. An app that
-/// takes drops sets [dragging] while a file is over the well, and its brass
-/// rule comes up whole and heavier.
+/// Your app opens the file picker in [onChoose]. If it also accepts dropped
+/// files, set [dragging] while one is over the area.
 ///
 /// ```dart
 /// LacquerFileDrop(labelText: 'Cover', hintText: 'A JPEG or PNG, up to 5 MB', chooseLabel: const Text('Choose a file'), onChoose: pickCover)
@@ -1639,24 +1608,23 @@ class LacquerFileDrop extends StatelessWidget {
     this.style,
   });
 
-  /// Called when the plate is pressed: open the picker. Null turns it off.
+  /// Called when the button is pressed, to open your app's file picker; null
+  /// disables it.
   final VoidCallback? onChoose;
 
-  /// The names of the files chosen.
+  /// The names of the chosen files.
   final List<String> files;
 
-  /// Called with a file's place in [files] when its key is pressed; null:
-  /// the files show no key.
+  /// Called with the index of a file to remove; null leaves out the button.
   final ValueChanged<int>? onRemove;
 
   /// The label above it.
   final String? labelText;
 
-  /// What it takes (kinds, sizes), inside the well.
+  /// What it says inside, such as the kinds of files it takes.
   final String? hintText;
 
-  /// The plate's text (`Choose a file`): what the app's picker does, the
-  /// app's own, as a button's are.
+  /// The label of the button.
   final Widget chooseLabel;
 
   /// The help text under it.
@@ -1665,23 +1633,16 @@ class LacquerFileDrop extends StatelessWidget {
   /// The error text under it.
   final String? errorText;
 
-  /// The glyph in the well: the theme's upload glyph when null.
+  /// The icon; one for uploading when null.
   final Widget? icon;
 
-  /// Whether a dragged file is over the well: its dashed brass rule comes
-  /// up to full strength and half again as heavy, until the file leaves or
-  /// is let go. A well that is off, or wrong, keeps its rule.
+  /// Whether a dragged file is over it.
   final bool dragging;
 
-  /// Overrides for the well at its states (disabled without [onChoose]): `fill`
-  /// its background, `edge` its dashed border, `iconColor` its glyph, `foreground` and
-  /// `textStyle` its hint.
-  ///
-  /// Also `padding` the space inside it; `iconSize` its glyphs; and `fixedSize`,
-  /// `minimumSize` or `maximumSize` its size.
+  /// Its style. The theme has none for it.
   ///
   /// Doesn't use `side`, `shape`, `borderRadius` and `corners`. Also uses
-  /// `iconColor` and `edge`.
+  /// `iconColor` and `sideColor`.
   final LacquerStyle? style;
 
   @override

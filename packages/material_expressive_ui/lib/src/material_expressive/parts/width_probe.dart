@@ -1,21 +1,12 @@
-/// The width probe every `ExpressivePressable` carries: whether the parent
-/// fixed the component's width (a button group lays its members out at
-/// tight widths as they squish), read by the content inside the
-/// pressable's surface, whose `Stack` loosens its constraints — a
-/// button's label row, an icon button's glyph. Compose's content fills the
-/// container and centres whatever width the parent fixes. Internal: the
-/// barrel never exports it.
+/// Tells the content of a button whether the width of the button is fixed.
 library;
 
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
-/// Records whether the button was given a tight width, for the content
-/// inside the pressable's surface: the surface's `Stack` loosens its
-/// constraints, and Compose's content `Row` fills the container and centres
-/// (`horizontalArrangement = Center`) whatever width the parent fixes.
+/// Finds out whether the width of a button is fixed, as in a button group.
 class ExpressiveWidthProbe extends SingleChildRenderObjectWidget {
-  /// A probe around [child].
+  /// Checks the width of [child].
   const ExpressiveWidthProbe({super.key, required super.child});
 
   @override
@@ -23,12 +14,11 @@ class ExpressiveWidthProbe extends SingleChildRenderObjectWidget {
       _RenderWidthProbe();
 }
 
-/// [ExpressiveWidthProbe]'s render object: it remembers whether its width was fixed.
+/// Remembers whether the width is fixed.
 class _RenderWidthProbe extends RenderProxyBox {
   bool _tight = false;
 
-  /// The content that reads the probe, re-laid out when the probe's answer
-  /// changes.
+  /// The content that is laid out again when this changes.
   _RenderFillProbedWidth? client;
 
   @override
@@ -44,10 +34,10 @@ class _RenderWidthProbe extends RenderProxyBox {
   }
 }
 
-/// The content's root: under a probe that was given a tight width it takes
-/// the full width it is offered, so the row centres in the container.
+/// Fills the width of a button whose width is fixed, so that its content is
+/// centred.
 class ExpressiveFillProbedWidth extends SingleChildRenderObjectWidget {
-  /// A widget filling the width a probe was given, around [child].
+  /// Fills the width with [child].
   const ExpressiveFillProbedWidth({super.key, required super.child});
 
   @override
@@ -55,8 +45,7 @@ class ExpressiveFillProbedWidth extends SingleChildRenderObjectWidget {
       _RenderFillProbedWidth();
 }
 
-/// [ExpressiveFillProbedWidth]'s render object, found by its nearest
-/// [_RenderWidthProbe] ancestor.
+/// Fills the width when an [ExpressiveWidthProbe] above says that it is fixed.
 class _RenderFillProbedWidth extends RenderProxyBox {
   _RenderWidthProbe? _probe;
 

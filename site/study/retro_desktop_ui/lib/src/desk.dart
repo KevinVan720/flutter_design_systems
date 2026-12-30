@@ -295,6 +295,8 @@ class _PlacedState extends State<_Placed> {
   Widget build(BuildContext context) {
     final at = this.at, front = widget.front;
     final media = MediaQuery.of(context);
+    final closesAtEnd =
+        context.desk.titleBar.controls == RetroDesktopTitleControls.buttons;
     Widget window = _Frame(
       active: front,
       onClose: widget.onClose,
@@ -337,10 +339,10 @@ class _PlacedState extends State<_Placed> {
                 onTap: widget.onFront,
               ),
             ),
-          // The title, but for the close box at its start.
+          // The title, but for the close key at its start or its end.
           PositionedDirectional(
-            start: 40,
-            end: 0,
+            start: closesAtEnd ? 0 : 40,
+            end: closesAtEnd ? 40 : 0,
             top: 0,
             height: 28,
             child: RawGestureDetector(

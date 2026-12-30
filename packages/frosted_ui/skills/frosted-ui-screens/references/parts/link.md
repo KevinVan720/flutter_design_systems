@@ -13,10 +13,10 @@ A link is text that takes people somewhere else.
 `FrostedLink(text, …)`
 
 - `String text`: Destination name shown to the reader.
-- `required String link`: The text of `text` that are the link.
+- `required String link`: The part of `text` that is the link.
 - `required VoidCallback? onPressed`: Opens the guide or returns to the library.
-- `Key? linkKey`: A key for the link, where a tap lands: an app's walk names it by it.
-- `TextAlign textAlign = TextAlign.start`: How the text aligns across their lines.
+- `Key? linkKey`: The key of the link.
+- `TextAlign textAlign = TextAlign.start`: How the lines are aligned.
 - `FocusNode? focusNode`
 - `bool autofocus = false`
 

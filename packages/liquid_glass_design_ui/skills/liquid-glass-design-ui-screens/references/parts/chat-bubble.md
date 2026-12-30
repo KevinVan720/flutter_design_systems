@@ -183,7 +183,10 @@ class _CompareAnswersState extends State<CompareAnswers> {
                     ? null
                     : () => setState(() => shown++),
               ),
-              GlassButton(onPressed: tryAgain, child: const Text('Try again')),
+              GlassButton.plain(
+                onPressed: tryAgain,
+                child: const Text('Try again'),
+              ),
             ],
           ),
         ],

@@ -5,28 +5,21 @@ import 'package:flutter/widgets.dart';
 
 import 'plain_web.dart';
 
-/// Clips its child clear of a hole, so what lies under the child (its glass,
-/// the backdrop) shows through the gap. [hole] gives the hole's outline,
-/// already grown by the gap, in the child's coordinates for the child's size;
-/// [signature] holds whatever the outline depends on besides the size, so
-/// the clip is redrawn only when it changes.
+/// Cuts a [hole] out of its child, so that what is behind it shows.
 ///
-/// The outline is cut by the even-odd rule (a field round the child and the
-/// hole), not `Path.combine`, whose difference the web renderer does not cut
-/// in Flutter 3.47. The field reaches [reach] past the child's box, so only
-/// the hole is taken: the child's shadow and anything drawn past its box
-/// keep their space.
+/// It is drawn again only when the size or [signature] changes. The space round
+/// the child, up to [reach], isn't cut off, so that shadows stay.
 class FrostedCutClipper extends CustomClipper<Path> {
-  /// Clips clear of [hole]; [signature] is what the hole depends on.
+  /// Cuts out [hole], which depends on [signature].
   const FrostedCutClipper(this.hole, this.signature);
 
-  /// The hole's outline for the child's size.
+  /// The shape of the hole for the size of the child.
   final Path Function(Size size) hole;
 
-  /// What [hole] depends on besides the size.
+  /// What the hole depends on other than the size.
   final Object signature;
 
-  /// How far past the child's box the clip leaves it whole.
+  /// How far outside the child nothing is cut off.
   static const double reach = 96;
 
   @override
@@ -45,11 +38,10 @@ class FrostedCutClipper extends CustomClipper<Path> {
       oldClipper.signature != signature;
 }
 
-/// [child] with a hole cut clear of what stands on it: clipped round the hole,
-/// or, where the engine draws a picture of such a clip in every frame, laid
-/// whole and the hole taken out of it.
+/// A [child] with a hole. In a web build without WebAssembly the hole is erased
+/// instead of clipped, because the clip would be slow there.
 class FrostedCut extends StatelessWidget {
-  /// Cuts [clipper]'s hole out of [child].
+  /// Cuts the hole of [clipper] out of [child].
   const FrostedCut({required this.clipper, required this.child, super.key});
 
   /// The hole.

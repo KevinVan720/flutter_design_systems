@@ -12,7 +12,7 @@ An action sheet lists a few commands for one item, with a way to cancel.
 
 ## How it is made
 
-`showOneActionSheet(…)` gives `Future<void>`: Shows an `OneActionSheet` of `actions` at a phone's foot, and in the middle of a window `dialogFrom` wide (null: at the foot there too).
+`showOneActionSheet(…)` gives `Future<void>`: Opens a `OneActionSheet` with `actions` at the bottom of the window, or in the middle of one that is `dialogFrom` wide.
 
 - `required BuildContext context`: A context inside the app, below its navigator.
 - `required List<OneSheetAction> actions`: The choices. Each `OneSheetAction` has a label and `onPressed`, and can have an icon or `isDestructiveAction`.
@@ -26,10 +26,10 @@ An action sheet lists a few commands for one item, with a way to cancel.
 
 `OneSheetAction(label, …)`
 
-- `String label`: Its words.
-- `required VoidCallback? onPressed`: What it does, once the sheet has closed; null turns it off.
-- `Widget? icon`: An icon before its words.
-- `bool isDestructiveAction = false`: Whether it destroys something: its words are red.
+- `String label`: Its label.
+- `required VoidCallback? onPressed`: Called after the sheet has closed; null disables it.
+- `Widget? icon`: The icon before its label.
+- `bool isDestructiveAction = false`: Whether it deletes something: its label is red.
 
 Used with it: [`OneButton`](button.md).
 

@@ -13,6 +13,7 @@ import 'shared/state_rule.dart';
 import 'shared/take_key.dart';
 import 'surface.dart';
 import 'theme.dart';
+import 'button.dart';
 import 'shared/slot.dart';
 import 'shared/field_text.dart';
 import 'text_selection.dart';
@@ -627,7 +628,12 @@ class _BrutalTextFieldState extends State<BrutalTextField> {
                 ),
               ),
               Padding(
-                padding: EdgeInsets.symmetric(horizontal: rule),
+                // A button with a surface is a part of the field: as high as
+                // the field, its border on the field's border.
+                padding: EdgeInsetsDirectional.only(
+                  start: rule,
+                  end: brutalHasFace(widget.suffix) ? 0 : rule,
+                ),
                 child: IconTheme.merge(
                   data: IconThemeData(color: face.foreground),
                   child: DefaultTextStyle.merge(
@@ -679,8 +685,10 @@ class _BrutalTextFieldState extends State<BrutalTextField> {
                         ),
                         if (widget.suffix != null)
                           Padding(
-                            padding: const EdgeInsetsDirectional.only(
-                              end: BrutalSpacing.medium,
+                            padding: EdgeInsetsDirectional.only(
+                              end: brutalHasFace(widget.suffix)
+                                  ? 0
+                                  : BrutalSpacing.medium,
                             ),
                             child: DefaultTextStyle(
                               style: theme.textTheme.secondary,

@@ -72,26 +72,29 @@ double _markExtent(
   return math.max(base, 2 * (needed / 2 - 1e-6).ceilToDouble());
 }
 
-/// A button's visual scale. Its tap target stays at least the smallest target ([comicTargetOf]).
+/// The size of a [ComicButton].
 enum ComicButtonSize {
-  /// Small type and compact padding.
+  /// Smaller text, in a button as high as [medium].
   small,
 
-  /// Standard reading size.
+  /// The usual size.
   medium,
 
-  /// Larger type and generous padding.
+  /// A higher button, with the text of [medium].
   large,
 }
 
-/// A button: the plain outlined box by default, [ComicButton.filled] for the screen's primary action, [ComicButton.text]
-/// for quiet words with no box. [isDestructiveAction] draws any of them in the danger tone, as Cupertino names it.
+/// A button with an outline.
+///
+/// Use [ComicButton.filled] for the main one of a page, and [ComicButton.text]
+/// for the least important ones. With [isDestructiveAction] each has the colour
+/// of danger.
 ///
 /// ```dart
 /// ComicButton.filled(icon: Icon(ComicGlyphs.plus), onPressed: () {}, child: Text('New plan'))
 /// ```
 class ComicButton extends StatelessWidget {
-  /// Creates an outlined button: a square box in the lettering.
+  /// A button with an outline, with [child] as its label.
   const ComicButton({
     super.key,
     required this.child,
@@ -108,7 +111,7 @@ class ComicButton extends StatelessWidget {
     this.isDestructiveAction = false,
   }) : _variant = _ButtonVariant.outlined;
 
-  /// Creates the filled primary action, one a screen.
+  /// A button in the main colour, for the one main action of a page.
   const ComicButton.filled({
     super.key,
     required this.child,
@@ -125,7 +128,7 @@ class ComicButton extends StatelessWidget {
     this.isDestructiveAction = false,
   }) : _variant = _ButtonVariant.filled;
 
-  /// Creates a text button: the text alone, with no box at rest.
+  /// A button without a box, for the least important actions.
   const ComicButton.text({
     super.key,
     required this.child,
@@ -144,26 +147,26 @@ class ComicButton extends StatelessWidget {
 
   final _ButtonVariant _variant;
 
-  /// The button's words: a Text is lettered in capitals and read as written; any other widget is laid out as given
-  /// under the button's lettering.
+  /// The label. A [Text] is written in capitals.
   final Widget child;
 
   /// Called when the button is pressed; null disables it.
   final VoidCallback? onPressed;
 
-  /// An optional glyph before the text.
+  /// An icon before the text; null for none.
   final Widget? icon;
 
-  /// An optional widget before the text, in the icon's place; it wins over [icon].
+  /// A widget before the label, in place of [icon].
   final Widget? leading;
 
-  /// The button's scale: its lettering and, for [ComicButtonSize.large], its height.
+  /// The size.
   final ComicButtonSize size;
 
-  /// Takes no press while keeping its focus and part, and shows progress in the icon's place.
+  /// Whether its action is running: it shows a spinner and can't be pressed.
   final bool busy;
 
-  /// Whether the progress shows; null follows [busy] (a host that delays the progress sets it).
+  /// Whether the spinner shows; as [busy] when null. Set it to show the spinner
+  /// later than [busy].
   final bool? showBusy;
 
   /// Whether the button fills the width it is given.
@@ -176,16 +179,18 @@ class ComicButton extends StatelessWidget {
   final bool autofocus;
 
   /// {@template comic.style}
-  /// Per-state appearance above the component theme.
+  /// Its style, over the theme's for this component.
   /// {@endtemplate}
   ///
-  /// Also uses `iconColor`, `overlay`, `alignment`, `iconSize` and `tapTargetSize`.
+  /// Also uses `iconColor`, `overlayColor`, `alignment`, `iconSize` and
+  /// `tapTargetSize`.
   final ComicStyle? style;
 
-  /// A [ComicStyle] from plain values, each the same in every state: one button's own [fill], [foreground] (its text
-  /// and mark), [edge] (its border's colour) or whole [side], [shape], [padding], [minimumSize], [textStyle] and
-  /// [iconSize]. What is left null stays the theme's. For a value that changes with the state, build the
-  /// [ComicStyle] with a `WidgetStateProperty`.
+  /// Makes a [ComicStyle] for [style] or the theme from single values, which
+  /// are the same in every state.
+  ///
+  /// For a value that changes with the state, build a [ComicStyle] with a
+  /// `WidgetStateProperty`.
   static ComicStyle styleFrom({
     Color? fill,
     Color? foreground,
@@ -212,7 +217,8 @@ class ComicButton extends StatelessWidget {
     );
   }
 
-  /// Whether the button deletes or loses something: drawn in the danger tone.
+  /// Whether the action destroys something, such as deleting. It then has the
+  /// colour of danger.
   final bool isDestructiveAction;
 
   @override
@@ -334,13 +340,13 @@ class _Filled extends StatelessWidget {
     required this.isDestructiveAction,
   });
 
-  /// Suppresses input while preserving focus and showing progress.
+  /// Whether its action is running: it shows a spinner and can't be pressed.
   final bool busy;
 
   /// Whether to fill the available width.
   final bool expand;
 
-  /// Overrides the busy indicator, for hosts that delay progress.
+  /// Whether the spinner shows; as [busy] when null.
   final bool? showBusy;
 
   /// The focus node; null creates one.
@@ -394,9 +400,10 @@ class _Filled extends StatelessWidget {
         final padding =
             look.padding(Directionality.of(context)) ??
             t.density.padding(
-              const EdgeInsets.symmetric(
+              EdgeInsets.symmetric(
                 horizontal: ComicSpace.gap,
-                vertical: ComicSpace.near,
+                // In a field its text needs no space above it.
+                vertical: ComicInField.isRound(context) ? 0 : ComicSpace.near,
               ),
             );
         final rim = comicFilledBorderSide(t, look, c.darkModeLine);
@@ -404,9 +411,12 @@ class _Filled extends StatelessWidget {
           shape: comicPartShape(t, look, RawCorner.small),
           builder: (context, shape) {
             final content = ConstrainedBox(
-              constraints: comicSizeBox(
-                look,
-                Size(minimum?.width ?? 0, minimum?.height ?? height),
+              constraints: _inField(
+                context,
+                comicSizeBox(
+                  look,
+                  Size(minimum?.width ?? 0, minimum?.height ?? height),
+                ),
               ),
               child: Padding(
                 padding: padding.add(shape?.dimensions ?? EdgeInsets.zero),
@@ -486,13 +496,13 @@ class _Outlined extends StatelessWidget {
     this.autofocus = false,
   });
 
-  /// Suppresses input while preserving focus and showing progress.
+  /// Whether its action is running: it shows a spinner and can't be pressed.
   final bool busy;
 
   /// Whether to fill the available width.
   final bool expand;
 
-  /// Overrides the busy indicator, for hosts that delay progress.
+  /// Whether the spinner shows; as [busy] when null.
   final bool? showBusy;
 
   /// The focus node; null creates one.
@@ -506,7 +516,7 @@ class _Outlined extends StatelessWidget {
   /// {@macro comic.label}
   final Widget label;
 
-  /// The optional glyph beside the text.
+  /// An icon before the label.
   final Widget? icon;
 
   final Widget? leading;
@@ -514,7 +524,7 @@ class _Outlined extends StatelessWidget {
   /// {@macro comic.onPressed}
   final VoidCallback? onPressed;
 
-  /// Per-state style, above the component theme and the look.
+  /// Its style, over [ComicComponentThemes.buttonStyle].
   final ComicStyle? style;
   @override
   Widget build(BuildContext context) {
@@ -557,9 +567,10 @@ class _Outlined extends StatelessWidget {
         final padding =
             look.padding(Directionality.of(context)) ??
             t.density.padding(
-              const EdgeInsets.symmetric(
+              EdgeInsets.symmetric(
                 horizontal: ComicSpace.gap,
-                vertical: ComicSpace.near,
+                // In a field its text needs no space above it.
+                vertical: ComicInField.isRound(context) ? 0 : ComicSpace.near,
               ),
             );
         final given = comicBorderSide(t, look, c.darkModeLine);
@@ -590,16 +601,19 @@ class _Outlined extends StatelessWidget {
                   1,
             );
             final content = ConstrainedBox(
-              constraints: look.fixedSize == null && look.maximumSize == null
-                  ? BoxConstraints(
-                      minWidth: minimum?.width ?? 0,
-                      minHeight: minimum?.height ?? height,
-                      maxWidth: expand ? double.infinity : measure,
-                    )
-                  : comicSizeBox(
-                      look,
-                      Size(minimum?.width ?? 0, minimum?.height ?? height),
-                    ),
+              constraints: _inField(
+                context,
+                look.fixedSize == null && look.maximumSize == null
+                    ? BoxConstraints(
+                        minWidth: minimum?.width ?? 0,
+                        minHeight: minimum?.height ?? height,
+                        maxWidth: expand ? double.infinity : measure,
+                      )
+                    : comicSizeBox(
+                        look,
+                        Size(minimum?.width ?? 0, minimum?.height ?? height),
+                      ),
+              ),
               child: Padding(
                 padding: padding.add(shape?.dimensions ?? EdgeInsets.zero),
                 child: Align(
@@ -660,14 +674,13 @@ class _Outlined extends StatelessWidget {
   }
 }
 
-/// A square button with one icon, for a bar or a row. It keeps its size at its column's start, and needs a [semanticLabel] for a screen
-/// reader.
+/// A square button with an icon. Give it a [semanticLabel].
 ///
 /// ```dart
 /// ComicIconButton(Icon(ComicGlyphs.bell), semanticLabel: 'Alerts', onPressed: () {})
 /// ```
 class ComicIconButton extends StatelessWidget {
-  /// Creates a [ComicIconButton].
+  /// A button with [icon].
   const ComicIconButton(
     this.icon, {
     super.key,
@@ -684,46 +697,44 @@ class ComicIconButton extends StatelessWidget {
     this.targetAlignment = AlignmentDirectional.center,
   });
 
-  /// The optional glyph beside the text.
+  /// The icon.
   final Widget icon;
 
-  /// What a screen reader calls the button: the glyph is all it draws.
+  /// The name for a screen reader.
   final String semanticLabel;
 
   /// {@macro comic.onPressed}
   final VoidCallback? onPressed;
 
-  /// The visual size in logical pixels.
+  /// Its width and height.
   final double size;
 
   /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether the action is toggled on, and said as selected.
+  /// Whether it is on, for a button that switches something on and off.
   final bool isSelected;
 
-  /// Whether a dot badge, with no count, stands on the button.
+  /// Whether it has a dot at its corner, such as for something new.
   final bool dot;
 
-  /// An optional count or indicator beside the destination.
+  /// A number at its corner; one above 99 is shown as "99+".
   final int? badge;
 
-  /// The spoken description of the destination badge.
+  /// What a screen reader reads for the [badge] or the [dot].
   final String? badgeLabel;
 
-  /// Per-state style, above the component theme and the look.
+  /// Its style, over [ComicComponentThemes.iconButtonStyle].
   ///
-  /// `padding` doesn't apply: the icon stands on the middle of its square, which `fixedSize` or `minimumSize` sizes.
-  ///
-  /// Also uses `iconColor`, `overlay`, `iconSize` and `tapTargetSize`.
+  /// Doesn't use `padding`: set `fixedSize` or `minimumSize` for its size. Also
+  /// uses `iconColor`, `overlayColor`, `iconSize` and `tapTargetSize`.
   final ComicStyle? style;
 
   /// {@macro comic.autofocus}
   final bool autofocus;
 
-  /// Where the part stands in its tap target when the target is larger than the part: centred, or on the edges named,
-  /// the target growing away from them ([AlignmentDirectional.centerStart] for a part on its column's start keyline, a
-  /// month's back arrow; [AlignmentDirectional.centerEnd] for a field's trailing key).
+  /// Where the button is in its tap target, when that is larger; in the middle
+  /// by default.
   final AlignmentGeometry targetAlignment;
 
   @override
@@ -744,7 +755,9 @@ class ComicIconButton extends StatelessWidget {
         outline: comicPartShapes(t, base, RawCorner.small),
         overlay: base.overlayColor,
         sink: onPressed == null,
-        targetAlignment: targetAlignment,
+        targetAlignment: ComicInField.isAtEnd(context)
+            ? AlignmentDirectional.centerEnd
+            : targetAlignment,
         builder: (context, states) {
           final look = comicStyleOf(layers, states);
           final fill = look.backgroundColor;
@@ -935,23 +948,22 @@ Widget _onPrint(bool live, bool down, OutlinedBorder? shape, Widget face) =>
       )
     : face;
 
-/// A field's caret, as wide as Flutter's own.
+/// The width of the text cursor.
 const double _caretWidth = 2;
 
-/// A field on the control surface. [onPaper] uses the paper surface for a reply in light mode; in dark mode every field is on the
-/// dark card. Its outline remains on the same corner scale.
-/// [maxLines] above one makes a note box; [trailing] holds a send button or a unit.
+/// A text field. With [maxLines] above one it is for a longer text.
 ///
-/// With a [validator] or [onSaved] it is a form field in the `RawForm` (or Flutter's `Form`) above, Material's
-/// `TextFormField` underneath. With a controller, the field's initial value is the controller's text when the field
-/// was first built, as Material's `TextFormField` takes it; reset() restores it and takes the error away. To empty a
-/// form, call reset() and then clear the controllers.
+/// With a [validator] or [onSaved] it belongs to the form above it. Resetting
+/// the form gives the field the text it had at first; to empty it, reset the
+/// form and then clear the controller.
+///
+/// [onPaper] gives it the background of paper in light mode, for a reply.
 ///
 /// ```dart
 /// ComicTextField(hintText: 'Your name', onChanged: (text) {})
 /// ```
 class ComicTextField extends StatelessWidget {
-  /// Creates a [ComicTextField].
+  /// A text field.
   const ComicTextField({
     super.key,
     this.style,
@@ -999,26 +1011,28 @@ class ComicTextField extends StatelessWidget {
   /// The text; null creates a controller.
   final TextEditingController? controller;
 
-  /// Initial text when no editing controller is supplied.
+  /// The text at first, when there is no [controller].
   final String? initialValue;
 
   /// Shown while it is empty.
   final String? hintText;
 
-  /// How the text could go on, whole, from its first letter: while the caret is
-  /// at the end, what it adds stands after it, fainter. Tab takes it all, Alt
-  /// (Ctrl on Windows) with the arrow key one word, Escape hides it; typing the
-  /// same letters goes on with it. On a phone a small button beside it takes it.
-  /// Null: none.
+  /// How the text could go on: the whole text, with what is typed at its
+  /// beginning.
+  ///
+  /// The rest is shown after the caret. Tab takes all of it, Alt (Ctrl on
+  /// Windows) with the arrow key one word, and Escape hides it. A phone shows a
+  /// button.
   final String? suggestion;
 
-  /// Text displayed before the editable value.
+  /// A text before the user's text, such as a currency.
   final String? prefixText;
 
-  /// Reports each edit; [enabled] is what turns the field off.
+  /// Called when the text changes.
   final ValueChanged<String>? onChanged;
 
-  /// Reports text submitted from the keyboard.
+  /// Called with the text when the user presses Enter, or the button for done
+  /// on an on-screen keyboard.
   final ValueChanged<String>? onSubmitted;
 
   /// Content after the main words.
@@ -1027,39 +1041,38 @@ class ComicTextField extends StatelessWidget {
   /// Content before the main words.
   final Widget? leading;
 
-  /// The most lines the field shows before it scrolls; above one it is a note box.
+  /// The most lines it shows before it scrolls. With more than one, it is a box
+  /// for notes.
   final int maxLines;
 
-  /// The fewest lines the field shows; null shows [maxLines] from the start.
-  ///
-  /// Fewer than [maxLines] makes a field that grows with its words: it starts
-  /// as tall as a one-line field, its words on the same middle, and adds a line
-  /// as each fills, up to [maxLines]. Null, or [maxLines], is a note box.
+  /// The least lines it shows; [maxLines] when null. With fewer than
+  /// [maxLines], it grows with its text.
   final int? minLines;
 
-  /// The keyboard requested for editing.
+  /// The on-screen keyboard to show.
   final TextInputType? keyboardType;
 
-  /// The direction of the entered text, as [TextField.textDirection]; null follows the ambient [Directionality]. A
-  /// number or code in groups ("0042 1187") holds [TextDirection.ltr] in a right-to-left app, or its groups swap.
+  /// The direction of the text; the app's when null. Set [TextDirection.ltr]
+  /// for a number or a code in groups, such as "0042 1187", so that its groups
+  /// keep their order.
   final TextDirection? textDirection;
 
-  /// Uses the paper surface for a reply, in light mode.
+  /// Whether its background is the colour of paper, in light mode.
   final bool onPaper;
 
-  /// Hides entered text.
+  /// Whether the text is hidden, as a password is.
   final bool obscureText;
 
-  /// The label stays above the frame, even while focused.
+  /// The label above it.
   final String? labelText;
 
   /// The help text under it.
   final String? helperText;
 
-  /// The error message and invalid semantics, when present.
+  /// The error text under it.
   final String? errorText;
 
-  /// Whether input and selection are available.
+  /// Whether it can be used.
   final bool enabled;
 
   /// The focus node; null creates one.
@@ -1068,54 +1081,57 @@ class ComicTextField extends StatelessWidget {
   /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// The action shown on the keyboard.
+  /// The button for done on an on-screen keyboard.
   final TextInputAction? textInputAction;
 
-  /// Hints passed to the platform autofill service.
+  /// What the browser or the phone can fill in, such as [AutofillHints.email].
   final Iterable<String>? autofillHints;
 
-  /// Input formatters applied by Flutter's text editor.
+  /// Rules for what can be typed.
   final List<TextInputFormatter>? inputFormatters;
 
   /// A password editor with a reveal control, initially hidden.
   final bool password;
 
-  /// Spoken reveal and conceal labels, in that order.
+  /// The names for a screen reader of the button that shows the password and of
+  /// the one that hides it; in the app's language when null.
   final (String, String)? revealLabels;
 
-  /// Replaces the editor's default focus traversal after submission.
+  /// Called on Enter in place of leaving the field.
   final VoidCallback? onEditingComplete;
 
-  /// Decorates the editable input with application semantics.
+  /// Wraps the text input, to give a screen reader your own name and hint with
+  /// a [Semantics]; the field's own are then left out.
   final Widget Function(Widget input)? decorate;
 
-  /// Decorates the visible error line, for example as a live region.
+  /// Wraps the error text, to change how a screen reader reads it. Without it,
+  /// the error is read as soon as it appears.
   final Widget Function(Widget line)? failureLine;
 
-  /// Keeps the placeholder out of the editor's accessible name.
+  /// Has no effect.
   final bool nameOnly;
 
-  /// False to retain the spoken label without drawing a separate line.
+  /// Whether the label is shown. A screen reader reads it either way.
   final bool showLabel;
 
-  /// Whether it must be filled: a mark beside the label, and said aloud, as a `ComicDateField`'s and a
-  /// `ComicFormField`'s are. It checks nothing itself: a [validator] says what is wrong.
+  /// Whether it must be filled in. The label then has a mark, but only a
+  /// [validator] checks it.
   final bool required;
 
-  /// Per-state field frame, text and metrics.
+  /// Its style, over [ComicComponentThemes.textFieldStyle].
   ///
   /// Also uses `iconSize`.
   final ComicStyle? style;
 
-  /// Checks the text in the `RawForm` (or Flutter's `Form`) above, as `TextFormField`'s validator does: the text
-  /// it returns show under the field, its border turns to the danger tone, and a failed submit moves focus here. Null,
-  /// with [onSaved] null too: the field takes no part in a form, and [errorText] is the app's to set.
+  /// Checks the text in a `RawForm` or a [Form]: it returns the error text, or
+  /// null when all is well.
   final FormFieldValidator<String>? validator;
 
-  /// Called with the text when the form above saves.
+  /// Called with the text when the form is saved.
   final FormFieldSetter<String>? onSaved;
 
-  /// When [validator] runs before the form is submitted; null: as the form says (after a failed submit, on each edit).
+  /// When the [validator] checks the text by itself; as the form says when
+  /// null.
   final AutovalidateMode? autovalidateMode;
 
   @override
@@ -1356,6 +1372,42 @@ class ComicTextField extends StatelessWidget {
                 onPressed: enabled ? toggle : null,
               )
             : this.trailing;
+        final own =
+            look.padding(Directionality.of(context)) ??
+            t.density.padding(
+              EdgeInsets.fromLTRB(
+                comicFieldTextStart,
+                note ? 12 : 0,
+                comicFieldTextStart,
+                note ? 12 : 0,
+              ),
+            );
+        // The same space after a button with a surface as above it.
+        final most = tall - 2 * rim.width - 8;
+        final after = comicFaceEnd(context, this.trailing, tall, most);
+        EdgeInsets insetIn(ShapeBorder? shape) {
+          final direction = Directionality.of(context);
+          final inset =
+              own + (shape?.dimensions ?? EdgeInsets.zero).resolve(direction);
+          return after == null
+              ? inset
+              : direction == TextDirection.rtl
+              ? inset.copyWith(left: after)
+              : inset.copyWith(right: after);
+        }
+
+        // Beside several lines: what is before the text is on the first line, what
+        // is after it on the last.
+        final several = maxLines > 1;
+        final aside =
+            several &&
+            (leading != null || prefixText != null || trailing != null);
+        Widget onLine(Widget child) => several
+            ? SizedBox(
+                height: tall,
+                child: Center(widthFactor: 1, child: child),
+              )
+            : child;
         final frame = AnimatedComicShape(
           shape: comicPartShape(
             t,
@@ -1403,45 +1455,62 @@ class ComicTextField extends StatelessWidget {
                       : tall,
                 ),
                 child: Padding(
-                  padding:
-                      (look.padding(Directionality.of(context)) ??
-                              t.density.padding(
-                                EdgeInsets.fromLTRB(
-                                  comicFieldTextStart,
-                                  note ? 12 : 0,
-                                  comicFieldTextStart,
-                                  note ? 12 : 0,
-                                ),
-                              ))
-                          .add(shape?.dimensions ?? EdgeInsets.zero),
+                  padding: aside
+                      ? insetIn(shape).copyWith(top: 0, bottom: 0)
+                      : insetIn(shape),
                   child: IconTheme.merge(
                     data: IconThemeData(
                       color: look.foregroundColor ?? inputInk,
                       size: look.iconSize ?? 18,
                     ),
-                    child: maxLines > 1
+                    child: several && !aside
                         ? input
                         : Row(
+                            crossAxisAlignment: several
+                                ? CrossAxisAlignment.end
+                                : CrossAxisAlignment.center,
                             children: [
-                              if (leading != null) ...[
-                                leading!,
-                                const SizedBox(width: ComicSpace.close),
-                              ],
-                              if (prefixText != null) ...[
-                                Text(
-                                  prefixText!,
-                                  style: textStyle.copyWith(
-                                    fontWeight: FontWeight.w800,
-                                  ),
+                              Expanded(
+                                child: Row(
+                                  crossAxisAlignment: several
+                                      ? CrossAxisAlignment.start
+                                      : CrossAxisAlignment.center,
+                                  children: [
+                                    if (leading != null) ...[
+                                      onLine(leading!),
+                                      const SizedBox(width: ComicSpace.close),
+                                    ],
+                                    if (prefixText != null) ...[
+                                      onLine(
+                                        Text(
+                                          prefixText!,
+                                          style: textStyle.copyWith(
+                                            fontWeight: FontWeight.w800,
+                                          ),
+                                        ),
+                                      ),
+                                      const SizedBox(width: ComicSpace.close),
+                                    ],
+                                    Expanded(
+                                      child: Padding(
+                                        padding: aside
+                                            ? EdgeInsets.only(
+                                                top: insetIn(shape).top,
+                                                bottom: insetIn(shape).bottom,
+                                              )
+                                            : EdgeInsets.zero,
+                                        child: input,
+                                      ),
+                                    ),
+                                  ],
                                 ),
-                                const SizedBox(width: ComicSpace.close),
-                              ],
-                              Expanded(child: input),
+                              ),
                               if (trailing != null) ...[
                                 const SizedBox(width: ComicSpace.close),
                                 ComicInField(
-                                  most: tall - 2 * rim.width - 8,
-                                  child: trailing,
+                                  most: most,
+                                  atEnd: after != null,
+                                  child: onLine(trailing),
                                 ),
                               ],
                             ],
@@ -1802,13 +1871,13 @@ class _FieldFocusState extends State<_FieldFocus> {
   );
 }
 
-/// The small act at the end of a reply field.
+/// A button that sends, for the end of a reply field.
 ///
 /// ```dart
 /// ComicSendButton(onPressed: () {})
 /// ```
 class ComicSendButton extends StatelessWidget {
-  /// Creates a reply action using the icon-button theme.
+  /// A button that sends.
   const ComicSendButton({
     super.key,
     this.onPressed,
@@ -1818,15 +1887,16 @@ class ComicSendButton extends StatelessWidget {
     this.autofocus = false,
   });
 
-  /// Overrides the localized send label.
+  /// The name for a screen reader; "Send" in the app's language when null.
   final String? semanticLabel;
 
-  /// Null disables the action.
+  /// Called when pressed; null disables it.
   final VoidCallback? onPressed;
 
-  /// Per-state appearance above the icon theme.
+  /// Its style, over [ComicComponentThemes.iconButtonStyle].
   ///
-  /// Doesn't use `padding`, `maximumSize` and `textStyle`. Also uses `iconColor`, `overlay` and `iconSize`.
+  /// Doesn't use `padding`, `maximumSize` and `textStyle`. Also uses
+  /// `iconColor`, `overlayColor` and `iconSize`.
   final ComicStyle? style;
 
   /// {@macro comic.focusNode}
@@ -1881,18 +1951,19 @@ class ComicSendButton extends StatelessWidget {
   }
 }
 
-/// A read-only picker: a value, a dim note and a arrow, in a field's box, under an optional [labelText].
-/// A screen reader names it by [semanticLabel], else [labelText], and reads [value] after the name.
+/// A field that shows a chosen [value] and calls [onPressed], for a list of
+/// your own.
 ///
 /// ```dart
 /// ComicSelectField(labelText: 'Account', value: 'Current ··3108', helperText: 'Change', onPressed: () {})
 /// ```
 class ComicSelectField extends StatelessWidget {
-  /// Creates a [ComicSelectField].
+  /// A field that shows [value].
   const ComicSelectField({
     super.key,
     this.style,
     required this.value,
+    this.maxLines = 1,
     this.helperText,
     this.labelText,
     this.semanticLabel,
@@ -1901,23 +1972,26 @@ class ComicSelectField extends StatelessWidget {
     this.autofocus = false,
   });
 
-  /// Per-state field appearance.
+  /// Its style, over [ComicComponentThemes.textFieldStyle].
   ///
-  /// Also uses `iconColor`, `overlay`, `iconSize` and `tapTargetSize`.
+  /// Also uses `iconColor`, `overlayColor`, `iconSize` and `tapTargetSize`.
   final ComicStyle? style;
 
-  /// The current value represented by the control or record.
+  /// The chosen value.
   final String value;
+
+  /// The most lines [value] can take, 1 by default. The field grows with them. A longer value ends in an ellipsis, so
+  /// give one that must not be cut, such as a range of dates, as many lines as it needs.
+  final int maxLines;
 
   /// The help text under it.
   final String? helperText;
 
-  /// The field's name, shown above its box in the field-label style (as [ComicTextField]'s) and spoken as the
-  /// field's name. Null: no line above the box.
+  /// The label above it.
   final String? labelText;
 
-  /// The name a screen reader speaks, in place of [labelText]: for a select with no visible label, or one whose label
-  /// leans on what is beside it. Null: [labelText]; with neither, the select is named by its [value].
+  /// The name for a screen reader, in place of [labelText]. Without both, it is
+  /// the [value].
   final String? semanticLabel;
 
   /// {@macro comic.onPressed}
@@ -2006,13 +2080,14 @@ class ComicSelectField extends StatelessWidget {
                 gap: 10,
                 fillShare: .3,
                 children: [
-                  // The value on one line, ended with an ellipsis where it outgrows the field, as Material's
-                  // DropdownMenu's: it is read whole, and larger text broke it mid-word ("Thur / sday").
+                  // The value on one line unless [maxLines] gives it more, ended with an ellipsis where it outgrows
+                  // the field, as Material's DropdownMenu's: it is read whole, and larger text broke it mid-word
+                  // ("Thur / sday").
                   ComicCapLabel(
                     child: Text(
                       value,
                       style: text,
-                      maxLines: 1,
+                      maxLines: maxLines,
                       overflow: TextOverflow.ellipsis,
                     ),
                   ),
@@ -2061,6 +2136,7 @@ class ComicSelectField extends StatelessWidget {
     properties
       ..add(DiagnosticsProperty<ComicStyle>('style', style, defaultValue: null))
       ..add(StringProperty('value', value))
+      ..add(IntProperty('maxLines', maxLines, defaultValue: 1))
       ..add(StringProperty('helperText', helperText, defaultValue: null))
       ..add(StringProperty('labelText', labelText, defaultValue: null))
       ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
@@ -2083,14 +2159,13 @@ class ComicSelectField extends StatelessWidget {
   }
 }
 
-/// A short filter or quick reply, as wide as its word, on the family's capsule step. It wears the lamp when [selected]; a choice is highlighted,
-/// not acted on.
+/// A short label that can be pressed, such as a filter or a quick reply.
 ///
 /// ```dart
 /// ComicChip(Text('Fish'), selected: true, onPressed: () {})
 /// ```
 class ComicChip extends StatelessWidget {
-  /// Creates a [ComicChip].
+  /// A chip that calls [onPressed], or shows a [label] only.
   const ComicChip(
     this.label, {
     super.key,
@@ -2104,8 +2179,7 @@ class ComicChip extends StatelessWidget {
     this.autofocus = false,
   }) : onSelected = null;
 
-  /// Creates a filter chip: a choice the reader turns on and off, highlighted when [selected]. [onSelected] reports the new
-  /// state; null disables it.
+  /// A chip that is switched on and off, such as a filter.
   const ComicChip.filter(
     this.label, {
     super.key,
@@ -2119,7 +2193,7 @@ class ComicChip extends StatelessWidget {
        onDeleted = null,
        deleteButtonTooltipMessage = null;
 
-  /// A filter chip's change: its new state. Null on a plain chip, which reports [onPressed].
+  /// Called with the new value of a [ComicChip.filter]; null disables it.
   final ValueChanged<bool>? onSelected;
 
   VoidCallback? get _press =>
@@ -2131,27 +2205,30 @@ class ComicChip extends StatelessWidget {
   /// {@macro comic.onPressed}
   final VoidCallback? onPressed;
 
-  /// Removes this chip through a separate control.
+  /// Called by a button at the end that removes the chip; null shows no button.
   final VoidCallback? onDeleted;
 
-  /// Overrides the localized removal name; also shows a disabled remove control.
+  /// The name of the button that removes the chip, for a screen reader; in the
+  /// app's language when null.
+  ///
+  /// With it, the button is shown without [onDeleted] too, but disabled.
   final String? deleteButtonTooltipMessage;
 
-  /// Optional mark before the label.
+  /// An icon before the label.
   final Widget? icon;
 
-  /// The caller's focus node for the chip's press, if any.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
   /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// Whether this choice is selected.
+  /// Whether it is selected.
   final bool selected;
 
-  /// Per-state style, above the component theme and the look.
+  /// Its style, over [ComicComponentThemes.chipStyle].
   ///
-  /// Also uses `iconColor`, `overlay`, `iconSize` and `tapTargetSize`.
+  /// Also uses `iconColor`, `overlayColor`, `iconSize` and `tapTargetSize`.
   final ComicStyle? style;
   @override
   Widget build(BuildContext context) {
@@ -2282,8 +2359,7 @@ class ComicChip extends StatelessWidget {
     );
   }
 
-  /// The cross's place, and the space from it to the chip's end: it stands as far in as down from the top of a chip
-  /// the plain one's height, concentric with the capsule's end.
+  /// The size of the button that removes the chip, and the space after it.
   static const double _crossBox = 24, _crossEnd = 10;
 
   Widget _removable(BuildContext context) {
@@ -2500,13 +2576,13 @@ class ComicChip extends StatelessWidget {
   }
 }
 
-/// A square tick box, with its tap target around it.
+/// A checkbox without a label. For one with a label, use a `ComicCheckRow`.
 ///
 /// ```dart
 /// ComicCheckbox(semanticLabel: 'Keep issue', value: true, onChanged: (v) {})
 /// ```
 class ComicCheckbox extends StatelessWidget {
-  /// Creates a [ComicCheckbox].
+  /// A checkbox.
   const ComicCheckbox({
     super.key,
     this.style,
@@ -2519,26 +2595,25 @@ class ComicCheckbox extends StatelessWidget {
     this.autofocus = false,
   }) : assert(tristate || value != null);
 
-  /// Whether null is a third state. The cycle is false, true, null.
+  /// Whether it can be partly checked too, with the value null.
   final bool tristate;
 
-  /// The current value represented by the control or record.
+  /// Whether it is checked; null is partly checked, with [tristate].
   final bool? value;
 
   /// Reports a new value; null disables changes.
   final ValueChanged<bool?>? onChanged;
 
-  /// What a screen reader calls the box: nothing draws it ([ComicCheckRow] draws its text beside the box).
+  /// The name for a screen reader.
   final String semanticLabel;
 
-  /// Whether validation failed, announced and exposed as WidgetState.error.
+  /// Whether it has an error. A screen reader says so.
   final bool isError;
 
-  /// Per-state style, above the component theme and the look.
+  /// Its style, over [ComicComponentThemes.checkboxStyle].
   ///
-  /// `padding` doesn't apply: the box is a mark, with no space inside it.
-  ///
-  /// Doesn't use `textStyle`. Also uses `overlay` and `tapTargetSize`.
+  /// Doesn't use `padding` and `textStyle`. Also uses `overlayColor` and
+  /// `tapTargetSize`.
   final ComicStyle? style;
 
   /// {@macro comic.focusNode}
@@ -2693,14 +2768,13 @@ class ComicCheckbox extends StatelessWidget {
   }
 }
 
-/// The box of every option: a contour on the control's fill; selected, it wears the lamp, and everything in it reads on that
-/// by itself.
+/// The box of an option, for a choice of your own.
 ///
 /// ```dart
 /// ComicChoiceBox(selected: true, onPressed: () {}, child: Text('Mild'))
 /// ```
 class ComicChoiceBox extends StatelessWidget {
-  /// Creates a [ComicChoiceBox].
+  /// A box around [child].
   const ComicChoiceBox({
     super.key,
     this.style,
@@ -2718,43 +2792,42 @@ class ComicChoiceBox extends StatelessWidget {
     this.autofocus = false,
   });
 
-  /// Supporting accessibility information.
+  /// What a screen reader reads after the name.
   final String? hint;
 
-  /// Whether the box is a checkbox, one of many that can be on together.
+  /// Whether several of them can be on together, as checkboxes.
   final bool many;
 
-  /// Whether the box is one of an exclusive group, as a radio is.
+  /// Whether only one of a group can be on, as radio buttons.
   final bool inGroup;
 
-  /// Content placed inside this widget.
+  /// The content.
   final Widget child;
 
-  /// Whether this choice is selected.
+  /// Whether it is selected.
   final bool selected;
 
-  /// Space between the content and its boundary.
+  /// The space around the content.
   final EdgeInsetsGeometry padding;
 
-  /// Where the text starts from the box's outer edges, on either side: a text field's in a stack of fields
-  /// (ComicChoices sets it). Null keeps [padding] inside the border.
+  /// The space before and after the content, in place of that of [padding].
   final double? textStart;
 
   /// {@macro comic.onPressed}
   final VoidCallback? onPressed;
 
-  /// What a screen reader calls the box, in place of the text its [child] draws.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Additional keys handled by a grouped choice.
+  /// Handles further keys, such as the arrow keys of a group.
   final KeyEventResult Function(FocusNode, KeyEvent)? onKeyEvent;
 
-  /// Per-state style, above the component theme and the look.
+  /// Its style, over [ComicComponentThemes.optionStyle].
   ///
-  /// Also uses `overlay` and `tapTargetSize`.
+  /// Also uses `overlayColor` and `tapTargetSize`.
   final ComicStyle? style;
   // The room inside the box: [textStart] on either side when set, the vertical room as computed.
   EdgeInsets _inset(EdgeInsets room) => textStart == null
@@ -2895,9 +2968,9 @@ class ComicChoiceBox extends StatelessWidget {
   }
 }
 
-/// One choice in a [ComicChoices]: its text, an optional small line, and the value it stands for (its text if left out).
+/// An option of a [ComicChoices].
 class ComicChoice {
-  /// Creates a [ComicChoice].
+  /// An option with [label].
   const ComicChoice(
     this.label, {
     this.noteWidget,
@@ -2906,31 +2979,32 @@ class ComicChoice {
     String? value,
   }) : value = value ?? label;
 
-  /// The note as a widget, drawn in its place: a [Text] is lettered as the string is; any other widget is laid out as given. The string stays what a screen reader, type-ahead and search read.
+  /// A widget in place of [note].
   final Widget? noteWidget;
 
-  /// The label as a widget, drawn in its place: a [Text] is lettered as the string is; any other widget is laid out as given. The string stays what a screen reader, type-ahead and search read.
+  /// A widget in place of [label], which a screen reader still reads.
   final Widget? labelWidget;
 
-  /// The visible or spoken name of the component.
+  /// The label.
   final String label;
 
-  /// The current value represented by the control or record.
+  /// The value it stands for; its [label] when left out.
   final String value;
 
-  /// Secondary explanatory text.
+  /// A second line below the label.
   final String? note;
 }
 
-/// One choice from a few, as tiles: a filter, a grade, a size, a kind. Give it the text: on a phone it puts as many on a row
-/// as hold their longest word, and the rest on the next rows, so no tile crushes; from 600 up each tile keeps to its text
-/// (its name over its note), side by side. Never write this as a `Row` of `Expanded` boxes. The selected tile wears the lamp.
+/// One choice of a few, each in a box of its own, such as a size.
+///
+/// Those that don't fit side by side go to the next line, so don't put them in
+/// a [Row].
 ///
 /// ```dart
 /// ComicChoices(options: const [ComicChoice('All'), ComicChoice('Mild', note: 'For everyone')], value: 'All', onChanged: (v) {})
 /// ```
 class ComicChoices extends StatelessWidget {
-  /// Creates a [ComicChoices].
+  /// A choice of [options].
   const ComicChoices({
     super.key,
     this.style,
@@ -2939,18 +3013,18 @@ class ComicChoices extends StatelessWidget {
     this.onChanged,
   });
 
-  /// Choices available to the user.
+  /// The options.
   final List<ComicChoice> options;
 
-  /// The value of the selected option; none, if null.
+  /// The value of the selected option; null for none.
   final String? value;
 
-  /// Reports a new value; null disables changes.
+  /// Called with the new value; null disables it.
   final ValueChanged<String>? onChanged;
 
-  /// Per-state appearance forwarded to the public control.
+  /// Its style, over [ComicComponentThemes.optionStyle].
   ///
-  /// Also uses `overlay` and `tapTargetSize`.
+  /// Also uses `overlayColor` and `tapTargetSize`.
   final ComicStyle? style;
 
   @override
@@ -3140,14 +3214,13 @@ class ComicChoices extends StatelessWidget {
   }
 }
 
-/// A number stepper: one trough at a field's height, less and more as square cells at its ends and the lettered
-/// count with its unit between them; a note under it. A press marks its cell concentric with the trough.
+/// A number with a button for less and one for more.
 ///
 /// ```dart
 /// ComicNumberField(value: 6, unit: 'servings', onChanged: (_) {})
 /// ```
 class ComicNumberField extends StatelessWidget {
-  /// Creates a [ComicNumberField].
+  /// A number, at [value].
   const ComicNumberField({
     super.key,
     this.style,
@@ -3164,44 +3237,47 @@ class ComicNumberField extends StatelessWidget {
     this.moreLabel,
   }) : assert(step > 0, 'a number field steps by more than nothing');
 
-  /// The count shown.
+  /// The number.
   final int value;
 
-  /// Receives the count a step less or more; null disables both steps.
+  /// Called with the new number; null disables it.
   final ValueChanged<int>? onChanged;
 
-  /// What is wrong, under the stepper, as a text field shows it: its stepper takes the danger
-  /// ink and says it is invalid. Empty, the ink alone (the words stand elsewhere). A [ComicFormField] round it does
-  /// the same with its own error.
+  /// The error text under it; null when there is no error. An empty text only
+  /// shows the colour of errors.
+  ///
+  /// In a [ComicFormField], set the error of the field instead.
   final String? errorText;
 
-  /// The least the count may be; a step below it is disabled. Null leaves that end open.
+  /// The lowest number; null for no limit.
   final int? min;
 
-  /// The most the count may be; a step above it is disabled. Null leaves that end open.
+  /// The highest number; null for no limit.
   final int? max;
 
-  /// How far one press moves the count.
+  /// How much a button changes it.
   final int step;
 
-  /// Writes the count; null: the number in the reader's digits.
+  /// Writes the number; when null, as a number in the app's language.
   final String Function(int value)? format;
 
-  /// The word under the number, when the row around it hasn't said.
+  /// The unit after the number.
   final String? unit;
 
   /// The help text under it.
   final String? helperText;
 
-  /// Overrides the localized decrease label.
+  /// The name for a screen reader of the button for less; in the app's language
+  /// when null.
   final String? lessLabel;
 
-  /// Overrides the localized increase label.
+  /// The name for a screen reader of the button for more; in the app's language
+  /// when null.
   final String? moreLabel;
 
-  /// Appearance above the stepper component theme.
+  /// Its style, over [ComicComponentThemes.stepperStyle].
   ///
-  /// Also uses `iconColor`, `overlay`, `iconSize` and `tapTargetSize`.
+  /// Also uses `iconColor`, `overlayColor`, `iconSize` and `tapTargetSize`.
   final ComicStyle? style;
 
   VoidCallback? _step(int by) {
@@ -3470,13 +3546,13 @@ class _SwitchPainter extends CustomPainter {
       o.rtl != rtl;
 }
 
-/// An animated lever on an outlined track, highlighted by the caption colour while on.
+/// A switch without a label. For one with a label, use a `ComicSwitchRow`.
 ///
 /// ```dart
 /// ComicSwitch(value: on, onChanged: (v) => setState(() => on = v))
 /// ```
 class ComicSwitch extends StatelessWidget {
-  /// Creates a [ComicSwitch].
+  /// A switch.
   const ComicSwitch({
     super.key,
     this.style,
@@ -3487,18 +3563,19 @@ class ComicSwitch extends StatelessWidget {
     this.autofocus = false,
   });
 
-  /// Per-state track and lever appearance.
+  /// Its style, over [ComicComponentThemes.switchStyle].
   ///
-  /// Doesn't use `padding` and `textStyle`. Also uses `overlay` and `tapTargetSize`.
+  /// Doesn't use `padding` and `textStyle`. Also uses `overlayColor` and
+  /// `tapTargetSize`.
   final ComicStyle? style;
 
-  /// The current value represented by the control or record.
+  /// Whether it is on.
   final bool value;
 
   /// Reports a new value; null disables changes.
   final ValueChanged<bool>? onChanged;
 
-  /// What a screen reader calls the switch: nothing draws it ([ComicSwitchRow] draws its text beside it).
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// {@macro comic.focusNode}
@@ -3635,7 +3712,7 @@ class _Action extends StatelessWidget {
   final VoidCallback? onPressed;
   final Widget? icon;
 
-  /// Per-state style above the component theme.
+  /// Its style.
   final ComicStyle? style;
 
   final Widget? leading;
@@ -3802,4 +3879,50 @@ class _Action extends StatelessWidget {
       child: expand ? SizedBox(width: double.infinity, child: placed) : placed,
     );
   }
+}
+
+// [box] with at most the height that the field around [context] has room for.
+BoxConstraints _inField(BuildContext context, BoxConstraints box) {
+  final most = ComicInField.heightOf(context, double.infinity);
+  return box.maxHeight <= most
+      ? box
+      : box.copyWith(minHeight: math.min(box.minHeight, most), maxHeight: most);
+}
+
+/// The space after [button] at the end of a field that is [high]: the same as
+/// above it, when it draws a surface of its own and is at most [most] high.
+/// Null for any other child. Not exported.
+double? comicFaceEnd(
+  BuildContext context,
+  Widget? button,
+  double high,
+  double most,
+) {
+  final t = ComicTheme.of(context);
+  final (double size, ComicStyle? style) = switch (button) {
+    ComicButton(:final _variant) when _variant != _ButtonVariant.text => (
+      48,
+      null,
+    ),
+    ComicIconButton(:final size, :final style) => (size, style),
+    ComicSendButton(:final style) => (46, style),
+    _ => (0, null),
+  };
+  if (size == 0) return null;
+  var face = math.min(t.density.height(size), most);
+  if (button is! ComicButton) {
+    // The height that its icon needs in its shape, worked out as the button
+    // does.
+    final look = comicStyleOf([style, t.components.iconButtonStyle], const {});
+    face = _markExtent(
+      comicSideOf(look, face, vertical: true),
+      look.iconSize ?? 18,
+      comicPartShape(t, look, RawCorner.small),
+      comicBorderSide(t, look, t.colors.darkModeLine),
+      Directionality.of(context),
+      vertical: true,
+      clearance: 2,
+    );
+  }
+  return (high - face) / 2;
 }

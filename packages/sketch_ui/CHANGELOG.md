@@ -9,6 +9,12 @@
 - The skill `sketch-ui-screens` has a page on painting a widget of your own, a chart or a dial say, that looks like the
   package's.
 
+### Changed
+
+- On a phone a sheet and an action sheet cover the navigation bar, down to the bottom of the screen. They ended above
+  the dimmed bar. `SketchFrame.extendBelow` draws a panel of your own on below the screen, so that no edge shows along
+  it.
+
 ### Fixed
 
 - The slashes of a `SketchBreadcrumb` stand as far from a short step as from a long one. A step of a few letters had the
@@ -29,6 +35,8 @@
   pointer. It was 6 px higher.
 - The rings of a line or area chart are open, and the hatching of a pie chart lies on what the chart stands on: a card
   or a colour of your own shows there, where they were filled with the page's paper.
+- At a large text size a `SketchDateRangePicker` shows its whole range, on a second line where it needs one. The last
+  date was cut off.
 
 ## 5.8.1
 

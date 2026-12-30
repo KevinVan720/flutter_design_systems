@@ -16,26 +16,26 @@ An area chart is a line chart with the space below the line filled.
 - `required String semanticLabel`: Names the chart and period.
 - `required List<NeumorphicChartSeries> series`: The series name and ordered measurements.
 - `List<String> labels = const []`: A label for each position along the horizontal axis.
-- `NeumorphicChartBand? band`: An optional shaded reference interval.
-- `String? summary`: An optional spoken summary of the chart.
+- `NeumorphicChartBand? band`: A range of values to mark behind the series, such as a target; null marks none.
+- `String? summary`: A sentence on what the data shows, for a screen reader; null makes one from the values.
 - `double height = 180`: Sets the plot height.
 - `String Function(double)? format`: Formats numeric readings.
-- `bool loading = false`: Whether the series are still on their way: the well holds a skeleton of the plot.
-- `bool showTableToggle = false`: Whether a "Show data table" disclosure under the chart opens its values as a table for anyone.
-- `String? labelHeader`: The table's first column heading (what the rows are: "Month"); none when null.
+- `bool loading = false`: Whether the values are still loading.
+- `bool showTableToggle = false`: Whether a section below the chart shows its values as a table.
+- `String? labelHeader`: The heading of the first column of the table, such as "Month"; null shows none.
 
 ## Its pieces
 
 `NeumorphicChartBand(low, high, …)`
 
-- `double low`: The lower bound of the shaded interval.
-- `double high`: The upper bound of the shaded interval.
-- `String? label`: An optional name for the shaded interval.
+- `double low`: The smallest value of the range.
+- `double high`: The largest value of the range.
+- `String? label`: The name of the range; null for none.
 
 `NeumorphicChartSeries(label, values)`
 
-- `String label`: The series name used in the legend and semantics.
-- `List<double?> values`: Ordered samples; null or non-finite values leave a gap.
+- `String label`: Its name.
+- `List<double?> values`: The values, in order.
 
 Used with it: [`NeumorphicButton`](button.md).
 

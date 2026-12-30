@@ -9,20 +9,9 @@ import 'package:ui_core/ui_core.dart';
 import 'cap.dart';
 import 'theme.dart';
 
-/// A colourway (a [RawNamedPalette]: its keys as swatches, in light and dark
-/// mode) as a settings choice draws it beside the colourway's name: a
-/// key's square, its corners a key's, banded in the colourway's keys (the
-/// accent, the modifier, the alpha) as they show in light or dark mode, the
-/// accent at the reading start.
-///
-/// It is edged in the theme's supporting text colour ([KeycapColors.textMuted], the
-/// text colour of the text beside it), so it keeps its edge on every background it
-/// stands on (the case, a well, a page, a panel), in light and dark mode,
-/// whatever its own colours: a pale alpha on a pale page, a dark modifier on
-/// a dark case. It takes the size of an icon where it stands (the ambient
-/// [IconTheme], else 24), so it goes in a list row's `leading` or wherever
-/// an icon goes. The name beside it says which colourway it is: the swatch
-/// itself is left out of the semantics tree unless given a [semanticLabel].
+/// A small preview of a colour palette, such as beside its name in a list of
+/// palettes: a square with stripes in its colours. It is as large as an icon,
+/// so it fits wherever an icon does.
 ///
 /// ```dart
 /// KeycapListGroup(
@@ -39,7 +28,7 @@ import 'theme.dart';
 /// )
 /// ```
 class KeycapPaletteSwatch extends StatelessWidget {
-  /// The swatch of [palette].
+  /// A preview of [palette].
   const KeycapPaletteSwatch(
     this.palette, {
     this.size,
@@ -49,25 +38,24 @@ class KeycapPaletteSwatch extends StatelessWidget {
     super.key,
   });
 
-  /// Overrides, over [KeycapThemeData.paletteSwatchStyle]: [RawStyle.sideColor]
-  /// the border's colour, [RawStyle.side] its width.
+  /// The style; it overrides [KeycapThemeData.paletteSwatchStyle]. `sideColor`
+  /// is for the outline, and `side` for its width too.
   ///
-  /// Doesn't use `fill`, `foreground`, `overlay`, `padding`, `textStyle`,
-  /// `depth` and `shadows`. Also uses `iconSize`.
+  /// Doesn't use `backgroundColor`, `foregroundColor`, `overlayColor`,
+  /// `padding`, `textStyle`, `depth` and `shadows`. Also uses `iconSize`.
   final KeycapStyle? style;
 
-  /// The colourway it draws.
+  /// The palette.
   final RawNamedPalette palette;
 
-  /// Its side; null takes the ambient [IconTheme]'s size, else 24.
+  /// The width and height; null uses the size of the [IconTheme].
   final double? size;
 
-  /// Which of the colourway's colours it shows; null is the theme's
-  /// brightness.
+  /// Whether it shows the palette in light or dark mode; null uses the theme's.
   final Brightness? brightness;
 
-  /// What a screen reader hears; null leaves the swatch out of the semantics
-  /// tree, for the name beside it says which colourway it is.
+  /// The name for a screen reader. Null leaves the preview out, for one beside
+  /// the name of its palette.
   final String? semanticLabel;
 
   @override

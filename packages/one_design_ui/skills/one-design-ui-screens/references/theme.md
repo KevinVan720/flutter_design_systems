@@ -4,76 +4,76 @@
 
 ## `OneTextTheme`: `theme.textTheme.body`
 
-- `typeface`: The face every style is set in.
-- `display`: A figure shown large: a running clock.
-- `largeTitle`: A page's name in the empty part over the page.
-- `headline`: A page's name in its bar.
-- `title`: A dialog's title, a sheet's, a card's.
-- `heading`: The name over a group of rows.
-- `body`: A row's first line, words in a field and on a card.
-- `bodyStrong`: The same where it stands out: what is chosen, a button of words.
-- `reading`: Longer text: what a dialog says, a note.
-- `secondary`: A second line, a value, a field's name.
-- `label`: The words of a button.
-- `control`: The words of a chip or a small button.
-- `caption`: The smallest words: under an icon in a bar.
+- `typeface`: The font of all styles.
+- `display`: A large number, such as that of a timer.
+- `largeTitle`: The large title above a page.
+- `headline`: The title of a page in its bar, and the number of a stat tile or a chart.
+- `title`: The title of a dialog, a sheet or a banner.
+- `heading`: The title above a group of rows.
+- `body`: The first line of a row, and text in a field and on a card.
+- `bodyStrong`: `body` in bold, for what matters more, such as the open destination.
+- `reading`: Longer text, as in a dialog or a message.
+- `secondary`: A second line, a value at the end of a row, and the label of a field.
+- `label`: The label of a control.
+- `control`: The label of a chip or a small button.
+- `caption`: The smallest text, such as below an icon in the navigation bar.
 
 ## `OneColors`: `theme.colors.inkSoft`
 
-- `brightness`: Light or dark.
-- `page`: The page under the groups.
-- `card`: A group of rows or a card on the page.
-- `sheet`: A sheet; the cards on it are `cardOnSheet`.
+- `brightness`: Whether they are for light or dark mode.
+- `page`: The background of a page.
+- `card`: A card or a group of rows on the page.
+- `sheet`: A sheet; the cards on it have the colour `cardOnSheet`.
 - `cardOnSheet`: A card or a group of rows on a sheet.
-- `side`: The list that comes in from the side.
+- `side`: A side sheet.
 - `float`: A dialog.
-- `menu`: A menu, a popover, a tip.
-- `bar`: What floats over a page: the bar with an app's places, the round button beside it, the buttons at the top of a page that has scrolled.
-- `field`: A field that floats over the foot of a page.
-- `chosen`: The open place in a list at the side, a chosen row.
-- `fill`: A grey button, the pill under a tab, the ground of segments.
+- `menu`: A menu, a popover and a tooltip.
+- `bar`: What is above a page: the navigation bar of a phone, the round button beside it, and the buttons at the top once the page has scrolled.
+- `field`: A text field above the bottom of a page.
+- `chosen`: The open destination in a sidebar, and a chosen row.
+- `fill`: A grey button, a chosen tab, and the background of segments.
 - `fillOnSheet`: The same on a sheet or in a dialog.
-- `segments`: The bar under a few segments on a card.
-- `segment`: The chosen one of them.
-- `onSegment`: Words on `segment`.
-- `tint`: A card that leads on to other pages.
-- `toast`: The note at the foot of a page.
-- `onToast`: Words on `toast`.
-- `cell`: A day in a month.
-- `off`: A switch that is off, the edge of a box or a ring, the line of a field.
+- `segments`: The bar behind a few segments on a card.
+- `segment`: The chosen one of these segments.
+- `onSegment`: Text on `segment`.
+- `tint`: A card that leads to other pages, for your own.
+- `toast`: A toast.
+- `onToast`: Text on `toast`.
+- `cell`: A day in a calendar.
+- `off`: A switch that is off, the ring of a checkbox or a radio button, and the line of a field.
 - `track`: The empty part of a slider or a progress bar.
 - `knob`: The knob of a switch.
-- `thumb`: The middle of a slider's knob, which has a ring in the accent.
-- `ink`: Words.
-- `inkSoft`: The line under a large title.
-- `inkMuted`: Second lines, the names over groups, a value at the end of a row.
-- `hint`: The words in an empty field.
-- `inkOff`: The words of a part that is off.
-- `accent`: What is on, what is chosen and the main action.
-- `onAccent`: Words and icons on `accent`.
-- `accentInk`: Words in the accent: what is chosen now, under a row's name.
-- `danger`: What is wrong, and an action that destroys something.
-- `success`: What went well.
-- `warning`: What needs a look before it goes wrong.
-- `sunday`: Sundays in a month.
-- `badge`: A count of what is new.
+- `thumb`: The middle of a slider's knob, which has a ring in the accent colour.
+- `ink`: Text.
+- `inkSoft`: The line below a large title, and text that is a little less important.
+- `inkMuted`: Text that is less important, such as a second line, the title of a group or a value at the end of a row.
+- `hint`: The hint in an empty field.
+- `inkOff`: Text of something that is disabled.
+- `accent`: The accent colour: what is on, what is chosen, and the main button.
+- `onAccent`: Text and icons on `accent`.
+- `accentInk`: Text in the accent colour, such as what is chosen for a setting.
+- `danger`: An error, and an action that deletes something.
+- `success`: Something that went well.
+- `warning`: Something to be careful about.
+- `sunday`: Sundays in a calendar.
+- `badge`: The number on the icon of a destination.
 - `rule`: The line between two rows.
-- `split`: The short line before a switch, and between the buttons of a dialog.
-- `dots`: The dotted line after a name, in a menu and in a list at the side.
-- `outline`: The edge of a grey button that floats.
-- `grip`: The grip at the top of a sheet.
-- `wash`: What is laid over a part that is pressed; half as much under a pointer.
-- `scrim`: What dims the page under a dialog or a sheet.
-- `isDark`: Whether this is the dark look.
-- `strong`: These colours for someone who asks their system for more contrast: quiet words, lines and empty parts come close to the `ink`.
+- `split`: The short line before a switch and between the buttons of a dialog.
+- `dots`: The dotted line after a title and in a menu.
+- `outline`: The outline of a grey button above a page.
+- `grip`: The handle at the top of a sheet.
+- `wash`: The colour that is laid over a component when it is pressed, and half as strongly when it is hovered.
+- `scrim`: What dims the page behind a dialog or a sheet.
+- `isDark`: Whether it is a dark theme.
+- `strong`: These colours for the system setting for more contrast.
 
 ## `OneTone`: `OneTone.success`
 
-- `neutral`: Nothing more: the greys and the ink.
-- `accent`: It is what the page is about.
-- `success`: It went well.
-- `warning`: It needs a look.
-- `danger`: It is wrong, or destroys something.
+- `neutral`: No special meaning.
+- `accent`: What matters most on the page.
+- `success`: Something went well.
+- `warning`: Something to be careful about.
+- `danger`: Something is wrong, or deletes something.
 
 ## `OneIcons`: `OneIcon(OneIcons.add)`
 

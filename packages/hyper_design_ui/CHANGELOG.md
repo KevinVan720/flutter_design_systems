@@ -40,6 +40,9 @@
   blurred each in passes of its own, again in every frame, also while a page only scrolled, and drew the piece in a
   layer to take the shadow out from under it. They are drawn without a blur (`paintSoftShadow` of ui_core 3.22.0) and
   look the same.
+- An app stands still for less long on its first visit in a phone's browser: the gradients of its edge light, veils and
+  page pictures are drawn with shader programs that the browser builds quickly (`RawGradient` of ui_core 3.22.0). They
+  look the same.
 
 ## 1.0.2
 

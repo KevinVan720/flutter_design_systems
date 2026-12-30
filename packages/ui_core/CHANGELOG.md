@@ -5,10 +5,12 @@
 - `RawPalette.lerpForeground`: `Color.lerp` for text whose background changes with it, such as a chip's when it is
   chosen. If both fade together, dark text on a light component that turns dark has its background's colour half way.
   With this the text changes at the moment the background is as far from the one colour as from the other.
-- `RawTapTargets.inLine`: tap targets for controls in a line of words, the steps of a breadcrumb say: as high as ever
-  and no wider than the words, so that what stands between two of them is as far from a short word as from a long one.
+- `RawTapTargets.inLine`: tap targets for controls in a line of text, such as the steps of a breadcrumb: as high as ever
+  and no wider than the text, so that what stands between two of them is as far from a short word as from a long one.
   A tap beside a short word reaches its `RawButton` all the same, as far as the least width goes
   (`RawTapTargets.reachOn`), and half way to the next target at most.
+- `rangeWords`: the text of a field that shows a range, such as two dates. At a large text size it needs two lines on a
+  phone, and the first one ends after the dash, not inside a date.
 - `RawWholeInView` keeps all of a message field in view as it grows. A page that scrolls goes to the caret alone, and
   near the bottom of the window the send button under the text stayed out of sight.
 - `RawStatGroup` shows the numbers of the stats under it in one size: each `RawStatValue` with `fit` is shrunk as far as
@@ -21,6 +23,12 @@
   outline: continuous corners, cut ones, an app's own border; with `shader` it takes a gradient's colours. With
   `outside: true` a shadow leaves out what is under the box, for a pane of glass: that needs no layer. A net is worked
   out once and drawn again wherever a box of the same form comes to lie.
+- `RawLinearGradient`, `RawRadialGradient` and `RawSweepGradient` for a decoration and `RawGradient` for a painter take
+  the arguments of Flutter's gradients and look the same. A browser builds a program for every combination of a
+  gradient's colours, the shape it fills and the clip it is under, as each is drawn for the first time, and an iPhone's
+  browser stands still for up to a fifth of a second at each. These take one for a shape and a clip, a quick one. They
+  need a `RawGradientHost` round the app, which holds its first frame until they can be drawn; without it, and
+  everywhere but in a browser, they are Flutter's own.
 - `RawMarks` draws any number of dots, lines and ribbons of a changing width in one color at once, and `tileShader` draws
   a pattern once and repeats it. A browser draws a thousand dots one by one, again in every frame a page scrolls, and a
   long outline with many corners in script. `RawPattern` draws its lines and dots so.
@@ -28,7 +36,11 @@
   cut ones, an app's own. In a browser each is worked out once for its size and then drawn like a box, where the engine
   goes along the outline in script in every frame that scrolls it. Elsewhere it is `Canvas.drawPath`.
 - `paintInnerShadow` takes `clip`, and keeps the shade within the box or the shape by itself. A hard shade (`sigma` 0)
-  then needs no clip in a browser, which works one out in script for any shape but a round box, again in every frame.
+  then needs no clip in a browser, which works one out in script for any shape but a round box, again in every frame,
+  and compiles a program for what is drawn in it.
+- `RawClipRRect`: a `ClipRRect` for what scrolls or moves. Where a `ClipRRect` lies between two pixels, a browser draws
+  what is in it with another program than elsewhere, and the page stops while it compiles one. This clip takes the same
+  program everywhere. `RawClipRRect.outlineOf` gives the outline for a painter of your own.
 - `RawBoxDecoration` and `RawShapeDecoration`: a `BoxDecoration` and a `ShapeDecoration` that draw their shadows so, and
   `paintBoxShadow`, which draws one `BoxShadow` so, for a painter of your own.
 - `RawCornerBorder.maybeRRect`: any border that is a rounded rectangle, a pill or a circle, as an `RRect`.
@@ -55,6 +67,10 @@
 
 ### Fixed
 
+- A `RawSlideToConfirm` confirms nothing when the system takes the finger away, such as for a call, while the knob is at
+  the end. The knob goes back. It confirmed, as if the user had let go there.
+- A `RawSlideToConfirm` that the app turns off (`onConfirm: null`) while the knob is on its way or at the end goes back
+  to its start, and it can be removed while a finger is on it. Flutter reported an error then.
 - Enter or Space on a day of a `RawCalendarDatePicker` that can't be chosen calls no `onChanged` any more, in a calendar
   of one day, of a range and of several days. The controller had refused the day already, but what an app does on a
   choice, close a popover say, happened.
@@ -79,6 +95,8 @@
   takes. Nothing was marked there.
 - A `RawBoard` tells a screen reader the name of the card that is picked up or moved, from `labelOf`: "Picked up, Order
   paper, To do, 2 of 5".
+- A `RawCornerBorder` with a side that is wider than the box, such as the bar of a progress bar that has just started,
+  stopped a debug build with an assertion.
 
 ## 3.21.0
 

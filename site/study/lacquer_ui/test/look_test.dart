@@ -1,3 +1,4 @@
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -88,6 +89,37 @@ void main() {
       }
     });
   }
+
+  // A key took so much room beside its word that a narrow phone's broke it.
+  testWidgets("the words on the desk's two keys are whole on a narrow phone", (
+    tester,
+  ) async {
+    for (final language in StintLanguage.values) {
+      final w = StintWords(language);
+      for (final style in siteStyles.keys) {
+        for (final density in ['compact', 'comfortable']) {
+          final where =
+              'page=today&lang=${language.name}&preset=$style&density=$density';
+          await studio.open(tester, where, width: 360);
+          for (final key in [w.stopTimer, w.switchTask]) {
+            final words = tester.renderObject<RenderParagraph>(
+              find.byWidgetPredicate(
+                (part) =>
+                    part is RichText &&
+                    part.text.toPlainText().toLowerCase() == key.toLowerCase(),
+              ),
+            );
+            expect(
+              words.getMinIntrinsicWidth(double.infinity),
+              lessThanOrEqualTo(words.size.width + .5),
+              reason: '"$key", $where',
+            );
+            expect(words.didExceedMaxLines, isFalse, reason: '"$key", $where');
+          }
+        }
+      }
+    }
+  });
 
   testWidgets('one clock shows the running task, on every page of a desktop', (
     tester,

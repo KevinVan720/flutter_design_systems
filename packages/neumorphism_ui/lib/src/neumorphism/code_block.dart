@@ -11,17 +11,13 @@ import 'theme.dart';
 
 export 'package:ui_core/ui_core.dart' show RawCodeLine, RawLineChange;
 
-/// Code to read and to copy: a command, a key, a file, or a change to one. It
-/// stands in a well, its name and a copy button over it. A line that a change
-/// adds is tinted with the accent behind a `+`, one it takes away with the
-/// danger colour behind a `−`.
+/// Code to read and copy, such as a command or a file, with a name and a button
+/// to copy it. [NeumorphicCodeBlock.lines] shows a change, with a plus before
+/// added lines and a minus before removed ones.
 ///
-/// It is set in Red Hat Mono, a monospaced typeface that Neumorphism brings
-/// along: the web has none. [style] and the theme's slot set another. Long
-/// lines scroll sideways together, by the arrow keys as well, or [wrap]. A
-/// screen reader hears which lines a change adds and takes away. The copy
-/// leaves out the numbers, the signs and the lines taken away. Colouring the
-/// language is the app's, through [RawCodeLine.span].
+/// The copy leaves out the line numbers, the signs and the removed lines. For
+/// colours in the code, set [RawCodeLine.span]. The font is Red Hat Mono, which
+/// comes with Neumorphism; [style] can set another.
 ///
 /// ```dart
 /// NeumorphicCodeBlock('flutter pub add ui_core', label: 'Terminal')
@@ -42,7 +38,7 @@ class NeumorphicCodeBlock extends StatelessWidget {
     this.style,
   }) : lines = RawCodeLine.of(code);
 
-  /// [lines] one by one: a change, or lines in their colours.
+  /// A block with [lines], for a change to a file or for coloured code.
   const NeumorphicCodeBlock.lines(
     this.lines, {
     super.key,
@@ -60,35 +56,34 @@ class NeumorphicCodeBlock extends StatelessWidget {
   /// The lines, in order.
   final List<RawCodeLine> lines;
 
-  /// What the code is: its language, a file's name.
+  /// What the code is, such as its language or the name of its file.
   final String? label;
 
   /// Whether the lines are numbered.
   final bool lineNumbers;
 
-  /// Whether a long line goes on under itself instead of scrolling.
+  /// Whether long lines wrap instead of scrolling.
   final bool wrap;
 
-  /// Which way the lines run; null: from left to right, as code does. A changed
-  /// text that is no code takes its own.
+  /// The direction of the lines. Null is from left to right, as for code. For
+  /// other text, give the direction of its language.
   final TextDirection? textDirection;
 
-  /// Whether it offers a copy.
+  /// Whether it has a button to copy the code.
   final bool copyable;
 
-  /// Told after the code was copied.
+  /// Called when the code has been copied.
   final VoidCallback? onCopy;
 
-  /// The copy button's word; null: `RawWidgetsLocalizations.copyButtonLabel`,
-  /// in the reader's language.
+  /// The label of the copy button; null uses a text in the user's language.
   final String? copyLabel;
 
-  /// The copy button's word for a moment after a copy; null:
-  /// `RawWidgetsLocalizations.copiedLabel`.
+  /// The label of the copy button just after copying; null uses a text in the
+  /// user's language.
   final String? copiedLabel;
 
-  /// This part's style, over [NeumorphicThemeData.codeBlockStyle]: the well's,
-  /// `textStyle` and `foreground` the code's.
+  /// The style; it overrides [NeumorphicThemeData.codeBlockStyle]. It is for
+  /// the box, and `textStyle` and `foregroundColor` are for the code.
   ///
   /// Doesn't use `padding` and `iconSize`.
   final NeumorphicStyle? style;

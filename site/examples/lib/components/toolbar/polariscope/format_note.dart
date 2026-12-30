@@ -43,7 +43,6 @@ class _FormatNoteState extends State<FormatNote> {
           ),
           const PolariscopeToolbarDivider(),
           PolariscopeButton(
-            small: true,
             onPressed: () => setState(() => bold = italic = underline = false),
             child: const Text('Clear formatting'),
           ),

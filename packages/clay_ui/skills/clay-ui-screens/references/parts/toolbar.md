@@ -21,10 +21,10 @@ A toolbar gathers the tools that work on one thing in a single strip.
 
 `ClayButtonGroupItem(…)`
 
-- `required Widget label`: What the key says; with `ClayButtonGroup.iconsOnly`, what a screen reader and the tooltip say.
-- `required VoidCallback? onPressed`: What the key does; null disables it.
-- `Widget? icon`: The key's glyph, before its text: an `Icon` or any widget, drawn at the key's icon size in its text colour.
-- `bool? selected`: Whether the key latches: on (true) it stays pressed into the slab, as a key held down, and a screen reader hears it selected; off (false) it stands at rest.
+- `required Widget label`: The label.
+- `required VoidCallback? onPressed`: Called when it is pressed; null disables it.
+- `Widget? icon`: An icon before the label.
+- `bool? selected`: Whether the button stays down: true or false for one that toggles, null for a plain button.
 
 ## Format a note
 

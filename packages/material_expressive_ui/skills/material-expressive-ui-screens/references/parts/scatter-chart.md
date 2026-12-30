@@ -19,9 +19,9 @@ A scatter chart sets each item at the place of its two values, one across and on
 - `RawChartFormat? formatX`: Writes an x value ("4 y").
 - `RawChartFormat? formatY`: Writes a y value; or valueFormat.
 - `RawChartValueFormat? valueFormat`: Writes the y values with their unit (" kg").
-- `String? semanticSummary`: What a screen reader hears of the data; null, a sentence built from it.
-- `String? emptyLabel`: The words a chart with no points shows; null, the look's own.
-- `ValueChanged<RawChartPointRef?>? onActivePointChanged`: Called when the picked point changes; null when none is picked.
+- `String? semanticSummary`: A sentence about the data, for a screen reader; null makes one from the data.
+- `String? emptyLabel`: The text of a chart without points; null says "No results" in the user's language.
+- `ValueChanged<RawChartPointRef?>? onActivePointChanged`: Called with the point that is picked, or with null when none is.
 - `VoidCallback? onShowTable`: Adds "Show data table" for a screen reader.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.

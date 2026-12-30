@@ -91,33 +91,31 @@ Widget _piece(
   );
 }
 
-/// One button of an [OneButtonGroup].
+/// A button of a [OneButtonGroup].
 ///
 /// {@category Actions}
 @immutable
 class OneButtonGroupItem {
-  /// A button that reads [label] and does [onPressed].
+  /// A button called [label].
   const OneButtonGroupItem({
     required this.label,
     required this.onPressed,
     this.icon,
   });
 
-  /// Its words; a screen reader's where only the icon shows.
+  /// Its label, which a screen reader reads where only the icon is shown.
   final String label;
 
-  /// Called on a press; null turns it off.
+  /// Called when pressed; null disables it.
   final VoidCallback? onPressed;
 
-  /// An icon before the words, or in their place.
+  /// The icon before the label, or in place of it.
   final Widget? icon;
 }
 
-/// Buttons that belong together, on one long grey face: cut, copy and paste.
-///
-/// Each acts at once. For a choice that stays take an [OneSegmentedButton]
-/// or an [OneToggleGroup]. Where a row has no room for a whole word, the
-/// buttons stand under each other.
+/// Buttons that belong together, such as cut, copy and paste. They are below
+/// each other where they don't fit. For a choice, use a [OneSegmentedButton] or
+/// a [OneToggleGroup].
 ///
 /// ```dart
 /// OneButtonGroup(
@@ -132,7 +130,7 @@ class OneButtonGroupItem {
 ///
 /// {@category Actions}
 class OneButtonGroup extends StatelessWidget {
-  /// A group of [items].
+  /// A group with [items].
   const OneButtonGroup({
     super.key,
     required this.items,
@@ -145,17 +143,17 @@ class OneButtonGroup extends StatelessWidget {
   /// The buttons.
   final List<OneButtonGroupItem> items;
 
-  /// Whether an item with an icon shows that alone.
+  /// Whether only the icons are shown, where a button has one.
   final bool iconsOnly;
 
-  /// Whether they share the whole width.
+  /// Whether they fill the width.
   final bool expand;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Its look over [OneThemeData.buttonStyle]: the feel, the
-  /// buttons' words and icons, and the padding.
+  /// Its style, over [OneThemeData.buttonStyle]: the background, the text and
+  /// the icons of the buttons, the space inside and the mouse cursor.
   final OneStyle? style;
 
   @override
@@ -211,11 +209,8 @@ class OneButtonGroup extends StatelessWidget {
   }
 }
 
-/// Choices that can each be on or off, in one row: bold, italic and underline.
-/// What is on is in the accent on a grey pill.
-///
-/// For one choice of several take a [OneSegmentedButton], whose pill glides
-/// from one to the next.
+/// Options that can each be on or off, such as bold, italic and underlined. For
+/// one of several, use a [OneSegmentedButton].
 ///
 /// ```dart
 /// OneToggleGroup<Mark>(
@@ -231,7 +226,7 @@ class OneButtonGroup extends StatelessWidget {
 ///
 /// {@category Actions}
 class OneToggleGroup<T> extends StatelessWidget {
-  /// A group of [options] with [selected] on.
+  /// A group of [options], of which [selected] are on.
   const OneToggleGroup({
     super.key,
     required this.options,
@@ -245,32 +240,32 @@ class OneToggleGroup<T> extends StatelessWidget {
     this.style,
   });
 
-  /// The choices.
+  /// The options.
   final List<OneSegment<T>> options;
 
-  /// What is on.
+  /// The options that are on.
   final Set<T> selected;
 
-  /// Called with what is on after a press; null turns the group off.
+  /// Called with the options that are on; null disables all of them.
   final ValueChanged<Set<T>>? onSelectionChanged;
 
-  /// Whether more than one can be on.
+  /// Whether several can be on at once.
   final bool multiSelectionEnabled;
 
-  /// Whether none can be on.
+  /// Whether all can be off.
   final bool emptySelectionAllowed;
 
-  /// Whether an option with an icon shows that alone.
+  /// Whether only the icons are shown, where an option has one.
   final bool iconsOnly;
 
-  /// Whether they share the whole width.
+  /// Whether they fill the width.
   final bool expand;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Its look over [OneThemeData.toggleGroupStyle]: the feel, the faces,
-  /// words and icons of the options, and the padding.
+  /// Its style, over [OneThemeData.toggleGroupStyle]: the background, the text
+  /// and the icons of the options, the space inside and the mouse cursor.
   final OneStyle? style;
 
   @override

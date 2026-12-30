@@ -1812,7 +1812,7 @@ class _CyberdeckTabBarState extends State<CyberdeckTabBar>
             end: end ? CyberdeckSpacing.tight : 0,
           ),
           decoration: BoxDecoration(
-            gradient: LinearGradient(
+            gradient: RawLinearGradient(
               begin: (end != rtl)
                   ? Alignment.centerLeft
                   : Alignment.centerRight,

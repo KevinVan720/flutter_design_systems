@@ -1,4 +1,4 @@
-/// Date, date range and time pickers with calendar, dial and text entry.
+/// Pickers for dates, ranges of dates and times.
 library;
 
 import 'dart:async';
@@ -55,7 +55,7 @@ import 'text_editing.dart';
 // ---------------------------------------------------------------------------
 // The calendar.
 
-/// [d] as a day, midnight local.
+/// [d] without its time.
 DateTime _dayOf(DateTime d) => DateTime(d.year, d.month, d.day);
 
 bool _sameDay(DateTime? a, DateTime? b) =>
@@ -65,28 +65,23 @@ bool _sameDay(DateTime? a, DateTime? b) =>
     a.month == b.month &&
     a.day == b.day;
 
-/// Days in [month] of [year].
+/// The number of days in [month].
 int _daysIn(int year, int month) => DateTime(year, month + 1, 0).day;
 
-/// Cells before the first of the month in a week starting on
-/// [firstDayOfWeek] (`CalendarMonth.daysFromStartOfWeekToFirstOfMonth`).
+/// The empty places before the first day of the month.
 int _leadingCells(int year, int month, int firstDayOfWeek) =>
     (DateTime(year, month).weekday - firstDayOfWeek + DateTime.daysPerWeek) %
     DateTime.daysPerWeek;
 
-/// "March 2031": the year menu button's and the range list's month, in the
-/// app's localizations ([RawWidgetsLocalizations.formatMonthYear]).
+/// The month and the year, as "March 2031".
 String _monthYear(BuildContext context, DateTime month) =>
     RawWidgetsLocalizations.of(context).formatMonthYear(month);
 
-/// "Thursday, 12 March 2031": what a screen reader reads for a day, in the
-/// app's localizations ([RawWidgetsLocalizations.formatFullDate]).
+/// The whole date, for a screen reader.
 String _spokenDay(BuildContext context, DateTime d) =>
     RawWidgetsLocalizations.of(context).formatFullDate(d);
 
-/// "20 Nov 2026": a picker's headline, in English the look's own date, in
-/// another language that language's ([RawWidgetsLocalizations.formatMediumDate]:
-/// 2026年11月20日), as its calendar's days and month are.
+/// The date above a calendar, as "20 Nov 2026".
 String _headlineDay(BuildContext context, DateTime d) {
   final words = RawWidgetsLocalizations.of(context);
   final language = Localizations.maybeLocaleOf(context)?.languageCode ?? 'en';
@@ -95,16 +90,11 @@ String _headlineDay(BuildContext context, DateTime d) {
       '${words.formatYear(d)}';
 }
 
-/// "03/12/2031": a date as the input field holds it.
+/// The date as it is typed: "03/12/2031".
 String _inputText(DateTime d) =>
     '${_two(d.month)}/${_two(d.day)}/${d.year.toString().padLeft(4, '0')}';
 
-/// [d] as a docked field prints it: in English, the look's medium date with
-/// the year (the look's own English date: 3 Oct 2026), which reads as one
-/// day to every reader; in another language, that language's short date
-/// ([RawWidgetsLocalizations.dateFieldPattern]) in its digits, as Material's
-/// date field prints `formatCompactDate`. The year is the bare figure,
-/// ungrouped: Japanese's 2026/9/18, not the year said on its own (2026年).
+/// The date in a field that can't be typed in.
 String _fieldDate(BuildContext context, DateTime d) {
   final words = RawWidgetsLocalizations.of(context);
   if ((Localizations.maybeLocaleOf(context)?.languageCode ?? 'en') == 'en' &&
@@ -135,25 +125,17 @@ String _fieldDate(BuildContext context, DateTime d) {
   );
 }
 
-/// [v] in two Western digits: the date input's MM/DD/YYYY, which takes and
-/// prints Western digits as Compose's `DateInputFormat` does.
+/// [v] with two digits.
 String _two(int v) => v.toString().padLeft(2, '0');
 
-/// [v] in two of the app's digits (07, Arabic's ٠٧): a time selector's,
-/// a time field's and a scroll field's figure, as Compose writes them
-/// (`toLocalString(minDigits = 2)`) and as
-/// [RawTimeFormatting.formatMinute] writes a minute. An hour keeps its two
-/// digits on the 12-hour clock too, where [RawTimeFormatting.formatHour]
-/// writes one.
+/// [v] with two digits of the app's language.
 String _timeDigits(BuildContext context, int v) {
   final words = RawWidgetsLocalizations.of(context);
   final figure = words.formatDecimal(v);
   return v < 10 ? '${words.formatDecimal(0)}$figure' : figure;
 }
 
-/// [text]'s value when every character is a digit, Western or the app's
-/// ([zero] is its 0: Arabic's ٠); else null. A time field takes either, as
-/// [RawTimeField] does.
+/// The number in [text], or null. [zero] is the 0 of the app's language.
 int? _timeDigitsValue(String text, String zero) {
   if (text.isEmpty) return null;
   final base = zero.codeUnitAt(0);
@@ -166,8 +148,7 @@ int? _timeDigitsValue(String text, String zero) {
   return value;
 }
 
-/// Which days a picker lets the user choose (Compose's `SelectableDates`
-/// with the bounds the caller gives).
+/// The days that can be chosen.
 @immutable
 class _Selectable {
   const _Selectable({
@@ -226,7 +207,7 @@ _Selectable _selectableOf({
 // ---------------------------------------------------------------------------
 // Colours.
 
-/// Compose's `DatePickerDefaults.colors()`, resolved.
+/// The colours of a date picker.
 @immutable
 class _DateColors {
   // [error]: in a field in error, the headline (the chosen date) takes the
@@ -304,7 +285,7 @@ class _DateColors {
   static Color faded(Color c) =>
       c.withValues(alpha: c.a * ExpressiveDatePickerBehavior.disabledAlpha);
 
-  /// `DatePickerColors.dayContentColor`.
+  /// The colour of a day's number.
   Color dayContent({
     required bool today,
     required bool selected,
@@ -317,13 +298,13 @@ class _DateColors {
     _ => enabled ? day : faded(day),
   };
 
-  /// `DatePickerColors.dayContainerColor`.
+  /// The background of a day.
   Color dayContainer({required bool selected, required bool enabled}) =>
       selected
       ? (enabled ? selectedDayContainer : faded(selectedDayContainer))
       : selectedDayContainer.withValues(alpha: 0);
 
-  /// `DatePickerColors.yearContentColor`.
+  /// The colour of a year's number.
   Color yearContent({
     required bool current,
     required bool selected,
@@ -334,7 +315,7 @@ class _DateColors {
     _ => enabled ? year : faded(year),
   };
 
-  /// `DatePickerColors.yearContainerColor`.
+  /// The background of a year.
   Color yearContainer({required bool selected, required bool enabled}) =>
       selected
       ? (enabled ? selectedYearContainer : faded(selectedYearContainer))
@@ -344,8 +325,7 @@ class _DateColors {
 // ---------------------------------------------------------------------------
 // Spring scrolling.
 
-/// Springs [position] to [target] on [spring]: a ballistic activity driven
-/// by the spring's simulation, never a duration.
+/// Scrolls to [target] with a spring.
 void _springScroll(
   ScrollPosition position,
   double target,
@@ -365,8 +345,7 @@ void _springScroll(
   );
 }
 
-/// A page view's snapping, on a motion key's spring rather than the
-/// framework's default.
+/// Scrolls from page to page with a spring.
 class _SpringPagePhysics extends PageScrollPhysics {
   const _SpringPagePhysics(this._spring, {super.parent});
 
@@ -380,7 +359,7 @@ class _SpringPagePhysics extends PageScrollPhysics {
       _SpringPagePhysics(_spring, parent: buildParent(ancestor));
 }
 
-/// Springs the pages of [controller] to [page] on [key]'s spring.
+/// Moves to [page] with a spring.
 void _springToPage(
   BuildContext context,
   PageController controller,
@@ -398,33 +377,21 @@ void _springToPage(
 // ---------------------------------------------------------------------------
 // The date picker.
 
-/// Which mode a date picker shows (Compose's `DisplayMode`).
+/// Whether a date is chosen in a calendar or typed.
 enum ExpressiveDatePickerMode {
-  /// The calendar.
+  /// A calendar.
   picker,
 
-  /// The typed field.
+  /// A field to type the date.
   input,
 }
 
-/// Compose's `DatePicker`: a header (the [title], the headline showing the
-/// selected date, the mode toggle), then the calendar — month navigation,
-/// the weekday letters and the paged months, with the year grid behind the
-/// month button — or, in [ExpressiveDatePickerMode.input], an outlined
-/// field that takes MM/DD/YYYY.
+/// A calendar to choose a day, with a button to type the date instead.
 ///
-/// [selected] is the chosen day; a tap on an enabled day (or a valid typed
-/// date) calls [onChanged]. Days before [firstDate], after [lastDate], or
-/// refused by `selectableDay` are disabled; the calendar spans [firstYear]
-/// to [lastYear] (1900–2100 by default, `DatePickerDefaults.YearRange`).
-/// `today` is outlined (the current day when null).
-///
-/// Laid out in place it is the picker alone on its container colour; raise
-/// it in a dialog with [showExpressiveDatePicker], or dock it under a field
-/// with [ExpressiveDockedDatePicker]. [showHeader] false drops the header
-/// and the toggle (the docked form).
+/// It is for a place on a page. [showExpressiveDatePicker] opens it in a
+/// dialog, and an [ExpressiveDockedDatePicker] is a field that opens it.
 class ExpressiveDatePicker extends StatefulWidget {
-  /// A date picker with [selected] chosen, reporting a choice through [onChanged].
+  /// A calendar with [selected] chosen.
   const ExpressiveDatePicker({
     this.style,
     this.selected,
@@ -447,62 +414,59 @@ class ExpressiveDatePicker extends StatefulWidget {
     super.key,
   });
 
-  /// The chosen day, or none.
+  /// The chosen day, or null.
   final DateTime? selected;
 
-  /// Called with the day the user chooses.
+  /// Called with the day the user chose; null disables it.
   final ValueChanged<DateTime>? onChanged;
 
-  /// The first day that can be chosen, if any.
+  /// The first day that can be chosen.
   final DateTime? firstDate;
 
-  /// The last day that can be chosen, if any.
+  /// The last day that can be chosen.
   final DateTime? lastDate;
 
-  /// Refuses days beyond the bounds (a closed weekday, a booked night).
+  /// Whether a day can be chosen; when null, every day can.
   final bool Function(DateTime day)? selectableDayPredicate;
 
-  /// The calendar's first year; 1900 when null.
+  /// The first year; 1900 when null.
   final int? firstYear;
 
-  /// The calendar's last year; 2100 when null.
+  /// The last year; 2100 when null.
   final int? lastYear;
 
-  /// The month shown first; [selected]'s (or [currentDate]'s) when null.
+  /// The month shown first; when null, the one of [selected], or else of today.
   final DateTime? initialMonth;
 
-  /// The mode shown first.
+  /// Whether it starts with the calendar or with the field.
   final ExpressiveDatePickerMode initialMode;
 
-  /// Called when the user switches modes.
+  /// Called when the user changes between the calendar and the field.
   final ValueChanged<ExpressiveDatePickerMode>? onModeChanged;
 
-  /// The header's title; "Select date" ("Enter date" typing) when null.
+  /// The title; "Select date" when null.
   final Widget? title;
 
-  /// The header's headline; the selected date (or "Selected date") when
-  /// null.
+  /// The text above the calendar; the chosen date when null.
   final Widget? headline;
 
-  /// Whether the header (title, headline, toggle, divider) shows.
+  /// Whether the title and the chosen date are shown.
   final bool showHeader;
 
-  /// Whether the header's mode toggle shows.
+  /// Whether there is a button to type the date.
   final bool showModeToggle;
 
-  /// The day marked as today; null takes the device's date.
+  /// The day marked as today; the device's date when null.
   final DateTime? currentDate;
 
-  /// The weekday the calendar's weeks start on ([DateTime.monday] …
-  /// [DateTime.sunday]); the locale's
-  /// ([ExpressiveLocalizations.firstDayOfWeek]) when null.
+  /// The first day of the week, from [DateTime.monday] to [DateTime.sunday];
+  /// that of the app's language when null.
   final int? firstDayOfWeek;
 
-  /// Stateful visual overrides for the date picker.
+  /// Its style, over [ExpressiveThemeData.datePickerTheme].
   final ExpressiveComponentThemeData? style;
 
-  /// What is wrong, under the picker in the error colour, as an
-  /// [ExpressiveFormField] writes it, and said with the picker as its hint.
+  /// The error text under it.
   final String? errorText;
   @override
   State<ExpressiveDatePicker> createState() => _ExpressiveDatePickerState();
@@ -749,12 +713,8 @@ class _ExpressiveDatePickerState extends State<ExpressiveDatePicker> {
   }
 }
 
-/// `DateEntryContainer`: the header over the content, on the container
-/// colour, at least `ExpressiveDatePickerModalTokens.containerWidth` wide where the
-/// parent leaves space (Compose's `sizeIn(minWidth)`).
-///
-/// In a dialog laid sideways ([sides]) the header stands at its start, as in
-/// Material's date picker in landscape.
+/// The title and the chosen date with the calendar. In a low window they are
+/// side by side.
 class _DateEntryContainer extends StatelessWidget {
   const _DateEntryContainer({
     required this.sides,
@@ -960,10 +920,8 @@ class _DateEntryContainer extends StatelessWidget {
   }
 }
 
-/// Round a date picker in a dialog laid sideways, where the window is too
-/// short for the header, the calendar and the actions to stand over one
-/// another (a phone on its side): the picker puts its header at the start and
-/// [actions] under its calendar, as Material's date picker does in landscape.
+/// Tells a date picker that its dialog is wide and low, and gives it the
+/// [actions] to place.
 class _PickerSides extends InheritedWidget {
   const _PickerSides({required this.actions, required super.child});
 
@@ -1006,7 +964,7 @@ const double _sidesInputHeight = 208;
 // fit under the weekdays, the calendar scrolls.
 const double _sidesLeastWeek = 24;
 
-/// `HorizontalDivider`: a hairline in [color].
+/// A thin line.
 class _Divider extends StatelessWidget {
   const _Divider({required this.color});
 
@@ -1019,7 +977,7 @@ class _Divider extends StatelessWidget {
   );
 }
 
-/// `DatePickerDefaults.DatePickerTitle` in its padding.
+/// The title of a picker.
 class _HeaderTitle extends StatelessWidget {
   const _HeaderTitle(
     this.text, {
@@ -1063,8 +1021,7 @@ class _HeaderTitle extends StatelessWidget {
   }
 }
 
-/// `DatePickerDefaults.DatePickerHeadline` in its padding: one line,
-/// announced politely as it changes.
+/// The chosen date above the calendar.
 class _HeaderHeadline extends StatelessWidget {
   const _HeaderHeadline({
     required this.spoken,
@@ -1120,19 +1077,12 @@ class _HeaderHeadline extends StatelessWidget {
     ),
   );
 
-  /// The largest text scale the range headline takes (Material's
-  /// `_kMaxRangeTextScaleFactor`, 1.3).
+  /// How large the text of a range can get.
   static const double maxRangeTextScale = 1.3;
 }
 
-/// `DateRangePickerHeadline`'s row: start, a dash and end, spaced and
-/// centred vertically. Where the two dates don't fit on one line, the end
-/// date moves whole to the next line (the dash stays with the start), so a
-/// date never breaks inside ("19 Sep / 2026"); a date wider than a whole
-/// line still wraps rather than ellipsizing.
-///
-/// [sideways], the end stands under the start, both as large as the header's
-/// width lets them be whole.
+/// The start and the end of a range, on two lines when there is no room for
+/// one.
 class _RangeHeadlineRow extends StatelessWidget {
   const _RangeHeadlineRow({
     required this.start,
@@ -1176,9 +1126,7 @@ class _RangeHeadlineRow extends StatelessWidget {
   }
 }
 
-/// A headline of [words] in the narrow header of a picker laid sideways:
-/// smaller where its widest word is wider than the header, as Flutter breaks
-/// a word that a line cannot hold.
+/// A text that gets smaller when its longest word doesn't fit.
 class _NarrowHeadline extends StatelessWidget {
   const _NarrowHeadline(this.words);
 
@@ -1202,7 +1150,7 @@ class _NarrowHeadline extends StatelessWidget {
   );
 }
 
-/// `DisplayModeToggleButton`: an icon button switching the mode.
+/// The button to change between the calendar and the field.
 class _ModeToggle extends StatelessWidget {
   const _ModeToggle({
     required this.mode,
@@ -1246,10 +1194,7 @@ class _ModeToggle extends StatelessWidget {
   }
 }
 
-/// `SwitchableDateEntryContent`'s transition, incoming half: the new mode
-/// fades in on the default effects spring as it slides in on the default
-/// spatial spring — from below into input, from the parallax offset above
-/// back into the calendar.
+/// The change from the calendar to the field and back.
 class _ModeSwitch extends StatefulWidget {
   const _ModeSwitch({required this.mode, required this.child, super.key});
 
@@ -1315,8 +1260,7 @@ class _ModeSwitchState extends State<_ModeSwitch>
   );
 }
 
-/// `DatePickerContent`: the month navigation, the weekdays and the paged
-/// months, with the year grid revealed over them.
+/// The months, and the years over them.
 class _CalendarContent extends StatefulWidget {
   const _CalendarContent({
     required this.fill,
@@ -1330,7 +1274,7 @@ class _CalendarContent extends StatefulWidget {
     required this.colors,
   });
 
-  /// Whether it fills the height given to it, its weeks closing up to fit.
+  /// Whether it takes all the height it gets.
   final bool fill;
   final DateTime month;
   final DateTime? selected;
@@ -1350,11 +1294,10 @@ class _CalendarContentState extends State<_CalendarContent> {
   late final PageController _pages = PageController(initialPage: _index);
   bool _years = false;
 
-  /// The months and, over them, the year grid.
+  /// The place of the months and the years.
   final GlobalKey _yearsArea = GlobalKey();
 
-  /// How much the year grid's foot is cut, so that it ends above what
-  /// stands under the scroll it is in (a dialog's actions).
+  /// How much of the list of years is cut off at the bottom.
   double _yearsCut = 0;
 
   void _toggleYears() {
@@ -1539,10 +1482,7 @@ class _CalendarContentState extends State<_CalendarContent> {
   }
 }
 
-/// `AnimatedVisibility(expandVertically + fadeIn(0.6), shrinkVertically +
-/// fadeOut)` for the year grid: it grows down from its top on the default
-/// effects spring as it fades from 0.6 in (default effects) or out (fast
-/// effects).
+/// The way in which the years appear.
 class _Reveal extends StatefulWidget {
   const _Reveal({required this.open, required this.child});
 
@@ -1603,8 +1543,7 @@ class _RevealState extends State<_Reveal> with TickerProviderStateMixin {
   );
 }
 
-/// `MonthsNavigation`: the year menu button, then (unless the years are
-/// open) the previous and next arrows.
+/// The button for the years, and the arrows for the months.
 class _MonthsNavigation extends StatelessWidget {
   const _MonthsNavigation({
     required this.label,
@@ -1663,10 +1602,7 @@ class _MonthsNavigation extends StatelessWidget {
   );
 }
 
-/// The month arrows, each button centred on one of the week's last two
-/// columns ([column] wide, a seventh of the grid), so they stand over its
-/// last two days at every width; where a seventh is narrower than a button,
-/// the two keep their size side by side.
+/// The arrows for the months, above the last two days of the week.
 class _MonthArrows extends StatelessWidget {
   const _MonthArrows({
     required this.column,
@@ -1719,12 +1655,7 @@ class _MonthArrows extends StatelessWidget {
   }
 }
 
-/// `YearPickerMenuButton`: a text button in the ambient content colour, on
-/// the full corner, the month and year (in the navigation colour) then the
-/// drop-down arrow (turned over while the years are open).
-/// [label] on at most two lines, cut short with an ellipsis, never broken
-/// inside a word: where its widest word is wider than a line it stands on
-/// one line, as Flutter breaks a word that a line cannot hold.
+/// A text on at most two lines that is never cut within a word.
 class _WholeWords extends StatelessWidget {
   const _WholeWords(this.label);
 
@@ -1740,7 +1671,7 @@ class _WholeWords extends StatelessWidget {
   );
 }
 
-/// The width of the widest word of [label] in [context]'s text style.
+/// The width of the longest word in [label].
 double _widestWord(BuildContext context, String label) {
   var style = DefaultTextStyle.of(context).style;
   if (MediaQuery.boldTextOf(context)) {
@@ -1829,16 +1760,11 @@ class _YearMenuButton extends StatelessWidget {
   }
 }
 
-/// A weekday's letter, M3's narrow form (S M T W T F S), as the reader's
-/// language writes it: Chinese's 一 二 三, whose short names all begin with
-/// one sign. The date picker and the calendar head their columns with it
-/// alike.
+/// The letter of a weekday in the app's language.
 String _weekdayLetter(BuildContext context, int weekday) =>
     RawWidgetsLocalizations.of(context).formatNarrowWeekday(weekday);
 
-/// `WeekDays`: the weekday letters, one to each seventh of the width (a
-/// 48dp cell and its share of the spare width, as `drawRangeBackground`
-/// measures the days).
+/// The row of weekdays.
 class _WeekDays extends StatelessWidget {
   const _WeekDays({
     required this.firstDayOfWeek,
@@ -1909,9 +1835,7 @@ class _WeekDays extends StatelessWidget {
   }
 }
 
-/// The span a range picker draws behind one month (`SelectedRangeInfo`):
-/// grid coordinates of its first and last cells, and whether the span
-/// starts and ends inside the month.
+/// Where a range starts and ends in a month.
 @immutable
 class _RangeInfo {
   const _RangeInfo(this.start, this.end, this.firstIsStart, this.lastIsEnd);
@@ -1921,7 +1845,7 @@ class _RangeInfo {
   final bool firstIsStart;
   final bool lastIsEnd;
 
-  /// `SelectedRangeInfo.calculateRangeInfo`.
+  /// The range within [month], or null.
   static _RangeInfo? of(
     DateTime month,
     DateTime start,
@@ -1958,7 +1882,7 @@ class _RangeInfo {
   int get hashCode => Object.hash(start, end, firstIsStart, lastIsEnd);
 }
 
-/// `drawRangeBackground`, its cells as wide as [_dayCellWidth] has them.
+/// Paints the band of a range.
 class _RangePainter extends CustomPainter {
   _RangePainter(this.info, this.color, this.textDirection);
 
@@ -2015,20 +1939,14 @@ class _RangePainter extends CustomPainter {
       old.textDirection != textDirection;
 }
 
-/// The width a day's cell takes in a [column]: 48dp, overhanging a column a
-/// little narrower (Compose's overlap). On a narrow phone a 48dp target would
-/// reach over the next day's 40dp circle and take its taps: each day keeps to
-/// its column there, as Material's day picker lays a week out.
+/// The width of a day, which gets smaller in a narrow window.
 double _dayCellWidth(double column) {
   const cell = ExpressiveDatePickerBehavior.cellSize;
   const clear = (cell + ExpressiveDatePickerModalTokens.dateContainerWidth) / 2;
   return column < clear ? column : cell;
 }
 
-/// `Month`: six rows of seven cells, each a seventh of the width (48dp and
-/// its share of the spare width; narrower on a narrow window); a day in each
-/// cell of the month, empty cells either side. [range] makes it a range month: [selected] and
-/// [rangeEnd] both selected and the span drawn behind.
+/// The days of one month.
 class _Month extends StatelessWidget {
   const _Month({
     required this.month,
@@ -2153,8 +2071,7 @@ class _Month extends StatelessWidget {
   }
 }
 
-/// `Day`: a 40dp circle in its 48dp cell — `primary` when selected, an
-/// outline for today, its number in the day's colour.
+/// One day.
 class _Day extends StatelessWidget {
   const _Day({
     required this.cell,
@@ -2171,8 +2088,7 @@ class _Day extends StatelessWidget {
     required this.colors,
   });
 
-  /// The cell the day stands in: 48dp square, narrower on a narrow phone, lower
-  /// on one that lies on its side.
+  /// The size of its place in the month.
   final Size cell;
   final DateTime date;
   final bool selected;
@@ -2262,8 +2178,7 @@ class _Day extends StatelessWidget {
   }
 }
 
-/// `YearPicker`: three years a row, 16dp between rows, scrolled so the
-/// displayed year sits on the second row.
+/// The years to choose from, three in a row.
 class _YearPicker extends StatefulWidget {
   const _YearPicker({
     required this.displayedYear,
@@ -2343,8 +2258,7 @@ class _YearPickerState extends State<_YearPicker> {
   }
 }
 
-/// `Year`: a 72 × 36dp year on the full corner, `primary` when displayed,
-/// outlined when current.
+/// One year.
 class _Year extends StatelessWidget {
   const _Year({
     required this.year,
@@ -2428,15 +2342,13 @@ class _Year extends StatelessWidget {
 // ---------------------------------------------------------------------------
 // Date input.
 
-/// Keeps digits only, the reader's own ([words]) as Western ones, and lays
-/// them out as MM/DD/YYYY as they are typed (Compose's
-/// `DateInputTransformation` + `DateOutputTransformation`).
+/// Formats the date while it is typed.
 class _DateFormatter extends TextInputFormatter {
   const _DateFormatter(this.words);
 
   final RawWidgetsLocalizations words;
 
-  /// Digits in MMDDYYYY.
+  /// The number of digits in a date.
   static const int digits = 8;
 
   @override
@@ -2461,8 +2373,8 @@ class _DateFormatter extends TextInputFormatter {
   }
 }
 
-/// Parses MM/DD/YYYY and validates it (Compose's `DateInputValidator`): the
-/// day, or the error to show (both null while it is incomplete).
+/// The date in [text], or the error text; both are null while it isn't
+/// complete.
 (DateTime?, String?) _parseInput(
   String text,
   _Selectable selectable,
@@ -2491,8 +2403,7 @@ class _DateFormatter extends TextInputFormatter {
   return (date, null);
 }
 
-/// `DateInputTextField`: an outlined field that takes MM/DD/YYYY, reports a
-/// valid date as it completes and shows the validation error under it.
+/// The field to type a date.
 class _DateField extends StatefulWidget {
   const _DateField({
     required this.label,
@@ -2560,7 +2471,7 @@ class _DateFieldState extends State<_DateField> {
   );
 }
 
-/// `DateInputContent`: one field, padded as Compose pads it.
+/// The field with the space around it.
 class _DateInputContent extends StatelessWidget {
   const _DateInputContent({
     required this.selected,
@@ -2592,20 +2503,12 @@ class _DateInputContent extends StatelessWidget {
 // ---------------------------------------------------------------------------
 // The date range picker.
 
-/// Compose's `DateRangePicker`: the header (title, the "start - end"
-/// headline, the mode toggle), the weekday letters, then every month in a
-/// scrolling list under its subhead, the chosen span drawn behind its days;
-/// in input mode, a start and an end field side by side.
+/// A calendar to choose the first and the last day of a range.
 ///
-/// A tap sets the start; the next tap on or after it sets the end; a tap
-/// before the start, or after a complete range, starts again
-/// (`updateDateSelection`). [onChanged] reports the start and the end (null
-/// until chosen).
-///
-/// The list fills the height its parent gives; unbounded, it shows seven
-/// rows' worth.
+/// It is for a place on a page and scrolls through the months.
+/// [showExpressiveDateRangePicker] opens it in a dialog.
 class ExpressiveDateRangePicker extends StatefulWidget {
-  /// A date range picker from [start] to [end], reporting a change through [onChanged].
+  /// A calendar with the days from [start] to [end] chosen.
   const ExpressiveDateRangePicker({
     this.style,
     this.start,
@@ -2627,58 +2530,58 @@ class ExpressiveDateRangePicker extends StatefulWidget {
     super.key,
   });
 
-  /// The range's first day, or none.
+  /// The first day of the range, or null.
   final DateTime? start;
 
-  /// The range's last day, or none.
+  /// The last day of the range, or null.
   final DateTime? end;
 
-  /// Called with the new start and end.
+  /// Called with the range while the user chooses; the end is null until it is
+  /// chosen. Null disables it.
   final void Function(DateTime? start, DateTime? end)? onChanged;
 
-  /// As [ExpressiveDatePicker.firstDate].
+  /// The first day that can be chosen.
   final DateTime? firstDate;
 
-  /// As [ExpressiveDatePicker.lastDate].
+  /// The last day that can be chosen.
   final DateTime? lastDate;
 
-  /// As [ExpressiveDatePicker.selectableDayPredicate].
+  /// Whether a day can be chosen; when null, every day can.
   final bool Function(DateTime day)? selectableDayPredicate;
 
-  /// Ranges to choose by their names, such as "Last 7 days", beside the
-  /// calendar or in a row over it, the one with the days chosen marked. None
-  /// by default.
+  /// Ranges to choose by name, such as "Last 7 days", beside or above the
+  /// calendar.
   final List<RawNamedDateRange> namedRanges;
 
-  /// As [ExpressiveDatePicker.firstYear].
+  /// The first year; 1900 when null.
   final int? firstYear;
 
-  /// As [ExpressiveDatePicker.lastYear].
+  /// The last year; 2100 when null.
   final int? lastYear;
 
-  /// The month scrolled to first; [start]'s (or [currentDate]'s) when null.
+  /// The month shown first; when null, the one of [start], or else of today.
   final DateTime? initialMonth;
 
-  /// The mode shown first.
+  /// Whether it starts with the calendar or with the fields.
   final ExpressiveDatePickerMode initialMode;
 
-  /// The header's title; "Select dates" ("Enter dates" typing) when null.
+  /// The title; "Select dates" when null.
   final Widget? title;
 
-  /// Whether the header's mode toggle shows.
+  /// Whether there is a button to type the dates.
   final bool showModeToggle;
 
-  /// As [ExpressiveDatePicker.currentDate].
+  /// The day marked as today; the device's date when null.
   final DateTime? currentDate;
 
-  /// As [ExpressiveDatePicker.firstDayOfWeek].
+  /// The first day of the week, from [DateTime.monday] to [DateTime.sunday];
+  /// that of the app's language when null.
   final int? firstDayOfWeek;
 
-  /// Stateful visual overrides for the date picker.
+  /// Its style, over [ExpressiveThemeData.datePickerTheme].
   final ExpressiveComponentThemeData? style;
 
-  /// What is wrong, under the picker in the error colour, as an
-  /// [ExpressiveFormField] writes it, and said with the picker as its hint.
+  /// The error text under it.
   final String? errorText;
   @override
   State<ExpressiveDateRangePicker> createState() =>
@@ -2892,7 +2795,7 @@ class _ExpressiveDateRangePickerState extends State<ExpressiveDateRangePicker> {
 
   DateTime get _today => _dayOf(widget.currentDate ?? DateTime.now());
 
-  /// `updateDateSelection`.
+  /// Starts a range with [day], or ends it.
   void _tap(DateTime day) {
     final start = widget.start;
     final end = widget.end;
@@ -3060,8 +2963,7 @@ class _ExpressiveDateRangePickerState extends State<ExpressiveDateRangePicker> {
   }
 }
 
-/// `DateRangePickerContent` + `VerticalMonthsList`: the weekdays over the
-/// scrolling months, each under its subhead.
+/// The months below each other, for a range.
 class _RangeCalendar extends StatefulWidget {
   const _RangeCalendar({
     super.key,
@@ -3102,7 +3004,7 @@ class _RangeCalendarState extends State<_RangeCalendar> {
     super.dispose();
   }
 
-  /// Brings [month] under the weekdays.
+  /// Scrolls to [month].
   void show(DateTime month) {
     final scroll = _scroll;
     if (scroll == null || !scroll.hasClients) return;
@@ -3222,8 +3124,7 @@ class _RangeCalendarState extends State<_RangeCalendar> {
   }
 }
 
-/// Ranges to choose by their names: list items under one another [beside] a
-/// calendar, or a row of filter chips over it.
+/// The ranges with a name, as a list beside the calendar or as chips above it.
 class _NamedRanges extends StatelessWidget {
   const _NamedRanges({
     required this.controller,
@@ -3241,7 +3142,7 @@ class _NamedRanges extends StatelessWidget {
   final bool beside;
   final ValueChanged<RawDateRange> onChanged;
 
-  /// The room the list takes.
+  /// The width of the list.
   static const double width = 184;
 
   // As high as a week, and on the calendar's own surface unless it is chosen.
@@ -3287,18 +3188,11 @@ class _NamedRanges extends StatelessWidget {
 // ---------------------------------------------------------------------------
 // The docked date picker.
 
-/// The docked date picker (Compose's docked sample): a read-only text field
-/// of [kind] (filled, as [ExpressiveTextField] is, so a date sits among a
-/// form's fields; Compose's sample draws it outlined) showing [value] as
-/// the look's medium date with the year in English (the look's own English date:
-/// 3 Oct 2026, never read as another day), the locale's short date in
-/// another language (or as [format] prints it), whose tap (or calendar button)
-/// raises the calendar in a popover beside it — below where it fits, else
-/// above, never over the field — with no header and no toggle. A chosen day
-/// is reported through [onChanged] and closes the popover; a tap outside,
-/// Escape or the system back closes it too.
+/// A field that opens a calendar beside it. A chosen day closes the calendar.
+///
+/// The date can't be typed in it.
 class ExpressiveDockedDatePicker extends StatefulWidget {
-  /// A docked date picker showing [value] and reporting a choice through [onChanged].
+  /// A field with [value].
   const ExpressiveDockedDatePicker({
     this.style,
     this.value,
@@ -3316,53 +3210,48 @@ class ExpressiveDockedDatePicker extends StatefulWidget {
     super.key,
   });
 
-  /// The chosen day, or none.
+  /// The chosen day, or null.
   final DateTime? value;
 
-  /// How the read-only field prints [value]. When null, the look's medium
-  /// date with the year in English (the look's own English date: "3 Oct 2026",
-  /// which no reader takes for another day), and in another language the
-  /// locale's short date ([RawWidgetsLocalizations.dateFieldPattern]) in its
-  /// digits, as Material's date field.
+  /// How the field writes [value]; when null, as is usual in the app's
+  /// language, such as "3 Oct 2026".
   final String Function(DateTime day)? format;
 
-  /// Called with the day the user chooses; disabled when null.
+  /// Called with the day the user chose; null disables it.
   final ValueChanged<DateTime>? onChanged;
 
-  /// The field's label (the strings' `date` when null).
+  /// The label; "Date" when null.
   final String? label;
 
-  /// As [ExpressiveDatePicker.firstDate].
+  /// The first day that can be chosen.
   final DateTime? firstDate;
 
-  /// As [ExpressiveDatePicker.lastDate].
+  /// The last day that can be chosen.
   final DateTime? lastDate;
 
-  /// As [ExpressiveDatePicker.selectableDayPredicate].
+  /// Whether a day can be chosen; when null, every day can.
   final bool Function(DateTime day)? selectableDayPredicate;
 
-  /// As [ExpressiveDatePicker.currentDate].
+  /// The day marked as today; the device's date when null.
   final DateTime? currentDate;
 
-  /// As [ExpressiveDatePicker.firstDayOfWeek].
+  /// The first day of the week, from [DateTime.monday] to [DateTime.sunday];
+  /// that of the app's language when null.
   final int? firstDayOfWeek;
 
-  /// The line under the field.
+  /// The help text under it.
   final String? supportingText;
 
-  /// The field's container: filled (the default, as [ExpressiveTextField]
-  /// is) or outlined (Compose's docked sample).
+  /// Whether it is filled or has a border.
   final ExpressiveTextFieldKind kind;
 
-  /// Stateful visual overrides for the date picker.
+  /// The style of the field, over [ExpressiveThemeData.datePickerTheme].
   ///
   /// Doesn't use `iconColor`, `alignment`, `motion`, `backgroundBuilder` and
-  /// `foregroundBuilder`. `maximumSize` and `fixedSize` don't apply: the
-  /// month's grid of 48dp days sets its size.
+  /// `foregroundBuilder`.
   final ExpressiveComponentThemeData? style;
 
-  /// What is wrong, under the field in the error colour: the field's
-  /// outline and label take the error colour, as a text field's.
+  /// The error text under it.
   final String? errorText;
   @override
   State<ExpressiveDockedDatePicker> createState() =>
@@ -3530,22 +3419,14 @@ class _ExpressiveDockedDatePickerState
   );
 }
 
-/// A day and a time typed in one outlined field (M3's date input and time
-/// input in one frame): the date's figures, then the clock's, the one the
-/// keys are on in `primaryContainer`, the label over the field in
-/// `primary` while it has focus, as a form field's. The calendar button at
-/// its end docks the month (no header, no toggle) and the time under the
-/// field; OK sets both at once, Cancel or Escape leaves the value as it was.
-///
-/// [onChanged] gets the moment once every figure is set, and null when one
-/// is cleared. [initialTime] is the time the popover offers before one is
-/// set (null leaves it to be typed).
+/// A field for a day and a time, which can be typed or chosen with its calendar
+/// button.
 ///
 /// ```dart
 /// ExpressiveDateTimePicker(label: 'Call at', value: callAt, firstDate: DateTime(2026), lastDate: DateTime(2027), onChanged: (next) => setState(() => callAt = next))
 /// ```
 class ExpressiveDateTimePicker extends StatelessWidget {
-  /// A date-time field showing [value].
+  /// A field with [value].
   const ExpressiveDateTimePicker({
     required this.value,
     required this.onChanged,
@@ -3564,11 +3445,11 @@ class ExpressiveDateTimePicker extends StatelessWidget {
     super.key,
   });
 
-  /// The moment; null while a figure is empty.
+  /// The date and time; null while a part of it is empty.
   final DateTime? value;
 
-  /// Called with the moment typed or chosen; null when a figure is cleared.
-  /// Disabled when null.
+  /// Called with the new date and time, or with null while a part of it is
+  /// empty; null disables it.
   final ValueChanged<DateTime?>? onChanged;
 
   /// The first day that can be chosen.
@@ -3577,36 +3458,36 @@ class ExpressiveDateTimePicker extends StatelessWidget {
   /// The last day that can be chosen.
   final DateTime lastDate;
 
-  /// The label over the field, and its name.
+  /// The label; "Date" when null.
   final String? label;
 
-  /// The line under the field.
+  /// The help text under it.
   final String? supportingText;
 
-  /// What is wrong, under the field in the error colour: the outline and
-  /// the label take the error colour.
+  /// The error text under it.
   final String? errorText;
 
-  /// The time the popover offers while [value] is null; null leaves it to
-  /// be typed.
+  /// The time that the calendar offers while [value] is null; null leaves it
+  /// empty.
   final RawTimeOfDay? initialTime;
 
-  /// As [ExpressiveDatePicker.currentDate].
+  /// The day marked as today; the device's date when null.
   final DateTime? currentDate;
 
-  /// As [ExpressiveDatePicker.selectableDayPredicate].
+  /// Whether a day can be chosen; when null, every day can.
   final bool Function(DateTime day)? selectableDayPredicate;
 
-  /// As [ExpressiveDatePicker.firstDayOfWeek].
+  /// The first day of the week, from [DateTime.monday] to [DateTime.sunday];
+  /// that of the app's language when null.
   final int? firstDayOfWeek;
 
-  /// Whether the clock runs to 24; null follows the platform.
+  /// Whether it uses a 24-hour clock; null follows the platform.
   final bool? alwaysUse24HourFormat;
 
-  /// Whether it takes the focus as it first shows, on its first figure.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// Stateful visual overrides for the field's frame.
+  /// The style of the field.
   final ExpressiveComponentThemeData? style;
 
   // The outlined frame round the figures; [trailing] at its end.
@@ -3879,15 +3760,12 @@ class ExpressiveDateTimePicker extends StatelessWidget {
 // ---------------------------------------------------------------------------
 // The date picker dialog.
 
-/// Compose's `DatePickerDialog`: [child] (an [ExpressiveDatePicker] or an
-/// [ExpressiveDateRangePicker]) on the picker's container — 360dp wide,
-/// at most 568dp tall, the extra-large corner — over the [dismiss] and
-/// [confirm] text buttons at its bottom end. On a window too short for it (a
-/// phone on its side) the header stands beside the calendar, 496dp wide in all,
-/// as Material's date picker does in landscape; where that is too narrow too,
-/// the picker scrolls above the buttons.
+/// A dialog around a date picker, with buttons below it.
+///
+/// [showExpressiveDatePicker] and [showExpressiveDateRangePicker] make one for
+/// you.
 class ExpressiveDatePickerDialog extends StatefulWidget {
-  /// A dialog around [child] with [confirm] and an optional [dismiss] action.
+  /// A dialog around [child].
   const ExpressiveDatePickerDialog({
     this.style,
     required this.child,
@@ -3899,13 +3777,13 @@ class ExpressiveDatePickerDialog extends StatefulWidget {
   /// The picker.
   final Widget child;
 
-  /// The confirm action (a text button, "OK").
+  /// The button to accept the date.
   final Widget confirm;
 
-  /// The dismiss action (a text button, "Cancel").
+  /// The button to cancel.
   final Widget? dismiss;
 
-  /// Stateful visual overrides for the date picker.
+  /// Its style, over [ExpressiveThemeData.datePickerTheme].
   final ExpressiveComponentThemeData? style;
 
   @override
@@ -4031,15 +3909,7 @@ class _ExpressiveDatePickerDialogState
 double _dateDialogMargin(double width) =>
     width < _calendarMinimumWidth ? ExpressiveSpacing.s16 : 0;
 
-/// Raises an [ExpressiveDatePicker] in an [ExpressiveDatePickerDialog] and
-/// resolves to the day confirmed with OK, or null when cancelled. The
-/// choice is a draft until OK, which waits for one.
-///
-/// [style] reads only `backgroundColor`, `foregroundColor`, `outline`,
-/// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
-/// `textStyle`, `iconSize`, `iconColor`, `borderRadius`, `maximumSize`,
-/// `fixedSize`, `alignment`, `elevation`, `shadows`, `motion`,
-/// `backgroundBuilder` and `foregroundBuilder`.
+/// Asks for a day in a dialog. Returns null when the user cancels.
 Future<DateTime?> showExpressiveDatePicker({
   required BuildContext context,
   ExpressiveComponentThemeData? style,
@@ -4088,10 +3958,9 @@ Future<DateTime?> showExpressiveDatePicker({
   );
 }
 
-/// Raises an [ExpressiveDateRangePicker] in an [ExpressiveDatePickerDialog]
-/// and resolves to the range confirmed with OK (OK waits for both ends), or
-/// null when cancelled. [namedRanges] are ranges to choose by their names,
-/// such as "Last 7 days".
+/// Asks for a range of days in a dialog. Returns null when the user cancels.
+///
+/// [namedRanges] are ranges to choose by name, such as "Last 7 days".
 Future<({DateTime start, DateTime end})?> showExpressiveDateRangePicker({
   required BuildContext context,
   ExpressiveComponentThemeData? style,
@@ -4153,8 +4022,7 @@ Future<({DateTime start, DateTime end})?> showExpressiveDateRangePicker({
 // ---------------------------------------------------------------------------
 // Time: the state.
 
-/// Which value a time picker's dial and fields edit (Compose's
-/// `TimePickerSelectionMode`).
+/// The part of a time that is being changed.
 enum ExpressiveTimeSelection {
   /// The hour.
   hour,
@@ -4165,12 +4033,12 @@ enum ExpressiveTimeSelection {
 
 const int _half = Duration.hoursPerDay ~/ 2;
 
-/// Compose's `TimePickerState`: the time (hour 0–23, minute 0–59), the
-/// clock it is shown on and which value is being edited. Every time picker,
-/// time input and time scroll edits one; share it to switch between them
-/// (a dialog's mode toggle does). Listen to it for changes.
+/// The time in a time picker, and which of its values is being changed.
+///
+/// An [ExpressiveTimePicker], an [ExpressiveTimeInput] and an
+/// [ExpressiveTimeScroll] can share one. Dispose it yourself.
 class ExpressiveTimePickerController extends ChangeNotifier {
-  /// A time picker controller at [hour] and [minute], on a 24-hour clock when `_is24Hour`.
+  /// A controller at [hour] and [minute].
   ExpressiveTimePickerController({
     int hour = 0,
     int minute = 0,
@@ -4185,7 +4053,7 @@ class ExpressiveTimePickerController extends ChangeNotifier {
   bool _is24Hour;
   ExpressiveTimeSelection _selection = ExpressiveTimeSelection.hour;
 
-  /// The hour, 0–23.
+  /// The hour, from 0 to 23.
   int get hour => _hour;
   set hour(int value) {
     final v = value % Duration.hoursPerDay;
@@ -4194,7 +4062,7 @@ class ExpressiveTimePickerController extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// The minute, 0–59.
+  /// The minute, from 0 to 59.
   int get minute => _minute;
   set minute(int value) {
     final v = value % Duration.minutesPerHour;
@@ -4203,7 +4071,7 @@ class ExpressiveTimePickerController extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Whether the time shows on the 24-hour clock.
+  /// Whether it uses a 24-hour clock.
   bool get is24Hour => _is24Hour;
   set is24Hour(bool value) {
     if (value == _is24Hour) return;
@@ -4211,7 +4079,7 @@ class ExpressiveTimePickerController extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// The value being edited.
+  /// What is being changed: the hour or the minute.
   ExpressiveTimeSelection get selection => _selection;
   set selection(ExpressiveTimeSelection value) {
     if (value == _selection) return;
@@ -4219,18 +4087,17 @@ class ExpressiveTimePickerController extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Whether the hour is in the afternoon (12–23).
+  /// Whether the time is after noon.
   bool get isPm => _hour >= _half;
 
-  /// The hour as the clock dial prints it: 0–23 on the 24-hour clock, else
-  /// 1–12 (`hourForDisplay`).
+  /// The hour as it is shown: from 1 to 12, or from 0 to 23 on a 24-hour clock.
   int get hourForDisplay {
     if (_is24Hour) return _hour;
     if (_hour % _half == 0) return _half;
     return isPm ? _hour - _half : _hour;
   }
 
-  /// Sets the hour and minute at once.
+  /// Sets the hour and the minute.
   void setTime(int hour, int minute) {
     final h = hour % Duration.hoursPerDay;
     final m = minute % Duration.minutesPerHour;
@@ -4240,30 +4107,28 @@ class ExpressiveTimePickerController extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Switches to AM ([pm] false) or PM, keeping the clock-dial hour.
+  /// Changes to AM or PM.
   void setPeriod({required bool pm}) {
     if (pm == isPm) return;
     hour = pm ? _hour + _half : _hour - _half;
   }
 
-  /// Sets the hour from a clock-dial [value] (1–12, or 0–23 on the 24-hour
-  /// clock), keeping the period.
+  /// Sets the hour as it is shown. AM or PM stays.
   void setDisplayHour(int value) {
     hour = _is24Hour ? value : value % _half + (isPm ? _half : 0);
   }
 }
 
-/// How a time picker lays its fields and dial out (Compose's
-/// `TimePickerLayoutType`).
+/// How a time picker is laid out.
 enum ExpressiveTimePickerLayout {
-  /// The fields above the dial (portrait).
+  /// The time above the clock.
   vertical,
 
-  /// The fields beside the dial (landscape).
+  /// The time beside the clock.
   horizontal,
 }
 
-/// Compose's `TimePickerColors`, resolved: `colors()` or `vibrantColors()`.
+/// The colours of a time picker.
 @immutable
 class _TimeColors {
   // [error]: in a field in error, the hour and the minute take the error
@@ -4346,7 +4211,7 @@ class _TimeColors {
   final Color periodSelectedContainer;
   final Color periodContainer;
 
-  /// The unselected period's outline (none when vibrant).
+  /// The border of AM or PM while not chosen.
   final Color? periodOutline;
   final Color periodSelectedContent;
   final Color periodContent;
@@ -4366,17 +4231,12 @@ class _TimeColors {
 // ---------------------------------------------------------------------------
 // The time picker (dial).
 
-/// Compose's `TimePicker`: the hour and minute selectors and (on the
-/// 12-hour clock) the AM/PM toggle, above the clock dial — or beside it in
-/// [ExpressiveTimePickerLayout.horizontal]. A tap on a selector picks what
-/// the dial edits; a tap or drag on the dial sets it, the selector
-/// springing to the value, and a chosen hour moves on to the minutes.
+/// A clock to choose a time.
 ///
-/// [vibrant] is Material 3 Expressive's vibrant picker (Compose's
-/// `TimePicker(shapes = …)` with `vibrantColors()`): taller fields on the
-/// large corner, the dial on the lowest container.
+/// To type the time use an [ExpressiveTimeInput]. [showExpressiveTimePicker]
+/// opens it in a dialog.
 class ExpressiveTimePicker extends StatelessWidget {
-  /// A time picker editing [controller].
+  /// A clock for the time in [controller].
   const ExpressiveTimePicker({
     required this.controller,
     this.vibrant = false,
@@ -4387,25 +4247,23 @@ class ExpressiveTimePicker extends StatelessWidget {
     super.key,
   });
 
-  /// Stateful paint, geometry and type overrides.
+  /// Its style, over [ExpressiveThemeData.timePickerTheme].
   final ExpressiveComponentThemeData? style;
 
-  /// The time it edits.
+  /// The time.
   final ExpressiveTimePickerController controller;
 
-  /// Whether it is the vibrant picker.
+  /// Whether it has stronger colours and larger fields.
   final bool vibrant;
 
-  /// The layout; from the window's orientation when null (Compose's
-  /// `TimePickerDefaults.layoutType()`).
+  /// How it is laid out; when null, by the shape of the window.
   final ExpressiveTimePickerLayout? layout;
 
-  /// Whether a chosen hour moves the dial on to the minutes (Compose turns
-  /// it off for screen-reader use).
+  /// Whether it goes on to the minutes when the hour is chosen. With a screen
+  /// reader it doesn't.
   final bool autoSwitchToMinute;
 
-  /// What is wrong, under the picker in the error colour, as an
-  /// [ExpressiveFormField] writes it, and said with the picker as its hint.
+  /// The error text under it.
   final String? errorText;
   @override
   Widget build(BuildContext context) {
@@ -4604,11 +4462,7 @@ double _dialGap({required bool vibrant}) => vibrant
     ? ExpressiveTimePickerBehavior.vibrantHorizontalGap
     : ExpressiveTimePickerBehavior.clockDisplayBottomMargin;
 
-/// Round a time picker in a dialog laid sideways, where the window is too
-/// short for the title, the fields, the dial and the actions to stand over one
-/// another (a phone on its side): [title] and the fields stand at the start and
-/// the dial, [dial] wide, beside them, as Material's time picker lays them out
-/// in landscape.
+/// Tells a time picker that its dialog is wide and low.
 class _TimeSides extends InheritedWidget {
   const _TimeSides({
     required this.title,
@@ -4696,9 +4550,7 @@ class _TitledFields extends MultiChildLayoutDelegate {
   bool shouldRelayout(_TitledFields old) => false;
 }
 
-/// `VerticalClockDisplay` / `HorizontalClockDisplay`: the two selectors
-/// with the colon between them, and the AM/PM toggle beside (or under)
-/// them on the 12-hour clock.
+/// The hour, the minutes, and AM or PM.
 class _ClockDisplay extends StatelessWidget {
   const _ClockDisplay({
     required this.controller,
@@ -4826,7 +4678,7 @@ class _ClockDisplay extends StatelessWidget {
   }
 }
 
-/// The spoken name of [number] on the dial or a field.
+/// [number] for a screen reader.
 String _spokenNumber(
   ExpressiveTimeSelection selection, {
   required ExpressiveLocalizations strings,
@@ -4838,8 +4690,7 @@ String _spokenNumber(
     is24Hour ? strings.hours(number) : strings.oClock(number),
 };
 
-/// `TimeSelector`: an hour or minute field — a radio that picks what the
-/// dial edits — its two digits in the selector type.
+/// The hour or the minutes, to choose which one the clock changes.
 class _TimeSelector extends StatelessWidget {
   const _TimeSelector({
     required this.value,
@@ -4916,8 +4767,7 @@ class _TimeSelector extends StatelessWidget {
   }
 }
 
-/// `DisplaySeparator`: the colon, centred in [width] × [height], lifted
-/// [ExpressiveTimePickerBehavior.separatorLift].
+/// The colon between them.
 class _Separator extends StatelessWidget {
   const _Separator({
     required this.width,
@@ -4979,10 +4829,7 @@ class _Separator extends StatelessWidget {
   );
 }
 
-/// `VerticalPeriodToggle` / `HorizontalPeriodToggle`, the updated toggle:
-/// AM and PM as two toggle buttons [gap] apart, the checked one on
-/// `primaryContainer`, its label bold, its corners springing from full to
-/// 12dp while checked or pressed.
+/// The buttons for AM and PM.
 class _PeriodToggle extends StatelessWidget {
   const _PeriodToggle({
     required this.controller,
@@ -5045,15 +4892,11 @@ class _PeriodToggle extends StatelessWidget {
   }
 }
 
-/// One period button's node, at least [touch] square, centred on the
-/// button: Compose's `ToggleButton` is a toggleable `Surface`, which takes
-/// `minimumInteractiveComponentSize()`, so its node reaches the minimum size though the
-/// toggle draws each half shorter. The layout and the drawing keep the
-/// halves' size; the node merges the button's own.
+/// The tap target of AM or PM.
 class _PeriodTarget extends SingleChildRenderObjectWidget {
   const _PeriodTarget({required this.touch, required super.child});
 
-  /// The smallest node side; 0 where targets are shrunk.
+  /// The least size of the tap target.
   final double touch;
 
   @override
@@ -5093,8 +4936,7 @@ class _RenderPeriodTarget extends RenderProxyBox {
   }
 }
 
-/// `ToggleItem` (the updated toggle): Compose's `ToggleButton` with the
-/// period colours and `ToggleButtonShapes(CircleShape, 12dp, 12dp)`.
+/// AM or PM.
 class _PeriodItem extends StatelessWidget {
   const _PeriodItem({
     required this.label,
@@ -5172,7 +5014,7 @@ class _PeriodItem extends StatelessWidget {
   }
 }
 
-/// [style] at bold weight, its variable axis too.
+/// [style] in bold.
 TextStyle _bold(TextStyle style) => style.copyWith(
   fontWeight: FontWeight.bold,
   fontVariations: <FontVariation>[
@@ -5182,20 +5024,15 @@ TextStyle _bold(TextStyle style) => style.copyWith(
   ],
 );
 
-/// The selector's handle radius.
+/// The radius of the round handle.
 const double _handleRadius =
     ExpressiveTimePickerTokens.clockDialSelectorHandleContainerSize / 2;
 
-/// The dial's centre, from its top left.
+/// The middle of the clock.
 const double _dialCentre =
     ExpressiveTimePickerTokens.clockDialContainerSize / 2;
 
-/// `ClockFace`: the 256dp dial, its numbers on a circle (and a second,
-/// inner circle for the 24-hour clock's afternoon hours), the selector — a
-/// 48dp handle on a 2dp track from an 8dp centre — springing to the value
-/// on the default spatial spring, the numbers under the handle in the
-/// selected colour, and the hour and minute dials crossfading on the
-/// default effects spring.
+/// The clock with its numbers and its hand.
 class _ClockFace extends StatefulWidget {
   const _ClockFace({
     required this.controller,
@@ -5216,13 +5053,13 @@ class _ClockFaceState extends State<_ClockFace> with TickerProviderStateMixin {
   static const double _quarter = math.pi / 2;
   static const int _fiveMinutes = 5;
 
-  /// The selector's screen angle (0 at three o'clock, clockwise).
+  /// The angle of the hand.
   late final AnimationController _angle = AnimationController.unbounded(
     vsync: this,
     value: _targetAngle,
   );
 
-  /// The crossfade between the hour and minute dials: 1 shows [_face].
+  /// The change between the hours and the minutes.
   late final AnimationController _fade = AnimationController.unbounded(
     vsync: this,
     value: 1,
@@ -5272,8 +5109,7 @@ class _ClockFaceState extends State<_ClockFace> with TickerProviderStateMixin {
     _minute = c.minute;
   }
 
-  /// Springs the selector to the value along the shorter way round
-  /// (`endValueForAnimation`).
+  /// Turns the hand to the value.
   void _springAngle() {
     var diff = _angle.value - _targetAngle;
     while (diff > math.pi) {
@@ -5299,9 +5135,7 @@ class _ClockFaceState extends State<_ClockFace> with TickerProviderStateMixin {
     super.dispose();
   }
 
-  /// Sets the value at [local] (relative to the dial's top left): the
-  /// nearest hour, the nearest minute (on a tap, the nearest five), the
-  /// 24-hour clock's ring by the distance from the centre (`moveSelector`).
+  /// Sets the value at [local], a place on the clock.
   void _setAt(Offset local, {required bool tap}) {
     final v = local - const Offset(_dialCentre, _dialCentre);
     final screen = math.atan2(v.dy, v.dx);
@@ -5341,8 +5175,7 @@ class _ClockFaceState extends State<_ClockFace> with TickerProviderStateMixin {
     if (wasHour) _afterHour();
   }
 
-  /// The values on [face]'s outer circle and, for the 24-hour hours, the
-  /// inner one.
+  /// The numbers on the outer circle of the clock, and those on the inner one.
   (List<int>, List<int>) _values(ExpressiveTimeSelection face) {
     if (face == ExpressiveTimeSelection.minute) {
       return (
@@ -5457,7 +5290,7 @@ class _ClockFaceState extends State<_ClockFace> with TickerProviderStateMixin {
     );
   }
 
-  /// Sets the number chosen by keyboard or assistive technology.
+  /// Sets a number that was chosen with the keyboard or a screen reader.
   void _choose(ExpressiveTimeSelection face, int value) {
     final c = _c;
     if (face == ExpressiveTimeSelection.hour) {
@@ -5507,7 +5340,7 @@ class _ClockFaceState extends State<_ClockFace> with TickerProviderStateMixin {
     );
   }
 
-  /// The selector's handle centre for the current angle.
+  /// Where the round handle is.
   Offset _handle() {
     final c = _c;
     final inner =
@@ -5643,9 +5476,7 @@ class _ClockFaceState extends State<_ClockFace> with TickerProviderStateMixin {
   }
 }
 
-/// `ClockFace`'s background and `drawSelector`'s handle, track and centre
-/// dot (the numbers under the handle are drawn again above it, clipped to
-/// it, in the selected colour).
+/// Paints the clock and its hand.
 class _DialPainter extends CustomPainter {
   _DialPainter({
     required this.dial,
@@ -5706,7 +5537,7 @@ class _DialPainter extends CustomPainter {
       old.trackWidth != trackWidth;
 }
 
-/// Clips to the selector's handle.
+/// Cuts to the round handle.
 class _HandleClip extends CustomClipper<Path> {
   _HandleClip(this.handle);
 
@@ -5723,13 +5554,11 @@ class _HandleClip extends CustomClipper<Path> {
 // ---------------------------------------------------------------------------
 // The time input.
 
-/// Compose's `TimeInput`: the hour and minute as two fields — the one being
-/// edited a text field taking two digits, the other a selector — with the
-/// colon between them and the AM/PM toggle after them on the 12-hour clock.
-/// An out-of-range value shows the field in the error colours with what
-/// went wrong under it; two valid hour digits move on to the minutes.
+/// Two fields to type the hour and the minutes.
+///
+/// For a clock use an [ExpressiveTimePicker].
 class ExpressiveTimeInput extends StatelessWidget {
-  /// A time input editing [controller].
+  /// Fields for the time in [controller].
   const ExpressiveTimeInput({
     required this.controller,
     this.vibrant = false,
@@ -5737,13 +5566,13 @@ class ExpressiveTimeInput extends StatelessWidget {
     super.key,
   });
 
-  /// Stateful paint, geometry and type overrides.
+  /// Its style, over [ExpressiveThemeData.timePickerTheme].
   final ExpressiveComponentThemeData? style;
 
-  /// The time it edits.
+  /// The time.
   final ExpressiveTimePickerController controller;
 
-  /// Whether it wears the vibrant fields (`TimeInput(shapes = …)`).
+  /// Whether it has stronger colours and larger fields.
   final bool vibrant;
 
   @override
@@ -5883,25 +5712,14 @@ class ExpressiveTimeInput extends StatelessWidget {
   }
 }
 
-/// `TimePickerTextField`: while its value is being edited, a two-digit text
-/// field on the focused container in an `outline` border (2dp while it has
-/// the keyboard focus, 1dp otherwise); otherwise a
-/// [_TimeSelector]. Under it (not on the vibrant fields, unless in error)
-/// the supporting text, 7dp down, two lines tall.
-/// Compose's `TimeInputTransformation` (`TimePicker.kt`) for one time
-/// field: digits only (anything else reverts the edit), a digit typed into
-/// a full field replaces its two digits (`isReplacingTwoDigits`), and an
-/// edit that would leave more than two digits reverts and is rejected with
-/// the platform's reject haptic (`TimeInputErrorHandler.onError`). A value
-/// out of the hour's or minute's range is not rejected here: the field
-/// shows it with its error text, as Compose does.
+/// Lets only two digits be typed.
 class _TimeDigitsFormatter extends TextInputFormatter {
   const _TimeDigitsFormatter(this.zero);
 
-  /// The app's 0 (Arabic's ٠): its digits are taken beside Western ones.
+  /// The 0 of the app's language.
   final String zero;
 
-  /// `MaxValueForTextField`'s two digits.
+  /// How many digits fit.
   static const int digits = 2;
 
   @override
@@ -5931,13 +5749,7 @@ class _TimeDigitsFormatter extends TextInputFormatter {
   }
 }
 
-/// `TimeInputErrorHandler.onError` (material3 `TimePicker.android.kt`):
-/// `HapticFeedbackType.Reject`. Flutter's error notification haptic is the
-/// same constant on Android (`HapticFeedbackConstants.REJECT`, the engine's
-/// `PlatformPlugin`, API 30 and up) and the iOS error notification
-/// (`UINotificationFeedbackGenerator`, `.error`) on iOS — each platform's
-/// own reject. Compose's accompanying `FX_KEYPRESS_INVALID` click has no
-/// Flutter counterpart and is not played.
+/// A short vibration for a wrong key.
 void _rejectTimeEntry() => unawaited(HapticFeedback.errorNotification());
 
 class _TimeField extends StatefulWidget {
@@ -5971,7 +5783,7 @@ class _TimeFieldState extends State<_TimeField> {
   int get _value =>
       _isHour ? widget.controller.hourForDisplay : widget.controller.minute;
 
-  /// The value as the field writes it, in the app's digits.
+  /// The value in digits of the app's language.
   String get _figure => _timeDigits(context, _value);
 
   bool get _selected => widget.controller.selection == widget.selection;
@@ -6261,18 +6073,9 @@ class _TimeFieldState extends State<_TimeField> {
 // ---------------------------------------------------------------------------
 // The scroll field and the time scroll.
 
-/// Compose's `ScrollField`: a
-/// vertically paged wheel of [itemCount] numbers that wraps around, each in a
-/// row [ExpressiveScrollFieldBehavior.itemHeight] tall, the centred one selected and
-/// its neighbours cut off at the field's edges —
-/// drawn larger and in `onSurface` as it springs in, the others in
-/// `outline` — on the lowest container with the large corner. A fling
-/// snaps to a number, a tap on one springs it to the centre, the arrow keys
-/// step it. A pointer, a drag or the keyboard's focus lays the `onSurface`
-/// state layer on the container, and the keyboard's focus rings it.
-/// [onChanged] reports the selected index.
+/// A wheel of numbers that starts again after its last one.
 class ExpressiveScrollField extends StatefulWidget {
-  /// A wheel of [itemCount] numbers showing [value].
+  /// A wheel with [itemCount] numbers.
   const ExpressiveScrollField({
     required this.itemCount,
     required this.value,
@@ -6290,46 +6093,44 @@ class ExpressiveScrollField extends StatefulWidget {
        _looping = true,
        _words = false;
 
-  /// Whether the wheel wraps round from its last item to its first: always,
-  /// as Compose's does.
+  /// Whether it starts again after its last number.
   final bool _looping;
 
-  /// Whether the items are text, drawn in the title and headline type
-  /// rather than the display type of numbers: never, for numbers.
+  /// Whether the items are texts and not numbers.
   final bool _words;
 
-  /// Stateful paint, geometry and type overrides.
+  /// Its style, over [ExpressiveThemeData.timePickerTheme].
   final ExpressiveComponentThemeData? style;
 
-  /// The wheel's focus node; one is made when null.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether the wheel takes focus when first built.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// How many numbers the wheel holds (0 … itemCount − 1).
+  /// How many numbers there are, starting with 0.
   final int itemCount;
 
-  /// The selected index.
+  /// The index of the chosen number.
   final int value;
 
-  /// Called with the index the wheel settles on; disabled when null.
+  /// Called with the index of the chosen number; null disables it.
   final ValueChanged<int>? onChanged;
 
-  /// What the wheel is called to assistive technology.
+  /// The name for a screen reader.
   final String? label;
 
-  /// The number printed for an index; when null, the index in two of the
-  /// app's digits (07, Arabic's ٠٧).
+  /// The text for an index; when null, the index with two digits.
   final String Function(int index)? itemLabel;
 
-  /// What a screen reader reads for an index; [itemLabel]'s when null.
+  /// What a screen reader reads for an index; when null, the text of
+  /// [itemLabel].
   final String Function(int index)? spokenItem;
 
-  /// The wheel's width; its parent's when null.
+  /// The width; when null, all it gets.
   final double? width;
 
-  /// The wheel's height.
+  /// The height.
   final double height;
 
   @override
@@ -6382,9 +6183,7 @@ class ExpressiveScrollField extends StatefulWidget {
 }
 
 class _ExpressiveScrollFieldState extends State<ExpressiveScrollField> {
-  /// Pages enough to feel endless (Compose's pager counts `Int.MAX_VALUE`;
-  /// far fewer here, as fractional pages add up past the sliver's
-  /// precision), a multiple of 12, 24 and 60 so both ends wrap evenly.
+  /// How many pages there are, so that it seems to have no end.
   static const int _pages = 1200;
   bool _focused = false;
   bool _hovered = false;
@@ -6393,10 +6192,7 @@ class _ExpressiveScrollFieldState extends State<ExpressiveScrollField> {
   late int _page = _initialPage(widget.value);
   late PageController _controller = _make();
 
-  /// Whether the keyboard drives: the ring shows for its focus alone, as
-  /// ui_core's own parts show theirs (after a key, not after a press). Made
-  /// with the wheel, not at its first focus: it hears which input came last
-  /// from then on, the key that brings the focus too.
+  /// Whether to show the focus ring.
   late final RawFocusShown _focusShown;
 
   bool get _keyboard => _focusShown.value;
@@ -6624,8 +6420,7 @@ class _ExpressiveScrollFieldState extends State<ExpressiveScrollField> {
   }
 }
 
-/// The wheel's focus ring: the M3 focus indicator, [thickness] in `secondary`
-/// 2dp out from [shape], as ExpressiveStateContainer draws it.
+/// Paints the focus ring.
 class _WheelRing extends CustomPainter {
   const _WheelRing({
     required this.shape,
@@ -6658,9 +6453,7 @@ class _WheelRing extends CustomPainter {
       old.textDirection != textDirection;
 }
 
-/// `ScrollFieldDefaults.Item`: two digits, springing on the fast spatial
-/// spring between `displayMedium` in `outline` and
-/// `displayLargeEmphasized` in `onSurface` as it is selected.
+/// One number of the wheel.
 class _ScrollItem extends StatelessWidget {
   const _ScrollItem({
     required this.text,
@@ -6673,8 +6466,7 @@ class _ScrollItem extends StatelessWidget {
   final bool selected;
   final bool enabled;
 
-  /// Words, not numbers: `titleLarge` springing to
-  /// `headlineSmallEmphasized`.
+  /// Whether it is a text and not a number.
   final bool words;
 
   @override
@@ -6710,17 +6502,15 @@ class _ScrollItem extends StatelessWidget {
   }
 }
 
-/// Compose's `TimeScroll`: the hour and minute as two
-/// [ExpressiveScrollField]s (100 × 120dp) with the colon between them and
-/// the vibrant AM/PM toggle after them on the 12-hour clock.
+/// Two wheels to choose the hour and the minutes.
 class ExpressiveTimeScroll extends StatelessWidget {
-  /// A time scroll editing [controller].
+  /// Wheels for the time in [controller].
   const ExpressiveTimeScroll({required this.controller, this.style, super.key});
 
-  /// Stateful paint, geometry and type overrides.
+  /// Its style, over [ExpressiveThemeData.timePickerTheme].
   final ExpressiveComponentThemeData? style;
 
-  /// The time it edits.
+  /// The time.
   final ExpressiveTimePickerController controller;
 
   @override
@@ -6864,24 +6654,21 @@ class ExpressiveTimeScroll extends StatelessWidget {
 // ---------------------------------------------------------------------------
 // The time picker dialogs.
 
-/// Which mode a time picker dialog shows (Compose's
-/// `TimePickerDisplayMode`).
+/// How a time is chosen in the dialog.
 enum ExpressiveTimePickerMode {
-  /// The dial ([ExpressiveTimePicker]).
+  /// With a clock, an [ExpressiveTimePicker].
   dial,
 
-  /// The typed fields ([ExpressiveTimeInput]).
+  /// By typing, in an [ExpressiveTimeInput].
   input,
 
-  /// The scroll fields ([ExpressiveTimeScroll]).
+  /// With wheels, an [ExpressiveTimeScroll].
   scroll,
 }
 
-/// `TimePickerDialogDefaults.DisplayModeToggle`: the icon button in a time
-/// picker dialog's action row that switches between the dial (or, with
-/// [scroll], the scroll fields) and typing.
+/// The button in a time dialog to change between the clock and typing.
 class ExpressiveTimePickerModeToggle extends StatelessWidget {
-  /// A toggle in [mode] that reports a switch through [onChanged].
+  /// A button for a dialog that shows [mode].
   const ExpressiveTimePickerModeToggle({
     required this.mode,
     required this.onChanged,
@@ -6892,22 +6679,22 @@ class ExpressiveTimePickerModeToggle extends StatelessWidget {
     super.key,
   });
 
-  /// The mode shown.
+  /// What the dialog shows now.
   final ExpressiveTimePickerMode mode;
 
-  /// The toggle's focus node; one is made when null.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether the toggle takes focus when first built.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// Called with the mode to switch to.
+  /// Called with what to show next.
   final ValueChanged<ExpressiveTimePickerMode> onChanged;
 
-  /// Whether the other mode is the scroll fields rather than the dial.
+  /// Whether it changes between typing and the wheels, not the clock.
   final bool scroll;
 
-  /// Visual overrides for the icon button.
+  /// Its style, over [ExpressiveThemeData.iconButtonTheme].
   ///
   /// Also uses `mouseCursor` and `tapTargetSize`.
   final ExpressiveComponentThemeData? style;
@@ -6971,18 +6758,11 @@ class ExpressiveTimePickerModeToggle extends StatelessWidget {
   }
 }
 
-/// Compose's `TimePickerDialog` (and, [vibrant], `VibrantTimePickerDialog`):
-/// [child] (a time picker, time input or time scroll) on the dialog's
-/// container, the [title] above it (not on the vibrant dialog), and the
-/// action row under it — the [modeToggle] at its start, then [dismiss] and
-/// [confirm] at its end, 8dp apart. The dialog is as wide as its content
-/// plus 24dp either side (12dp, vibrant), less on a narrow phone, where the
-/// hour, the minute and the dial then share the width with AM and PM. On a
-/// window too short for a time picker upright (a phone on its side) the title
-/// and the fields stand beside the dial, whatever its layout, as Material's
-/// time picker does in landscape.
+/// A dialog around a time picker, with buttons below it.
+///
+/// [showExpressiveTimePicker] makes one for you.
 class ExpressiveTimePickerDialog extends StatelessWidget {
-  /// A time picker dialog around [child] with [confirm] and an optional [dismiss] action.
+  /// A dialog around [child].
   const ExpressiveTimePickerDialog({
     required this.child,
     required this.confirm,
@@ -6994,25 +6774,25 @@ class ExpressiveTimePickerDialog extends StatelessWidget {
     super.key,
   });
 
-  /// Stateful paint, geometry and type overrides.
+  /// Its style, over [ExpressiveThemeData.timePickerTheme].
   final ExpressiveComponentThemeData? style;
 
   /// The time picker.
   final Widget child;
 
-  /// The confirm action (a text button, "OK").
+  /// The button to accept the time.
   final Widget confirm;
 
-  /// The dismiss action (a text button, "Cancel").
+  /// The button to cancel.
   final Widget? dismiss;
 
-  /// The title ("Select time"); none on the vibrant dialog.
+  /// The title. A [vibrant] dialog has none.
   final Widget? title;
 
-  /// The mode toggle at the action row's start.
+  /// The button to change how the time is chosen.
   final Widget? modeToggle;
 
-  /// Whether it is the vibrant dialog.
+  /// Whether it has stronger colours.
   final bool vibrant;
 
   @override
@@ -7387,11 +7167,10 @@ class _RenderTimeDialogActions extends RenderFlex {
   }
 }
 
-/// Raises a time picker in an [ExpressiveTimePickerDialog] and resolves to
-/// the time confirmed with OK, or null when cancelled. [initialMode] picks
-/// the mode (the dialog's toggle switches to typing and back); [vibrant]
-/// the vibrant dialog (always so for the scroll mode); [is24Hour] follows
-/// the platform's setting when null.
+/// Asks for a time in a dialog. Returns null when the user cancels.
+///
+/// [initialMode] is how the time is chosen at first. [is24Hour] follows the
+/// device when null.
 Future<({int hour, int minute})?> showExpressiveTimePicker({
   required BuildContext context,
   int initialHour = 0,
@@ -7568,14 +7347,13 @@ class _RenderPickerWidth extends RenderProxyBox {
   double computeMaxIntrinsicHeight(double width) => _height;
 }
 
-/// The previous month's arrow: Compose's auto-mirrored KeyboardArrowLeft,
-/// pointing back against the reading direction.
+/// The arrow to the month before.
 IconData _monthBack(BuildContext context) =>
     Directionality.of(context) == TextDirection.rtl
     ? ExpressiveSymbols.keyboardArrowRight
     : ExpressiveSymbols.keyboardArrowLeft;
 
-/// The next month's arrow, pointing on with the reading direction.
+/// The arrow to the next month.
 IconData _monthOn(BuildContext context) =>
     Directionality.of(context) == TextDirection.rtl
     ? ExpressiveSymbols.keyboardArrowLeft
@@ -7597,12 +7375,10 @@ class _PickerLabel extends StatelessWidget {
   final TextAlign textAlign;
   final bool singleLine;
 
-  /// The space the text keeps inside [shape] at either side, where they
-  /// shrink to fit it.
+  /// The space at both sides of the text.
   final double margin;
 
-  /// A sibling's widest text this one fits as, so a grid's labels shrink
-  /// together (a month's 1 and 30 print at one size at large text).
+  /// The longest text beside it, so that all get the same size.
   final String? fitAs;
   @override
   Widget build(BuildContext context) => LayoutBuilder(
@@ -7882,26 +7658,17 @@ double _timeSupportingHeight(BuildContext context) {
 // The inline calendar
 // ---------------------------------------------------------------------------
 
-/// A month calendar standing in the page (shadcn's `Calendar`; the date
-/// picker's grid without its dialog): the month's name over its arrows,
-/// the weekdays as the picker's (its letters, S M T W T F S, in its weekday
-/// type) with the arrows over the last two, each day a 40dp circle in a
-/// 48dp cell (overhanging its seventh where seven do not fit) — the chosen
-/// day in `primary`, today ringed in `primary`, a range's days on its
-/// `secondaryContainer` band. The keyboard is ui_core's
-/// `RawCalendarDatePicker`: the arrows move a day or a week, Page Up and Down a
-/// month, Home and End to the week's ends, Enter chooses; the keyboard's day
-/// shows the focus state layer and ring. A pointer resting on a day while a
-/// range has its start shows where the range would end.
+/// A calendar on a page, to choose a day, or with [ExpressiveCalendar.range] a
+/// range.
 ///
-/// [ExpressiveCalendar] chooses a day ([value]); [ExpressiveCalendar.range]
-/// a start and an end. [months] lays that many months side by side.
+/// The arrow keys move by a day or a week, and Page Up and Page Down by a
+/// month.
 ///
 /// ```dart
 /// ExpressiveCalendar(firstDate: DateTime(2026), lastDate: DateTime(2027), value: day, onChanged: setDay)
 /// ```
 class ExpressiveCalendar extends StatefulWidget {
-  /// A calendar choosing one day, [value].
+  /// A calendar to choose one day.
   const ExpressiveCalendar({
     required this.firstDate,
     required this.lastDate,
@@ -7921,7 +7688,8 @@ class ExpressiveCalendar extends StatefulWidget {
        _onRange = null,
        _range = false;
 
-  /// A calendar choosing a range, [start] to [end].
+  /// A calendar to choose a range, with a press on its first day and one on its
+  /// last.
   const ExpressiveCalendar.range({
     required this.firstDate,
     required this.lastDate,
@@ -7948,46 +7716,41 @@ class ExpressiveCalendar extends StatefulWidget {
   /// The last day that can be chosen.
   final DateTime lastDate;
 
-  /// The day marked as today; null takes the device's date.
+  /// The day marked as today; the device's date when null.
   final DateTime? currentDate;
 
-  /// Whether a day can be chosen; every day when null.
+  /// Whether a day can be chosen; when null, every day can.
   final bool Function(DateTime day)? selectableDayPredicate;
 
-  /// How many months stand side by side.
+  /// How many months are side by side.
   final int months;
 
-  /// Ranges to choose by their names, such as "Last 7 days", beside the months
-  /// or in a row over them, the one with the days chosen marked. None by
-  /// default.
+  /// Ranges to choose by name, such as "Last 7 days", beside or above the
+  /// months.
   final List<RawNamedDateRange> namedRanges;
 
-  /// The week's first day (`DateTime.monday` … `DateTime.sunday`); the
-  /// locale's ([ExpressiveLocalizations.firstDayOfWeek]) when null.
+  /// The first day of the week, from [DateTime.monday] to [DateTime.sunday];
+  /// that of the app's language when null.
   final int? firstDayOfWeek;
 
-  /// A range's first day (range).
+  /// The first day of the range, or null.
   final DateTime? start;
 
-  /// A range's last day (range).
+  /// The last day of the range, or null.
   final DateTime? end;
 
-  /// The focus node of the days' grid; null lets the calendar keep its own.
+  /// The focus node of the days; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether the days' grid takes focus when first built.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// Stateful visual overrides before the calendar theme: each day's
-  /// background, foreground, outline and text style (textStyle), resolved selected for a
-  /// chosen day and disabled for one that can't be chosen; today's ring
-  /// (side) and the range band (outline).
+  /// The style of a day, over [ExpressiveThemeData.calendarTheme].
   ///
-  /// Uses only `backgroundColor`, `foregroundColor`, `outline`, `side`,
-  /// `shape`, `corners`, `textStyle` and `borderRadius`. `minimumSize`,
-  /// `maximumSize` and `fixedSize` don't apply: the months' grids of 48dp days
-  /// set its size. `iconSize` doesn't apply either: the month arrows are icon
-  /// buttons, in the icon button theme.
+  /// A chosen day is `WidgetState.selected`. `side` is for today's ring, and
+  /// `outline` for the band of a range. Uses only `backgroundColor`,
+  /// `foregroundColor`, `outline`, `side`, `shape`, `corners`, `textStyle` and
+  /// `borderRadius`.
   final ExpressiveComponentThemeData? style;
 
   final DateTime? _value;
@@ -8330,10 +8093,7 @@ class _ExpressiveCalendarState extends State<ExpressiveCalendar> {
   }
 }
 
-/// A range preview's end, as one shape so its translucent tint is laid
-/// once: the band from the cell's start edge to the day's centre, then the
-/// day's own circle (a finished range's end), measured from the cell as laid
-/// out (a day is wider than its circle where seven cells share the width).
+/// Paints the end of a range that isn't chosen yet.
 class _PreviewEndPainter extends CustomPainter {
   const _PreviewEndPainter({
     required this.color,

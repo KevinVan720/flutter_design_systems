@@ -8,12 +8,12 @@ import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/painting.dart';
-import 'package:ui_core/ui_core.dart' show paintSoftShadow;
+import 'package:ui_core/ui_core.dart' show paintSoftShadow, RawGradient;
 
 import 'theme.dart';
 
 /// The brass fill: lit at its top, shaded at its foot.
-Shader lacquerBrassShader(LacquerColors c, Rect rect) => ui.Gradient.linear(
+Shader lacquerBrassShader(LacquerColors c, Rect rect) => RawGradient.linear(
   rect.topCenter,
   rect.bottomCenter,
   [c.metalLight, c.metal, c.metalDark],
@@ -26,7 +26,7 @@ Shader lacquerBrassShader(LacquerColors c, Rect rect) => ui.Gradient.linear(
 List<double> lacquerBrassStops(LacquerColors c) =>
     c.brightness == ui.Brightness.dark ? const [0, 0.5, 1] : const [0, 0.3, 1];
 
-/// Paints [path] in brass.
+/// Draws [path] in metal, as far as [t] shows it, from 0 to 1.
 void lacquerPaintBrass(
   Canvas canvas,
   Path path,
@@ -44,8 +44,7 @@ void lacquerPaintBrass(
   }
 }
 
-/// The slim line inlaid [inset] inside [outer]: a rect, or a rounded rect
-/// concentric with [radius].
+/// Draws a thin line [inset] inside [outer], whose corners have [radius].
 void lacquerPaintInlay(
   Canvas canvas,
   Rect outer,
@@ -66,8 +65,8 @@ void lacquerPaintInlay(
   );
 }
 
-/// Two slim lines rising from their middle at [rect]'s start and end
-/// ([t] how far they have risen): a button's and a chip's keyboard focus.
+/// Draws the focus of a button or a chip: a line at the start and one at the
+/// end of [rect], as far as [t] shows them.
 void lacquerPaintEndLines(
   Canvas canvas,
   Rect rect,
@@ -91,27 +90,26 @@ void lacquerPaintEndLines(
   }
 }
 
-/// The shape a small part's focus overlay takes.
+/// The shape of the light round a small component with the focus.
 enum LacquerOverlayShape {
-  /// A rounded square round a checkbox.
+  /// Round a checkbox.
   roundedSquare,
 
-  /// A disc round a radio.
+  /// Round a radio button.
   disc,
 
-  /// A pool along a switch's track.
+  /// Round the track of a switch.
   capsule,
 
-  /// A band inside a field, brightest at its start.
+  /// Inside a field, strongest at its start.
   band,
 
-  /// An oval behind a tab's label.
+  /// Behind the label of a tab.
   oval,
 }
 
-/// A polished brass overlay in [shape] round (or inside, for a band) [rect],
-/// [t] how far it has come up. A quiet state layer, fainter than a line by
-/// design.
+/// Draws the light of the focus round [rect], as far as [t] shows it. For
+/// [LacquerOverlayShape.band] it is inside [rect].
 void lacquerPaintOverlay(
   Canvas canvas,
   Rect rect,
@@ -131,7 +129,7 @@ void lacquerPaintOverlay(
       canvas.drawRRect(
         RRect.fromRectAndRadius(rect, Radius.circular(radius)),
         Paint()
-          ..shader = ui.Gradient.linear(
+          ..shader = RawGradient.linear(
             ltr ? rect.centerLeft : rect.centerRight,
             ltr ? rect.centerRight : rect.centerLeft,
             [
@@ -162,7 +160,7 @@ void lacquerPaintOverlay(
         rect.center,
         r,
         Paint()
-          ..shader = ui.Gradient.radial(
+          ..shader = RawGradient.radial(
             rect.center,
             r,
             [
@@ -186,7 +184,7 @@ void lacquerPaintOverlay(
         Offset.zero,
         oval.width / 2,
         Paint()
-          ..shader = ui.Gradient.radial(
+          ..shader = RawGradient.radial(
             Offset.zero,
             oval.width / 2,
             [
@@ -201,9 +199,8 @@ void lacquerPaintOverlay(
   }
 }
 
-/// The slider's thumb: a turned brass knob, [r] across, held by a tick at
-/// each cardinal point inside its border, an ebony pin at its heart. [off] 1
-/// dulls it.
+/// Draws the knob of a slider with the radius [r]. With [off] at 1 it looks
+/// disabled.
 void lacquerPaintTurnedThumb(
   Canvas canvas,
   Offset c0,
@@ -228,8 +225,7 @@ void lacquerPaintTurnedThumb(
   if (!dull) canvas.drawCircle(c0, 0.9, Paint()..color = c.metalLight);
 }
 
-/// A turned brass knob: concentric turnings, a border and a glint at the top
-/// start. [off] dulls it (a switch at rest).
+/// Draws a metal knob. With [off] at 1 it is dull, as in a switch that is off.
 void lacquerPaintKnob(
   Canvas canvas,
   Offset centre,
@@ -267,7 +263,7 @@ void lacquerPaintKnob(
     glint,
     radius * 0.32,
     Paint()
-      ..shader = ui.Gradient.radial(glint, radius * 0.32, [
+      ..shader = RawGradient.radial(glint, radius * 0.32, [
         const Color(0xBFFFFFFF).withValues(alpha: 0.75 * (1 - off * 0.6)),
         const Color(0x00FFFFFF),
       ]),
@@ -282,7 +278,7 @@ Color _dull(Color x) {
       .toColor();
 }
 
-/// A red cabochon set at [centre]: the chosen radio.
+/// Draws the stone of a selected radio button, as far as [t] shows it.
 void lacquerPaintCabochon(
   Canvas canvas,
   Offset centre,
@@ -298,7 +294,7 @@ void lacquerPaintCabochon(
     centre,
     r,
     Paint()
-      ..shader = ui.Gradient.radial(
+      ..shader = RawGradient.radial(
         centre.translate(0, r * 0.2),
         r,
         [lit, deep],
@@ -311,14 +307,15 @@ void lacquerPaintCabochon(
     glint,
     r * 0.3,
     Paint()
-      ..shader = ui.Gradient.radial(glint, r * 0.3, [
+      ..shader = RawGradient.radial(glint, r * 0.3, [
         const Color(0xCCFFFFFF),
         const Color(0x00FFFFFF),
       ]),
   );
 }
 
-/// An engraved check on a brass plate, drawn to [t] along its stroke.
+/// Draws a check mark on [plate], as far as [t] shows it, or a short line when
+/// [mixed].
 void lacquerPaintCheck(
   Canvas canvas,
   Rect plate,
@@ -364,7 +361,7 @@ void lacquerPaintCheck(
   canvas.drawPath(path, stroke..color = color);
 }
 
-/// A lozenge [size] wide centred on [centre].
+/// A diamond of [size] round [centre].
 Path lacquerLozengePath(Offset centre, Size size) => Path()
   ..moveTo(centre.dx, centre.dy - size.height / 2)
   ..lineTo(centre.dx + size.width / 2, centre.dy)
@@ -372,8 +369,7 @@ Path lacquerLozengePath(Offset centre, Size size) => Path()
   ..lineTo(centre.dx - size.width / 2, centre.dy)
   ..close();
 
-/// A Deco fan standing on [base] (its foot's middle), [width] wide: three
-/// arcs, eleven rays and a lozenge at its hub.
+/// Draws a fan [width] wide that stands on [base].
 void lacquerPaintFan(
   Canvas canvas,
   Offset base,
@@ -412,8 +408,7 @@ void lacquerPaintFan(
   canvas.restore();
 }
 
-/// The vermilion seal: a square stone with a white border and an
-/// exclamation, [size] wide, centred on [centre].
+/// Draws the red mark for an error, [size] wide and high, round [centre].
 void lacquerPaintSeal(Canvas canvas, Offset centre, double size, Color seal) {
   final k = size / 20;
   final r = Rect.fromCenter(center: centre, width: 18 * k, height: 18 * k);
@@ -443,10 +438,10 @@ void lacquerPaintSeal(Canvas canvas, Offset centre, double size, Color seal) {
   );
 }
 
-/// The Deco step round [rect]: each corner stepped twice, [cut] the steps'
-/// whole extent, alike on all four. With [foot] false the bottom corners
-/// stay square (a sheet at the screen's foot); with [open] too the path
-/// leaves the bottom edge undrawn, for stringing.
+/// The outline of [rect] with each corner cut in two steps, [cut] deep.
+///
+/// Without [foot] the bottom corners stay square. With [open] too, the bottom
+/// edge is left out.
 Path lacquerDecoPath(
   Rect rect,
   double cut, {
@@ -457,11 +452,10 @@ Path lacquerDecoPath(
   return lacquerCutPath(rect, BorderRadius.circular(c), foot: foot, open: open);
 }
 
-/// The outline round [rect] with each corner cut as [step] says, [cuts]
-/// each corner's depth (a corner's `x` along the top or the bottom edge,
-/// its `y` along the side). Cuts that overrun a side scale down together,
-/// as a rounded rectangle's radii do. With [foot] false the bottom corners
-/// stay square; with [open] too the path leaves the bottom edge undrawn.
+/// The outline of [rect] with each corner cut by [step], as deep as in [cuts].
+///
+/// Without [foot] the bottom corners stay square. With [open] too, the bottom
+/// edge is left out.
 Path lacquerCutPath(
   Rect rect,
   BorderRadius cuts, {
@@ -474,7 +468,7 @@ Path lacquerCutPath(
     foot || !open,
   );
 
-/// The corners of [lacquerCutPath], from one to the next.
+/// The corners of [lacquerCutPath], in order.
 List<Offset> lacquerCutCorners(
   Rect rect,
   BorderRadius cuts, {
@@ -557,12 +551,10 @@ List<Offset> lacquerCutCorners(
   return p;
 }
 
-/// Where the inner line of the double stringing runs, in from the edge.
+/// The distance from the edge to the inner line of a frame.
 const double lacquerStringingInset = 6.25;
 
-/// Double brass stringing inside [rect], stepped with its [cut] corners: a
-/// line and a half at the edge and a hairline [lacquerStringingInset] in, the
-/// fill showing between them (Ruhlmann's stringing round a panel).
+/// Draws two lines inside [rect], with corners cut in two steps, [cut] deep.
 void lacquerPaintStringing(
   Canvas canvas,
   Rect rect,
@@ -595,10 +587,8 @@ void lacquerPaintStringing(
   );
 }
 
-/// A sunburst fan rising from [hub] (the centre of a top edge), [radius]
-/// tall: thirteen brass rays on a lacquer half-disc of [backing], an arc
-/// along their tips and a stepped plinth at their foot. Symmetric about its
-/// middle ray. One per surface.
+/// Draws a fan of rays that stands on [hub], [radius] high, on a half circle of
+/// [backing].
 void lacquerPaintSunburst(
   Canvas canvas,
   Offset hub,
@@ -629,7 +619,7 @@ void lacquerPaintSunburst(
   canvas.drawPath(
     rays,
     Paint()
-      ..shader = ui.Gradient.linear(hub.translate(0, -r), hub, [
+      ..shader = RawGradient.linear(hub.translate(0, -r), hub, [
         c.metalLight,
         c.metalDark,
       ]),
@@ -773,10 +763,7 @@ void _paintBurl(Canvas canvas, Rect r, LacquerColors c, double t) {
   }
 }
 
-/// The eggshell mosaic band across [band], under a brass line: pieces of
-/// crushed eggshell in three ivories with dark joints, laid out from the
-/// band's centre and mirrored, so both halves match. A band only: never
-/// behind text.
+/// Draws a band of eggshell mosaic across [band], with a metal line at the top.
 void lacquerPaintEggshellBand(Canvas canvas, Rect band, LacquerColors c) {
   final (mid, deep, joint) = c.eggshellMosaic;
   final tones = [c.eggshell, mid, deep];
@@ -813,8 +800,7 @@ void lacquerPaintEggshellBand(Canvas canvas, Rect band, LacquerColors c) {
   );
 }
 
-/// The band under an app bar: ebony between two brass lines, a brass
-/// zigzag along it, fading out alike at both ends.
+/// Draws a band with a zigzag across [band].
 void lacquerPaintZigzagBand(Canvas canvas, Rect band, LacquerColors c) {
   canvas.saveLayer(band, Paint());
   canvas.drawRect(band, Paint()..color = c.ebony);
@@ -854,7 +840,7 @@ void lacquerPaintZigzagBand(Canvas canvas, Rect band, LacquerColors c) {
     band,
     Paint()
       ..blendMode = BlendMode.dstIn
-      ..shader = ui.Gradient.linear(
+      ..shader = RawGradient.linear(
         band.centerLeft,
         band.centerRight,
         const [
@@ -869,8 +855,7 @@ void lacquerPaintZigzagBand(Canvas canvas, Rect band, LacquerColors c) {
   canvas.restore();
 }
 
-/// Three speed lines across [rect] (a line and two hairlines), running
-/// out at its end: a section's rule.
+/// Draws three lines across [rect] that fade out at their end.
 void lacquerPaintSpeedLines(
   Canvas canvas,
   Rect rect,
@@ -879,7 +864,7 @@ void lacquerPaintSpeedLines(
 }) {
   final ltr = direction == TextDirection.ltr;
   final paint = Paint()
-    ..shader = ui.Gradient.linear(
+    ..shader = RawGradient.linear(
       ltr ? rect.centerLeft : rect.centerRight,
       ltr ? rect.centerRight : rect.centerLeft,
       [color, color, color.withValues(alpha: 0)],
@@ -891,8 +876,8 @@ void lacquerPaintSpeedLines(
   canvas.drawRect(Rect.fromLTWH(rect.left, y + 9, rect.width, 1), paint);
 }
 
-/// Shagreen (galuchat) filling [shape]: its green with a fine grain of
-/// paler dots ([LacquerGrain.none]: the green alone).
+/// Fills [shape] with dotted green leather, or with the plain green for
+/// [LacquerGrain.none].
 void lacquerPaintShagreen(
   Canvas canvas,
   RRect shape,
@@ -930,8 +915,8 @@ void lacquerPaintShagreen(
   canvas.restore();
 }
 
-/// Ebony filling [shape] in [grain]'s figure: Macassar's slanting grain,
-/// crushed eggshell set in it, amboyna's curled knots, or the ebony alone.
+/// Fills [shape] with the dark material of [grain], or with the plain colour
+/// for [LacquerGrain.none].
 void lacquerPaintEbony(
   Canvas canvas,
   RRect shape,

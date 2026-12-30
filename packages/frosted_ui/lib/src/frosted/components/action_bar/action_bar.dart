@@ -14,22 +14,19 @@ import '../button/button.dart';
 import '../../parts/styled.dart';
 import '../../parts/words.dart';
 
-/// The page's persistent footer: a [summary] figure with its [detail] under
-/// it at the start and the one act ([label], a [FrostedButton] in the text colour) at
-/// the end, standing in the footer band a screen carries (the canvas, the
-/// page fading into it above; the Review page's "Transfer $500.00").
-/// Placed outside a screen's footer it draws that band itself: the canvas,
-/// 16 in at the sides, 12 over the act and the safe area under it. Floating
-/// it stands off the edges on a tile of the high glass. Once the text is
-/// large (1.2) or the space narrow (under 320) the summary stands over the
-/// act. While [busy] the act reads "Working…" and takes no press, announced
-/// as it changes. Without a summary the act takes the whole width.
+/// A bar at the bottom of a page with a [summary], such as a total, and the
+/// main button of the page.
+///
+/// In the `footer` of a [FrostedScaffold] it uses the bar of glass there;
+/// elsewhere it draws its own, or with [floating] a card. Where the space is
+/// narrow or the text large, the summary is above the button. While it is
+/// [busy] the button says "Working…" and can't be pressed.
 ///
 /// ```dart
 /// FrostedActionBar(summary: Text('\$500.00'), detail: Text('To Maren Holt · arrives Thursday'), label: Text('Transfer'), onPressed: transfer)
 /// ```
 class FrostedActionBar extends StatelessWidget {
-  /// Creates a [FrostedActionBar].
+  /// A bar with a button.
   const FrostedActionBar({
     required this.label,
     required this.onPressed,
@@ -41,27 +38,26 @@ class FrostedActionBar extends StatelessWidget {
     super.key,
   });
 
-  /// The act's word.
+  /// The label of the button.
   final Widget label;
 
-  /// What the act does; null draws it disabled.
+  /// Called when the button is pressed; null disables it.
   final VoidCallback? onPressed;
 
-  /// A total, a count or a time, in the figure type.
+  /// A total, a number or a time.
   final Widget? summary;
 
-  /// A quiet line under the summary.
+  /// The text below the summary.
   final Widget? detail;
 
-  /// Whether the act is under way.
+  /// Whether the action is running.
   final bool busy;
 
-  /// Whether the bar stands off the edges on a tile.
+  /// Whether it is a floating card instead of a bar.
   final bool floating;
 
-  /// This part's style, over the theme's `components.actionBar`: its own surface's
-  /// fill, edge or side, outline, shadows, depth and space
-  /// ([FrostedStyled.isSurface]), its size, and its text and glyphs.
+  /// Its style, over [FrostedComponentThemes.actionBar], for its surface, its
+  /// size, its text and its icons.
   final FrostedStyle? style;
 
   @override

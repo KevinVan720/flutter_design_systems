@@ -1,8 +1,8 @@
 # brutal_ui
 
 A neo-brutalist design system for Flutter: heavy black lines, square corners, large bold text and a hard shadow under
-what can be pressed. One block of flat colour says what a page is about, and a button sinks into its shadow when it is
-pressed. It suits an app that wants to be loud, such as events, music or a shop.
+what can be pressed. One block of flat colour marks the most important thing on a page, and a button sinks into its
+shadow when it is pressed. It suits an app that wants to be loud, such as events, music or a shop.
 
 <p>
 <img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/brutal_ui/screenshots/desktop_light.webp" width="71.9%" alt="Brutalism on a 1024 × 768 desktop in light mode: questions from agents on a block of lime, the running timer on black, buttons with hard shadows.">
@@ -13,9 +13,9 @@ pressed. It suits an app that wants to be loud, such as events, music or a shop.
 <img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/brutal_ui/screenshots/phone_dark.webp" width="26%" alt="Brutalism on a 402 × 874 phone in dark mode: the running timer in large numbers, over questions from agents on a block of colour.">
 </p>
 
-[Docs and demo](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal/) · [Try it in Stint](https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=brutal) · [API reference](https://pub.dev/documentation/brutal_ui/latest/)
+[Docs and demo](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal/) · [Try the sample app](https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=brutal) · [API reference](https://pub.dev/documentation/brutal_ui/latest/)
 
-[Stint](https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=brutal), a sample app, in light and dark mode:
+[Stint](https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=brutal), a sample app for planning a team's work, in light and dark mode:
 
 <p>
 <a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=brutal&page=today"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/brutal_ui/screenshots/stint/today_light.webp" width="96" alt="Today, light mode"></a>
@@ -37,12 +37,11 @@ pressed. It suits an app that wants to be loud, such as events, music or a shop.
 ## Install
 
 ```sh
-flutter pub add brutal_ui lucide_icons_flutter
+flutter pub add brutal_ui
 ```
 
-`lucide_icons_flutter` has the icons that the examples use.
-
-For a coding agent, the package has a skill: `dart run skills@ get --skill brutal-ui-screens` puts it in your app.
+For a coding agent there is a [skill](https://pub.dev/packages/skills), instructions that it reads:
+`dart run skills@ get --skill brutal-ui-screens`
 
 ## A first app
 
@@ -59,27 +58,33 @@ void main() => runApp(
 );
 ```
 
-`BrutalApp` is the whole app, with the theme, page transitions and toasts. In a `MaterialApp`, `CupertinoApp` or
-`WidgetsApp`, put a `BrutalHost` in the `builder:`.
+`BrutalApp` takes the place of `MaterialApp`, with the theme, page transitions and toasts. To keep your `MaterialApp`:
+
+```dart
+MaterialApp(
+  builder: (context, child) => BrutalHost(child: child!),
+  home: const Placeholder(),
+)
+```
 
 ## Components
 
 | Group | Components |
 |---|---|
 | Actions | button, icon button, floating action button, button group, toolbar, toggle group, split button, slide to confirm, link, keyboard key |
-| Inputs | text field, text area, mentions, search field, password field, input group, one-time code, number field, select, combobox, multi-select, checkbox, checkbox group, radio group, switch, slider, range slider, segmented control, chips, rating, file upload, date picker, date range picker, time picker, date-time picker, inline calendar, wheel picker, ruler picker, dial picker, color picker, form field |
+| Inputs | text field, text area, mentions, search field, password field, input group, one-time code, number field, select, combobox, multi-select, checkbox, checkbox group, radio group, switch, slider, range slider, segmented control, chips, rating, file upload, date picker, date range picker, time picker, date-time picker, inline calendar, wheel picker, ruler picker, dial picker, colour picker, form field |
 | Navigation | app bar, bottom navigation bar, navigation rail, navigation drawer, tabs, breadcrumbs, pagination, step progress, page indicator dots, menu bar, command palette, app shell |
-| Containers | card, list row, grouped list, section header, disclosure, accordion, table, data table, divider, scroll area, resizable panels, carousel, reorderable list, board, animated rows, swipe actions, pull to refresh, tree view, timeline, chat bubble, followed list, arriving text, code block, sound bars, avatar, avatar group, count badge, tag, media with fallback, empty state, description list |
+| Containers | card, list row, grouped list, section header, disclosure, accordion, table, data table, divider, scroll area, resizable panels, carousel, reorderable list, board, animated rows, swipe actions, pull to refresh, tree view, timeline, chat bubble, followed list (stays at its end), arriving text (text that streams in), code block, sound bars, avatar, avatar group, count badge, tag, media with fallback, empty state, description list |
 | Overlays | dialog, bottom sheet, side sheet, action sheet, popover, hover card, tooltip, tour, image viewer, menu, toast or snackbar, banner |
-| Feedback | linear progress, circular progress, skeleton, status view, work mark, swap, meter |
+| Feedback | linear progress, circular progress, skeleton, status view, work mark (the state of a task), swap (one thing changes into another), meter |
 | Charts | line chart, bar chart, area chart, scatter chart, pie or donut chart, heatmap, gauge, sparkline, stat tile, counter |
 
-It also has `BrutalBlock`, a block of colour for what a page is about, and `BrutalRule`, a heavy line.
+It also has `BrutalBlock`, a square card that can be filled with a colour, and `BrutalRule`, a heavy line.
 
 ## Documentation
 
-- [Brutalism's page](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal/): its colours, what else can be changed, and how to build an
-  app with it.
+- [Brutalism's page](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal/): how to change its colours and shapes, and build
+  an app with it.
 - [Components](https://wenkaifan0720.github.io/flutter_design_systems/docs/): each one live, with its code.
 - [API reference](https://pub.dev/documentation/brutal_ui/latest/)
 

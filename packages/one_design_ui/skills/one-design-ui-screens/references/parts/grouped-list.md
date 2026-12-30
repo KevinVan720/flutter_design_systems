@@ -17,7 +17,7 @@ A grouped list puts rows that belong together under one name.
 - `required List<Widget> children`: The rows, usually `OneListTile`s.
 - `Widget? header`: The title above the group.
 - `Widget? footer`: A note under the group.
-- `bool framed = true`: Whether it brings its card; without one the rows stand on the page, as in the list beside an open page.
+- `bool framed = true`: Whether it has a card.
 
 Used with it: [`OneListTile`](list-row.md).
 

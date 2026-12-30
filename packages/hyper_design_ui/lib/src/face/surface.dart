@@ -23,12 +23,11 @@ import 'ring.dart';
 import 'scene.dart' show hyperPictureOf;
 import 'touch.dart';
 
-/// One piece of Hyper: a box of one colour, or of glass, with round corners
-/// behind [child].
+/// A box with rounded corners behind [child], in one colour or of glass: what
+/// all components are drawn on, for one of your own.
 ///
-/// Every part stands on one or more. It moves from wherever it is to each new
-/// [face], gets a little darker (in the dark look, lighter) under a pointer
-/// and a press, and gives way under a finger when it has a [sink].
+/// It fades to a new [face], changes its colour a little when it is hovered or
+/// pressed, and gets smaller under a finger if it has a [sink].
 ///
 /// ```dart
 /// HyperSurface(
@@ -39,7 +38,7 @@ import 'touch.dart';
 ///
 /// {@category Surfaces}
 class HyperSurface extends StatefulWidget {
-  /// A piece with [face].
+  /// A surface that looks like [face].
   const HyperSurface({
     super.key,
     required this.face,
@@ -63,55 +62,53 @@ class HyperSurface extends StatefulWidget {
          'builder is given the foreground',
        );
 
-  /// How it looks in its [states].
+  /// How it looks.
   final HyperFace face;
 
-  /// Its states: what a pointer, a press and the keyboard do to it.
+  /// Its states: hovered, pressed and focused change how it looks.
   final Set<WidgetState> states;
 
-  /// Its feel; the theme's when null.
+  /// The values of [HyperFeel] for it; null takes those of the theme.
   final HyperFeel? feel;
 
-  /// How small it gets under a finger, 1 being its own size; null for a piece
-  /// that keeps it.
+  /// How small it gets under a finger, as a share of its size; null keeps its
+  /// size.
   final double? sink;
 
-  /// Whether the side under the finger goes down, as a card's does.
+  /// Whether it tilts toward the finger, as a card does.
   final bool tilts;
 
-  /// Whether a pointer and a press darken it.
+  /// Whether it changes its colour when it is hovered or pressed.
   final bool washes;
 
-  /// What is laid over it then; the theme's `HyperColors.wash` when null.
+  /// The colour that is laid over it then; null takes `HyperColors.wash`.
   final Color? wash;
 
-  /// How strongly a pointer darkens it, 1 being as usual: less for a row, which
-  /// is as wide as its card, and for what stands beside a chosen piece. On the
-  /// black page of the dark look it is as usual all the same: less is not seen
-  /// there.
+  /// How strongly it changes when it is hovered; 1 is the usual strength. In
+  /// dark mode it is never less.
   final double hoverBy;
 
-  /// How strongly a press darkens it, 1 being as usual.
+  /// How strongly it changes when it is pressed; 1 is the usual strength.
   final double pressBy;
 
   /// Which of its corners are round.
   final HyperRoundedCorners corners;
 
-  /// How far the box is drawn past [child]: a sheet's foot under the screen's.
+  /// How far the box is drawn beyond [child], such as past the edge of the
+  /// screen.
   final EdgeInsets overhang;
 
-  /// The opacity of the box as a route opens; the child's is its own.
+  /// The opacity of the box, but not of [child].
   final Animation<double>? opacity;
 
-  /// What stands on it.
+  /// What is on it.
   final Widget? child;
 
-  /// The colour of the words that [builder] builds.
+  /// The colour of the text that [builder] builds.
   final Color? foreground;
 
-  /// Builds what stands on it, in place of [child], with the [foreground] of
-  /// the moment: where the box goes from light to dark it changes on the way,
-  /// when both colours can be read, not before.
+  /// Builds what is on it, in place of [child], with the colour that can be
+  /// read at this moment while the box fades from one colour to another.
   final Widget Function(BuildContext context, Color foreground)? builder;
 
   @override
@@ -583,26 +580,27 @@ class _Piece extends SingleChildRenderObjectWidget {
   final bool isDark, isScene;
   final double lift;
 
-  /// Its glass; null for a piece of one colour.
+  /// Its glass; null for one colour.
   final HyperGlass? glass;
 
-  /// The picture its edge bends; null for a flat edge.
+  /// The image that its edge bends; null for a flat edge.
   final _Bent? bent;
 
-  /// What falls on it when a finger presses near it.
+  /// The light of a finger that presses near it.
   final HyperLight? light;
 
-  /// Pieces of one group share what they blur.
+  /// Surfaces with the same key share their blur.
   final BackdropKey? group;
 
-  /// Whether light comes from the other side, as the page reads.
+  /// Whether the light comes from the other side, for a language that is read
+  /// from right to left.
   final bool mirrors;
 
   final HyperRoundedCorners corners;
   final EdgeInsets overhang;
   final Animation<double>? opacity;
 
-  /// Whether what lies behind it is seen through it, blurred.
+  /// Whether what is behind it shows through, blurred.
   bool get blurs {
     final own = glass;
     return own != null &&
@@ -620,15 +618,14 @@ class _Piece extends SingleChildRenderObjectWidget {
       box._set(this);
 }
 
-/// Whether the engine makes a picture of every clip that is no round box, again
-/// in each frame of a scroll: a web build without WebAssembly. A test may say
-/// so.
+/// Whether Flutter makes a new image of each clip that isn't a rounded box, in
+/// every frame of a scroll, as a web build without WebAssembly does. For tests.
 @visibleForTesting
 bool? debugHyperPicturesClips;
 
 bool get _picturesClips => debugHyperPicturesClips ?? (kIsWeb && !kIsWasm);
 
-/// Paints a [HyperSurface].
+/// The render object of a [HyperSurface].
 ///
 /// {@category Surfaces}
 class RenderHyperSurface extends RenderProxyBox {
@@ -1096,18 +1093,27 @@ class RenderHyperSurface extends RenderProxyBox {
             : 0.5) *
         math.min(strength, 2) *
         light.strength;
-    Color white(double share) =>
-        Color.fromRGBO(255, 255, 255, math.min(most * share, 1));
-    canvas.drawPath(
-      outline.toPath(),
-      Paint()
-        ..shader = ui.Gradient.radial(
-          at,
-          HyperLight.reach,
-          [white(1), white(0.42), white(0.1), white(0)],
-          const [0, 0.3, 0.65, 1],
-        ),
-    );
+    // One gradient however it moves and however strong it is: a browser keeps each.
+    canvas
+      ..save()
+      ..translate(at.dx, at.dy)
+      ..drawPath(
+        outline.toPath().shift(-at),
+        Paint()
+          ..color = Color.fromRGBO(0, 0, 0, math.min(most, 1))
+          ..shader = RawGradient.radial(
+            Offset.zero,
+            HyperLight.reach,
+            const [
+              Color(0xFFFFFFFF),
+              Color(0x6BFFFFFF),
+              Color(0x1AFFFFFF),
+              Color(0x00FFFFFF),
+            ],
+            const [0, 0.3, 0.65, 1],
+          ),
+      )
+      ..restore();
   }
 
   // A thin line of light just inside the edge. On a page with a look of its
@@ -1143,38 +1149,43 @@ class RenderHyperSurface extends RenderProxyBox {
     );
     final box = outline.rect;
     final middle = box.center;
-    canvas.drawPath(
-      outline.deflate(0.5).toPath(),
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1
-        ..shader = ui.Gradient.sweep(
-          Offset.zero,
-          [
-            white(0.05),
-            white(0.8),
-            white(0.4),
-            white(0),
-            white(0.3),
-            white(1),
-            white(0.75),
-            white(0.1),
-            white(0.05),
-          ],
-          const [0, 0.125, 0.25, 0.375, 0.5, 0.625, 0.75, 0.875, 1],
-          TileMode.clamp,
-          0,
-          2 * math.pi,
-          // Laid over the box, so that its corners stay where they are on a
-          // long bar too.
-          Float64List.fromList([
-            box.width / 2 * (_piece.mirrors ? -1 : 1), 0, 0, 0, //
-            0, box.height / 2, 0, 0, //
-            0, 0, 1, 0, //
-            middle.dx, middle.dy, 0, 1, //
-          ]),
-        ),
-    );
+    // The same gradient wherever the page has scrolled to.
+    canvas
+      ..save()
+      ..translate(middle.dx, middle.dy)
+      ..drawPath(
+        outline.deflate(0.5).toPath().shift(-middle),
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1
+          ..shader = RawGradient.sweep(
+            Offset.zero,
+            [
+              white(0.05),
+              white(0.8),
+              white(0.4),
+              white(0),
+              white(0.3),
+              white(1),
+              white(0.75),
+              white(0.1),
+              white(0.05),
+            ],
+            const [0, 0.125, 0.25, 0.375, 0.5, 0.625, 0.75, 0.875, 1],
+            TileMode.clamp,
+            0,
+            2 * math.pi,
+            // Laid over the box, so that its corners stay where they are on a
+            // long bar too.
+            Float64List.fromList([
+              box.width / 2 * (_piece.mirrors ? -1 : 1), 0, 0, 0, //
+              0, box.height / 2, 0, 0, //
+              0, 0, 1, 0, //
+              0, 0, 0, 1, //
+            ]),
+          ),
+      )
+      ..restore();
   }
 
   void _paintShadow(Canvas canvas, HyperOutline outline, double shown) {

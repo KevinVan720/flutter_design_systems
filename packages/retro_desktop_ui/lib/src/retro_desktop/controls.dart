@@ -12,7 +12,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:ui_core/ui_core.dart';
 
-import 'acts.dart' show RetroDesktopButtonSize;
+import 'acts.dart' show RetroDesktopButtonSize, retroDesktopFieldEnd;
 import 'press.dart';
 import 'editing.dart';
 import 'behavior.dart';
@@ -948,6 +948,10 @@ class _TextFieldState extends State<RetroDesktopTextField> {
               : Row(crossAxisAlignment: beside, children: [...words, ...after]);
         }
 
+        // The same space after a button with a surface as above it.
+        final after =
+            retroDesktopFieldEnd(context, trailing, tall) ??
+            RetroDesktopSpacing.s6;
         final Widget face = retroDesktopSurface(
           states: states,
           component: t.textFieldTheme.over(
@@ -955,10 +959,10 @@ class _TextFieldState extends State<RetroDesktopTextField> {
           ),
           style: widget.style,
           sunken: true,
-          padding: const EdgeInsetsDirectional.fromSTEB(
+          padding: EdgeInsetsDirectional.fromSTEB(
             RetroDesktopSpacing.s8,
             0,
-            RetroDesktopSpacing.s6,
+            after,
             0,
           ),
           child: ConstrainedBox(
@@ -966,21 +970,26 @@ class _TextFieldState extends State<RetroDesktopTextField> {
             child: LayoutBuilder(
               builder: (context, room) =>
                   trailing != null && room.maxWidth < 180
-                  ? Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        editorRow(showTrailing: false),
-                        Align(
-                          alignment: AlignmentDirectional.centerEnd,
-                          child: Padding(
-                            padding: const EdgeInsets.only(
-                              bottom: RetroDesktopSpacing.s4,
+                  ? Padding(
+                      padding: EdgeInsetsDirectional.only(
+                        end: RetroDesktopSpacing.s6 - after,
+                      ),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          editorRow(showTrailing: false),
+                          Align(
+                            alignment: AlignmentDirectional.centerEnd,
+                            child: Padding(
+                              padding: const EdgeInsets.only(
+                                bottom: RetroDesktopSpacing.s4,
+                              ),
+                              child: trailing,
                             ),
-                            child: trailing,
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     )
                   : editorRow(),
             ),

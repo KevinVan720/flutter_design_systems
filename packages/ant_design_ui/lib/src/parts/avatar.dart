@@ -139,7 +139,7 @@ class AntAvatar extends StatelessWidget {
       excludeSemantics: true,
       child: SizedBox.square(
         dimension: side,
-        child: ClipRRect(
+        child: RawClipRRect(
           borderRadius: corners,
           child: ColoredBox(
             color:

@@ -10,18 +10,17 @@ import '../../theme.dart';
 import '../forms/forms.dart';
 import '../../parts/styled.dart';
 
-/// A colour chosen by eye or by its hex (shadcn's color picker): a field of
-/// the hue's saturation and brightness to drag a ring across, a rainbow
-/// slider for the hue (and a fading one for the opacity with [showAlpha]),
-/// the swatch and its hex in a field. Each part is a Tab stop; the arrows
-/// move the ring and the knobs, and a screen reader hears each as a slider
-/// with its value. ui_core's [RawColorPicker] is the behaviour.
+/// A colour picker: an area for saturation and brightness, a slider for the
+/// hue, with [showAlpha] one for the opacity, and a field for the hex code.
+///
+/// Each is a Tab stop that the arrow keys change, and a screen reader reads it
+/// as a slider with its value.
 ///
 /// ```dart
 /// FrostedColorPicker(value: tint, onChanged: (c) => setState(() => tint = c))
 /// ```
 class FrostedColorPicker extends StatefulWidget {
-  /// A picker standing on [value].
+  /// A colour picker with [value].
   const FrostedColorPicker({
     required this.value,
     required this.onChanged,
@@ -34,17 +33,17 @@ class FrostedColorPicker extends StatefulWidget {
   /// The colour.
   final Color value;
 
-  /// Called with the colour as it changes.
+  /// Called with the colour while it changes.
   final ValueChanged<Color> onChanged;
 
-  /// Whether it has an opacity slider.
+  /// Whether it has a slider for the opacity.
   final bool showAlpha;
 
-  /// Whether it has the hex field.
+  /// Whether it has a field for the hex code.
   final bool showHex;
 
-  /// This part's style, over the theme's `components.colorPicker`: a plate
-  /// round the part, its text and glyphs ([FrostedStyled]).
+  /// Its style, over [FrostedComponentThemes.colorPicker], for the surface
+  /// round it, its text and its icons.
   final FrostedStyle? style;
 
   @override
@@ -132,7 +131,7 @@ class _FrostedColorPickerState extends State<FrostedColorPicker> {
       controller: _colour,
       showAlpha: widget.showAlpha,
       areaHeight: 180,
-      areaBuilder: (context, area) => ClipRRect(
+      areaBuilder: (context, area) => RawClipRRect(
         borderRadius: corner,
         child: DecoratedBox(
           decoration: BoxDecoration(
@@ -140,13 +139,13 @@ class _FrostedColorPickerState extends State<FrostedColorPicker> {
           ),
           child: const DecoratedBox(
             decoration: BoxDecoration(
-              gradient: LinearGradient(
+              gradient: RawLinearGradient(
                 colors: [Color(0xFFFFFFFF), Color(0x00FFFFFF)],
               ),
             ),
             child: DecoratedBox(
               decoration: BoxDecoration(
-                gradient: LinearGradient(
+                gradient: RawLinearGradient(
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
                   colors: [Color(0x00000000), Color(0xFF000000)],
@@ -164,7 +163,7 @@ class _FrostedColorPickerState extends State<FrostedColorPicker> {
         // left to right under a right-to-left thumb, each thumb stood on
         // another colour.
         final gradient = switch (channel) {
-          RawColorChannel.hue => LinearGradient(
+          RawColorChannel.hue => RawLinearGradient(
             begin: AlignmentDirectional.centerStart,
             end: AlignmentDirectional.centerEnd,
             colors: [
@@ -172,7 +171,7 @@ class _FrostedColorPickerState extends State<FrostedColorPicker> {
                 HSVColor.fromAHSV(1, h.toDouble(), 1, 1).toColor(),
             ],
           ),
-          _ => LinearGradient(
+          _ => RawLinearGradient(
             begin: AlignmentDirectional.centerStart,
             end: AlignmentDirectional.centerEnd,
             colors: [
@@ -190,7 +189,7 @@ class _FrostedColorPickerState extends State<FrostedColorPicker> {
               fit: StackFit.expand,
               children: [
                 if (channel == RawColorChannel.alpha)
-                  ClipRRect(
+                  RawClipRRect(
                     borderRadius: BorderRadius.circular(
                       t.corner(RawCorner.extraSmall, 6),
                     ),
@@ -256,7 +255,7 @@ class _FrostedColorPickerState extends State<FrostedColorPicker> {
   }
 }
 
-/// The checks an opacity track fades over.
+/// Draws the checks behind the slider for the opacity.
 class _Checker extends CustomPainter {
   const _Checker();
 

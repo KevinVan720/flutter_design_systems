@@ -21,11 +21,10 @@ import 'theme/theme.dart';
 
 // Not exported.
 
-/// Draws what an app's first page and the first press on it bring, too faint to
-/// be seen, once that page stands: on the web the first scroll doesn't wait for
-/// it then.
+/// Draws what the first page and the first press need ahead of time, so that
+/// the first scroll of a web app doesn't stop.
 class HyperFirstUse extends StatelessWidget {
-  /// Draws them over [child].
+  /// Does so above [child].
   const HyperFirstUse({super.key, required this.child});
 
   /// The app.
@@ -34,8 +33,7 @@ class HyperFirstUse extends StatelessWidget {
   /// Whether it does, as [RawDrawAhead.enabled].
   static bool isOn = kIsWeb && !kDebugMode;
 
-  /// Says that there is a page on [backdrop], kept in [picture]: its glass is
-  /// drawn too.
+  /// Does the same for a page with a [backdrop], whose image is in [picture].
   static void sceneIn(
     BuildContext context,
     HyperBackdrop backdrop,

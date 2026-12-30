@@ -6,9 +6,9 @@ A slab raised out of the wall, for whatever you give it.
 
 `NeumorphicSlab(…)`
 
-- `required Widget child`: The content placed inside this component.
-- `EdgeInsetsGeometry? padding`: The space inside the card: null is `inset`, 20 on a phone and 24 on a desktop.
-- `NeumorphicMerge? merge`: Whether the slab, standing in another surface, is moulded from it as the look draws it (`NeumorphicMerge.merge`: a slab in a slab is a part, with no second big shadow) or moulded on its own (`NeumorphicMerge.separate`: a second slab); null leaves it to the nearest `NeumorphicMergeScope` and the theme's `NeumorphicThemeData.merges`.
+- `required Widget child`: The content.
+- `EdgeInsetsGeometry? padding`: The space round `child`; null uses `inset`.
+- `NeumorphicMerge? merge`: How it is drawn on another surface: as one piece with it, or as on the page.
 
 ## `NeumorphicWell`
 
@@ -16,10 +16,10 @@ A well pressed in: a chart's bed, a list of times.
 
 `NeumorphicWell(…)`
 
-- `required Widget child`: The content placed inside this component.
-- `EdgeInsetsGeometry padding = const EdgeInsets.all(14)`: Space between the surface and its content, before any shape inset.
-- `bool small = false`: A small well: a stat, a note, one line.
-- `NeumorphicMerge? merge`: Whether the well, standing in another surface, is moulded from it as the look draws it (`NeumorphicMerge.merge`: a well in a well is its floor, one engraved edge; a well on a part a groove) or moulded on its own (`NeumorphicMerge.separate`: a second, full inset); null leaves it to the nearest `NeumorphicMergeScope` and the theme's `NeumorphicThemeData.merges`.
+- `required Widget child`: The content.
+- `EdgeInsetsGeometry padding = const EdgeInsets.all(14)`: The space round `child`.
+- `bool small = false`: Whether it has smaller corners, for a small one, such as for a single number.
+- `NeumorphicMerge? merge`: How it is drawn on another surface: as one piece with it, or as on the page.
 
 ## `NeumorphicIconWell`
 
@@ -27,10 +27,10 @@ An icon in a small pressed round.
 
 `NeumorphicIconWell(icon, …)`
 
-- `Widget icon`: The glyph displayed with the content.
-- `bool live = false`: Whether to emphasize the active state with the pigment colour.
-- `double size = 44`: The square surface size in logical pixels.
-- `bool square = false`: A square well on the control radius, for something like art: what's playing, a kind of file.
+- `Widget icon`: The icon.
+- `bool live = false`: Whether it is on, so that the icon has the accent colour.
+- `double size = 44`: The width and height.
+- `bool square = false`: Whether it is a square with round corners, such as for music or a kind of file.
 
 ## Its pieces
 

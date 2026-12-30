@@ -9,8 +9,16 @@
 - The skill `gloss-ui-screens` has a page on painting a widget of your own, a chart or a dial say, that looks like the
   package's.
 
+### Changed
+
+- On a phone a sheet and an action sheet cover the navigation bar, down to the bottom of the screen. They ended above
+  the dimmed bar. `GlossSurface.extendBelow` draws a panel of your own on below the screen, so that no edge shows along
+  it.
+
 ### Fixed
 
+- A sheet and an action sheet stay solid while a finger drags them on a phone, and as they open and close. The page's
+  text showed through them.
 - The arrows of a `GlossBreadcrumb` stand as far from a short step as from a long one. A step of a few letters had the
   width of a tap target round it, which moved them away. It is as easy to press as before, beside its word too.
 - The arrows of `GlossBreadcrumb` are vertically centred on the text. They were 1 px too high.
@@ -19,6 +27,8 @@
   filled.
 - `GlossScatter` and `GlossHeatmap` take the app's own colours, as the other charts do. They kept four of their own, so
   a series had one colour in a bar chart and another in a scatter chart.
+- In dark mode the first colour of a chart, the app's own, is as light as the others. The first line, the end of a
+  `GlossSparkline`, a small slice and their marks in the legend were hard to see, most with a dark accent colour.
 - A `GlossSearchField` is a stop of its own for a screen reader. Words that stood beside it were read as part of its
   name.
 - The examples of `GlossMentions` and `GlossListTile.leadingSize` compile.
@@ -27,7 +37,13 @@
   without a blur (`paintSoftShadow` of ui_core 3.22.0) and look the same.
 - Scrolling a page of brushed metal, linen or pinstripes (`GlossPageTexture`) is much less work for a phone's browser.
   The texture's lines, up to a few thousand, were drawn one by one in every frame.
-- An `IntrinsicHeight` round a row of `GlossStat`s with a `history` makes them equally high. It was an error in Flutter.
+- An `IntrinsicHeight` round a row of `GlossStat`s with a `history` makes them equally high. It threw an error.
+- An app stands still for less long on its first visit in a phone's browser: the gradients of its controls are drawn with
+  shader programs that the browser builds quickly (`RawGradient` of ui_core 3.22.0). They look the same.
+- The space after a `GlossIconButton` or a `GlossButton` at the end of a `GlossTextField` is the same as above it, 4 px,
+  for a finger and for a mouse, right to left too. It was 12.
+- A `GlossButton` in a `GlossTextField` leaves the field's edge free, 4 px over and under it. It filled the field from
+  edge to edge.
 
 ## 5.8.1
 

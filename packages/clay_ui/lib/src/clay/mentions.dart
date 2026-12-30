@@ -1,5 +1,4 @@
-/// Mentions and commands in a text field: people after `@`, something to insert
-/// after `/`, chosen from a panel at the caret's line.
+/// Mentions in a text field: people after `@`, or something to insert after `/`.
 library;
 
 import 'dart:math' as math;
@@ -19,16 +18,11 @@ import 'theme.dart';
 export 'package:ui_core/ui_core.dart'
     show RawMention, RawMentionOption, RawMentionTrigger, RawMentionsController;
 
-/// Mentions and commands in the text field in [child]: people after `@`,
-/// something to insert after `/`.
+/// Mentions in the text field in [child]: people after `@`, or something to insert after `/`. Typing one of the signs
+/// of [triggers] opens a list, which gets shorter as the user types on. The arrow keys move through it, Enter, Tab or a
+/// press chooses, and Escape closes it.
 ///
-/// Typing one of the [triggers]' signs opens a panel at that line. Typing on
-/// narrows it; the arrow keys and Enter, Tab or a press choose, Escape closes it
-/// for this word. What is chosen is one piece of the text, on a dab of its own
-/// colour: one Backspace takes it, and it is copied as its words.
-///
-/// Give the field a [RawMentionsController]: its `mentions` are the pieces, with
-/// their places in the text.
+/// Give the field a [RawMentionsController]; its `mentions` say which are in the text, and where.
 ///
 /// ```dart
 /// ClayMentions(triggers: const [RawMentionTrigger('@', label: 'People', options: [RawMentionOption('@Ada Lovelace')])], child: ClayTextArea(labelText: 'Comment', controller: comment))
@@ -43,18 +37,18 @@ class ClayMentions extends StatelessWidget {
     required this.child,
   });
 
-  /// The signs, and what each offers.
+  /// The signs, with what each one offers.
   final List<RawMentionTrigger> triggers;
 
-  /// The clay a piece is dabbed with; null: the accent.
+  /// The colour of a mention; null uses the accent colour.
   final Color Function(RawMention mention)? colorOf;
 
-  /// Holds the field.
+  /// The widget that contains the text field.
   final Widget child;
 
-  /// The panel's own style, over [ClayThemeData.mentionsStyle]: `fill` its clay.
+  /// The style; it overrides [ClayThemeData.mentionsStyle]. It is for the list that opens.
   ///
-  /// Doesn't use `foreground`, `minimumSize`, `maximumSize` and `fixedSize`.
+  /// Doesn't use `foregroundColor`, `minimumSize`, `maximumSize` and `fixedSize`.
   final ClayStyle? style;
 
   // The panel's width at the reader's normal text size.

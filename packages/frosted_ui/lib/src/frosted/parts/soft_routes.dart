@@ -4,16 +4,12 @@ import 'package:ui_core/ui_core.dart';
 import '../theme.dart';
 import 'face.dart';
 
-/// The spring Frosted's dialog and sheets open and close on (ζ 1, k 700):
-/// ui_core's sheet spring, which settles in about a quarter second each way,
-/// near Frosted's former 320 ms rise and 220 ms fall.
+/// The stiffness of the spring with which dialogs and sheets open and close, in
+/// about a quarter of a second.
 const double frostedRouteStiffness = 700;
 
-/// A modal barrier, as ui_core's parts paint one (`barrierBuilder`), that
-/// softens the page below as it dims it: the page blurred by [soften] under
-/// [color], both growing with the route's animation (the blur drawn whole
-/// from the first frame it is, never faded under an Opacity), clipped to the
-/// route's own box.
+/// What covers the page behind a dialog or a sheet: [color], with the page
+/// blurred by [soften]. Both grow while it opens.
 RawBarrierBuilder frostedSoftBarrier({
   required Color color,
   required double soften,
@@ -35,20 +31,14 @@ RawBarrierBuilder frostedSoftBarrier({
       ),
     );
 
-/// The barrier a Frosted route paints over [color]: the page below softened
-/// by [soften] as it dims, or the colour alone when [soften] is 0 (no
-/// transparency).
+/// The same for a route, or null when [soften] is 0, as under Reduce
+/// Transparency.
 RawBarrierBuilder? _softBelow(Color color, double soften) =>
     soften > 0 ? frostedSoftBarrier(color: color, soften: soften) : null;
 
-/// [child]'s frost forming with [animation] ([FrostedPresence]): from none
-/// to whole as a panel opens and melting back as it closes, its blur, tint
-/// and words together, never an Opacity over a blur. [reach] is the share of
-/// the animation by which the frost is whole (a sheet's frost forms in the
-/// first half of its rise, so a sheet dragged part way down stays frosted);
-/// [curve] eases it.
-/// Under Reduce Motion ([FrostedMotion.still]) the frost stands whole from
-/// the first frame. Plumbing of the components.
+/// Shows the glass of [child] gradually while a panel opens
+/// ([FrostedPresence]), or at once under Reduce Motion. [reach] is the part of
+/// the [animation] after which it is complete. For Frosted's own components.
 Widget frostedForming(
   Animation<double> animation,
   Widget child, {
@@ -71,24 +61,18 @@ Widget frostedForming(
   },
 );
 
-/// Under Reduce Motion ui_core's routes fade their page in. Frosted's glass is
-/// a backdrop blur, which reads an empty layer under the fade's Opacity (the
-/// panel clear while it fades), so a Frosted panel cuts in instead, while its
-/// barrier fades on the route's animation.
+/// Shows a panel at once under Reduce Motion instead of fading it in, because
+/// glass can't be faded.
 Widget _stillCuts(
   BuildContext context,
   Widget child,
   Widget Function() moving,
 ) => rawReduceMotionOf(context) ? child : moving();
 
-/// The dialog route of Frosted's dialogs, and of its sheets on a tablet or
-/// the desktop (ui_core's [RawModalDialogRoute]: a spring, focus kept inside
-/// and given back, Escape, the dialog's role and name): the card grows in
-/// over the page, softened below by [soften], rather than fading (glass under
-/// an Opacity reads an empty layer).
+/// The route of Frosted's dialogs, and of its sheets in a wide window
+/// ([RawModalDialogRoute]). The page behind it is blurred by [soften].
 class FrostedSoftDialogRoute<T> extends RawModalDialogRoute<T> {
-  /// A dialog route of [builder]'s page, softening the page below by
-  /// [soften] under [barrierColor].
+  /// A route for the dialog of [builder].
   FrostedSoftDialogRoute({
     required double soften,
     required WidgetBuilder builder,
@@ -126,12 +110,10 @@ class FrostedSoftDialogRoute<T> extends RawModalDialogRoute<T> {
   );
 }
 
-/// The phone's sheet route (ui_core's [RawBottomSheetRoute]: a spring that
-/// carries a drag's speed, a drag down or the scrim closing it, focus given
-/// back), softening the page below by [soften].
+/// The route of a sheet on a phone ([RawBottomSheetRoute]), which can be
+/// dragged down to close it. The page behind it is blurred.
 class FrostedSoftBottomSheetRoute<T> extends RawBottomSheetRoute<T> {
-  /// A sheet route of [builder]'s panel, softening the page below by
-  /// [soften] under [barrierColor].
+  /// A route for the sheet of [builder].
   FrostedSoftBottomSheetRoute({
     required double soften,
     required super.builder,
@@ -141,6 +123,8 @@ class FrostedSoftBottomSheetRoute<T> extends RawBottomSheetRoute<T> {
     super.semanticLabel,
     super.settings,
   }) : super(
+         // Over the navigation bar, as on every phone.
+         coversNavigationBar: true,
          motion: const RawMotion.spring(
            dampingRatio: 1,
            stiffness: frostedRouteStiffness,
@@ -168,11 +152,10 @@ class FrostedSoftBottomSheetRoute<T> extends RawBottomSheetRoute<T> {
   );
 }
 
-/// The side sheet's route (ui_core's [RawSideSheetRoute] on its spring),
-/// softening the page below as the dialog and the bottom sheet do: the whole
-/// page behind it blurred under the scrim, not dimmed alone.
+/// The route of a side sheet ([RawSideSheetRoute]). The page behind it is
+/// blurred.
 class FrostedSoftSideSheetRoute<T> extends RawSideSheetRoute<T> {
-  /// A side sheet route softening the page below by [soften].
+  /// A route for a side sheet.
   FrostedSoftSideSheetRoute({
     required double soften,
     required super.builder,
@@ -209,9 +192,8 @@ class FrostedSoftSideSheetRoute<T> extends RawSideSheetRoute<T> {
   );
 }
 
-/// [child] growing from 96% to its size with [presence], drawn from the
-/// first frame it is present (a scale, never an Opacity: glass under one
-/// reads an empty layer).
+/// Lets [child] grow a little while it opens. It isn't faded in, because glass
+/// can't be.
 class _Grow extends StatelessWidget {
   const _Grow({required this.presence, required this.child});
 

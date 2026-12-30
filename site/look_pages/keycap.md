@@ -1,4 +1,4 @@
-One key has another colour, as Enter has on a keyboard, and it is the one to press. It suits an app with a few actions that people repeat, such as a counter, a calculator or a remote control.
+The main button has another colour, as Enter has on many keyboards. It suits an app with a few actions that people repeat, such as a counter, a calculator or a remote control.
 
 ## Change the colours
 

@@ -7,6 +7,11 @@
 - The skill `cyberdeck-ui-screens` has a page on painting a widget of your own, a chart or a dial say, that looks like
   the package's.
 
+### Changed
+
+- On a phone a sheet and an action sheet cover the navigation bar, down to the bottom of the screen. They ended above
+  the dimmed bar.
+
 ### Fixed
 
 - The arrows of a `CyberdeckBreadcrumb` stand as far from a short step as from a long one. A step of a few letters had
@@ -24,6 +29,10 @@
 - A `CyberdeckInputGroup` shows its `hintText` while it is empty, and a screen reader hears it. It left it out.
 - An `IntrinsicHeight` round a row of `CyberdeckStat`s with a `history` makes them equally high. It was an error in
   Flutter.
+- An app stands still for less long on its first visit in a phone's browser: the gradients of its pickers and bar are
+  drawn with shader programs that the browser builds quickly (`RawGradient` of ui_core 3.22.0). They look the same.
+- At a large text size a `CyberdeckDateRangePicker` shows its whole range, on a second line where it needs one. The last
+  date was cut off.
 
 ## 5.11.1
 

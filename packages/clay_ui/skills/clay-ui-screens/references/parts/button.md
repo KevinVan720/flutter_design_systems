@@ -22,9 +22,9 @@ A button runs an action on the current screen.
 - `bool autofocus = false`
 - `VoidCallback? onLongPress`: Called on a long press.
 
-`ClayButton.filled(…)`: The coral key: the one action a screen is for.
+`ClayButton.filled(…)`: A button in the accent colour, for the main action of a screen.
 
-`ClayButton.text(…)`: Words with no key: the least action, a link-like one, and a destructive one where it lives.
+`ClayButton.text(…)`: A button without a surface, for less important actions, such as in a row or a toast.
 
 ## Save a draft
 

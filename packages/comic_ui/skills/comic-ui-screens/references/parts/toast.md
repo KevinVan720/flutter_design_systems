@@ -12,7 +12,7 @@ A toast says that something is done, and goes away by itself.
 
 ## How it is made
 
-`showComicSnackBar(context, message, …)` gives `ComicRaised`: Shows `message` as a `ComicSnackBar` for `duration` (null: 4 s, or 10 s with an action, time to reach its key), in the app's one toaster that `ComicHost` holds above the navigator: it stays in sight when the app's place changes, and stands above the shell's tab bar, a page's footer and the keyboard, wherever it was raised from.
+`showComicSnackBar(context, message, …)` gives `ComicRaised`: Shows `message` in a `ComicSnackBar` at the bottom edge.
 
 - `BuildContext context`
 - `String message`: The confirmation shown after a save.

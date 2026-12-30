@@ -17,7 +17,7 @@ A menu is a list of commands or choices that opens from a button.
 - `required List<RawMenuEntry> entries`: The rows, `PixelMenuEntry`s: a label and what a press runs (with none, the row is off), with a shortcut, a leading glyph, a check or the danger colour; `PixelMenuEntry.divider()` between groups. `checked` marks the one in force.
 - `required Widget Function(BuildContext, RawOverlayAnchor) builder`: Draws the key that opens it; the key calls the anchor's `toggle`.
 - `String? semanticLabel`: What a screen reader calls the menu.
-- `RawPopoverAlign align = RawPopoverAlign.start`: Which edge of the key it keeps to: the end for one at the end of a page.
+- `RawPopoverAlign align = RawPopoverAlign.start`: Which side of the button it is aligned with.
 
 Used with it: [`PixelButton`](button.md), [`PixelGapY`](page.md), [`PixelText`](drawn-in-pixels.md).
 

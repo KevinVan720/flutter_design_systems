@@ -11,11 +11,11 @@ import 'chrome_items.dart';
 import 'helpers/veil.dart';
 import 'helpers/page_motion.dart';
 
-/// The app-level action beside the tabs: a small round key in the tab bar's middle on a phone, the sidebar's wide act on a desktop.
-/// A plain moulded key when [accent] is off. A [NeumorphicChromeScope] carries it to the chrome.
+/// The main action of an app, such as to add something: a round button in the bar of a phone, or a wide one in the
+/// sidebar.
 @immutable
 class NeumorphicShellAction {
-  /// Creates a [NeumorphicShellAction].
+  /// An action with [icon] that calls [onPressed].
   const NeumorphicShellAction({
     required this.icon,
     required this.onPressed,
@@ -24,29 +24,32 @@ class NeumorphicShellAction {
     this.key,
   });
 
-  /// The glyph the action wears.
+  /// The icon.
   final IconData icon;
 
-  /// What the action does, run with a context under the app's navigator (or router).
+  /// Called when it is pressed, with a context below the app's navigator.
   final void Function(BuildContext context) onPressed;
 
-  /// What the action does, announced for an icon-only key, and printed beside the glyph on a desktop's sidebar.
+  /// The label. The sidebar shows it, and a screen reader reads it everywhere.
   final String? label;
 
-  /// Whether the action is the app's standing invitation, drawn in the accent rather than as a plain moulded key.
+  /// Whether the button has the accent colour.
   final bool accent;
 
-  /// A key set on the action's hit target, so a test or a driver can find and tap it; null sets none.
+  /// The key of the button, such as for a test.
   final Key? key;
 }
 
-/// What every page under the shell reads: the app's name and its destinations.
+/// Gives the pages inside it the name of the app, its destinations and its main action. Each [NeumorphicScaffold] then
+/// shows them in a sidebar, in a window of 1024 or wider.
+///
+/// For the navigation of an app, a [NeumorphicAppShell] is simpler, and it has a bar for a phone too.
 ///
 /// ```dart
 /// NeumorphicChromeScope(brand: NeumorphicBrand(name: Text('Home')), nav: const [], selectedIndex: 0, child: Text('Page content'))
 /// ```
 class NeumorphicChromeScope extends InheritedWidget {
-  /// Creates a [NeumorphicChromeScope].
+  /// A scope with [brand] and [nav].
   const NeumorphicChromeScope({
     super.key,
     required this.brand,
@@ -56,19 +59,19 @@ class NeumorphicChromeScope extends InheritedWidget {
     required super.child,
   });
 
-  /// The brand displayed by the surrounding chrome.
+  /// The name of the app, with its mark.
   final NeumorphicBrand brand;
 
-  /// The navigation destinations available to descendants.
+  /// The app's destinations.
   final List<NeumorphicNavItem> nav;
 
-  /// The zero-based index of the current destination.
+  /// The index of the selected destination.
   final int selectedIndex;
 
-  /// The primary action available to the surrounding chrome.
+  /// The main action of the app.
   final NeumorphicShellAction? action;
 
-  /// The nearest chrome configuration, or null outside a chrome scope.
+  /// The nearest one, or null.
   static NeumorphicChromeScope? maybeOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<NeumorphicChromeScope>();
   @override
@@ -95,12 +98,12 @@ class NeumorphicChromeScope extends InheritedWidget {
   }
 }
 
-/// The router's page for a route pushed off a root, on the theme's background.
+/// A page for a router, or for a `Navigator` with a list of pages. It opens with Neumorphism's transition.
 class NeumorphicPage<T> extends Page<T> {
-  /// Creates a [NeumorphicPage].
+  /// A page with [child].
   const NeumorphicPage({required this.child, super.key, super.name});
 
-  /// The content placed inside this component.
+  /// The page's content.
   final Widget child;
   @override
   Route<T> createRoute(BuildContext context) {
@@ -163,13 +166,10 @@ class _NeumorphicPageRoute<T> extends PageRouteBuilder<T> {
   );
 }
 
-/// The router's page for a sheet, raised on the root navigator over the shell: from a phone's foot, as a slab in the middle of a desktop.
-/// [drawer] stands it as tall as its content. The screen inside derives its close.
-/// Its routes are ui_core's, on springs as long as the theme's move: on a phone a [RawBottomSheetRoute] (a finger
-/// drags it down and away, the screen's scroll view handing the drag over at its top), on a desktop a
-/// [RawModalDialogRoute]; both close on Escape and back, and give the focus back as they close.
+/// A sheet for a router, or for a `Navigator` with a list of pages: at the bottom of a phone, and in the middle of a
+/// window of 1024 or wider. A [NeumorphicAppBar] in it has a close button by itself.
 class NeumorphicSheetPage<T> extends Page<T> {
-  /// Creates a [NeumorphicSheetPage].
+  /// A sheet that shows [child].
   const NeumorphicSheetPage({
     required this.child,
     this.drawer = false,
@@ -178,13 +178,13 @@ class NeumorphicSheetPage<T> extends Page<T> {
     super.name,
   });
 
-  /// The content placed inside this component.
+  /// What it shows.
   final Widget child;
 
-  /// Whether to present the page as a side drawer.
+  /// Whether it is only as high as its content, and not most of the screen.
   final bool drawer;
 
-  /// Whether the sheet occupies the full available height.
+  /// Whether it takes the whole screen.
   final bool fullScreen;
   @override
   Route<T> createRoute(BuildContext context) {
@@ -278,6 +278,8 @@ class NeumorphicSheetPage<T> extends Page<T> {
       );
     }
     return RawBottomSheetRoute<T>(
+      // Over the navigation bar, as on every phone.
+      coversNavigationBar: true,
       motion: RawMotion.spring(dampingRatio: 1, stiffness: stiffness),
       settings: this,
       barrierBuilder: barrier,

@@ -12,7 +12,7 @@ A bottom sheet slides up from the bottom of the screen and keeps the page in pla
 
 ## How it is made
 
-`showLacquerBottomSheet<T>(…)` gives `Future<T?>`: Raises a `LacquerSheet` round `builder`'s content from the screen's foot, named `title`, with a close button and `footer` buttons.
+`showLacquerBottomSheet<T>(…)` gives `Future<T?>`: Opens a sheet from the bottom of the screen, or as a dialog in a window at least `dialogFrom` wide.
 
 - `required BuildContext context`: The context the sheet opens over.
 - `required WidgetBuilder builder`: Builds the content inside the sheet.

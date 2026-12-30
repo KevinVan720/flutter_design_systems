@@ -1,7 +1,4 @@
-/// Neumorphism: one porcelain material, cast and pressed, and one mineral pigment that means live.
-///
-/// Components, pressable and surface primitives are public for app and kit composition.
-/// Raw painting and pigment-gradient helpers remain on the package's parts library.
+/// Neumorphism: a design system with soft surfaces, raised or pressed in by their light and shadow.
 library;
 
 export 'package:flutter/services.dart'

@@ -2,19 +2,18 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart' show RawPaintsNothing;
 
-/// The window width from which a control stops taking its column's width.
+/// The width of a window from which a control is no longer as wide as its
+/// column.
 const double frostedMeasureFrom = 600;
 
-/// The widest a select or a segmented control stands from
-/// [frostedMeasureFrom] up.
+/// The greatest width of a select or a segmented control from
+/// [frostedMeasureFrom] on.
 const double frostedControlMeasure = 320;
 
-/// A control's measure (its width on a wide layout): on a phone it
-/// takes its column's width; from [frostedMeasureFrom] up it stands at the
-/// column's start, at most [frostedControlMeasure] wide, so a select never
-/// runs the width of a page for one word.
+/// Limits the width of a control in a wide window to [frostedControlMeasure].
+/// On a phone it is as wide as its column.
 class FrostedControlMeasure extends StatelessWidget {
-  /// Measures [child].
+  /// Limits the width of [child].
   const FrostedControlMeasure({required this.child, super.key});
 
   /// The control.
@@ -34,11 +33,10 @@ class FrostedControlMeasure extends StatelessWidget {
   }
 }
 
-/// A field's width: its column's, or, standing alone where nothing bounds
-/// its width (a filter in a toolbar's row), its content's. Plumbing of the
-/// components.
+/// Makes a field as wide as its space, or as wide as its content where there is
+/// no limit, as in a row. For Frosted's own components.
 class FrostedFieldWidth extends SingleChildRenderObjectWidget {
-  /// Sizes [child] as a field.
+  /// Gives [child] the width of a field.
   const FrostedFieldWidth({required Widget super.child, super.key});
 
   @override

@@ -14,6 +14,7 @@ import 'focus_shown.dart';
 import 'haptics.dart';
 import 'internal/announce.dart';
 import 'internal/key_owner.dart';
+import 'internal/taken_pointer.dart';
 import 'localizations.dart';
 import 'motion.dart';
 import 'work_mark.dart' show RawWorkState;
@@ -114,6 +115,14 @@ mixin _Confirming<W extends StatefulWidget> on State<W> {
   final GlobalKey _end = GlobalKey();
 
   bool get enabled => onConfirm != null;
+  bool _wasEnabled = false;
+
+  /// Whether it is on its way to the end, or there.
+  bool get isMoved;
+
+  /// Whether it is leaving the page: the finger on it is let go of, and nothing
+  /// can be built any more.
+  bool isLeaving = false;
 
   /// Whether the user can confirm now.
   bool get waits =>
@@ -124,6 +133,7 @@ mixin _Confirming<W extends StatefulWidget> on State<W> {
   @override
   void initState() {
     super.initState();
+    _wasEnabled = enabled;
     _focusWatch = RawFocusShown((shown) {
       if (mounted && shown != _focusShown) setState(() => _focusShown = shown);
     });
@@ -132,12 +142,29 @@ mixin _Confirming<W extends StatefulWidget> on State<W> {
   @override
   void didUpdateWidget(W oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (enabled || work == RawWorkState.working) return;
-    if (armed || pressed) {
-      disarm();
-      pressed = false;
-      goBack();
+    final isTurnedOff = _wasEnabled && !enabled;
+    _wasEnabled = enabled;
+    if (!isTurnedOff ||
+        work == RawWorkState.working ||
+        work == RawWorkState.done) {
+      return;
     }
+    if (work == RawWorkState.waiting) begin();
+    disarm();
+    pressed = false;
+    if (isMoved) goBack();
+  }
+
+  @override
+  void deactivate() {
+    isLeaving = true;
+    super.deactivate();
+  }
+
+  @override
+  void activate() {
+    super.activate();
+    isLeaving = false;
   }
 
   @override
@@ -458,6 +485,7 @@ class _RawSlideToConfirmState extends State<RawSlideToConfirm>
   bool _past = false;
   // Whether a finger or a mouse is on the knob, from its press on.
   bool _held = false;
+  final TakenPointer _finger = TakenPointer();
   // Whether the press going on began on the knob, not on the track beside it.
   bool _tapsKnob = false;
   // Runs while the knob shows where to take hold.
@@ -497,6 +525,9 @@ class _RawSlideToConfirmState extends State<RawSlideToConfirm>
     _pointing = null;
     super.begin();
   }
+
+  @override
+  bool get isMoved => _keyed != 0 || _at.value != 0;
 
   void _go(double to) {
     _keyed = to;
@@ -553,7 +584,7 @@ class _RawSlideToConfirmState extends State<RawSlideToConfirm>
   }
 
   void _cancel() {
-    if (!pressed) return;
+    if (!pressed || isLeaving) return;
     setState(() => pressed = false);
     if (!armed) goBack();
   }
@@ -676,7 +707,10 @@ class _RawSlideToConfirmState extends State<RawSlideToConfirm>
               child: Listener(
                 onPointerDown: (_) => _hold(true),
                 onPointerUp: (_) => _hold(false),
-                onPointerCancel: (_) => _hold(false),
+                onPointerCancel: (event) {
+                  _finger.onCancel(event);
+                  _hold(false);
+                },
                 child: GestureDetector(
                   behavior: HitTestBehavior.opaque,
                   excludeFromSemantics: true,
@@ -688,7 +722,8 @@ class _RawSlideToConfirmState extends State<RawSlideToConfirm>
                   onHorizontalDragUpdate: _drag,
                   onHorizontalDragEnd: (details) {
                     _dragging = false;
-                    _drop(details);
+                    // Nobody has let go at the end when a call takes the finger.
+                    _finger.isTaken ? _cancel() : _drop(details);
                   },
                   onHorizontalDragCancel: () {
                     _dragging = false;
@@ -849,6 +884,9 @@ class _RawHoldToConfirmState extends State<RawHoldToConfirm>
   }
 
   @override
+  bool get isMoved => _full.value > 0;
+
+  @override
   void goBack({bool failed = false}) {
     _heldKey = null;
     pressed = false;
@@ -875,7 +913,7 @@ class _RawHoldToConfirmState extends State<RawHoldToConfirm>
 
   // Let go; [early], by its reader and not by a scroll that took the finger.
   void _letGo({bool early = true}) {
-    if (!pressed) return;
+    if (!pressed || isLeaving) return;
     setState(goBack);
     if (early) help(words.keepHoldingLabel, time: _helpTime);
   }

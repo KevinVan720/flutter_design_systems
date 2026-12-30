@@ -1,12 +1,11 @@
-/// Where Neumorphism's typefaces come from: Manrope, bundled in the package, and [neumorphicLoadFonts], which loads them
-/// before the first frame.
+/// Neumorphism's fonts, with [neumorphicLoadFonts] to load them in a test.
 library;
 
 import 'package:ui_core/ui_core.dart' show rawLoadFonts;
 
 import 'helpers/fonts.dart';
 
-/// The typefaces Neumorphism bundles, by family, each file's name under `assets/fonts/`.
+/// The files of each font.
 const Map<String, List<String>> _faces = {
   'Manrope': [
     'Manrope-250',
@@ -21,19 +20,14 @@ const Map<String, List<String>> _faces = {
   'Red Hat Mono': ['RedHatMono-Regular'],
 };
 
-/// Loads the typefaces Neumorphism bundles and the Lucide icon font its glyphs
-/// ([NeumorphicGlyphs]) are drawn in into a widget test.
+/// Loads Neumorphism's fonts and icons in a widget test, which otherwise draws
+/// text in its own test font. An app doesn't need it.
 ///
-/// An app needs no call: Flutter registers a package's fonts as it starts, and
-/// on the web before the first frame. `flutter_test` doesn't, and draws text in
-/// its test font until a test loads them, as a golden does:
+/// A font that can't be loaded is reported, and the others still load.
 ///
 /// ```dart
 /// setUpAll(neumorphicLoadFonts);
 /// ```
-///
-/// A font file that can't be loaded is reported by name, and the rest still
-/// load: an app that waits for this before `runApp` always starts.
 Future<void> neumorphicLoadFonts() => rawLoadFonts({
   for (final MapEntry(key: family, value: files) in _faces.entries)
     neumorphicFontFamily(family): [

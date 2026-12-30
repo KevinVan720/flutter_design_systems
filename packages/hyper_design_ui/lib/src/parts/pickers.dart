@@ -36,7 +36,7 @@ class _Faded extends StatelessWidget {
       final share = whole <= 0 ? 0.0 : (length(whole) / whole).clamp(0.0, 0.5);
       const full = Color(0xFF000000);
       const clear = Color(0x00000000);
-      return LinearGradient(
+      return RawLinearGradient(
         begin: along ? Alignment.centerLeft : Alignment.topCenter,
         end: along ? Alignment.centerRight : Alignment.bottomCenter,
         colors: const [clear, clear, full, full, clear, clear],
@@ -47,8 +47,7 @@ class _Faded extends StatelessWidget {
   );
 }
 
-/// A number set by drawing a ruler under a line, for a value that is felt more
-/// than typed: a weight, a height.
+/// A ruler that is dragged to choose a number, such as a weight or a height.
 ///
 /// ```dart
 /// HyperRulerPicker(
@@ -63,7 +62,7 @@ class _Faded extends StatelessWidget {
 ///
 /// {@category Inputs}
 class HyperRulerPicker extends StatelessWidget {
-  /// A ruler from [min] to [max] with [value] under the line.
+  /// A ruler from [min] to [max] with [value] in the middle.
   const HyperRulerPicker({
     super.key,
     required this.value,
@@ -81,35 +80,35 @@ class HyperRulerPicker extends StatelessWidget {
     this.style,
   });
 
-  /// The number under the line.
+  /// The number.
   final double value;
 
-  /// Called with each number the line passes; null turns it off.
+  /// Called with the new number while it changes; null disables it.
   final ValueChanged<double>? onChanged;
 
-  /// The least number.
+  /// The lowest number.
   final double min;
 
-  /// The greatest number.
+  /// The highest number.
   final double max;
 
-  /// The number from one mark to the next.
+  /// The distance between two marks.
   final double step;
 
-  /// Every how many marks one is long and has its number.
+  /// After how many marks there is a long one with its number.
   final int majorEvery;
 
-  /// The words of a number, such as "62.5 kg".
+  /// Writes a number, such as "62.5 kg".
   final String Function(double value, RawWidgetsLocalizations localizations)?
   format;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Called as a drag begins.
+  /// Called when a drag starts.
   final ValueChanged<double>? onChangeStart;
 
-  /// Called as a drag ends.
+  /// Called when a drag ends.
   final ValueChanged<double>? onChangeEnd;
 
   /// The focus node; null creates one.
@@ -118,8 +117,8 @@ class HyperRulerPicker extends StatelessWidget {
   /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// Its look over [HyperThemeData.pickerStyle]: the feel, the face, the
-  /// figures and the corner.
+  /// Its style, over [HyperThemeData.pickerStyle]: the mark
+  /// ([RawStyle.iconColor]), the background, the numbers and the corners.
   final HyperStyle? style;
 
   @override
@@ -261,7 +260,7 @@ class HyperRulerPicker extends StatelessWidget {
   }
 }
 
-/// A number set by turning a ring round it.
+/// A dial that is turned to choose a number.
 ///
 /// ```dart
 /// HyperDialPicker(
@@ -277,7 +276,7 @@ class HyperRulerPicker extends StatelessWidget {
 ///
 /// {@category Inputs}
 class HyperDialPicker extends StatelessWidget {
-  /// A knob from [min] to [max] turned to [value].
+  /// A dial from [min] to [max], turned to [value].
   const HyperDialPicker({
     super.key,
     required this.value,
@@ -296,39 +295,38 @@ class HyperDialPicker extends StatelessWidget {
     this.style,
   });
 
-  /// The number it is turned to.
+  /// The number.
   final double value;
 
-  /// Called with each number it is turned to; null turns it off.
+  /// Called with the new number while it changes; null disables it.
   final ValueChanged<double>? onChanged;
 
-  /// The least number.
+  /// The lowest number.
   final double min;
 
-  /// The greatest number.
+  /// The highest number.
   final double max;
 
-  /// The number from one stop to the next.
+  /// The distance between two values.
   final double step;
 
-  /// How many numbers stand round it. One that would touch the number in the
-  /// middle is left out, and a dial under 150 across has none.
+  /// How many numbers are around it. A dial smaller than 150 has none.
   final int tickCount;
 
-  /// How wide it is.
+  /// Its width.
   final double size;
 
-  /// The words of a number, such as "21.5°".
+  /// Writes a number, such as "21.5°".
   final String Function(double value, RawWidgetsLocalizations localizations)?
   format;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Called as a drag begins.
+  /// Called when a drag starts.
   final ValueChanged<double>? onChangeStart;
 
-  /// Called as a drag ends.
+  /// Called when a drag ends.
   final ValueChanged<double>? onChangeEnd;
 
   /// The focus node; null creates one.
@@ -337,8 +335,8 @@ class HyperDialPicker extends StatelessWidget {
   /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// Its look over [HyperThemeData.pickerStyle]: the feel, the knob and the
-  /// figures.
+  /// Its style, over [HyperThemeData.pickerStyle]: the knob
+  /// ([RawStyle.iconColor]), the background and the numbers.
   final HyperStyle? style;
 
   @override
@@ -601,12 +599,13 @@ class _DialPainter extends CustomPainter {
       old.value != value;
 }
 
-/// One wheel of a [HyperWheelPicker]: how many rows it has and their words.
+/// A wheel of a [HyperWheelPicker]: how many rows it has and the text of each.
 ///
 /// {@category Inputs}
 typedef HyperWheelColumn = RawPickerColumn;
 
-/// Wheels to turn to a choice, side by side: hours and minutes, a height.
+/// Wheels beside each other that are turned to choose a value, such as hours
+/// and minutes.
 ///
 /// ```dart
 /// HyperWheelPicker(
@@ -622,7 +621,7 @@ typedef HyperWheelColumn = RawPickerColumn;
 ///
 /// {@category Inputs}
 class HyperWheelPicker extends StatelessWidget {
-  /// [columns] turned to [selection].
+  /// The wheels [columns], turned to [selection].
   const HyperWheelPicker({
     super.key,
     required this.columns,
@@ -640,32 +639,32 @@ class HyperWheelPicker extends StatelessWidget {
   /// The wheels.
   final List<HyperWheelColumn> columns;
 
-  /// The row each wheel is turned to.
+  /// The number of the chosen row of each wheel.
   final List<int> selection;
 
-  /// Called with the rows as a wheel comes to rest; null turns them off.
+  /// Called with the chosen rows when a wheel stops; null disables it.
   final ValueChanged<List<int>>? onChanged;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Words over the wheels, one for each: "H" and "M".
+  /// The labels above the wheels, one for each, such as "H" and "M".
   final List<String>? headings;
 
-  /// What stands between two wheels beside the chosen rows, such as a colon:
-  /// one less than there are wheels, null where there is nothing.
+  /// What is between two wheels, such as a colon: one less than there are
+  /// wheels, and null for nothing.
   final List<String?>? separators;
 
-  /// How many rows a wheel shows.
+  /// How many rows of a wheel are visible.
   final int visibleItemCount;
 
-  /// Whether the figures are as large as an alarm's, for a time.
+  /// Whether the numbers are as large as those of an alarm clock.
   final bool isLarge;
 
-  /// Whether the first wheel takes the focus when it opens.
+  /// Whether the first wheel takes the focus when it first appears.
   final bool autofocus;
 
-  /// Its look over [HyperThemeData.pickerStyle]: the feel and the words.
+  /// Its style, over [HyperThemeData.pickerStyle]: the text.
   final HyperStyle? style;
 
   @override
@@ -915,7 +914,7 @@ class _WheelFade extends StatelessWidget {
         Color dim(double opacity) =>
             const Color(0xFF000000).withValues(alpha: opacity);
         final next = strong ? 0.7 : 0.26, far = strong ? 0.55 : 0.17;
-        return LinearGradient(
+        return RawLinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
           colors: [

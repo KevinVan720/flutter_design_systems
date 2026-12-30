@@ -23,15 +23,15 @@ A table sets the same facts of several items side by side.
 
 `ExpressiveTableColumn(label, …)`
 
-- `Widget label`: The column's head.
-- `bool numeric = false`: Figures: set to the column's end in tabular numerals, so they line up.
-- `int flex = 1`: Its share of the width, beside the other columns' shares.
+- `Widget label`: The heading.
+- `bool numeric = false`: Whether it holds numbers, which are aligned at the end.
+- `int flex = 1`: Its share of the width.
 
 `ExpressiveTableRow(cells, …)`
 
-- `List<Object> cells`: The cells, in column order: each a `String` or a `Widget`.
-- `VoidCallback? onPressed`: Called when the row is pressed: the whole row opens something.
-- `bool selected = false`: Chosen: the row wears the list's selected container.
+- `List<Object> cells`: The cells, one for each column: a `String` or a widget.
+- `VoidCallback? onPressed`: Called when the row is pressed; null for a row that can't be pressed.
+- `bool selected = false`: Whether it is selected.
 
 Used with it: [`ExpressiveOutlinedButton`](buttons.md).
 

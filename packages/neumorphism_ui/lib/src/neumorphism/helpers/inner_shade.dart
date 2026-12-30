@@ -17,14 +17,14 @@ final _shapes = Expando<(ShapeBorder, Rect, TextDirection?)>(
   'the shape of an outline',
 );
 
-/// The outline of [box], which [neumorphicPaintInside] still knows as a round box. Nothing is added to it afterwards.
+/// The outline of [box], which [neumorphicPaintInside] can draw without a blur. Don't add anything to the path.
 Path neumorphicRound(RRect box) {
   final path = Path()..addRRect(box);
   _boxes[path] = box;
   return path;
 }
 
-/// The outline of an oval in [box]. A circle is a round box, too, and [neumorphicPaintInside] knows it as one.
+/// The outline of an oval in [box].
 Path neumorphicOval(Rect box) {
   final path = Path()..addOval(box);
   if ((box.width - box.height).abs() < .01) {
@@ -36,9 +36,9 @@ Path neumorphicOval(Rect box) {
   return path;
 }
 
-/// The outline of a border on a box, whose shades then need no blur: an app's own border's, too.
+/// The outline of a border, for shadows that need no blur.
 extension NeumorphicOutline on ShapeBorder {
-  /// [getOuterPath], for what is painted with [neumorphicPaintInside] and [neumorphicPaintSoft].
+  /// As [getOuterPath], for [neumorphicPaintInside] and [neumorphicPaintSoft].
   Path neumorphicPath(Rect rect, {TextDirection? textDirection}) {
     final path = getOuterPath(rect, textDirection: textDirection);
     if (_boxes[path] != null) return path;
@@ -53,11 +53,7 @@ extension NeumorphicOutline on ShapeBorder {
   }
 }
 
-/// Draws the shadows [shape] casts round it, never over it: each moved by an offset, in a colour, softened by a blur.
-///
-/// Round a round box ([neumorphicRound]) that needs no layer ([paintSoftShadow]). Any other shape is taken out of one: a
-/// canvas clipped to an outline with a hole costs the web's engine a picture of that outline for everything drawn, in
-/// every frame.
+/// Draws [shadows] round [shape], but not over it. It is fastest for a rounded rectangle.
 void neumorphicPaintAround(
   Canvas canvas,
   Path shape,
@@ -94,12 +90,10 @@ void neumorphicPaintAround(
     ..restore();
 }
 
-/// Lays [color] inside [shape] everywhere but over [shape] moved [by], its edge softened by [blur]. [canvas] is clipped
-/// to [shape]; [pad] is how far outside it the colour has to start for the soft edge to be full there.
+/// Draws a shadow in [color] along the inside of [shape], as if the shape were moved by [by]. [canvas] must be clipped
+/// to [shape]; [pad] is how far outside the shape the shadow begins.
 ///
-/// In a round box ([neumorphicRound]) or a border's outline ([NeumorphicOutline.neumorphicPath]) nothing is blurred
-/// ([paintInnerShadow]); any other path is, as an outline with a hole. [kept], where given, draws it once for all round
-/// boxes of its size.
+/// A rounded rectangle needs no blur, and with [kept] each size of it is drawn only once.
 void neumorphicPaintInside(
   Canvas canvas,
   Path shape,
@@ -166,8 +160,8 @@ bool _oneCorner(RRect box) {
       r == box.blRadius;
 }
 
-/// Draws the shadow [shape] casts, moved [by] and softened by [blur], in [color]: that of a round box or a border's outline
-/// without a blur ([paintSoftShadow]). [kept], where given, draws it once for all round boxes of its size.
+/// Draws the shadow of [shape] in [color], moved by [by] and softened by [blur]. A rounded rectangle needs no blur, and
+/// with [kept] each size of it is drawn only once.
 void neumorphicPaintSoft(
   Canvas canvas,
   Path shape,

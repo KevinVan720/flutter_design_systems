@@ -8,24 +8,24 @@ import 'paint.dart';
 import 'spring_value.dart';
 import 'theme.dart';
 
-/// How much of a wide part's height its focus lines run.
+/// How high the focus lines of a wide component are, as a part of its height.
 const double lacquerWideLinesReach = 0.84;
 
-/// How wide a wide part's focus lines are.
+/// The width of the focus lines of a wide component.
 const double lacquerWideLinesStroke = 2;
 
-/// Paints a wide part's focus lines, [t] how far they have risen.
+/// Draws the focus lines of a wide component, as far as [t] shows them.
 class LacquerWideLines extends CustomPainter {
-  /// Lines in [color], [inset] inside the part's ends.
+  /// Lines in [color], [inset] from the two ends.
   const LacquerWideLines(this.color, this.t, {this.inset = 5});
 
-  /// The lines' colour.
+  /// Their colour.
   final Color color;
 
-  /// How far they have risen, 0 to 1.
+  /// How much of them shows, from 0 to 1.
   final double t;
 
-  /// How far inside the ends they stand.
+  /// How far they are from the two ends.
   final double inset;
 
   @override
@@ -44,19 +44,19 @@ class LacquerWideLines extends CustomPainter {
       old.color != color || old.t != t || old.inset != inset;
 }
 
-/// [child] with a wide part's focus lines inside its ends while [focused].
+/// Shows the focus on a wide [child]: a line at its start and one at its end.
 class LacquerWideFocusLines extends StatelessWidget {
-  /// Lines inside [child]'s ends while [focused].
+  /// Shows the lines on [child] while [focused].
   const LacquerWideFocusLines({
     super.key,
     required this.focused,
     required this.child,
   });
 
-  /// Whether keyboard focus is on the part.
+  /// Whether it has the keyboard focus.
   final bool focused;
 
-  /// The part.
+  /// The content.
   final Widget child;
 
   @override

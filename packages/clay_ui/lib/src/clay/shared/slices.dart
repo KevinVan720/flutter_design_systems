@@ -1,20 +1,15 @@
-/// The pieces of clay a Clay donut is moulded from, laid out honestly: a
-/// small gap of the background between each, ends rounded with continuous
-/// corners, and each piece's area its share of the ring's clay, so neither
-/// the gaps nor the round ends change how big a share looks.
+/// The shapes of the pieces in a pie chart.
 library;
 
 import 'dart:math' as math;
 
 import 'package:flutter/widgets.dart';
 
-/// One piece of a donut: where it runs, clockwise from [start] for [sweep]
-/// radians (both [Canvas.drawArc]'s: 0 at three o'clock), and the corner
-/// radius at its outer and inner edge (the same at both its ends). A corner
-/// radius of 0 is a square end.
+/// The shape of a piece in a pie chart: where it begins ([start]) and how far
+/// it reaches ([sweep]), in radians as for [Canvas.drawArc], and its corners.
 @immutable
 class ClaySliceShape {
-  /// A piece.
+  /// A piece with the given angles and corners.
   const ClaySliceShape({
     required this.start,
     required this.sweep,
@@ -22,25 +17,25 @@ class ClaySliceShape {
     required this.innerCorner,
   });
 
-  /// Where it starts.
+  /// The angle at which it begins.
   final double start;
 
-  /// How far it runs, clockwise; 0 to 2π.
+  /// How far it reaches, clockwise, from 0 to 2π.
   final double sweep;
 
-  /// Its corners' radius on the outer edge.
+  /// The corner radius at the outer edge.
   final double outerCorner;
 
-  /// Its corners' radius on the inner edge.
+  /// The corner radius at the inner edge.
   final double innerCorner;
 
-  /// Its middle.
+  /// The angle of its middle.
   double get mid => start + sweep / 2;
 
-  /// Whether it is the whole ring: no ends.
+  /// Whether it is the whole ring.
   bool get whole => sweep >= 2 * math.pi - 1e-6;
 
-  /// Its outline round [centre], between [outer] and [inner].
+  /// The outline round [centre], from the radius [inner] to the radius [outer].
   Path path(Offset centre, double outer, double inner) {
     Offset at(double angle, double radius) =>
         centre + Offset(math.cos(angle), math.sin(angle)) * radius;
@@ -84,7 +79,7 @@ class ClaySliceShape {
     return path..close();
   }
 
-  /// Its area, between [outer] and [inner].
+  /// The area from the radius [inner] to the radius [outer].
   double area(double outer, double inner) {
     final ring = (outer * outer - inner * inner) / 2;
     if (whole) return 2 * math.pi * ring;
@@ -92,7 +87,7 @@ class ClaySliceShape {
         2 * claySliceCornerLoss(outer, inner, outerCorner, innerCorner);
   }
 
-  /// This piece mirrored left for right, about twelve o'clock.
+  /// This piece mirrored, for a right-to-left language.
   ClaySliceShape mirrored() => ClaySliceShape(
     start: math.pi - start - sweep,
     sweep: sweep,
@@ -118,10 +113,7 @@ class ClaySliceShape {
       '${innerCorner.toStringAsFixed(2)})';
 }
 
-/// The clay one end of a piece loses to its round corners: the outer corner
-/// of radius [outerCorner] on the border of radius [outer], the inner one of
-/// [innerCorner] on the border of radius [inner]. Exact, for corners that touch
-/// a radial edge and a circle.
+/// How much of its area a piece loses at one end through its round corners.
 double claySliceCornerLoss(
   double outer,
   double inner,
@@ -148,30 +140,16 @@ double claySliceCornerLoss(
   return loss;
 }
 
-/// The smallest piece whose ends round: one whose edge, on [ringRadius], runs no
-/// further than a corner's radius [corner] keeps square ends; its corners
-/// grow from there and are whole once the edge runs three radii.
+/// The corner radius of a piece: [corner], or less for a very small piece.
 double claySliceCorner(double sweep, double ringRadius, double corner) {
   if (corner <= 0 || ringRadius <= 0) return 0;
   final run = sweep * ringRadius;
   return corner * ((run - corner) / (2 * corner)).clamp(0.0, 1.0);
 }
 
-/// The pieces of a donut of [values] (each 0 or more), clockwise from twelve
-/// o'clock (counter-clockwise when [mirrored], for right to left), between
-/// [outer] and [inner].
-///
-/// A gap of the background [gap] wide (at the ring's middle) parts each piece
-/// from the next, and each piece's corners round to [corner] (at most a
-/// third of the ring's width). Each piece's area is its value's share of
-/// all the clay, exactly: a piece's own gaps and round corners are paid for
-/// by all the pieces together, so a 9% piece is 9% of the clay.
-///
-/// Every number moves continuously with the values, so a piece that grows,
-/// shrinks, appears or goes never jumps: a piece's gaps narrow and its
-/// corners square as it shrinks to nothing, and as one piece comes to hold
-/// everything its gaps and corners close into a whole ring. A value of 0 is
-/// no piece (null).
+/// The pieces for [values], each 0 or more, clockwise from the top, or the
+/// other way round if [mirrored]. There is a [gap] between them, and the area
+/// of each is in proportion to its value. A value of 0 gives null.
 List<ClaySliceShape?> claySliceShapes(
   List<double> values, {
   required double outer,

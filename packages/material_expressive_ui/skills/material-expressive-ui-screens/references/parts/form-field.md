@@ -17,10 +17,10 @@ A form field puts a label, a hint and an error message around one input.
 - `String? labelText`: Visible name for the entry.
 - `String? helperText`: Instruction displayed beside the entry.
 - `String? errorText`: Validation message for a one-letter project name.
-- `bool required = false`: Whether it must be filled: an asterisk after the label.
+- `bool required = false`: Whether it has to be filled in.
 - `bool enabled = true`: Whether it can be used.
-- `FocusNode? focusNode`: The control's focus, for the label's focused colour.
-- `bool group = false`: Whether `child` is a group of controls (radios): the label names the group rather than one control.
+- `FocusNode? focusNode`: The control's focus node, so that the label takes its colour for the focus.
+- `bool group = false`: Whether `child` is a group of controls, such as radio buttons, and not one control.
 
 Used with it: [`ExpressiveTextField`](text-field.md).
 

@@ -133,17 +133,11 @@ Widget _body(
 // where rows with a face of their own stand.
 double _sides(Widget? title) => title == null ? 10 : 24;
 
-/// A sheet at the window's foot, a card clear of its edges: a grip, a title,
-/// what the app puts on it and its buttons, which are words. In the middle of a
-/// wide window it has no grip. [showOneBottomSheet] shows one.
-///
-/// What it holds lines up with the title. Without a title, or with rows and
-/// cards that have a face of their own, it stands 10 from the sides; a
-/// [OneStyle.padding] in [style] says so.
+/// A sheet at the bottom of the window, with a title and buttons. Open it with [showOneBottomSheet].
 ///
 /// {@category Overlays}
 class OneSheet extends StatelessWidget {
-  /// A sheet that holds [child].
+  /// A sheet with [child].
   const OneSheet({
     super.key,
     this.title,
@@ -155,27 +149,26 @@ class OneSheet extends StatelessWidget {
     required this.child,
   });
 
-  /// Its heading.
+  /// The title.
   final Widget? title;
 
-  /// The buttons at its foot, the main one last.
+  /// The buttons at the bottom, the main one last.
   final List<Widget> actions;
 
-  /// Closes it: a button at the title's end when given.
+  /// Called by the close button; null shows none.
   final VoidCallback? onClose;
 
-  /// What stands at the title's end: a tick that saves, a menu.
+  /// What is at the end of the title, such as a button that saves, or a menu.
   final Widget? trailing;
 
-  /// Scrolls [child], so that a drag moves the sheet once the content is at
-  /// its top.
+  /// The scroll controller of [child], so that a drag moves the sheet when the content is at its top.
   final ScrollController? scrollController;
 
-  /// Its look over [OneThemeData.sheetStyle]: the feel, the
-  /// face, the title's words, the corner and the padding.
+  /// Its style, over [OneThemeData.sheetStyle]: the background, the text of the title, the corners and the space
+  /// inside.
   final OneStyle? style;
 
-  /// What it holds.
+  /// What is on it.
   final Widget child;
 
   @override
@@ -231,15 +224,11 @@ class OneSheet extends StatelessWidget {
   }
 }
 
-/// Shows what [builder] builds on a [OneSheet] that rises from the
-/// window's foot. A drag moves it between [snapSizes], and down to close it.
+/// Opens a [OneSheet] that [builder] builds, and returns what it was closed with. It can be dragged between
+/// [snapSizes], and down to close it.
 ///
-/// On a large screen a pop-up of One UI's stands free of the foot: in a window
-/// [dialogFrom] wide it is in the middle, as a dialog; null keeps it at the foot
-/// there too. There it has no grip, so it has a button to close beside the title,
-/// unless [showCloseButton] says otherwise.
-///
-/// Its future ends with what `Navigator.pop` is given, or null.
+/// In a window that is [dialogFrom] wide it is a dialog in the middle, with a close button; null keeps it at the
+/// bottom.
 ///
 /// ```dart
 /// showOneBottomSheet<void>(
@@ -311,16 +300,12 @@ Future<T?> showOneBottomSheet<T>({
   );
 }
 
-/// A sheet as tall as the window at one of its sides: at the end for details
-/// beside a page, at the start for an app's places on a phone. [showOneSideSheet]
-/// shows one.
-///
-/// What it holds lines up with the title. Without a title, as for an app's
-/// places, it stands 10 from the sides, and [OneStyle.padding] sets it.
+/// A sheet at the side of the window, for details or for the navigation of an app on a phone. Open it with
+/// [showOneSideSheet].
 ///
 /// {@category Overlays}
 class OneSideSheet extends StatelessWidget {
-  /// A sheet at [edge] that holds [child].
+  /// A sheet at [edge] with [child].
   const OneSideSheet({
     super.key,
     this.title,
@@ -331,23 +316,23 @@ class OneSideSheet extends StatelessWidget {
     required this.child,
   });
 
-  /// Its heading.
+  /// The title.
   final Widget? title;
 
-  /// The buttons at its foot, the main one last.
+  /// The buttons at the bottom, the main one last.
   final List<Widget> actions;
 
-  /// Closes it: a button beside the title when given.
+  /// Called by the close button; null shows none.
   final VoidCallback? onClose;
 
-  /// The side it stands at.
+  /// The side it is at.
   final RawSheetEdge edge;
 
-  /// Its look over [OneThemeData.sheetStyle]: the face, the title's words,
-  /// the corner and the padding.
+  /// Its style, over [OneThemeData.sheetStyle]: the background, the text of the title, the corners and the space
+  /// inside.
   final OneStyle? style;
 
-  /// What it holds.
+  /// What is on it.
   final Widget child;
 
   @override
@@ -396,9 +381,8 @@ class OneSideSheet extends StatelessWidget {
   }
 }
 
-/// Shows what [builder] builds on a [OneSideSheet] that comes in at
-/// [edge], [width] wide or the window less 56. A drag back out closes it. The
-/// page behind it isn't darkened, unless [barrierColor] does it.
+/// Opens a [OneSideSheet] that [builder] builds, and returns what it was closed with. It is [width] wide, or 56 less
+/// than the window. It can be dragged back out to close it. The page behind it is only dimmed with a [barrierColor].
 ///
 /// ```dart
 /// showOneSideSheet<void>(

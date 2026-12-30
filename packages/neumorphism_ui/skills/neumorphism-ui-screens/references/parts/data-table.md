@@ -15,7 +15,7 @@ A data table is a table whose rows people can sort.
 
 - `required RawDataTableController<R> controller`: The rows, columns, sort, selection and page.
 - `required String Function(R, RawDataColumn<R>) cell`: A cell's text.
-- `Widget Function(BuildContext, R, RawDataColumn<R>)? cellBuilder`: A cell drawn in place of `cell`'s text (a `Text` takes the table's lettering).
+- `Widget Function(BuildContext, R, RawDataColumn<R>)? cellBuilder`: A widget for a cell, in place of the text from `cell`.
 - `bool selectable = true`: Whether the rows have checks.
 - `ValueChanged<R>? onActivate`: Called by Enter or a double press on a row.
 - `Widget? Function(BuildContext, R)? detailBuilder`: Builds what opens below a row.

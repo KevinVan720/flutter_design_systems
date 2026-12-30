@@ -47,14 +47,14 @@ import 'helpers/icon_slot.dart';
 import 'helpers/slot.dart';
 import 'helpers/inner_shade.dart' show NeumorphicOutline;
 
-/// A field's label above it: the text a text field draws, silent because the input speaks them itself.
+/// The label above a field. A screen reader reads it from the field itself.
 class _Label extends StatelessWidget {
   const _Label(this.label, {this.lit = false});
 
-  /// The label: a [Text] drawn in the field's lettering, or any widget.
+  /// The label.
   final Widget label;
 
-  /// Whether its field has focus: it names itself in the pigment's colour, as a text field's label does.
+  /// Whether its field has the focus. The label then has the accent colour.
   final bool lit;
   @override
   Widget build(BuildContext context) => Padding(
@@ -68,10 +68,7 @@ class _Label extends StatelessWidget {
   );
 }
 
-/// A field's failure, or else its help, under it: the lines a text field draws.
-/// The help or the error under a field whose node says them (ui_core's decorator put them there): drawn out of the
-/// tree, but for the error where the platform takes no announcements, which stays a live region, as the decorator's
-/// own line does.
+/// The help or error text under a field. A screen reader reads it from the field itself.
 class _Under extends StatelessWidget {
   const _Under({this.error, this.helper});
   final String? error, helper;
@@ -99,7 +96,7 @@ class _Under extends StatelessWidget {
   }
 }
 
-/// The text a field holds, with no frame of its own: the one line a group's or a tag field's frame stands around.
+/// An editable text without a frame, for a field that draws the frame itself.
 class _BareEditor extends StatelessWidget {
   const _BareEditor({
     required this.controller,
@@ -116,10 +113,10 @@ class _BareEditor extends StatelessWidget {
     this.expanded,
   });
 
-  /// Whether its seat is the field's semantics node; false where the node is a reach round the whole box.
+  /// Whether it is the field for a screen reader. False if something round it is.
   final bool node;
 
-  /// Whether the list the field opens is showing; null for a field that opens none.
+  /// Whether the list of the field is open; null for a field without one.
   final bool? expanded;
   final TextEditingController controller;
   final FocusNode focusNode;
@@ -129,7 +126,7 @@ class _BareEditor extends StatelessWidget {
   final ValueChanged<String>? onChanged;
   final ValueChanged<String>? onSubmitted;
 
-  /// Enter in a field that keeps the focus after it (never with [onSubmitted]).
+  /// Called on Enter, in a field that keeps the focus after it. Don't use it with [onSubmitted].
   final VoidCallback? onEditingComplete;
   final String? semanticLabel;
   final NeumorphicStyle? style;
@@ -196,13 +193,13 @@ class _BareEditor extends StatelessWidget {
   }
 }
 
-/// A password's field: the text field with its eye, hidden until asked, and autofill told what it holds.
+/// A password field, with a button that shows and hides the text.
 ///
 /// ```dart
 /// NeumorphicPasswordField(labelText: 'Password', onChanged: setPassword)
 /// ```
 class NeumorphicPasswordField extends StatelessWidget {
-  /// Creates a [NeumorphicPasswordField].
+  /// A password field.
   const NeumorphicPasswordField({
     super.key,
     this.controller,
@@ -232,16 +229,16 @@ class NeumorphicPasswordField extends StatelessWidget {
   /// The help text under it.
   final String? helperText;
 
-  /// Validation text; non-null marks the field invalid.
+  /// The error text under it.
   final String? errorText;
 
-  /// Receives each edit.
+  /// Called as the text changes.
   final ValueChanged<String>? onChanged;
 
-  /// Receives the text when the keyboard submits it.
+  /// Called when the text is submitted.
   final ValueChanged<String>? onSubmitted;
 
-  /// The keyboard's action key.
+  /// The action button of the on-screen keyboard.
   final TextInputAction? textInputAction;
 
   /// The focus node; null creates one.
@@ -253,10 +250,10 @@ class NeumorphicPasswordField extends StatelessWidget {
   /// Whether it can be used.
   final bool enabled;
 
-  /// Whether this is a new password (autofill offers to make one) rather than the current one.
+  /// Whether it is for a new password: autofill then offers one, and not a saved one.
   final bool newPassword;
 
-  /// Visual slots before the text-field component theme.
+  /// The style; it overrides [NeumorphicThemeData.textFieldStyle].
   final NeumorphicStyle? style;
 
   @override
@@ -339,15 +336,13 @@ class NeumorphicPasswordField extends StatelessWidget {
   }
 }
 
-/// A text field with add-ons joined to it in one groove: text before or after the value ("https://", ".com", "€"),
-/// each behind an engraved line, and small parts at its ends. A press anywhere on the groove puts the caret in it, and
-/// the whole groove rings while the field has focus.
+/// A text field with a fixed text before or after it, such as "https://" or "kg".
 ///
 /// ```dart
 /// NeumorphicInputGroup(labelText: 'Website', prefix: 'https://', suffix: '.com', controller: site)
 /// ```
 class NeumorphicInputGroup extends StatefulWidget {
-  /// Creates a [NeumorphicInputGroup].
+  /// A text field with [prefix] and [suffix].
   const NeumorphicInputGroup({
     super.key,
     this.labelText,
@@ -367,7 +362,7 @@ class NeumorphicInputGroup extends StatefulWidget {
     this.style,
   });
 
-  /// The text above the groove, and the field's spoken name.
+  /// The label above it.
   final String? labelText;
 
   /// The text; null creates a controller.
@@ -376,25 +371,25 @@ class NeumorphicInputGroup extends StatefulWidget {
   /// Shown while it is empty.
   final String? hintText;
 
-  /// Text before the value.
+  /// The fixed text before what is typed.
   final String? prefix;
 
-  /// Text after the value.
+  /// The fixed text after what is typed.
   final String? suffix;
 
-  /// A glyph or small part at the groove's start.
+  /// What is at the start, usually an icon.
   final Widget? leading;
 
-  /// An action at the groove's end.
+  /// What is at the end, such as a small button.
   final Widget? trailing;
 
-  /// Receives each edit.
+  /// Called as the text changes.
   final ValueChanged<String>? onChanged;
 
-  /// Receives the text when the keyboard submits it.
+  /// Called with the text when the keyboard's action button is pressed.
   final ValueChanged<String>? onSubmitted;
 
-  /// Validation text; non-null marks the field invalid.
+  /// The error text under it.
   final String? errorText;
 
   /// The help text under it.
@@ -403,13 +398,13 @@ class NeumorphicInputGroup extends StatefulWidget {
   /// Whether it can be used.
   final bool enabled;
 
-  /// The keyboard the platform shows.
+  /// The keyboard to show.
   final TextInputType? keyboardType;
 
   /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Visual slots before the text-field component theme.
+  /// The style; it overrides [NeumorphicThemeData.textFieldStyle].
   final NeumorphicStyle? style;
 
   @override
@@ -507,6 +502,12 @@ class _NeumorphicInputGroupState extends State<NeumorphicInputGroup> {
         ),
       ),
     );
+    final look = neumorphicStyleOf([widget.style, t.textFieldStyle], const {});
+    // The space after a button is in the row, beside the button; the field adds
+    // none.
+    final flush = widget.trailing == null || widget.suffix != null
+        ? 0.0
+        : neumorphicFieldSize(context, look, 0).flush;
     final line = Padding(
       padding: const EdgeInsets.symmetric(vertical: 8),
       child: Row(
@@ -561,7 +562,7 @@ class _NeumorphicInputGroupState extends State<NeumorphicInputGroup> {
                   child: NeumorphicFieldBox(
                     style: widget.style,
                     states: states,
-                    padding: EdgeInsets.zero,
+                    padding: EdgeInsetsDirectional.only(end: flush),
                     child: child,
                   ),
                 ),
@@ -609,8 +610,16 @@ class _NeumorphicInputGroupState extends State<NeumorphicInputGroup> {
                       t.density.height(48),
                       neumorphicLineHeight(context, t.textTheme.body) + 16,
                     );
-                    Widget beside(Widget child) =>
-                        NeumorphicInField(most: control - 8, child: child);
+                    final groove = neumorphicFieldSize(context, look, control);
+                    Widget beside(Widget child) => NeumorphicInField(
+                      most: groove.height - 8,
+                      child: child,
+                    );
+                    final faced = neumorphicFaceEnd(context, widget.trailing, (
+                      height: groove.height,
+                      end: widget.suffix == null ? groove.end : 0,
+                      flush: 0,
+                    ));
                     // A link, an address or a number is written left to right in any page, its add-ons with it: set in a
                     // right-to-left page's direction, https:// your-home .com read ".com your-home //:https".
                     final leftToRight = const [
@@ -663,8 +672,19 @@ class _NeumorphicInputGroupState extends State<NeumorphicInputGroup> {
                           ),
                           if (widget.trailing != null)
                             Padding(
-                              padding: const EdgeInsetsDirectional.only(end: 6),
-                              child: Center(child: beside(widget.trailing!)),
+                              padding: EdgeInsetsDirectional.only(
+                                end: faced?.end ?? 6 - flush,
+                              ),
+                              // A button in a high field can be higher than the
+                              // line.
+                              child: OverflowBox(
+                                fit: OverflowBoxFit.deferToChild,
+                                minHeight: 0,
+                                maxHeight: double.infinity,
+                                child: neumorphicAtEnd(
+                                  beside(widget.trailing!),
+                                ),
+                              ),
                             ),
                           if (widget.suffix != null) ...[
                             line,
@@ -691,15 +711,14 @@ class _NeumorphicInputGroupState extends State<NeumorphicInputGroup> {
   }
 }
 
-/// A text field that suggests as one types and keeps one of [options]: the look's menu rises under it with the matches,
-/// the arrows and the pointer move one lifted row (one place, as in a native menu), Enter takes it. With [requireSelection] text that match nothing go back to the last
-/// choice when focus leaves.
+/// A text field that suggests options as the user types. The arrow keys move through the list and Enter chooses one.
+/// With [requireSelection] it can hold no other text.
 ///
 /// ```dart
 /// NeumorphicCombobox<String>(labelText: 'Town', options: towns, onSelected: setTown)
 /// ```
 class NeumorphicCombobox<T extends Object> extends StatelessWidget {
-  /// Creates a [NeumorphicCombobox].
+  /// A combobox over [options].
   const NeumorphicCombobox({
     super.key,
     required this.options,
@@ -718,15 +737,14 @@ class NeumorphicCombobox<T extends Object> extends StatelessWidget {
     this.style,
   });
 
-  /// Everything it may suggest.
+  /// The options.
   final List<T> options;
 
-  /// Finds the options for what is typed, in place of filtering [options]: a search over the network or a database.
-  /// While it runs the list says it is loading; when it fails, the list says so and offers Try again (Down moves the
-  /// keys there, Enter runs it), and the focus stays in the field.
+  /// Finds the options for what is typed, in place of [options], such as on a server. The list says while it is
+  /// loading, and offers to try again when it fails.
   final RawOptionSearch<T>? search;
 
-  /// How long typing rests before [search] runs; null runs it at every change.
+  /// How long to wait after typing before [search] is called; null doesn't wait.
   final Duration? debounceDuration;
 
   /// The label above it.
@@ -735,22 +753,22 @@ class NeumorphicCombobox<T extends Object> extends StatelessWidget {
   /// Shown while it is empty.
   final String? hintText;
 
-  /// The current choice.
+  /// The chosen option.
   final T? value;
 
-  /// Receives a choice.
+  /// Called with the option the user chose.
   final ValueChanged<T>? onSelected;
 
-  /// An option's text; `toString` by default.
+  /// The text of an option; null uses its `toString`.
   final String Function(T option)? displayStringForOption;
 
-  /// Whether an option can be taken; one that cannot is shown out of use, and the keys pass over it. All by default.
+  /// Whether an option can be chosen; null allows all.
   final bool Function(T option)? isOptionEnabled;
 
-  /// Whether the field must hold one of [options] when focus leaves it.
+  /// Whether it can only hold an option, and not other text.
   final bool requireSelection;
 
-  /// Validation text; non-null marks the field invalid.
+  /// The error text under it.
   final String? errorText;
 
   /// The help text under it.
@@ -759,7 +777,7 @@ class NeumorphicCombobox<T extends Object> extends StatelessWidget {
   /// Whether it can be used.
   final bool enabled;
 
-  /// Visual slots before the text-field component theme.
+  /// The style; it overrides [NeumorphicThemeData.textFieldStyle]. It is for the field.
   final NeumorphicStyle? style;
 
   @override
@@ -897,15 +915,14 @@ class NeumorphicCombobox<T extends Object> extends StatelessWidget {
   }
 }
 
-/// Several choices in one groove, each a chip with its own ✕: type to find more among [options] (or, with [onCreate], to
-/// add new ones), Backspace on an empty field takes the last chip, the arrows walk the chips. With no [onChanged] it is
-/// out of use: its chips show without a ✕ and its field takes no typing.
+/// A field to choose several options, each shown as a chip with a button to remove it. The user types to find more in
+/// [options] or, with [onCreate], to add new ones. Backspace in an empty field removes the last one.
 ///
 /// ```dart
 /// NeumorphicMultiSelect<String>(labelText: 'Guests', values: guests, onChanged: setGuests, options: people)
 /// ```
 class NeumorphicMultiSelect<T extends Object> extends StatefulWidget {
-  /// Creates a [NeumorphicMultiSelect].
+  /// A field with the chosen [values].
   const NeumorphicMultiSelect({
     super.key,
     required this.values,
@@ -927,45 +944,45 @@ class NeumorphicMultiSelect<T extends Object> extends StatefulWidget {
   /// The chosen values, in order.
   final List<T> values;
 
-  /// Receives the new list; null puts the field out of use.
+  /// Called with the new list; null disables it.
   final ValueChanged<List<T>>? onChanged;
 
-  /// What it may suggest.
+  /// The options, in order. The typed text filters them.
   final List<T> options;
 
-  /// Finds the options for what is typed, in place of filtering [options]: a search over the network or a database.
-  /// While it runs the list says it is loading; when it fails, the list says so and offers Try again (Down moves the
-  /// keys there, Enter runs it), and the focus stays in the field.
+  /// Finds the options for what is typed, in place of [options], such as on a server. The list says while it is
+  /// loading, and offers to try again when it fails.
   final RawOptionSearch<T>? search;
 
-  /// How long typing rests before [search] runs; null runs it at every change.
+  /// How long to wait after typing before [search] is called; null doesn't wait.
   final Duration? debounceDuration;
 
-  /// The text above the groove, and its spoken name.
+  /// The label above it.
   final String? labelText;
 
   /// Shown while it is empty.
   final String? hintText;
 
-  /// A value's text; `toString` by default.
+  /// The text of a value; null uses its `toString`.
   final String Function(T value)? displayStringForOption;
 
-  /// Whether an option can be taken; one that cannot is shown out of use, and the keys pass over it. All by default.
+  /// Whether an option can be chosen; null allows all.
   final bool Function(T option)? isOptionEnabled;
 
-  /// Makes a value from typed text (Enter or a comma); null allows only [options].
+  /// Creates a value from the typed text, on Enter or a comma; null allows only [options].
   final T? Function(String text)? onCreate;
 
-  /// The most it holds.
+  /// The most values it holds; null sets no limit.
   final int? maxTags;
 
-  /// Validation text; non-null marks the field invalid.
+  /// The error text under it.
   final String? errorText;
 
   /// The help text under it.
   final String? helperText;
 
-  /// Visual slots before the text-field component theme.
+  /// The style; it overrides [NeumorphicThemeData.textFieldStyle]. It is for the field; the chosen values use
+  /// [NeumorphicThemeData.chipStyle].
   final NeumorphicStyle? style;
 
   @override
@@ -1205,18 +1222,15 @@ class _NeumorphicMultiSelectState<T extends Object>
   }
 }
 
-/// A form row around any control: its label (with a required mark), the control, and its help or failure under it. A
-/// single control speaks the label, help and failure itself, so it needs no name of its own (a slider's
-/// `semanticLabel` can be left out), and one that names itself in the label's text is heard once; a group of controls ([group]: a segmented button, radios,
-/// choices, chips in a wrap) is named by them, each control keeping its own node, so every one takes a tap from a screen
-/// reader or a browser with semantics on. The drawn text is silent. In a `RawForm`, a `RawFormField` validates it
-/// and the form focuses the first wrong field on submit.
+/// A label, a help text and an error text for a control that has none of its own, such as a slider or a group of
+/// checkboxes. A screen reader reads the label as the name of the control. In a `RawForm`, put it in a `RawFormField`
+/// to check the value.
 ///
 /// ```dart
 /// NeumorphicFormField(labelText: 'Email', helperText: 'The receipt goes here', required: true, child: NeumorphicTextField(controller: email))
 /// ```
 class NeumorphicFormField extends StatelessWidget {
-  /// Creates a [NeumorphicFormField].
+  /// A label for [child].
   const NeumorphicFormField({
     super.key,
     this.style,
@@ -1250,40 +1264,36 @@ class NeumorphicFormField extends StatelessWidget {
 
   final bool _fieldset;
 
-  /// The control.
+  /// The control, such as a select or a group of checkboxes.
   final Widget child;
 
-  /// The label drawn above it, in place of [labelText]'s text; a screen reader reads [labelText], or the label's
-  /// text when it is a [Text].
+  /// A widget in place of [labelText]. A screen reader reads [labelText], or the text of this if it is null.
   final Widget? label;
 
   /// The label above it.
   final String? labelText;
 
-  /// The help drawn under it, in place of [helperText]'s text.
+  /// A widget in place of [helperText].
   final Widget? helper;
 
   /// The help text under it.
   final String? helperText;
 
-  /// The failure drawn under it, in place of [errorText]'s text; the field is in error while either is given.
+  /// A widget in place of [errorText].
   final Widget? error;
 
-  /// Validation text; they replace the help.
+  /// The error text under it, in place of [helperText].
   final String? errorText;
 
-  /// Whether it must be filled: a mark after the label, "required" spoken.
+  /// Whether an answer is needed. It shows a mark after the label, and a screen reader says it.
   final bool required;
 
   /// Whether it can be used.
   final bool enabled;
 
-  /// Whether [child] is a group of controls, which the label names as a group while each control keeps its own node;
-  /// false, one control, which takes the label as its own name. Null decides by [child]: the look's segmented button,
-  /// radio group, choices, toggle, button and latch groups, and several parts in a row, column or wrap (chips, say), are
-  /// a group, seen through an [Align], [Padding], [SizedBox] or [ConstrainedBox]. A group or a control that names itself
-  /// in the label's text (a segmented button labelled as its field, a slider's `semanticLabel`) is heard once: the
-  /// field adds no name of its own.
+  /// Whether [child] is a group of controls, such as radio buttons, whose name is the label. If false, it is one
+  /// control. Null decides it by [child]: the groups of this package, and several widgets in a row, a column or a
+  /// `Wrap`, are a group.
   final bool? group;
 
   // Merged into one node, a group's controls would give a tap on any of them to the first, so the controls after it
@@ -1321,9 +1331,9 @@ class NeumorphicFormField extends StatelessWidget {
     _ => null,
   };
 
-  /// The part's own style, over the theme's [NeumorphicThemeData.formFieldStyle].
+  /// The style; it overrides [NeumorphicThemeData.formFieldStyle].
   ///
-  /// Uses only `foreground`, `padding`, `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
+  /// Uses only `foregroundColor`, `padding`, `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
   final NeumorphicStyle? style;
   @override
   Widget build(BuildContext context) {
@@ -1451,12 +1461,10 @@ class NeumorphicFormField extends StatelessWidget {
   }
 }
 
-/// How far Neumorphism sets a slider's track in from each side: half its thumb's 44 target, so a thumb's centre reaches
-/// each end. A plain slider's groove runs to the column's edges with its thumb kept inside; a range's and a colour
-/// strip's stopped this far short of the text above them.
+/// The space at each end of a slider's line, so that a knob can be in line with the text above.
 const double _thumbReach = 22;
 
-/// [track] run on by [_thumbReach] past each end of the space the look gives it, to the column's edges.
+/// The [track], wider by [_thumbReach] at each end than the space it is given.
 Widget _reachingEdges(Widget track) => LayoutBuilder(
   builder: (context, box) => OverflowBox(
     fit: OverflowBoxFit.deferToChild,
@@ -1466,7 +1474,7 @@ Widget _reachingEdges(Widget track) => LayoutBuilder(
   ),
 );
 
-/// A raised round handle, as the slider's thumb is (a colour's carries its colour as a point); it presses in while held.
+/// The round knob of a range slider or a colour picker.
 class _Handle extends StatelessWidget {
   const _Handle({
     required this.states,
@@ -1478,10 +1486,10 @@ class _Handle extends StatelessWidget {
   final Set<WidgetState> states;
   final double size;
 
-  /// The range slider's style and its part style, for its thumbs' fill, edge, shape and relief.
+  /// The styles of a range slider, for its knobs.
   final NeumorphicStyle? style, themeStyle;
 
-  /// The colour point on the handle (a colour picker's); null: a plain thumb.
+  /// The chosen colour, on the knob of a colour picker; null for another knob.
   final Color? point;
 
   @override
@@ -1537,14 +1545,14 @@ class _Handle extends StatelessWidget {
   }
 }
 
-/// Two handles in one groove, choosing a span (a price from and to, nights from and to): the span between them is filled
-/// with the pigment, and each handle takes the arrows on its own.
+/// A slider with two knobs, for a range. A press on the line moves the nearer knob, and the arrow keys move the one
+/// with the focus.
 ///
 /// ```dart
 /// NeumorphicRangeSlider(labelText: 'Price', values: const RawRangeValues(60, 140), max: 300, onChanged: setPrice)
 /// ```
 class NeumorphicRangeSlider extends StatelessWidget {
-  /// Creates a [NeumorphicRangeSlider].
+  /// A range slider at [values].
   const NeumorphicRangeSlider({
     super.key,
     required this.values,
@@ -1560,31 +1568,31 @@ class NeumorphicRangeSlider extends StatelessWidget {
   }) : assert((divisions ?? 1) > 0),
        assert(minGap >= 0);
 
-  /// The span's two ends.
+  /// The two values.
   final RawRangeValues values;
 
-  /// Receives the new span; null puts it out of use.
+  /// Called when a knob moves; null disables the slider.
   final ValueChanged<RawRangeValues>? onChanged;
 
-  /// What is drawn above it, with the span's ends beside it, in place of [labelText]'s text.
+  /// A widget in place of [labelText].
   final Widget? label;
 
-  /// The text above it; a screen reader names the two ends by them (or by [label]'s text when it is a [Text]).
+  /// The label above it, with the two values beside it. A screen reader uses it for the names of the two knobs.
   final String? labelText;
 
-  /// The scale's ends.
+  /// The smallest and the largest value.
   final double min, max;
 
-  /// The steps the handles stop on.
+  /// How many steps it has; null moves freely.
   final int? divisions;
 
-  /// The least the two ends may part by.
+  /// The smallest distance between the two values.
   final double minGap;
 
-  /// An end's text; the number by default.
+  /// Writes a value, also for a screen reader; null writes the number in the user's language.
   final String Function(double value)? valueLabel;
 
-  /// Visual overrides before the slider theme.
+  /// The style; it overrides [NeumorphicThemeData.sliderStyle].
   final NeumorphicStyle? style;
 
   @override
@@ -1722,7 +1730,7 @@ class _RangeTrack extends CustomPainter {
   final NeumorphicReliefDepth elevation;
   final OutlinedBorder border;
 
-  /// The span's colour between the handles; null: the pigment.
+  /// The colour of the line between the knobs; null uses the accent colour.
   final Color? span;
   final double start, end;
   final bool flat;
@@ -1789,11 +1797,8 @@ class _RangeTrack extends CustomPainter {
       o.direction != direction;
 }
 
-/// A colour chosen on a saturation and brightness field and a hue strip (and an opacity strip with [showAlpha]), with
-/// its hex beside a swatch. Every handle takes the arrows.
-///
-/// A [controller] is the caller's, made once and disposed with its owner. Without one the picker keeps its colour on a
-/// controller of its own, starting on [initialColor], and tells [onChanged].
+/// A colour picker: an area for brightness and saturation, a slider for the hue and, with [showAlpha], one for the
+/// opacity. The chosen colour shows with its hex code. The arrow keys move the knobs too.
 ///
 /// ```dart
 /// NeumorphicColorPicker(controller: colour)
@@ -1803,7 +1808,7 @@ class _RangeTrack extends CustomPainter {
 /// NeumorphicColorPicker(initialColor: NeumorphicTheme.of(context).colors.accent, onChanged: (colour) {})
 /// ```
 class NeumorphicColorPicker extends StatefulWidget {
-  /// Creates a [NeumorphicColorPicker].
+  /// A picker with [controller], or one that starts at [initialColor].
   const NeumorphicColorPicker({
     super.key,
     this.style,
@@ -1815,28 +1820,26 @@ class NeumorphicColorPicker extends StatefulWidget {
     this.labelText,
   });
 
-  /// The colour, with its hex. The caller keeps it and disposes it; when null, the picker makes its own, starting on
-  /// [initialColor], and disposes it with itself.
+  /// Holds the colour. You create it and dispose it; null starts at [initialColor].
   final RawColorController? controller;
 
-  /// The colour the picker's own controller starts on, without a [controller]; later changes are not read.
+  /// The colour at first, without a [controller]. Later changes do nothing.
   final Color initialColor;
 
-  /// Called with the colour each time it changes.
+  /// Called with the new colour.
   final ValueChanged<Color>? onChanged;
 
-  /// Whether an opacity strip shows.
+  /// Whether it has a slider for the opacity.
   final bool showAlpha;
 
-  /// The picker's heading, drawn in place of [labelText]'s text.
+  /// A widget in place of [labelText].
   final Widget? label;
 
-  /// The picker's heading text.
+  /// The label above it.
   final String? labelText;
 
-  /// The picker's own style, over the theme's [NeumorphicThemeData.colorPickerStyle]: its shape, fill, edge and relief
-  /// are the colour area's well, its fixed, least or most height the area's, its padding the space round the picker and
-  /// its text the code's.
+  /// The style; it overrides [NeumorphicThemeData.colorPickerStyle]. The height, the colours and the outline are for
+  /// the area, `padding` is the space round the picker, and `textStyle` is for the hex code.
   final NeumorphicStyle? style;
   @override
   State<NeumorphicColorPicker> createState() => _NeumorphicColorPickerState();
@@ -1952,7 +1955,7 @@ class _NeumorphicColorPickerState extends State<NeumorphicColorPicker> {
               ),
               child: DecoratedBox(
                 decoration: BoxDecoration(
-                  gradient: LinearGradient(
+                  gradient: RawLinearGradient(
                     colors: [
                       const Color(0xFFFFFFFF),
                       HSVColor.fromAHSV(1, a.color.hue, 1, 1).toColor(),
@@ -1961,7 +1964,7 @@ class _NeumorphicColorPickerState extends State<NeumorphicColorPicker> {
                 ),
                 child: const DecoratedBox(
                   decoration: BoxDecoration(
-                    gradient: LinearGradient(
+                    gradient: RawLinearGradient(
                       begin: Alignment.topCenter,
                       end: Alignment.bottomCenter,
                       colors: [Color(0x00000000), Color(0xFF000000)],
@@ -2022,7 +2025,7 @@ class _NeumorphicColorPickerState extends State<NeumorphicColorPicker> {
                                 ];
                           return DecoratedBox(
                             decoration: BoxDecoration(
-                              gradient: LinearGradient(
+                              gradient: RawLinearGradient(
                                 begin: AlignmentDirectional.centerStart,
                                 end: AlignmentDirectional.centerEnd,
                                 colors: colours,
@@ -2102,14 +2105,12 @@ class _NeumorphicColorPickerState extends State<NeumorphicColorPicker> {
   }
 }
 
-/// A tag field's chips in lines, [spacing] apart along a line and [runSpacing] between lines, each line's parts on its
-/// middle, and its text lines (the last child) after the last chip, taking the rest of that line, or a line of its own
-/// when less than [fieldMin] is left. Laid out from the reader's start.
+/// Puts the chips of a field in lines, with the text that is typed after the last one. The text has a line of its own
+/// if there is less space than [fieldMin].
 class _TagFlow extends MultiChildRenderObjectWidget {
   const _TagFlow({required this.line, required super.children});
 
-  /// The least height of a line of the flow: the field's own line, so a line of chips stands as tall as the text lines
-  /// and a chip's reach is centred in it.
+  /// The height of a line.
   final double line;
 
   static const spacing = 6.0, runSpacing = 0.0, fieldMin = 96.0;
@@ -2265,12 +2266,12 @@ class _RenderTagFlow extends RenderBox
       defaultPaint(context, offset);
 }
 
-/// A chip's pill in a field.
+/// The outline of a chip in a field.
 OutlinedBorder _chipShape(BuildContext context) => neumorphicChipPill(
   NeumorphicTheme.of(context).shapes.corners.fullMaxRadius ?? 24,
 );
 
-/// The space a line of a field's flow leaves above and below a chip's surface.
+/// The space above and below a chip in a field.
 double _chipAir(BuildContext context) {
   final t = NeumorphicTheme.of(context);
   final cut = _chipShape(context).dimensions
@@ -2300,19 +2301,14 @@ const TextStyle _materialBody = TextStyle(
   decoration: TextDecoration.none,
 );
 
-/// Controls that answer one question together, set as a [NeumorphicFormField] sets one: the [labelText] (the legend)
-/// over them in the caption's bold, the [children] down a column (or along a row, [direction]), and under them the
-/// [helperText], or in its place the [errorText] on the look's error line.
-///
-/// A screen reader hears the legend as the group's name, the error and help as its hint, and the group invalid while
-/// [errorText] is set; each control keeps its own node, and the error sinks every control inside into its error state.
-/// Built on ui_core's RawInputDecorator.
+/// A group of controls for one question, with a label above and a help or error text below. A screen reader reads the
+/// label as the name of the group. With an [errorText], all controls inside show the error.
 ///
 /// ```dart
 /// NeumorphicFieldset(labelText: 'Alerts', children: [NeumorphicCheckRow(label: const Text('Messages'), value: messages, onChanged: setMessages)])
 /// ```
 class NeumorphicFieldset extends StatelessWidget {
-  /// A fieldset round [children].
+  /// A group of [children].
   const NeumorphicFieldset({
     super.key,
     required this.children,
@@ -2336,13 +2332,13 @@ class NeumorphicFieldset extends StatelessWidget {
   /// The error text under it, shown instead of [helperText].
   final String? errorText;
 
-  /// Whether an answer is required: a mark after the legend, "required" spoken.
+  /// Whether an answer is needed. It shows a mark after the label, and a screen reader says it.
   final bool required;
 
   /// Whether it can be used.
   final bool enabled;
 
-  /// Down (the default) or along, wrapping.
+  /// Whether the controls are in a column or in a row that wraps.
   final Axis direction;
 
   @override
@@ -2380,21 +2376,14 @@ class NeumorphicFieldset extends StatelessWidget {
   }
 }
 
-/// Checks that answer one question, any number of them on, in a [NeumorphicFieldset]: a [NeumorphicCheckRow] per
-/// option (its socketed check and its words, one target), the legend ([labelText]) over them and the help or error
-/// under them. With [selectAllLabel], a parent row heads the set, the options indented under it: checked while every
-/// option is, clear while none is, and mixed between; a press checks every option that takes one, or clears them once
-/// all are checked.
-///
-/// The options checked are [value], the page's, or the group's own from [initialValue]; [onChanged] hears each change
-/// in the options' order, and a null [onChanged] turns every row off ([isEnabled] turns off one). Each row is a tab
-/// stop and Space checks it. Built on ui_core's RawCheckboxGroup.
+/// Checkboxes for one question, of which any number can be checked. [selectAllLabel] adds a checkbox above them for all
+/// options, which shows a dash when only some are checked.
 ///
 /// ```dart
 /// NeumorphicCheckboxGroup<String>(labelText: 'Sounds', options: const ['Chimes', 'Clicks'], labelOf: (o) => o, value: sounds, onChanged: setSounds)
 /// ```
 class NeumorphicCheckboxGroup<T> extends StatelessWidget {
-  /// A check row per option in [options], in a fieldset.
+  /// Checkboxes for [options].
   const NeumorphicCheckboxGroup({
     super.key,
     required this.options,
@@ -2415,16 +2404,16 @@ class NeumorphicCheckboxGroup<T> extends StatelessWidget {
   /// The options, in order.
   final List<T> options;
 
-  /// The words on an option's row.
+  /// The label of an option.
   final String Function(T option) labelOf;
 
-  /// The options checked, the page's; null keeps them here, from [initialValue].
+  /// The checked options. If null, the group keeps them itself.
   final Set<T>? value;
 
-  /// The options checked at first while [value] is null.
+  /// The options checked at first, if [value] is null.
   final Set<T> initialValue;
 
-  /// Told the options checked, in the options' order; null turns every row off.
+  /// Called with the checked options, in their order; null disables all.
   final ValueChanged<Set<T>>? onChanged;
 
   /// The label above it.
@@ -2433,22 +2422,22 @@ class NeumorphicCheckboxGroup<T> extends StatelessWidget {
   /// The help text under it.
   final String? helperText;
 
-  /// What is wrong with the set, or null: every check sinks into its error state.
+  /// The error text under it. All checkboxes show the error too.
   final String? errorText;
 
-  /// Whether it has to be filled in.
+  /// Whether an answer is needed. It shows a mark after the label, and a screen reader says it.
   final bool required;
 
-  /// Whether an option takes a press; null: all do.
+  /// Whether an option can be changed; null allows all.
   final bool Function(T option)? isEnabled;
 
-  /// The words of a parent row over the options ("Select all"); null: none.
+  /// The label of a checkbox for all options, such as "Select all"; null shows none.
   final String? selectAllLabel;
 
-  /// Down (the default) or along, wrapping.
+  /// Whether the options are in a column or in a row that wraps.
   final Axis direction;
 
-  /// The name for a screen reader, where there is no [labelText].
+  /// The name for a screen reader, if there is no [labelText].
   final String? semanticLabel;
 
   @override

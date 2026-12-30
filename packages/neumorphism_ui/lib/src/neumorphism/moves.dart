@@ -32,13 +32,13 @@ import 'helpers/slot.dart';
 import 'helpers/corners.dart';
 import 'helpers/inner_shade.dart' show NeumorphicOutline;
 
-/// View tabs with one Tab stop, logical arrow navigation and a pressed selection.
+/// Tabs side by side, of which one is selected. If there are too many for the width, they scroll.
 ///
 /// ```dart
 /// NeumorphicTabBar(tabs: const [Text('Today'), Text('Week')], selectedIndex: index, onChanged: select)
 /// ```
 class NeumorphicTabBar extends StatefulWidget {
-  /// Creates a [NeumorphicTabBar].
+  /// A tab bar with [tabs].
   const NeumorphicTabBar({
     super.key,
     required this.tabs,
@@ -50,28 +50,25 @@ class NeumorphicTabBar extends StatefulWidget {
   }) : assert(selectedIndex >= 0),
        assert(tabs.length == 0 || selectedIndex < tabs.length);
 
-  /// Tab surfaces and labels, before segmentedButtonStyle.
+  /// The style; it overrides [NeumorphicThemeData.segmentedButtonStyle]. It is for the tabs, in each state.
   ///
-  /// Doesn't use `edge` and `iconSize`. Also uses `overlay` and `tapTargetSize`.
+  /// Doesn't use `sideColor` and `iconSize`. Also uses `overlayColor` and `tapTargetSize`.
   final NeumorphicStyle? style;
 
-  /// The view labels, in display order: a [Text] is drawn in the tab's lettering and read by its text; any other
-  /// widget is drawn as given and needs its own semantics.
+  /// The labels of the tabs, in order, usually [Text]s. For another widget, give it a name for a screen reader
+  /// yourself.
   final List<Widget> tabs;
 
-  /// The zero-based index of the selected item.
+  /// The index of the selected tab.
   final int selectedIndex;
 
-  /// Reports a user-requested value change; update the supplied value to reflect it.
+  /// Called with the index of the pressed tab; null disables the tabs.
   final ValueChanged<int>? onChanged;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// A count after a tab's name, beside it, by the tab's index: what is new
-  /// there, say. The tabs are measured with it, so a badged name never
-  /// shortens, and a screen reader hears its label (else its count) after
-  /// the tab's name.
+  /// A number after the label of a tab, such as for what is new there. The keys are the indexes of the tabs.
   ///
   /// ```dart
   /// NeumorphicTabBar(tabs: const [Text('Details'), Text('Comments')], badges: {1: NeumorphicBadge(2, semanticLabel: '2 unread')}, selectedIndex: tab, onChanged: setTab)
@@ -415,7 +412,7 @@ class _KeptInViewState extends State<_KeptInView> {
   Widget build(BuildContext context) => widget.child;
 }
 
-/// Where a carousel's slides are, in slides, for the dots under it (ui_core's `controls.position`).
+/// The position of a carousel, for the dots below it.
 class _DotsFollow extends InheritedWidget {
   const _DotsFollow({required this.position, required super.child});
   final ValueListenable<double> position;
@@ -424,15 +421,14 @@ class _DotsFollow extends InheritedWidget {
   bool updateShouldNotify(_DotsFollow old) => old.position != position;
 }
 
-/// How near [at] (in pages, wrapping round [count]) is to page [i]: 1 on it, 0 a page or more away.
+/// How near [at] is to page [i]: 1 on it, and 0 a page or more away.
 double _nearness(double at, int i, int count) {
   var d = (at - i).abs();
   if (count > 0) d = math.min(d, count - d);
   return (1 - d).clamp(0.0, 1.0);
 }
 
-/// One page mark: a small well in the wall, and on the current page a pill of the pigment pressed into it. Under a
-/// carousel ([follow]) the pill follows the slides as the finger moves them.
+/// A dot of a [NeumorphicPageDots]. Below a carousel it follows the slides.
 class _Dot extends StatelessWidget {
   const _Dot({
     super.key,
@@ -444,7 +440,7 @@ class _Dot extends StatelessWidget {
   });
   final int page, count;
 
-  /// The dots' style: its fill the current page's pill, its size a dot's, its relief the wells'.
+  /// The style of the dots.
   final NeumorphicStyle? style;
   final bool selected;
   final ValueListenable<double>? follow;
@@ -501,7 +497,7 @@ class _DotWell extends CustomPainter {
   });
   final double near;
 
-  /// The current page's pill; null: the pigment.
+  /// The colour of the current page; null uses the accent colour.
   final Color? tone;
   final NeumorphicColors c;
   final NeumorphicReliefDepth elevation;
@@ -527,7 +523,7 @@ class _DotWell extends CustomPainter {
       c,
       light: (const Offset(-1, -1), 1.5),
       dark: (const Offset(1, 1), 1.5),
-      surface: LinearGradient(colors: [face, face]).createShader(box),
+      surface: RawLinearGradient(colors: [face, face]).createShader(box),
       tone: near > .5 ? pill : null,
       flat: flat,
       elevation: elevation,
@@ -553,13 +549,13 @@ class _DotWell extends CustomPainter {
       o.tone != tone;
 }
 
-/// Page marks with padded targets when they can be pressed. Long runs wrap.
+/// A dot for each page, the current one in the accent colour. With [onChanged] a press goes to another page.
 ///
 /// ```dart
 /// NeumorphicPageDots(count: 4, selectedIndex: page, semanticLabel: 'Introduction', onChanged: jump)
 /// ```
 class NeumorphicPageDots extends StatelessWidget {
-  /// Creates a [NeumorphicPageDots].
+  /// Dots for [count] pages.
   const NeumorphicPageDots({
     super.key,
     this.style,
@@ -572,25 +568,24 @@ class NeumorphicPageDots extends StatelessWidget {
        assert(selectedIndex >= 0),
        assert(count == 0 || selectedIndex < count);
 
-  /// The number of pages represented by the dots.
+  /// How many pages there are.
   final int count;
 
-  /// The zero-based index of the selected item.
+  /// The index of the current page.
   final int selectedIndex;
 
   /// The name for a screen reader.
   final String semanticLabel;
 
-  /// Reports a user-requested value change; update the supplied value to reflect it.
+  /// Called with the index of the page to show; null only shows the dots.
   final ValueChanged<int>? onChanged;
 
-  /// Whether each page has its own target. False presents one compact,
-  /// adjustable target: tap either side of the current mark or use arrows.
+  /// Whether each dot can be pressed by itself. If false, they take less space, and a press on either side of the
+  /// current one goes a page back or on.
   final bool individualTargets;
 
-  /// The part's own style, over the theme's [NeumorphicThemeData.paginationStyle].
-  ///
-  /// Uses only `fill`, `minimumSize`, `maximumSize`, `fixedSize`, `depth`, `shadows` and `tapTargetSize`.
+  /// The style; it overrides [NeumorphicThemeData.paginationStyle]. Uses only `backgroundColor`, `minimumSize`,
+  /// `maximumSize`, `fixedSize`, `depth`, `shadows` and `tapTargetSize`.
   final NeumorphicStyle? style;
   @override
   Widget build(BuildContext context) {
@@ -800,13 +795,14 @@ class _AdjustablePageDotsState extends State<_AdjustablePageDots> {
   }
 }
 
-/// A named step and a segmented progress line. The text carries the exact position.
+/// How far a task with several steps is, such as an order: the name of the current step, and a line with a piece for
+/// each step.
 ///
 /// ```dart
 /// NeumorphicStepProgress(count: 4, currentStep: 1, name: Text('Choose a space'))
 /// ```
 class NeumorphicStepProgress extends StatelessWidget {
-  /// Creates a [NeumorphicStepProgress].
+  /// Step [currentStep] of [count].
   const NeumorphicStepProgress({
     super.key,
     this.style,
@@ -817,21 +813,21 @@ class NeumorphicStepProgress extends StatelessWidget {
   }) : assert(count > 0),
        assert(currentStep >= 0 && currentStep <= count);
 
-  /// The total number of steps.
+  /// How many steps there are.
   final int count;
 
-  /// The zero-based index of the current step.
+  /// The index of the current step, from 0.
   final int currentStep;
 
-  /// The name displayed for this item.
+  /// The name of the current step.
   final Widget name;
 
-  /// Optional text naming the current phase.
+  /// A second text with the name; null shows the place, such as "Step 2 of 4".
   final Widget? phase;
 
-  /// The part's own style, over the theme's [NeumorphicThemeData.progressIndicatorStyle].
+  /// The style; it overrides [NeumorphicThemeData.progressIndicatorStyle].
   ///
-  /// Doesn't use `edge`, `padding` and `iconSize`.
+  /// Doesn't use `sideColor`, `padding` and `iconSize`.
   final NeumorphicStyle? style;
   @override
   Widget build(BuildContext context) {
@@ -912,8 +908,7 @@ class NeumorphicStepProgress extends StatelessWidget {
   }
 }
 
-/// The pages a pagination shows in [slots] places: every page when they fit, otherwise the first, the last and the
-/// pages around [current], with null for each gap.
+/// The pages to show round [current] of [count] in [slots] places, with null where some are left out.
 List<int?> _pageWindow(int current, int count, int slots) {
   final n = slots.isOdd ? slots : slots - 1;
   if (count <= n) return [for (var i = 0; i < count; i++) i];
@@ -933,15 +928,14 @@ List<int?> _pageWindow(int current, int count, int slots) {
   ];
 }
 
-/// Pages of a long list: moulded page cells between a step back and a step on, the current page pressed in. The
-/// first and last page always show; gaps are ellipses. Too narrow for five cells, it reads 'Page 3 of 9' between
-/// the steps.
+/// Buttons for the previous and the next page, for the first and the last one, and for those round the current one. In
+/// a narrow space it shows fewer.
 ///
 /// ```dart
 /// NeumorphicPagination(count: 12, page: page, onChanged: (next) => setState(() => page = next))
 /// ```
 class NeumorphicPagination extends StatelessWidget {
-  /// Creates a [NeumorphicPagination].
+  /// A pagination at [page] of [count].
   const NeumorphicPagination({
     super.key,
     this.style,
@@ -951,16 +945,16 @@ class NeumorphicPagination extends StatelessWidget {
   }) : assert(count > 0),
        assert(page >= 0 && page < count);
 
-  /// How many pages there are.
+  /// The number of pages.
   final int count;
 
-  /// The zero-based current page.
+  /// The index of the current page, from 0.
   final int page;
 
-  /// Reports the page asked for; update [page] to show it. Null disables every cell.
+  /// Called with the index of the page to show; null disables it.
   final ValueChanged<int>? onChanged;
 
-  /// The part's own style, over the theme's [NeumorphicThemeData.paginationStyle].
+  /// The style; it overrides [NeumorphicThemeData.paginationStyle].
   ///
   /// Also uses `tapTargetSize`.
   final NeumorphicStyle? style;
@@ -1123,11 +1117,8 @@ class NeumorphicPagination extends StatelessWidget {
   }
 }
 
-/// One key of a [NeumorphicPagination], a page or a step: one surface, one size and one target for every key in the row.
-/// The current page is pressed in. A press takes a key down toward the wall, its text a pixel down, but never to
-/// flush (a surface with no relief left reads as out of use) nor into a well, and lets it back when it is let go: a key
-/// held under a finger never reads as a second current page. Keyboard focus
-/// lifts the surface (a deeper shadow, no line); the pointer over it changes nothing.
+/// A button of a [NeumorphicPagination], for a page or for the previous or the next one. The current page is pressed
+/// in.
 class _PageKey extends StatefulWidget {
   const _PageKey({
     required this.label,
@@ -1143,15 +1134,15 @@ class _PageKey extends StatefulWidget {
   final String label;
   final double face, target;
 
-  /// The row's style: the key's surface takes its fill, edge, shape and relief.
+  /// The style of the buttons.
   final NeumorphicStyle? style;
   final Widget child;
   final bool selected;
 
-  /// A page: one choice of the row's, announced as chosen or not. A step is a plain button.
+  /// Whether it is for a page, which a screen reader reads as selected or not.
   final bool group;
 
-  /// Where the surface stands in its target: in the middle, or on the row's edge when the key ends a row.
+  /// Where the surface is in the area that can be pressed.
   final AlignmentDirectional stand;
   final VoidCallback? onPressed;
 
@@ -1231,37 +1222,36 @@ class _PageKeyState extends State<_PageKey> {
   }
 }
 
-/// One step of a [NeumorphicBreadcrumb] trail.
+/// A page in a [NeumorphicBreadcrumb].
 @immutable
 class NeumorphicCrumb {
-  /// Creates a [NeumorphicCrumb].
+  /// A page with [label].
   const NeumorphicCrumb({required this.label, this.onPressed});
 
-  /// The place's name.
+  /// Its label.
   final Widget label;
 
-  /// Goes to the place; the last crumb, the current place, takes none.
+  /// Called when it is pressed; null for the page the user is on.
   final VoidCallback? onPressed;
 }
 
-/// Where a record sits: its ancestors as underlined links, each followed by a chevron, then the current place in
-/// the text colour, not a link. Long trails wrap.
+/// The path to this page, with a link for each page above it. The last one is this page.
 ///
 /// ```dart
 /// NeumorphicBreadcrumb(crumbs: [NeumorphicCrumb(label: Text('Home'), onPressed: home), NeumorphicCrumb(label: Text('Rooms'), onPressed: rooms), NeumorphicCrumb(label: Text('Kitchen'))])
 /// ```
 class NeumorphicBreadcrumb extends StatelessWidget {
-  /// Creates a [NeumorphicBreadcrumb].
+  /// A breadcrumb with [crumbs].
   const NeumorphicBreadcrumb({super.key, this.style, required this.crumbs})
     : assert(crumbs.length > 0);
 
-  /// The trail, outermost first; the last is the current place.
+  /// The pages, from the first to this one.
   final List<NeumorphicCrumb> crumbs;
 
-  /// The part's own style, over the theme's [NeumorphicThemeData.breadcrumbStyle].
+  /// The style; it overrides [NeumorphicThemeData.breadcrumbStyle].
   ///
-  /// Also uses `iconColor`, `overlay`, `alignment`, `mouseCursor`, `tapTargetSize`, `motion`, `backgroundBuilder` and
-  /// `foregroundBuilder`.
+  /// Also uses `iconColor`, `overlayColor`, `alignment`, `mouseCursor`, `tapTargetSize`, `motion`, `backgroundBuilder`
+  /// and `foregroundBuilder`.
   final NeumorphicStyle? style;
   @override
   Widget build(BuildContext context) {
@@ -1344,8 +1334,7 @@ class NeumorphicBreadcrumb extends StatelessWidget {
   }
 }
 
-/// The carousel's frame: a slide at rest with the space its cast takes all round, in the slab's shape grown by that
-/// reach, concentric with the slide.
+/// The frame of a carousel, with space for the shadow of a slide.
 class _SlideFrame extends CustomClipper<Path> {
   const _SlideFrame(this.shape, this.reach);
 
@@ -1363,8 +1352,7 @@ class _SlideFrame extends CustomClipper<Path> {
       old.shape != shape || old.reach != reach;
 }
 
-/// A carousel's step key. Out of use at either end it keeps its moulding, shallow and quiet, so the pair still reads
-/// as a pair.
+/// A button for the previous or the next slide of a carousel.
 class _StepKey extends StatelessWidget {
   const _StepKey(this.icon, {required this.label, this.onPressed});
   final Widget icon;
@@ -1376,15 +1364,14 @@ class _StepKey extends StatelessWidget {
       NeumorphicIconButton(icon, semanticLabel: label, onPressed: onPressed);
 }
 
-/// A paged strip of cards or pictures, one in view at a time with its whole cast, with page dots under it and, at
-/// wide widths, a step back and on beside it ([stepsBesideDots] stands them either side of the dots instead, at any
-/// width). Reduced motion jumps instead of sliding.
+/// A carousel: one slide at a time, turned with a swipe, the arrow keys or the two buttons, with dots below it. If the
+/// user asks for less motion, it jumps to the next slide.
 ///
 /// ```dart
 /// NeumorphicCarouselView(semanticLabel: 'Rooms', height: 220, children: [for (final room in rooms) NeumorphicPictureCard(title: Text(room))])
 /// ```
 class NeumorphicCarouselView extends StatefulWidget {
-  /// Creates a [NeumorphicCarouselView].
+  /// A carousel of [children].
   const NeumorphicCarouselView({
     super.key,
     this.style,
@@ -1400,39 +1387,29 @@ class NeumorphicCarouselView extends StatefulWidget {
   }) : assert(initialPage >= 0),
        assert(height > 0);
 
-  /// The item in view when the strip first shows. The current item stands in the middle, so the first one leaves the
-  /// strip's start empty; a middle one shows a neighbour on each side.
+  /// The index of the first slide. Leave it at 0 with a [controller], which has its own.
   final int initialPage;
 
-  /// The strip's keyboard focus; its own when null.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether the strip takes focus when it first shows.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// Stands the step back and on either side of the dots, at any width, with
-  /// the strip across the whole width: for a strip a pointer turns where it
-  /// is narrow, as in a dialog on a desktop, which has no swipe. When false
-  /// the steps stand beside the strip from 600 wide, and a narrower strip has
-  /// none.
+  /// Whether the two buttons are beside the dots, at any width. If false, they are beside the slides, and only in a
+  /// space of 600 or wider.
   final bool stepsBesideDots;
 
-  /// The accessible name of the strip and its dots.
+  /// The name for a screen reader.
   final String semanticLabel;
 
-  /// The items, one to a page.
+  /// The slides.
   final List<Widget> children;
 
-  /// The items' height.
+  /// The height of the slides.
   final double height;
 
-  /// Drives the carousel from outside, as a [PageController] drives a
-  /// [PageView]: an app's own pager turns it ([RawCarouselController.nextPage],
-  /// [RawCarouselController.animateToPage]) and reads the slide in view from
-  /// [RawCarouselController.page], which a swipe moves too. The carousel starts
-  /// on the controller's page, so leave [initialPage] at 0 with one. The caller
-  /// disposes it, as a [PageController]. ui_core's [RawCarouselController]
-  /// shows a carousel with a pager of an app's own.
+  /// Turns the slides from elsewhere, as a [PageController] does for a [PageView]. Dispose it yourself.
   ///
   /// ```dart
   /// NeumorphicCarouselView(
@@ -1443,12 +1420,12 @@ class NeumorphicCarouselView extends StatefulWidget {
   /// ```
   final RawCarouselController? controller;
 
-  /// Reports the item that settled in view.
+  /// Called with the index of the slide that has come to a stop.
   final ValueChanged<int>? onChanged;
 
-  /// The part's own style, over the theme's [NeumorphicThemeData.carouselStyle].
+  /// The style; it overrides [NeumorphicThemeData.carouselStyle].
   ///
-  /// Doesn't use `fill`, `foreground`, `edge`, `textStyle`, `depth` and `shadows`.
+  /// Doesn't use `backgroundColor`, `foregroundColor`, `sideColor`, `textStyle`, `depth` and `shadows`.
   final NeumorphicStyle? style;
   @override
   State<NeumorphicCarouselView> createState() => _NeumorphicCarouselState();
@@ -1492,8 +1469,7 @@ class NeumorphicCarouselView extends StatefulWidget {
 }
 
 class _NeumorphicCarouselState extends State<NeumorphicCarouselView> {
-  /// How far a slide's relief reaches above and below it: the strip stands that much taller, so its clip never cuts
-  /// the cast.
+  /// How far the shadow of a slide reaches above and below it.
   static const double _reach = 18;
 
   @override

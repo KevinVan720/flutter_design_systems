@@ -6,22 +6,14 @@ import 'package:ui_core/ui_core.dart';
 
 import '../theme.dart';
 
-/// Lays [child] out at least a [target] square, as Material pads its
-/// targets (ui_core's [RawTapTargetPadding]): a 32 point disc stands in a 40
-/// square, the base in force (`FrostedBreakpoints.hitTargetOf`). Placed
-/// inside the control's node and its gesture (a `FrostedPressable` places
-/// its own round its surface), the control's layout, the area a tap reaches and
-/// the box a screen reader outlines are one, and a neighbour stands past the
-/// target rather than inside it. The square is laid out: what stands round
-/// it makes space.
+/// Puts a tap target of at least [target] round a control
+/// ([RawTapTargetPadding]). It takes up space, so that the tap targets of two
+/// controls don't overlap.
 ///
-/// The surface stands where the nearest [FrostedTargetSide] says, else at
-/// [alignment], else centred: on a keyline (a bare check at a column's
-/// start, a field's trailing key at its end) the surface stays on the line
-/// and the target grows away from it, mirrored right to left. Plumbing of
-/// the components; pages never place one.
+/// The control is where the nearest [FrostedTargetSide] says, or else at
+/// [alignment] or in the middle. For Frosted's own components.
 class FrostedHitSlop extends StatelessWidget {
-  /// Creates a [FrostedHitSlop].
+  /// Puts a tap target round [child].
   const FrostedHitSlop({
     required this.child,
     this.target,
@@ -29,14 +21,13 @@ class FrostedHitSlop extends StatelessWidget {
     super.key,
   });
 
-  /// The control the target stands round.
+  /// The control.
   final Widget child;
 
-  /// The touch target's least side; null for the platform's minimum.
+  /// The smallest size of the tap target; null uses that of the platform.
   final double? target;
 
-  /// Where the surface stands in the target when no [FrostedTargetSide] says;
-  /// null centres it.
+  /// Where the control is in its tap target; null is in the middle.
   final AlignmentDirectional? alignment;
 
   @override
@@ -71,14 +62,9 @@ class FrostedHitSlop extends StatelessWidget {
   }
 }
 
-/// A field's [well] at least the tap target tall
-/// (`FrostedBreakpoints.hitTargetOf`): under a finger (40) at the compact
-/// density, where the theme's medium height is 36, a text field's well
-/// stands 40; under a pointer the face is the target there, so it draws 36
-/// beside a 36 button. The well itself grows, not a band round it as round a
-/// button's face: a band merges what the field holds (a password's Show
-/// button, a search's Clear) into the field's one node, out of a screen
-/// reader's reach. Plumbing of the components.
+/// Makes the background of a field ([well]) at least as high as a tap target.
+/// With the compact density it is therefore 40 high for a finger and 36 for the
+/// pointer. For Frosted's own components.
 Widget frostedFieldFloor(BuildContext context, Widget well) => ConstrainedBox(
   constraints: BoxConstraints(
     minHeight: FrostedBreakpoints.hitTargetOf(context),
@@ -86,25 +72,21 @@ Widget frostedFieldFloor(BuildContext context, Widget well) => ConstrainedBox(
   child: well,
 );
 
-/// Where the surfaces of the controls under it stand in their touch targets
-/// ([FrostedHitSlop]): [AlignmentDirectional.centerStart] keeps a surface on
-/// the start keyline and grows its target toward the end,
-/// [AlignmentDirectional.centerEnd] the reverse (a field's trailing key, a
-/// settings row's switch). It reaches every control under it, so it
-/// stands round the one control at the keyline. Plumbing of the
-/// components.
+/// Says where the controls in [child] are in their tap targets
+/// ([FrostedHitSlop]), as at the end for the switch of a settings row, so that
+/// they stay in line with the other content. For Frosted's own components.
 class FrostedTargetSide extends InheritedWidget {
-  /// Stands the surfaces under [child] at [alignment].
+  /// Aligns the controls in [child] to [alignment].
   const FrostedTargetSide({
     required this.alignment,
     required super.child,
     super.key,
   });
 
-  /// Where a surface stands in its target.
+  /// Where a control is in its tap target.
   final AlignmentDirectional alignment;
 
-  /// The nearest side's alignment, or null.
+  /// The alignment from the nearest one; null without one.
   static AlignmentDirectional? maybeOf(BuildContext context) =>
       context.getInheritedWidgetOfExactType<FrostedTargetSide>()?.alignment;
 
@@ -121,19 +103,14 @@ class FrostedTargetSide extends InheritedWidget {
   }
 }
 
-/// A text field's line, spread over the height of its well (the nearest
-/// [FrostedFieldLineBox] round it): a tap anywhere from the well's top to its
-/// bottom, over the line's width, reaches the editable (at the nearest
-/// point of its line, as Material's padded field takes it), and the
-/// field's one node, named [label], spans the same box, so the box a
-/// screen reader outlines is the box a tap reaches. The editable's words,
-/// flags and actions gather in that node. Nothing lays out differently.
-/// Without a space round it the line answers over its own box. Inside a
-/// field that names it (ui_core's `RawInputDecorator`, [ownNode] false) the
-/// line makes no node: the editable joins the field's, which spans the
-/// well and carries its name, help and error. Plumbing of the components.
+/// The line of a text field, which can be pressed over the whole height of its
+/// background, inside a [FrostedFieldLineBox]. A screen reader reads the same
+/// area as the field, with [label].
+///
+/// With [ownNode] false the line belongs to a field that already has a name.
+/// For Frosted's own components.
 class FrostedFieldTarget extends SingleChildRenderObjectWidget {
-  /// Creates a [FrostedFieldTarget].
+  /// A line that is read as [label].
   const FrostedFieldTarget({
     required Widget child,
     this.label,
@@ -141,11 +118,10 @@ class FrostedFieldTarget extends SingleChildRenderObjectWidget {
     super.key,
   }) : super(child: child);
 
-  /// The field's name.
+  /// Its name for a screen reader.
   final String? label;
 
-  /// Whether the line makes the field's node; false where a field round it
-  /// makes it.
+  /// Whether a screen reader reads the line itself as the field.
   final bool ownNode;
 
   @override
@@ -169,24 +145,19 @@ class FrostedFieldTarget extends SingleChildRenderObjectWidget {
   }
 }
 
-/// The box a text field's line spans ([FrostedFieldTarget]): the row inside
-/// the field's well, from its top to its bottom. A tap in it that reaches
-/// nothing else (over or under a line that stands centred in a shorter
-/// cell, which hit testing would not enter) goes to the line, at its
-/// middle, so no box between the space and the line need stand as tall as
-/// the space. Plumbing of the components.
+/// The area in which a press reaches the line of a text field
+/// ([FrostedFieldTarget]), from the top to the bottom of its background. For
+/// Frosted's own components.
 class FrostedFieldLineBox extends SingleChildRenderObjectWidget {
-  /// Creates a [FrostedFieldLineBox].
+  /// An area round the line in its child.
   const FrostedFieldLineBox({
     required Widget child,
     this.across = false,
     super.key,
   }) : super(child: child);
 
-  /// Whether the box answers for the line over its whole width too, for a
-  /// line narrower than its well with nothing else to tap beside it (a number
-  /// field's figure, in the middle): a tap at a side reaches the line at its
-  /// nearest point, and the field's node spans the box.
+  /// Whether the area also covers the sides of a line that is narrower than the
+  /// field, as in a field for a number.
   final bool across;
 
   @override
@@ -253,9 +224,7 @@ class _RenderFieldRoom extends RenderProxyBox implements RawPaintsNothing {
     );
   }
 
-  /// A tap anywhere in the box, brought to the nearest point of the line: what
-  /// lies between the box and the line (the well, which answers a pointer
-  /// over it) takes it too.
+  /// Finds the nearest point of the line for a press anywhere in the area.
   bool _hitAcross(BoxHitTestResult result, Offset position) {
     if (!size.contains(position)) return false;
     final line = _line();
@@ -278,21 +247,17 @@ class _RenderFieldRoom extends RenderProxyBox implements RawPaintsNothing {
   }
 }
 
-/// Stands [child] in a lane at least [height] tall (the touch target, 40),
-/// the child centred in it, and answers a tap in the lane above or below the
-/// child as one at the child's middle row, as Material redirects a padded
-/// chip's margin: a remove key in a 28 tag answers over the lane's whole
-/// height, its node spanning it too ([FrostedLaneKey]). The lane is laid
-/// out: what stands round it makes space. Plumbing of the components (a tag,
-/// an input chip).
+/// A tap target at least [height] high round a small [child], as a tag with a
+/// button to remove it. A press above or below the child counts as one on its
+/// middle. For Frosted's own components.
 class FrostedTargetLane extends StatelessWidget {
-  /// Stands [child] in its lane.
+  /// Puts a tap target round [child].
   const FrostedTargetLane({required this.child, this.height, super.key});
 
-  /// What stands in the lane.
+  /// What is in the tap target.
   final Widget child;
 
-  /// The lane's least height; the platform's touch target when null.
+  /// The smallest height; null uses that of the platform.
   final double? height;
 
   @override
@@ -331,14 +296,10 @@ class _RenderLane extends RenderProxyBox implements RawPaintsNothing {
   }
 }
 
-/// A key in a [FrostedTargetLane] (a tag's remove key): its node spans the
-/// lane's height over the key's own width, so the box a screen reader
-/// outlines is the box a tap reaches (the lane takes a tap above or below
-/// the tag onto its middle row). The key's own node is gathered into it.
-/// Without a lane round it the key answers over its own box. Plumbing of
-/// the components.
+/// A button in a [FrostedTargetLane], which a screen reader shows as high as
+/// its tap target. For Frosted's own components.
 class FrostedLaneKey extends SingleChildRenderObjectWidget {
-  /// Creates a [FrostedLaneKey].
+  /// Marks a child as a button in a [FrostedTargetLane].
   const FrostedLaneKey({required Widget child, super.key})
     : super(child: child);
 
@@ -354,8 +315,8 @@ class _RenderLaneKey extends RenderProxyBox implements RawPaintsNothing {
     return null;
   }
 
-  /// The key's width from the lane's top to its bottom, in this box's units
-  /// (its own box where it stands in no lane).
+  /// The area of the button over the whole height of the tap target, in the
+  /// units of this box.
   Rect get _reach {
     final own = Offset.zero & size;
     final lane = _lane;
@@ -428,9 +389,8 @@ class _RenderFieldLine extends RenderProxyBox implements RawPaintsNothing {
     return null;
   }
 
-  /// The line's width from the space's top to its bottom, in this box's
-  /// units (its own box where it stands in no space); the space's own width
-  /// where that answers [_RenderFieldRoom.across].
+  /// The area of the line over the whole height of the field, in the units of
+  /// this box, and over its whole width with [_RenderFieldRoom.across].
   Rect get _reach {
     final own = Offset.zero & size;
     final room = _room;
@@ -504,15 +464,14 @@ class _RenderFieldLine extends RenderProxyBox implements RawPaintsNothing {
   }
 }
 
-/// Its controls stand at a finger's minimum on every platform
-/// ([FrostedBreakpoints.touchTargetOf]), as a text entry's well does: an
-/// entry (a composer) keeps one size under a finger and a pointer. Plumbing
-/// of the components.
+/// Gives the controls in [child] the tap targets for a finger on every
+/// platform, as in the text field of a chat, which has one size everywhere. For
+/// Frosted's own components.
 class FrostedTouchTargets extends StatelessWidget {
-  /// Creates a [FrostedTouchTargets].
+  /// Gives [child] tap targets for a finger.
   const FrostedTouchTargets({required this.child, super.key});
 
-  /// The entry.
+  /// The field.
   final Widget child;
 
   @override

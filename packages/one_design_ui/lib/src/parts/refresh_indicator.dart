@@ -10,10 +10,7 @@ import '../theme/theme.dart';
 import 'button.dart';
 import 'common.dart';
 
-/// A list that is read again when it is pulled down from its top.
-///
-/// A ring comes with the pull. It is whole once letting go refreshes the list,
-/// and turns until that is done.
+/// Refreshes a list when somebody pulls it down at its top.
 ///
 /// ```dart
 /// OneRefreshIndicator(
@@ -24,7 +21,7 @@ import 'common.dart';
 ///
 /// {@category Containers}
 class OneRefreshIndicator extends StatelessWidget {
-  /// [child] refreshed by [onRefresh].
+  /// Refreshes [child] with [onRefresh].
   const OneRefreshIndicator({
     super.key,
     required this.onRefresh,
@@ -33,17 +30,18 @@ class OneRefreshIndicator extends StatelessWidget {
     this.style,
   });
 
-  /// Reads the list again; it is busy until this completes.
+  /// Called to refresh the list. It is shown as loading until the Future
+  /// completes.
   final Future<void> Function() onRefresh;
 
-  /// The scrolling list.
+  /// The scroll view.
   final Widget child;
 
-  /// What a screen reader calls the action that refreshes it.
+  /// The name of the refresh action for a screen reader.
   final String? refreshLabel;
 
-  /// Its look over [OneThemeData.refreshIndicatorStyle]: the ring's
-  /// colour and size, as [OneStyle.iconColor] and [OneStyle.iconSize].
+  /// Its style, over [OneThemeData.refreshIndicatorStyle]: the colour of the
+  /// ring ([OneStyle.iconColor]) and its size ([OneStyle.iconSize]).
   final OneStyle? style;
 
   static const double _size = 36;

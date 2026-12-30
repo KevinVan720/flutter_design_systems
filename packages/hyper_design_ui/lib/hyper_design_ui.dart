@@ -1,5 +1,5 @@
-/// Flutter controls in white groups on pale grey, with one blue, corners that
-/// run smoothly into their sides, and glass for what floats.
+/// The components of HyperOS: buttons, fields, lists and charts in white groups
+/// on pale grey, with one blue and with glass above the page.
 library;
 
 export 'package:flutter/widgets.dart';

@@ -9,6 +9,11 @@
 - The skill `one-design-ui-screens` has a page on painting a widget of your own, a chart or a dial say, that looks like
   the package's.
 
+### Changed
+
+- On a phone a sheet and an action sheet cover the navigation bar in every shell, one of `ui_core` too. In `OneScaffold`
+  they did already.
+
 ### Fixed
 
 - Scrolling is much less work for a phone's browser. Each bar and button of glass blurred the page in every frame, even while
@@ -36,6 +41,8 @@
 - The shadows a style gives cost a phone's browser less: the engine blurred each in passes of its own, again in every
   frame, also while a page only scrolled. They are drawn without a blur (`paintSoftShadow` of ui_core 3.22.0) and look
   the same.
+- An app stands still for less long on its first visit in a phone's browser: the gradients of its glow and list edges
+  are drawn with shader programs that the browser builds quickly (`RawGradient` of ui_core 3.22.0). They look the same.
 
 ## 1.0.2
 

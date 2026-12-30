@@ -21,10 +21,10 @@ A button group joins a few buttons that act on the same thing.
 
 `NeumorphicButtonGroupItem(…)`
 
-- `required Widget label`: Its text.
-- `Widget? icon`: A glyph before its text.
-- `VoidCallback? onPressed`: What it runs; null: out of use.
-- `String? semanticLabel`: What a screen reader hears, when not `label`.
+- `required Widget label`: The label.
+- `Widget? icon`: An icon before the label.
+- `VoidCallback? onPressed`: Called when it is pressed; null disables it.
+- `String? semanticLabel`: The name for a screen reader, where the label isn't text.
 
 ## Adjust zoom
 

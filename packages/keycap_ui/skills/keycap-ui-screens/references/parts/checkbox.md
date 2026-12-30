@@ -15,11 +15,11 @@ A checkbox answers one question with yes or no.
 
 - `required bool? value`: Checked, unchecked, or (with tristate) null for mixed.
 - `required ValueChanged<bool?>? onChanged`: Called with the next value; null turns the checkbox off.
-- `bool tristate = false`: Whether null (mixed) is one of its values.
+- `bool tristate = false`: Whether a press can also set it to null, for partly checked.
 - `String? semanticLabel`: What it checks, for a screen reader.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
-- `bool isError = false`: Whether its value is wrong, as Material's `Checkbox.isError`: the key's edge and focus ring in the danger text colour, heard as invalid.
+- `bool isError = false`: Whether it shows an error.
 
 ## Request a receipt
 

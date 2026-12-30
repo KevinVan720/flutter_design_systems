@@ -14,13 +14,12 @@ import 'words.dart';
 // The field parts every text control stands on: its label, its help or
 // error line and its well. Plumbing of the components.
 
-/// A field's label, silent to a screen reader (the control names itself):
-/// 12 point medium in the secondary text colour.
+/// The label of a field. A screen reader reads it with the control instead.
 class FrostedFieldLabel extends StatelessWidget {
-  /// A label saying [text].
+  /// A label with [text].
   const FrostedFieldLabel(this.text, {super.key});
 
-  /// The label's words.
+  /// The label.
   final Widget text;
 
   @override
@@ -40,16 +39,15 @@ class FrostedFieldLabel extends StatelessWidget {
   }
 }
 
-/// A field's help line: 12 point regular in the third text colour.
+/// The help text or the error message below a field.
 class FrostedFieldHint extends StatelessWidget {
-  /// A help line saying [text], or what is wrong when [error].
+  /// A help text, or an error message with [error].
   const FrostedFieldHint(this.text, {this.error = false, super.key});
 
-  /// The line's words.
+  /// The text.
   final Widget text;
 
-  /// Whether it says what is wrong: led by the danger mark in the over text colour,
-  /// announced as it appears.
+  /// Whether it is an error message, which is red with an icon and is announced.
   final bool error;
 
   @override
@@ -75,12 +73,9 @@ class FrostedFieldHint extends StatelessWidget {
   }
 }
 
-/// What is wrong with a field or a choice: [child]'s words in the over text colour,
-/// led by the danger mark, so an error reads as one by its mark as well as
-/// its colour. The mark is silent and grows with the text. Plumbing of the
-/// components.
+/// An error message in red, with an icon. For Frosted's own components.
 class FrostedErrorText extends StatelessWidget {
-  /// [child] as an error.
+  /// Shows [child] as an error message.
   const FrostedErrorText({required this.child, super.key});
 
   /// The text.
@@ -118,15 +113,10 @@ class FrostedErrorText extends StatelessWidget {
   }
 }
 
-/// The line under a field (its help, or what is wrong) as it comes, changes
-/// and goes: the space it takes eases open or shut as its text fades, so
-/// what stands below the field slides rather than jumps. [gap] stands over
-/// the text and comes and goes with them. A line of another key or type
-/// (help to error) crosses; the same line with new words changes in place.
-/// Under Reduce Motion, or with [eased] false, it cuts. Plumbing of the
-/// components.
+/// The space for the help text or the error message below a field. It opens and closes smoothly, or at once under
+/// Reduce Motion or without [eased]. For Frosted's own components.
 class FrostedHintSlot extends StatelessWidget {
-  /// The line [child] (null for none) under a gap of [gap].
+  /// Shows [child] at a distance of [gap].
   const FrostedHintSlot({
     required this.child,
     this.gap = 0,
@@ -134,14 +124,13 @@ class FrostedHintSlot extends StatelessWidget {
     super.key,
   });
 
-  /// The line, or null for none.
+  /// The text; null for none.
   final Widget? child;
 
-  /// The space over the line, which goes with it.
+  /// The space above the text, which goes away with it.
   final double gap;
 
-  /// Whether the line eases in and out; false cuts (a list opening over
-  /// it).
+  /// Whether it opens and closes smoothly.
   final bool eased;
 
   @override
@@ -182,14 +171,12 @@ class FrostedHintSlot extends StatelessWidget {
   }
 }
 
-/// A field's label in the label's text colour, turning to the danger's while the
-/// field is wrong and back as it is put right, easing across
-/// ([FrostedMotion.fast]). Plumbing of the components.
+/// The colour of the label of a field, which becomes red with an error. For Frosted's own components.
 class FrostedLabelText extends StatelessWidget {
-  /// [child] in the label's text colour, or the danger's while [error].
+  /// The label [child], in red with [error].
   const FrostedLabelText({required this.error, required this.child, super.key});
 
-  /// Whether the field is wrong.
+  /// Whether the field has an error.
   final bool error;
 
   /// The label.
@@ -220,12 +207,9 @@ class FrostedLabelText extends StatelessWidget {
   }
 }
 
-/// A field laid out from ui_core's [RawInputDecorator]: its [parts]' label
-/// over its control and its error, else its help, under it, as
-/// [FrostedFieldLabel] and [FrostedFieldHint] draw them. The decorator reads
-/// the text on the control's node; what is drawn of them stays out of the
-/// tree. [hint] false leaves the help and error undrawn (a list open over
-/// them). Plumbing of the components.
+/// A field with its label above and its error or its help text below, from the [parts] of [RawInputDecorator], which
+/// already tells a screen reader about them. Without [hint] the texts below aren't shown, as while a list covers them.
+/// For Frosted's own components.
 Widget frostedFieldColumn(
   BuildContext context,
   RawInputDecoratorDetails parts, {
@@ -280,14 +264,10 @@ Widget frostedFieldColumn(
   );
 }
 
-/// The recessed glass a field stands in (a text entry, an amount, a
-/// picker's row): a step darker than what holds it, with a thin neutral rim. Focus clears
-/// its frost ([FrostedFocusRing]); a wrong field's glass takes the danger's
-/// tint, its rim kept the glass's, the field shows the danger's mark at its
-/// end, and its label and message take the danger's text colour, the message saying
-/// what is wrong ([FrostedErrorText]).
+/// The background of a text field, a little darker than what is round it. With the focus its glass becomes clearer
+/// ([FrostedFocusRing]), and with an error it is red.
 class FrostedWell extends StatelessWidget {
-  /// A well round [child].
+  /// The background of a field round [child].
   const FrostedWell({
     required this.child,
     this.radius,
@@ -299,27 +279,25 @@ class FrostedWell extends StatelessWidget {
     super.key,
   });
 
-  /// The well's corner; null for [FrostedCorners.small].
+  /// The corner radius; null uses the default.
   final double? radius;
 
-  /// The field's style layers; null for the text field theme's.
+  /// The styles of the field; null uses that of the text field theme.
   final FrostedStyleLayers? layers;
 
-  /// Whether the field holds focus: its frost clears.
+  /// Whether the field has the focus.
   final bool focused;
 
-  /// Whether the field is wrong: the glass takes the danger's tint (unless
-  /// its style's error layer sets an overlay) and keeps its rim.
+  /// Whether the field has an error, which makes it red.
   final bool error;
 
-  /// Whether the field takes input; a disabled well is drawn off
-  /// ([FrostedDim]), once with the field round it.
+  /// Whether the field can be used.
   final bool enabled;
 
-  /// The space inside the well.
+  /// The padding.
   final EdgeInsets padding;
 
-  /// What the well holds.
+  /// The content.
   final Widget child;
 
   @override
@@ -396,8 +374,7 @@ class FrostedWell extends StatelessWidget {
   }
 }
 
-/// A well's clearing: full while it holds focus, a little under a resting
-/// pointer while it takes input.
+/// Makes the background of a field clearer with the focus, and a little under the pointer.
 class _WellRing extends StatefulWidget {
   const _WellRing({
     required this.focused,

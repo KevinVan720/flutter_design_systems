@@ -20,11 +20,13 @@ import 'dart:io';
 
 const _mostLines = 8;
 
-/// Files copied from elsewhere, whose comments stay as they came.
-const _copied = {
+/// Files and folders copied from elsewhere, whose comments stay as they came.
+const _copied = [
   // Google's material_color_utilities.
   'packages/ui_core/lib/src/internal/hct.dart',
-};
+  // AndroidX's graphics-shapes.
+  'packages/material_expressive_ui/lib/src/material_expressive/parts/shape/graphics/',
+];
 
 /// A word as it stands in a comment, and what a reader would call it.
 final _ours = <(RegExp, String)>[
@@ -245,8 +247,10 @@ void main(List<String> args) {
             .toList()
           ..sort((a, b) => a.path.compareTo(b.path))) {
       if (!file.path.endsWith('.dart') ||
+          // Written by a tool.
+          file.path.endsWith('.g.dart') ||
           file.path.contains('/internal/flutter') ||
-          _copied.contains(file.path)) {
+          _copied.any(file.path.startsWith)) {
         continue;
       }
       final (found, c, w) = _read(file, own);

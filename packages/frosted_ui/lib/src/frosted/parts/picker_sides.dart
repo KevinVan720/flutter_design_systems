@@ -7,13 +7,11 @@ import 'package:flutter/widgets.dart';
 import '../theme.dart';
 import 'cap.dart';
 
-/// Round a picker in a card laid sideways, where the window is too short for
-/// the title, the picker's head and the acts to stand over and under its days
-/// (a phone on its side): they stand at its start and the days beside them. A
-/// picker that finds it hands its head and its days over apart ([lay]).
-/// Plumbing of the pickers.
+/// Lays out a picker in a low window, as a phone on its side: the title, the
+/// header and the buttons at the start, and the days beside them ([lay]). For
+/// Frosted's own pickers.
 class FrostedPickerSides extends InheritedWidget {
-  /// Lays the picker in [child] beside [title], [below] and [acts].
+  /// Puts [title], [below] and [acts] beside the days of the picker in [child].
   const FrostedPickerSides({
     required this.room,
     required this.daysWidth,
@@ -24,30 +22,30 @@ class FrostedPickerSides extends InheritedWidget {
     super.key,
   });
 
-  /// The height the card holds between its insets.
+  /// The height inside the padding of the dialog.
   final double room;
 
-  /// The width the days take, the rest being the head's.
+  /// The width of the days.
   final double daysWidth;
 
-  /// The card's title; null for none.
+  /// The title; null for none.
   final Widget? title;
 
-  /// What stands under the picker's head, such as a time; null for nothing.
+  /// What is below the header, such as a time; null for nothing.
   final Widget? below;
 
-  /// The card's acts, always in sight at the start's foot.
+  /// The buttons, which always stay visible.
   final Widget acts;
 
-  /// The room between the start and the days.
+  /// The space between the two sides.
   static const double gap = FrostedSpacing.s24;
 
-  /// The one round [context]; null in a card that stands upright.
+  /// The one round [context]; null in a dialog of the usual kind.
   static FrostedPickerSides? maybeOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<FrostedPickerSides>();
 
-  /// How far apart weeks stand so that six fit under weekdays [weekdays]
-  /// tall: the touch target at the least, [most] at the most.
+  /// The height of a week so that six fit below the [weekdays], between that of
+  /// a tap target and [most].
   double weekIn(
     BuildContext context, {
     required double weekdays,
@@ -59,8 +57,9 @@ class FrostedPickerSides extends InheritedWidget {
         : ((room - weekdays) / 6).clamp(target, most).toDouble();
   }
 
-  /// The title, [head], [below] and the acts at the start, [days] beside
-  /// them; what outgrows the card's height scrolls, the acts staying.
+  /// Lays out the title, [head], [below] and the buttons at the start and
+  /// [days] beside them. The start scrolls when it is too high, but the buttons
+  /// stay.
   Widget lay(BuildContext context, {required Widget days, Widget? head}) {
     // Read and walked by the keyboard as in a card that stands upright: the
     // days before what follows them.
@@ -156,20 +155,20 @@ class FrostedPickerSides extends InheritedWidget {
   }
 }
 
-/// How far the card round a picker keeps it from its sides: a row that scrolls
-/// runs on as far, to the card's edge. Plumbing of the pickers.
+/// How much padding a dialog has round a picker, so that a row that scrolls can
+/// reach its edge. For Frosted's own pickers.
 class FrostedPickerInset extends InheritedWidget {
-  /// Creates a [FrostedPickerInset].
+  /// Tells the picker in its child the [inset].
   const FrostedPickerInset({
     required this.inset,
     required super.child,
     super.key,
   });
 
-  /// The room at each side.
+  /// The padding at each side.
   final double inset;
 
-  /// The one round [context]; null for a picker in no such card.
+  /// The padding round [context]; null outside of a dialog.
   static double? maybeOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<FrostedPickerInset>()?.inset;
 

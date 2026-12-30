@@ -22,8 +22,8 @@ A navigation rail keeps the main places of an app in a narrow column at the side
 
 `LacquerDestination(…)`
 
-- `required Widget icon`: Its glyph.
-- `required Widget label`: Its name: a `Text` is what a screen reader says for it; any other widget speaks for itself.
+- `required Widget icon`: The icon.
+- `required Widget label`: The label.
 
 ## Navigate along a rail
 

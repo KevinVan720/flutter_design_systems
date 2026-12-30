@@ -23,11 +23,11 @@ A card holds one subject and its actions, apart from the rest of the page.
 - `bool dragged = false`: Applies the visual treatment for a dragged item.
 - `FocusNode? focusNode`: Supplies a focus node owned and disposed by the caller.
 
-`ExpressiveCard.elevated(…)`: Compose's `ElevatedCard`. Without `variant`.
+`ExpressiveCard.elevated(…)`: A card with a shadow. Without `variant`.
 
-`ExpressiveCard.filled(…)`: Compose's `Card`. Without `variant`.
+`ExpressiveCard.filled(…)`: A card with a background. Without `variant`.
 
-`ExpressiveCard.outlined(…)`: Compose's `OutlinedCard`. Without `variant`.
+`ExpressiveCard.outlined(…)`: A card with a border. Without `variant`.
 
 ## Its pieces
 

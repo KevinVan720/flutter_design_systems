@@ -1,5 +1,4 @@
 import 'dart:math' as math;
-import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
@@ -169,7 +168,7 @@ class _JewelPainter extends CustomPainter {
       centre,
       r,
       Paint()
-        ..shader = ui.Gradient.linear(box.topCenter, box.bottomCenter, [
+        ..shader = RawGradient.linear(box.topCenter, box.bottomCenter, [
           colors.metalLight,
           colors.metalDark,
         ]),
@@ -183,7 +182,7 @@ class _JewelPainter extends CustomPainter {
         centre,
         lens,
         Paint()
-          ..shader = ui.Gradient.radial(
+          ..shader = RawGradient.radial(
             centre.translate(0, -lens * .35),
             lens * 1.35,
             [by(.09), glass, by(-.08)],

@@ -1,4 +1,4 @@
-# Color picker: `CyberdeckColorPicker`
+# Colour picker: `CyberdeckColorPicker`
 
 A colour picker takes a colour and shows its hex code.
 

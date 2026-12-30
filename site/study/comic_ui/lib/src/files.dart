@@ -254,17 +254,11 @@ class _ViewerState extends State<_Viewer> {
                 '${w.addedBy(c.personName(a.person), a.at, c.repository.now())}',
                 style: ctx.comicTheme.type.meta,
               ),
-              if (phone)
-                Row(
-                  spacing: 8,
-                  children: [
-                    Expanded(child: removeKey),
-                    Expanded(child: closeKey),
-                  ],
-                ),
+              if (phone) StintPair(first: removeKey, second: closeKey),
             ],
-            // A phone's pair stands in the panel's column, each half its width;
-            // the action bar would set a row at its keys' own width.
+            // A phone's pair stands in the panel's column, as in a form: each
+            // half its width, or one over the other where the words need more.
+            // The action bar would set a row at its keys' own width.
             actions: phone ? const [] : [removeKey, closeKey],
           );
         },

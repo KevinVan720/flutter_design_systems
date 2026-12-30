@@ -14,25 +14,25 @@ An app shell holds the main places of an app and shows the navigation that fits 
 
 `ClayScaffold(…)`
 
-- `required Widget body`: The page, or a router's branches; null with `branches`.
-- `Widget? topBar`: The bar over `body`; null with `branches`, whose pages bring their own.
+- `required Widget body`: The content of the page; null with `branches`.
+- `Widget? topBar`: The bar above the `body`; null with `branches`, where each page has its own.
 - `List<ClayDestination> destinations = const []`: The destinations, each an icon and a label, in reading order.
 - `int selectedIndex = 0`: The place on screen.
 - `ValueChanged<int>? onDestinationSelected`: Receives the place the reader chooses.
-- `Widget? brand`: The app's mark atop a rail or a sidebar: its name, or a small mark of its own.
-- `Widget? action`: The screen's one key: at the dock's end on a phone, under the brand on a rail or a sidebar.
-- `Widget? sideFooter`: What stands at the sidebar's foot.
-- `bool showNavigation = true`: Whether a phone's dock shows over the app's own `body`: false while a page of the app's is pushed over a place, and the dock steps away (the rail and the sidebar stay).
+- `Widget? brand`: The app's name or logo at the top of the rail and the sidebar.
+- `Widget? action`: The button for the app's main action: at the end of the bar on a phone, and below the `brand` in the rail and the sidebar.
+- `Widget? sideFooter`: A widget at the bottom of the sidebar, such as the user's account.
+- `bool showNavigation = true`: Whether the bar on a phone shows.
 
-`ClayScaffold.branches(…)`: A frame whose places each keep their own stack of pages, starting on its `branches` page (a `ClayScreen` with its own top bar). Also takes `required List<Widget Function(BuildContext)> branches`, `List<GlobalKey<NavigatorState>>? navigatorKeys`, `RawBranchBackBehavior backBehavior = RawBranchBackBehavior.firstDestination`, `bool hideBarOnPush = true`. Without `body`, `topBar`, `showNavigation`.
+`ClayScaffold.branches(…)`: A frame with a navigator for each destination, which begins with its page in `branches`. Also takes `required List<Widget Function(BuildContext)> branches`, `List<GlobalKey<NavigatorState>>? navigatorKeys`, `RawBranchBackBehavior backBehavior = RawBranchBackBehavior.firstDestination`, `bool hideBarOnPush = true`. Without `body`, `topBar`, `showNavigation`.
 
 ## Its pieces
 
 `ClayDestination(…)`
 
-- `required Widget icon`: Its glyph: an `Icon` or any widget, drawn at the place's icon size in its text colour.
-- `required Widget label`: Its name.
-- `Widget? selectedIcon`: Its glyph while it is the current place; null, `icon`.
+- `required Widget icon`: The icon.
+- `required Widget label`: The label.
+- `Widget? selectedIcon`: The icon while the destination is selected; null uses `icon`.
 
 Used with it: [`ClayScreen`](page.md), [`ClayTopBar`](app-bar.md).
 

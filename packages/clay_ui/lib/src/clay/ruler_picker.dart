@@ -1,5 +1,4 @@
-/// Clay's ruler picker: [ClayRulerPicker], a scale slid along a well under
-/// a coral peg.
+/// A ruler to choose a number on.
 library;
 
 import 'dart:math' as math;
@@ -16,26 +15,14 @@ import 'theme.dart';
 
 export 'package:ui_core/ui_core.dart' show RawRulerDetails, RawRulerTickDetails;
 
-/// A number set by sliding a scale along a well pressed into the clay, under
-/// a peg of coral clay standing in its middle: a weight, a length, a long
-/// range where each step counts. The value stands over the well in large
-/// figures of one width.
-///
-/// Drag the scale, or fling it and let it settle on a step. With the picker
-/// focused the arrow keys move a step, Page Up and Page Down [majorEvery]
-/// steps, Home and End to the ends, and the well takes a field's focus glow.
-/// A screen reader hears a slider named [semanticLabel] with the value as
-/// [format] writes it ("68 kg"). Right to left the values grow to the left.
-/// Inside a field in error the well takes the danger tint and the value the
-/// danger colour.
-///
-/// It spans the width it is given; its height follows the text size.
+/// A ruler to choose a number on, such as a weight. Drag it or use the arrow
+/// keys; it stops at a step. The value is above it in large digits.
 ///
 /// ```dart
 /// ClayRulerPicker(value: 68, min: 30, max: 200, onChanged: (kg) {}, semanticLabel: 'Weight', format: (v, l) => '${l.formatDecimal(v)} kg')
 /// ```
 class ClayRulerPicker extends StatelessWidget {
-  /// A ruler picker at [value], between [min] and [max].
+  /// A ruler from [min] to [max] in steps of [step], at [value].
   const ClayRulerPicker({
     super.key,
     required this.value,
@@ -52,37 +39,37 @@ class ClayRulerPicker extends StatelessWidget {
     this.autofocus = false,
   });
 
-  /// The value under the peg.
+  /// The value.
   final double value;
 
-  /// Called with each new value: a step crossed while the scale moves, a
-  /// key, a screen reader's increase or decrease. Null turns the picker off.
+  /// Called with the new value; null disables it.
   final ValueChanged<double>? onChanged;
 
-  /// The scale's least value.
+  /// The smallest value.
   final double min;
 
-  /// The scale's greatest value.
+  /// The largest value.
   final double max;
 
-  /// The values it settles on: every [step] from [min].
+  /// The distance from one step to the next.
   final double step;
 
-  /// How many steps from one labelled tick to the next.
+  /// How many steps there are from one number on the ruler to the next.
   final int majorEvery;
 
-  /// Writes a value for the labels, the figures over the well and a screen
-  /// reader, with its unit ("68 kg"); null: the reader's numbers.
+  /// Writes the value above the ruler, the numbers on it and the value for a
+  /// screen reader, with their unit; null writes the number in the user's
+  /// language.
   final String Function(double value, RawWidgetsLocalizations localizations)?
   format;
 
-  /// What a screen reader calls it ("Weight").
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// A drag or a fling begun.
+  /// Called with the value when a drag begins to move it.
   final ValueChanged<double>? onChangeStart;
 
-  /// A drag or a fling settled.
+  /// Called with the value when the ruler has stopped.
   final ValueChanged<double>? onChangeEnd;
 
   /// {@macro design.focusNode}
@@ -225,7 +212,7 @@ class ClayRulerPicker extends StatelessWidget {
                         Positioned.fill(
                           child: ShaderMask(
                             blendMode: BlendMode.dstIn,
-                            shaderCallback: (bounds) => const LinearGradient(
+                            shaderCallback: (bounds) => const RawLinearGradient(
                               colors: [
                                 Color(0x00000000),
                                 Color(0xFF000000),

@@ -4,29 +4,24 @@
 // it was designed.
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 export 'package:ui_core/ui_core.dart' show RawStyle, RawStyleOf;
 
-/// How one part is drawn, slot by slot, as Material's `ButtonStyle` does:
-/// ui_core's [RawStyle], every look's one style. Each slot is a
-/// [WidgetStateProperty] resolved against the part's states (hovered,
-/// focused, pressed, selected, disabled, error), and each null slot the
-/// look's own. Set one theme-wide in [FrostedComponentThemes]
-/// (`FrostedThemeData.components`) or on one widget through its `style:`;
-/// the widget's wins, then the theme's, then the theme's knobs, then the
-/// look.
+/// The style of a component, as Material's `ButtonStyle`: colours, sizes, shape and text style, each with a value for
+/// every state. What is null comes from the theme.
 ///
-/// A component uses `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`, `borderRadius`, `corners`, `padding`,
-/// `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`. Where it uses others, its
-/// `style` says so.
+/// Set it for the whole app in [FrostedComponentThemes], or for one widget with its `style`, which comes first.
+///
+/// A component uses `backgroundColor`, `foregroundColor`, `iconColor`, `sideColor`, `side`, `shape`, `borderRadius`,
+/// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`. Its
+/// own `style` tells what it uses besides these, or doesn't use.
 ///
 /// ```dart
 /// FrostedButton(
 ///   onPressed: save,
 ///   style: FrostedStyle(
-///     fill: WidgetStatePropertyAll(Color(0xFF1F6FEB)),
+///     backgroundColor: WidgetStatePropertyAll(Color(0xFF1F6FEB)),
 ///     shape: WidgetStatePropertyAll(StadiumBorder()),
 ///   ),
 ///   child: Text('Save'),
@@ -34,13 +29,11 @@ export 'package:ui_core/ui_core.dart' show RawStyle, RawStyleOf;
 /// ```
 typedef FrostedStyle = RawStyle;
 
-/// A part's style layers (its own `style:`, then its component theme's)
-/// read at its states: ui_core's [RawStyleOf].
+/// The styles of a component in its present states, with the most important one first.
 typedef FrostedStyleOf = RawStyleOf;
 
-/// One [FrostedStyle] per part, theme-wide, as Material's component themes
-/// are: `FrostedThemeData.components`. A widget's own `style:` wins over its
-/// theme's.
+/// The style of each kind of component for the whole app, as Material's component themes. Set it with
+/// `FrostedThemeData.components`. The `style` of a widget comes before it.
 ///
 /// ```dart
 /// final theme = FrostedThemeData.opal().copyWith(
@@ -51,7 +44,7 @@ typedef FrostedStyleOf = RawStyleOf;
 /// ```
 @immutable
 class FrostedComponentThemes with Diagnosticable {
-  /// The themes, each empty unless named.
+  /// Styles by their names. Those you don't give are empty.
   const FrostedComponentThemes({
     this.button = const FrostedStyle(),
     this.iconButton = const FrostedStyle(),
@@ -151,293 +144,300 @@ class FrostedComponentThemes with Diagnosticable {
     this.money = const FrostedStyle(),
   });
 
-  /// Buttons: every variant's typeface, its text and glyph. Its shape and
-  /// corners shape every variant, the ink act too.
+  /// The style of [FrostedButton], in all its variants.
   final FrostedStyle button;
 
-  /// Icon buttons: the round of glass and its glyph.
+  /// The style of [FrostedIconButton].
   final FrostedStyle iconButton;
 
-  /// Fields and wells: text fields, the search pill, selects and the number field's well.
+  /// The style of text fields and of the fields that open something: [FrostedTextField], [FrostedTextArea],
+  /// [FrostedPasswordField], [FrostedAmountField], [FrostedNumberField], [FrostedSelect], [FrostedDateField] and
+  /// [FrostedDateTimePicker].
   final FrostedStyle textField;
 
-  /// Checkboxes: the box and its tick.
+  /// The style of [FrostedCheckbox], also in a [FrostedCheckRow] and a [FrostedCheckboxGroup].
   final FrostedStyle checkbox;
 
-  /// Radios: the ring and its dot.
+  /// The style of [FrostedRadio].
   final FrostedStyle radio;
 
-  /// Switches: the track (fill), the knob (foreground).
+  /// The style of [FrostedSwitch]: `backgroundColor` is its track and `foregroundColor` its knob.
   final FrostedStyle switchTheme;
 
-  /// Sliders: the tube (fill up to the value), the knob (foreground).
+  /// The style of [FrostedSlider] and [FrostedRangeSlider]: `backgroundColor` is the track up to the value and
+  /// `foregroundColor` the knob.
   final FrostedStyle slider;
 
-  /// Chips and tags.
+  /// The style of [FrostedChip].
   final FrostedStyle chip;
 
-  /// Segmented buttons: the trough (side, shape) and the chosen thumb (fill, foreground).
+  /// The style of [FrostedSegmentedButton]: `side` and `shape` are those of its track, `backgroundColor` and
+  /// `foregroundColor` those of the selected segment.
   final FrostedStyle segmentedButton;
 
-  /// Tab bars: the trough and the chosen tab.
+  /// The style of [FrostedTabBar].
   final FrostedStyle tabBar;
 
-  /// List tiles: a row's fill, padding and its pressed state.
+  /// The style of [FrostedListTile].
   final FrostedStyle listTile;
 
-  /// Cards: the frosted tile.
+  /// The style of [FrostedCard].
   final FrostedStyle card;
 
-  /// Dialogs.
+  /// The style of [FrostedDialog].
   final FrostedStyle dialog;
 
-  /// Bottom and side sheets.
+  /// The style of [FrostedBottomSheet] and the other sheets.
   final FrostedStyle sheet;
 
-  /// Menus and popovers.
+  /// The style of [FrostedMenu], and of the panel of other lists that open.
   final FrostedStyle menu;
 
-  /// Snack bars (toasts).
+  /// The style of [FrostedSnackBar].
   final FrostedStyle snackBar;
 
-  /// Tooltips.
+  /// The style of [FrostedTooltip].
   final FrostedStyle tooltip;
 
-  /// The navigation bar, rail and drawer.
+  /// The style of [FrostedNavigationBar].
   final FrostedStyle navigationBar;
 
-  /// Badges: the count's pill.
+  /// The style of [FrostedBadge].
   final FrostedStyle badge;
 
-  /// Avatars: the pearl the initials stand on.
+  /// The style of [FrostedAvatar].
   final FrostedStyle avatar;
 
-  /// Options a person picks from: a sheet's options, quick amounts, icon choices, picker cells.
+  /// The style of [FrostedOption].
   final FrostedStyle option;
 
-  /// The number field's minus and plus rounds.
+  /// The style of the two buttons of a [FrostedNumberField].
   final FrostedStyle numberField;
 
-  /// A date picker's day cells.
+  /// The style of [FrostedDatePicker].
   final FrostedStyle datePicker;
 
-  /// A time picker's cells.
+  /// The style of [FrostedTimePicker].
   final FrostedStyle timePicker;
 
-  /// The top bar and what stands in it: the back control, the account marks, the bell, a bar action.
+  /// The style of [FrostedAppBar] and of what is in it: [FrostedBack], [FrostedNavAction], [FrostedBell] and
+  /// [FrostedAccountMarks].
   final FrostedStyle appBar;
 
-  /// The sidebar and its actions.
+  /// The style of [FrostedNavigationDrawer] and [FrostedSidebarAction].
   final FrostedStyle navigationDrawer;
 
-  /// The navigation rail.
+  /// The style of [FrostedNavigationRail].
   final FrostedStyle navigationRail;
 
-  /// Popovers.
+  /// The style of [FrostedPopover].
   final FrostedStyle popover;
 
-  /// Hover cards.
+  /// The style of [FrostedHoverCard].
   final FrostedStyle hoverCard;
 
-  /// The menu bar.
+  /// The style of [FrostedMenuBar].
   final FrostedStyle menuBar;
 
-  /// Context menus.
+  /// The style of [FrostedContextMenu].
   final FrostedStyle contextMenu;
 
-  /// The command palette.
+  /// The style of [FrostedCommand].
   final FrostedStyle command;
 
-  /// Split buttons.
+  /// The style of [FrostedSplitButton].
   final FrostedStyle splitButton;
 
-  /// Toggle groups.
+  /// The style of [FrostedToggleGroup].
   final FrostedStyle toggleGroup;
 
-  /// Button groups and button rows.
+  /// The style of [FrostedButtonGroup] and [FrostedButtonRow].
   final FrostedStyle buttonGroup;
 
-  /// Keyboard keys.
+  /// The style of [FrostedKbd].
   final FrostedStyle kbd;
 
-  /// Links.
+  /// The style of [FrostedLink].
   final FrostedStyle link;
 
-  /// Banners.
+  /// The style of [FrostedBanner].
   final FrostedStyle banner;
 
-  /// Notes, nudges, insights and suggestions.
+  /// The style of [FrostedNote], [FrostedNoteHero], [FrostedNudge] and [FrostedSuggestion].
   final FrostedStyle note;
 
-  /// Section, card and day headers and the month divider.
+  /// The style of [FrostedSectionHeader], [FrostedCardHeader] and [FrostedMonthDivider].
   final FrostedStyle sectionHeader;
 
-  /// Key-value rows and description lists.
+  /// The style of [FrostedKeyValue] and [FrostedDescriptionList].
   final FrostedStyle keyValue;
 
-  /// List sections, row groups and reorderable lists.
+  /// The style of [FrostedListSection], [FrostedRowGroup] and [FrostedReorderableListView].
   final FrostedStyle listSection;
 
-  /// Rows that are not list tiles: a transaction row, a row end, a check row, a picker row, a search link.
+  /// The style of [FrostedPickerRow], [FrostedCheckRow], [FrostedRowEnd] and [FrostedSearchLink].
   final FrostedStyle row;
 
-  /// Dividers.
+  /// The style of [FrostedDivider].
   final FrostedStyle divider;
 
-  /// Disclosures.
+  /// The style of [FrostedDisclosure].
   final FrostedStyle disclosure;
 
-  /// Timelines.
+  /// The style of [FrostedTimeline].
   final FrostedStyle timeline;
 
-  /// Tables and data tables.
+  /// The style of [FrostedDataTable] and [FrostedTable].
   final FrostedStyle table;
 
-  /// Tree views.
+  /// The style of [FrostedTreeView].
   final FrostedStyle tree;
 
-  /// Breadcrumbs.
+  /// The style of [FrostedBreadcrumb].
   final FrostedStyle breadcrumb;
 
-  /// Pagination.
+  /// The style of [FrostedPagination].
   final FrostedStyle pagination;
 
-  /// Step progress.
+  /// The style of [FrostedStepProgress].
   final FrostedStyle stepProgress;
 
-  /// Page dots.
+  /// The style of [FrostedPageDots].
   final FrostedStyle pageDots;
 
-  /// Calendars, range pickers, the month switch and the week strip.
+  /// The style of [FrostedCalendar], [FrostedDateRangePicker] and [FrostedWeekStrip].
   final FrostedStyle calendar;
 
-  /// Progress indicators and the refresh indicator.
+  /// The style of [FrostedLinearProgressIndicator], [FrostedCircularProgressIndicator] and [FrostedRefreshIndicator].
   final FrostedStyle progress;
 
-  /// Skeletons.
+  /// The style of [FrostedSkeleton].
   final FrostedStyle skeleton;
 
-  /// Rows that come, go and move over.
+  /// The style of [FrostedAnimatedRows].
   final FrostedStyle animatedRows;
 
-  /// Text that arrives in pieces.
+  /// The style of [FrostedArrivingText].
   final FrostedStyle arrivingText;
 
-  /// Code blocks.
+  /// The style of [FrostedCodeBlock].
   final FrostedStyle codeBlock;
 
-  /// Lists that stay at their newest row.
+  /// The style of [FrostedFollowEnd].
   final FrostedStyle followEnd;
 
-  /// Sound as bars.
+  /// The style of [FrostedSoundBars].
   final FrostedStyle soundBars;
 
-  /// Pieces that change in place.
+  /// The style of [FrostedSwap].
   final FrostedStyle swap;
 
-  /// Marks for work.
+  /// The style of [FrostedWorkMark].
   final FrostedStyle workMark;
 
-  /// A slide or hold to confirm (`FrostedSlideToConfirm`, `FrostedHoldToConfirm`).
+  /// The style of [FrostedSlideToConfirm] and [FrostedHoldToConfirm].
   final FrostedStyle confirm;
 
-  /// The list of a field with mentions (`FrostedMentions`).
+  /// The style of the list of a [FrostedMentions].
   final FrostedStyle mentions;
 
-  /// An image viewer's buttons (`showFrostedImageViewer`).
+  /// The style of the buttons of [showFrostedImageViewer].
   final FrostedStyle imageViewer;
 
-  /// A board's cards (`FrostedBoard`).
+  /// The style of the cards of a [FrostedBoard].
   final FrostedStyle board;
 
-  /// Ratings.
+  /// The style of [FrostedRating].
   final FrostedStyle rating;
 
-  /// File uploads.
+  /// The style of [FrostedFileUpload].
   final FrostedStyle fileUpload;
 
-  /// Loading, error, empty and status views.
+  /// The style of [FrostedStatusView], [FrostedLoadingState], [FrostedErrorState] and [FrostedEmptyState].
   final FrostedStyle statusView;
 
-  /// Marks: monograms, icon marks, date blocks, swatches, people, the wordmark, dots.
+  /// The style of small marks: [FrostedMonogram], [FrostedIconMark], [FrostedDateBlock], [FrostedSwatch],
+  /// [FrostedDoneMark], [FrostedHueDot], [FrostedBadgeDot] and [FrostedWordmark].
   final FrostedStyle mark;
 
-  /// Tags.
+  /// The style of [FrostedTag].
   final FrostedStyle tag;
 
-  /// Meters, bars and the money comparisons drawn as bars.
+  /// The style of [FrostedMeter], [FrostedBar] and the other meters.
   final FrostedStyle meter;
 
-  /// Charts and their legends and keys.
+  /// The style of the charts and of their [FrostedLegend].
   final FrostedStyle charts;
 
-  /// Payment cards and their number.
+  /// The style of a bank card. No component of the package uses it.
   final FrostedStyle walletCard;
 
-  /// Goal cards and rows.
+  /// The style of a card for a goal. No component of the package uses it.
   final FrostedStyle goal;
 
-  /// Panes, mosaics and the browse, account and ticket cards.
+  /// The style of [FrostedPane].
   final FrostedStyle pane;
 
-  /// Form rows, sections, groups and fields that hold other fields.
+  /// The style of forms: [FrostedFormSection], [FrostedFormRow], [FrostedFormField], [FrostedInputGroup],
+  /// [FrostedSettingsGroup] and the rows for settings.
   final FrostedStyle form;
 
-  /// Sign-in buttons.
+  /// The style of a button to sign in. No component of the package uses it.
   final FrostedStyle signIn;
 
-  /// The composer.
+  /// The style of [FrostedComposer].
   final FrostedStyle composer;
 
-  /// The colour picker.
+  /// The style of [FrostedColorPicker].
   final FrostedStyle colorPicker;
 
-  /// Swipe actions.
+  /// The style of [FrostedSwipeActions].
   final FrostedStyle swipeActions;
 
-  /// The action bar.
+  /// The style of [FrostedActionBar].
   final FrostedStyle actionBar;
 
-  /// Carousels.
+  /// The style of [FrostedCarouselView].
   final FrostedStyle carousel;
 
-  /// Scroll areas and resizable panes.
+  /// The style of [FrostedScrollArea] and [FrostedResizable].
   final FrostedStyle scrollArea;
 
-  /// Page, detail, profile and record headers and heroes.
+  /// The style of [FrostedProfileHero].
   final FrostedStyle header;
 
-  /// Media and media grids.
+  /// The style of [FrostedMedia] and [FrostedThumbnail].
   final FrostedStyle media;
 
-  /// Avatar groups.
+  /// The style of [FrostedAvatarGroup].
   final FrostedStyle avatarGroup;
 
-  /// Quick actions and action tiles.
+  /// The style of [FrostedQuickActions].
   final FrostedStyle actionTiles;
 
-  /// Groups of choices: quick amounts, the icon picker, filter chips, radio groups.
+  /// The style of groups of options: [FrostedRadioGroup], [FrostedChoices], [FrostedFilterChipGroup] and
+  /// [FrostedIconPicker].
   final FrostedStyle choiceGroup;
 
-  /// The scaffold.
+  /// The style of [FrostedScaffold].
   final FrostedStyle scaffold;
 
-  /// Glass surfaces.
+  /// The style of [FrostedSurface].
   final FrostedStyle surface;
 
-  /// Action sheets.
+  /// The style of [FrostedActionSheet].
   final FrostedStyle actionSheet;
 
-  /// Comboboxes and multi-selects.
+  /// The style of [FrostedCombobox] and [FrostedMultiSelect].
   final FrostedStyle combobox;
 
-  /// Wheel pickers.
+  /// The style of [FrostedWheelPicker].
   final FrostedStyle wheelPicker;
 
-  /// Menus shown in place.
+  /// The style of a [FrostedMenu] that is part of a page.
   final FrostedStyle menuList;
 
-  /// Money figures, percents, stats and counters.
+  /// The style of [FrostedMoney], [FrostedPercent], [FrostedFigure], [FrostedStats] and [FrostedCounter].
   final FrostedStyle money;
 
   static const List<String> _names = [
@@ -638,7 +638,7 @@ class FrostedComponentThemes with Diagnosticable {
     money,
   ];
 
-  /// This with the named themes replaced.
+  /// A copy with the given styles.
   FrostedComponentThemes copyWith({
     FrostedStyle? button,
     FrostedStyle? iconButton,
@@ -835,7 +835,7 @@ class FrostedComponentThemes with Diagnosticable {
     money: money ?? this.money,
   );
 
-  /// Between [a] and [b], part by part.
+  /// Between [a] and [b].
   static FrostedComponentThemes lerp(
     FrostedComponentThemes a,
     FrostedComponentThemes b,

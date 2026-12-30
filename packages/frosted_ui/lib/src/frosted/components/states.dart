@@ -17,23 +17,21 @@ import '../parts/shared_words.dart';
 import '../parts/styled.dart';
 import '../parts/words.dart';
 
-/// What a page shows while its content loads: a thin ring of the faint line
-/// with a text-coloured arc turning on it, over [message] in the quiet text colour, centred
-/// where the content will stand. Announced to a screen reader as a live region.
-/// The arc holds still under Reduce Motion (`FrostedMotion.of`).
+/// What a page shows while its content loads: a ring that turns, with a [message] below it.
+///
+/// A screen reader reads it when it appears. Under Reduce Motion the ring stays still.
 ///
 /// ```dart
 /// FrostedLoadingState(message: Text('Loading your accounts'))
 /// ```
 class FrostedLoadingState extends StatelessWidget {
-  /// Creates a [FrostedLoadingState].
+  /// A loading ring with a [message].
   const FrostedLoadingState({this.message, this.style, super.key});
 
-  /// The text under the ring.
+  /// The text below the ring; null uses "Loading".
   final Widget? message;
 
-  /// This part's style, over the theme's `components.statusView`: a plate
-  /// round the part, its text and glyphs ([FrostedStyled]).
+  /// Its style, over [FrostedComponentThemes.statusView], for the surface round it, its text and its icons.
   final FrostedStyle? style;
 
   @override
@@ -69,18 +67,14 @@ class FrostedLoadingState extends StatelessWidget {
   }
 }
 
-/// What a page shows when its content could not be reached, as the empty
-/// state's sibling: the same glass tile, a band of the over hue along its top
-/// edge in place of the spectrum, and in it the over mark on its tint, what went
-/// wrong in [title] (the empty state's name type), one sentence of help in
-/// [message], and the glass Try again when [onRetry] is given. Centred where
-/// the content will stand, and announced as it appears.
+/// What a page shows when its content couldn't be loaded: a card with a warning icon, a [title], a [message], and with
+/// [onRetry] a button to try again. A screen reader reads it when it appears.
 ///
 /// ```dart
 /// FrostedErrorState(title: Text("Couldn't load your accounts"), message: Text('Check your connection, then try again.'), onRetry: reload)
 /// ```
 class FrostedErrorState extends StatelessWidget {
-  /// Creates a [FrostedErrorState].
+  /// An error with a [title].
   const FrostedErrorState({
     required this.title,
     this.message,
@@ -89,18 +83,16 @@ class FrostedErrorState extends StatelessWidget {
     super.key,
   });
 
-  /// What went wrong, in a few words.
+  /// What went wrong, in short.
   final Widget title;
 
-  /// One sentence of help under it.
+  /// A sentence that helps.
   final Widget? message;
 
-  /// Retries; null draws no button.
+  /// Called by the button "Try again"; null leaves it out.
   final VoidCallback? onRetry;
 
-  /// This part's style, over the theme's `components.statusView`: its own
-  /// surface's fill, edge or side, outline, shadows, depth and space
-  /// ([FrostedStyled.isSurface]), its size, and its text and glyphs.
+  /// Its style, over [FrostedComponentThemes.statusView], for its surface, its size, its text and its icons.
   final FrostedStyle? style;
 
   @override
@@ -177,24 +169,21 @@ class FrostedErrorState extends StatelessWidget {
   }
 }
 
-/// Which of a [FrostedStatusView]'s three states it shows.
+/// The states of a [FrostedStatusView].
 enum FrostedStatus {
-  /// The content is on its way.
+  /// The content loads.
   loading,
 
-  /// The content could not be reached.
+  /// The content couldn't be loaded.
   error,
 
-  /// What was asked is done.
+  /// What was asked for is done.
   success,
 }
 
-/// One view for the three states a page or a panel passes through, centred
-/// where its content stands: [FrostedStatusView.loading] (the ring turning
-/// over its text, as [FrostedLoadingState]), [FrostedStatusView.error]
-/// (the over mark, what went wrong and Try again, as [FrostedErrorState])
-/// and [FrostedStatusView.success] (the money-in green's round with a
-/// check, what is done, and the next act). Each is announced as it appears.
+/// One of three states in the middle of a page or a panel: [FrostedStatusView.loading] with a ring that turns,
+/// [FrostedStatusView.error] with a button to try again, and [FrostedStatusView.success] with a check mark. A screen
+/// reader reads it when it appears.
 ///
 /// ```dart
 /// FrostedStatusView.loading(message: Text('Loading your files'))
@@ -208,17 +197,15 @@ enum FrostedStatus {
 /// FrostedStatusView.success(title: Text('Sent'), message: Text('Ines will see it in her inbox.'), action: FrostedButton(onPressed: close, child: Text('Done')))
 /// ```
 class FrostedStatusView extends StatelessWidget {
-  /// The content on its way: the turning ring over [message] (the
-  /// localized "Loading" by default).
+  /// A loading ring with a [message]; null uses "Loading".
   const FrostedStatusView.loading({this.message, this.style, super.key})
     : status = FrostedStatus.loading,
       title = null,
       onRetry = null,
       action = null;
 
-  /// The content out of reach: the over mark, [title], one sentence of help
-  /// in [message], and Try again when [onRetry] is given, bare beside the
-  /// loading and success states ([FrostedErrorState] is the list's tile).
+  /// An error with a [title], a [message], and with [onRetry] a button to try again, without the card of a
+  /// [FrostedErrorState].
   const FrostedStatusView.error({
     required Widget this.title,
     this.message,
@@ -228,8 +215,7 @@ class FrostedStatusView extends StatelessWidget {
   }) : status = FrostedStatus.error,
        action = null;
 
-  /// Done: [title], one sentence in [message], and the next act in
-  /// [action] (a [FrostedButton]).
+  /// Something is done: a check mark with a [title], a [message], and perhaps a button as [action].
   const FrostedStatusView.success({
     required Widget this.title,
     this.message,
@@ -239,23 +225,22 @@ class FrostedStatusView extends StatelessWidget {
   }) : status = FrostedStatus.success,
        onRetry = null;
 
-  /// Which state it shows.
+  /// The state.
   final FrostedStatus status;
 
-  /// What happened, in a few words (error and success).
+  /// What happened, in short, for an error or a success.
   final Widget? title;
 
-  /// One sentence under it; for loading, the text under the ring.
+  /// A sentence below the title, or the text below the loading ring.
   final Widget? message;
 
-  /// Retries (error).
+  /// Called by the button "Try again" of an error; null leaves it out.
   final VoidCallback? onRetry;
 
-  /// The next act (success).
+  /// The next step after a success, usually a [FrostedButton].
   final Widget? action;
 
-  /// This part's style, over the theme's `components.statusView`: a plate
-  /// round the part, its text and glyphs ([FrostedStyled]).
+  /// Its style, over [FrostedComponentThemes.statusView], for the surface round it, its text and its icons.
   final FrostedStyle? style;
 
   @override
@@ -331,18 +316,14 @@ class FrostedStatusView extends StatelessWidget {
   }
 }
 
-/// What a list shows when nothing is in it: a
-/// glass tile with the spectrum along its top edge holding the prism (a beam of
-/// text colour meeting a glass prism and leaving it as four fans of colour), the
-/// [title] in the name type, one [body] sentence in the quiet text colour at most 300
-/// wide (420 on the desktop), and the one next act ([actionLabel], the text colour
-/// button with its [actionIcon]).
+/// What a list shows when it is empty: a card with a picture, a [title], a sentence as [body], and perhaps a button
+/// with [actionLabel].
 ///
 /// ```dart
 /// FrostedEmptyState(title: Text('No results for “sushi”'), body: Text('Only money that came in is searched while Money in is on.'), actionLabel: Text('Clear filters'), actionIcon: Icon(FrostedGlyphs.close), onAction: clear)
 /// ```
 class FrostedEmptyState extends StatelessWidget {
-  /// Creates a [FrostedEmptyState].
+  /// An empty state with a [title].
   const FrostedEmptyState({
     required this.title,
     this.body,
@@ -354,30 +335,27 @@ class FrostedEmptyState extends StatelessWidget {
     super.key,
   });
 
-  /// The state's head.
+  /// The title.
   final Widget title;
 
-  /// One sentence under the title.
+  /// A sentence below the title.
   final Widget? body;
 
-  /// The next act's word, its glyph, and what it does; no button without a
-  /// word.
+  /// The label of the button; null leaves the button out.
   final Widget? actionLabel;
 
-  /// The act's glyph.
+  /// The icon of the button.
   final Widget? actionIcon;
 
-  /// What the act does; null leaves no act.
+  /// Called by the button; null disables it.
   final VoidCallback? onAction;
 
-  /// A key for the act, where a tap lands: an app's walk names it by it.
+  /// The key of the button.
   final Key? actionKey;
 
-  /// This part's style, over the theme's `components.statusView`: its own
-  /// surface's fill, edge or side, outline, shadows, depth and space
-  /// ([FrostedStyled.isSurface]), its size, and its text and glyphs.
+  /// Its style, over [FrostedComponentThemes.statusView], for its surface, its size, its text and its icons.
   ///
-  /// Also uses `overlay`.
+  /// Also uses `overlayColor`.
   final FrostedStyle? style;
 
   @override
@@ -483,21 +461,18 @@ class FrostedEmptyState extends StatelessWidget {
   }
 }
 
-/// The empty state's art: a beam of the text colour from the left meeting a prism of
-/// glass edged in the spectrum, and leaving it to the right as four fans of
-/// lilac, rose, peach and mint on a tint of white; 220 by 120 on a phone, 330
-/// by 180 at desktop width ([wide] pins one), scaled down to the width it is
-/// given. Decoration: it says nothing.
+/// The picture of an empty state: a line of light that meets a glass prism and leaves it in four colours. It has one
+/// size on a phone and one on a desktop, and becomes smaller where there is less space. A screen reader doesn't read
+/// it.
 ///
 /// ```dart
 /// FrostedSpectrumArt()
 /// ```
 class FrostedSpectrumArt extends StatelessWidget {
-  /// Creates a [FrostedSpectrumArt].
+  /// The picture of an empty state.
   const FrostedSpectrumArt({this.wide, super.key});
 
-  /// Pins the desktop's size (true) or the phone's (false); null follows
-  /// the window.
+  /// Whether it has the size of a desktop; null decides by the width of the window.
   final bool? wide;
 
   @override
@@ -537,7 +512,7 @@ class FrostedSpectrumArt extends StatelessWidget {
   }
 }
 
-/// The empty state's drawing, in its 220 by 120 box.
+/// Draws the picture of the empty state.
 class _FrostedPainter extends CustomPainter {
   const _FrostedPainter({
     required this.ink,
@@ -552,7 +527,7 @@ class _FrostedPainter extends CustomPainter {
   final Color glassTo;
   final Color fan;
 
-  /// The rim's stops: the edge's four colours are its second to fifth.
+  /// The colours of the prism's edge: the second to the fifth.
   final List<Color> spectrum;
 
   static const double _w = 220;
@@ -572,7 +547,7 @@ class _FrostedPainter extends CustomPainter {
       const Offset(0, 66),
       const Offset(88, 62.3),
       Paint()
-        ..shader = LinearGradient(
+        ..shader = RawLinearGradient(
           colors: [ink.withValues(alpha: 0), ink.withValues(alpha: 0.22)],
         ).createShader(const Rect.fromLTWH(0, 0, 86, 1))
         ..strokeWidth = 2
@@ -593,7 +568,7 @@ class _FrostedPainter extends CustomPainter {
         ..lineTo(p[2].dx, p[2].dy)
         ..close(),
       Paint()
-        ..shader = LinearGradient(
+        ..shader = RawLinearGradient(
           colors: eased(c, a),
           stops: const [0.15, 0.3, 0.45, 0.6, 0.75],
         ).createShader(const Rect.fromLTRB(132, 0, 220, 1)),
@@ -614,7 +589,7 @@ class _FrostedPainter extends CustomPainter {
         // Feathered on every side: its start at full strength stood as a
         // pale box with a hard top corner off the prism's face.
         ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 6)
-        ..shader = LinearGradient(
+        ..shader = RawLinearGradient(
           // Gone before the art's edge, and past the rays' end: in dark mode
           // the wash (the surface, lighter than the dark glass) ran out on
           // the edge, then on the rays' own line.
@@ -633,7 +608,7 @@ class _FrostedPainter extends CustomPainter {
     canvas.drawPath(
       prism,
       Paint()
-        ..shader = LinearGradient(
+        ..shader = RawLinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: [
@@ -648,7 +623,7 @@ class _FrostedPainter extends CustomPainter {
         ..style = PaintingStyle.stroke
         ..strokeWidth = 1.5
         ..strokeJoin = StrokeJoin.round
-        ..shader = LinearGradient(
+        ..shader = RawLinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: [lilac, rose, peach, mint],
@@ -676,21 +651,16 @@ class _FrostedPainter extends CustomPainter {
       old.spectrum != spectrum;
 }
 
-/// The failed tile's rim: the spectrum's band in the over hue, fading in and
-/// out at the same stops. Its colour is the over tint's own, opaque: the
-/// light red the tint is made of, lighter than the over text colour, so the edge
-/// reads as light caught in red glass (law 2: in light mode no edge is a dark
-/// line), not as a line of text colour.
+/// The line along the top of an error's card: red, and fading out at both ends.
 LinearGradient _overRim(FrostedThemeData t) {
   final band = t.colorScheme.overTint.withValues(alpha: 1);
-  return LinearGradient(
+  return RawLinearGradient(
     colors: [band.withValues(alpha: 0), band, band, band.withValues(alpha: 0)],
     stops: const [0.04, 0.18, 0.82, 0.96],
   );
 }
 
-/// The over mark a failed state stands under: the warning glyph in the over
-/// text colour on its tint, round.
+/// The warning icon of an error on its red circle.
 Widget _errorMark(FrostedThemeData t) {
   const d = FrostedChromeMetrics.stateMark;
   return SizedBox.square(
@@ -710,10 +680,7 @@ Widget _errorMark(FrostedThemeData t) {
   );
 }
 
-/// The glass tile an empty or a failed list stands in: a pane with the tile's edge as a
-/// ring just outside it and the tile's lift, [rim] along its top edge (the
-/// spectrum for an empty list, the over hue for a failed one) and [child]
-/// centred in it.
+/// The card of an empty state or an error, with [rim] along its top edge and [child] in the middle.
 class _StateTile extends StatelessWidget {
   const _StateTile({required this.rim, required this.child});
 
@@ -762,8 +729,7 @@ class _StateTile extends StatelessWidget {
   }
 }
 
-/// A state's mark over its text and its act, centred where the content
-/// will stand.
+/// A mark with a text and a button below it, in the middle.
 class _Centred extends StatelessWidget {
   const _Centred({
     required this.mark,
@@ -822,8 +788,7 @@ class _Centred extends StatelessWidget {
   }
 }
 
-/// A thin ring with a text-coloured arc turning on it, once a second; still when
-/// animation is off.
+/// A ring that turns once a second. Under Reduce Motion it stays still.
 class _Ring extends StatefulWidget {
   const _Ring();
 

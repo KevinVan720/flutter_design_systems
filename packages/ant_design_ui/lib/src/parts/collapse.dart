@@ -166,7 +166,7 @@ class AntCollapse<T> extends StatelessWidget {
                 : EdgeInsets.symmetric(
                     vertical: phone && !ghost ? edge.width : 0,
                   ),
-            child: ClipRRect(
+            child: RawClipRRect(
               borderRadius: phone && !framed
                   ? BorderRadius.zero
                   : part.cornersOf(face),

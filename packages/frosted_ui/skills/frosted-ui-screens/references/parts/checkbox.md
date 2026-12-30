@@ -16,8 +16,8 @@ A checkbox answers one question with yes or no.
 - `required bool? value`: Whether a receipt is requested.
 - `required String semanticLabel`: Names the choice.
 - `ValueChanged<bool?>? onChanged`: Updates the request when the checkbox changes.
-- `bool error = false`: Whether what it stands for is wrong as it is (a term not agreed to): its mark is printed in the over text colour, and a screen reader hears it.
-- `bool tristate = false`: Whether a press may leave it mixed, as `Checkbox(tristate:)` does.
+- `bool error = false`: Whether it has an error, which makes the mark red and is read by a screen reader.
+- `bool tristate = false`: Whether a press also goes to partly checked.
 - `FocusNode? focusNode`
 - `bool autofocus = false`
 

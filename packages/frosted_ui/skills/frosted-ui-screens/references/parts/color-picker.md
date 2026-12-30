@@ -1,4 +1,4 @@
-# Color picker: `FrostedColorPicker`
+# Colour picker: `FrostedColorPicker`
 
 A colour picker takes a colour and shows its hex code.
 
@@ -15,7 +15,7 @@ A colour picker takes a colour and shows its hex code.
 - `required Color value`: The current colour.
 - `required ValueChanged<Color> onChanged`: Receives the chosen colour.
 - `bool showAlpha = false`: Includes a control for opacity.
-- `bool showHex = true`: Whether it has the hex field.
+- `bool showHex = true`: Whether it has a field for the hex code.
 
 ## Choose a colour
 

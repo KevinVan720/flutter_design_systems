@@ -7,11 +7,10 @@ import 'package:ui_core/ui_core.dart';
 
 import '../theme/motion.dart';
 
-/// Items in a row (or a column) with a pill under the chosen one, which is under
-/// the next at once and grows to its size there. A finger that takes the pill
-/// carries it along the row, and it chooses where it is let go. Not exported.
+/// Items in a row or a column with a background behind the chosen one. A finger
+/// can drag that background to another item.
 class OnePillRow extends StatefulWidget {
-  /// [children] with [pill] under the one at [index].
+  /// [children] with [pill] behind the one numbered [index].
   const OnePillRow({
     super.key,
     required this.index,
@@ -26,36 +25,36 @@ class OnePillRow extends StatefulWidget {
     this.gap = 0,
   });
 
-  /// Which is chosen; no pill when it is out of range.
+  /// The number of the chosen one; no background if there is no such item.
   final int index;
 
-  /// Builds the pill, laid out to the chosen item's size; it is told whether a
+  /// Builds the background, as large as the chosen item. It is told whether a
   /// finger holds it.
   final Widget Function(BuildContext context, bool held) pill;
 
   /// The items.
   final List<Widget> children;
 
-  /// Called with the item the pill is let go on; null for a pill that can't be
-  /// carried.
+  /// Called with the item on which the background is released; null if it can't
+  /// be dragged.
   final ValueChanged<int>? onCarried;
 
-  /// How far the pill reaches past its item.
+  /// How far the background goes beyond its item.
   final EdgeInsets spread;
 
-  /// Along the page, or down it.
+  /// Whether they are beside each other or below each other.
   final Axis direction;
 
-  /// Whether every item is as wide as the widest, as far as no word breaks.
+  /// Whether all are as wide as the widest.
   final bool equal;
 
-  /// Whether they share the whole width.
+  /// Whether they fill the width.
   final bool expand;
 
-  /// Whether they stand under each other where a row would break a word.
+  /// Whether they are below each other where a row would break a word.
   final bool stacks;
 
-  /// The room between two items.
+  /// The space between two items.
   final double gap;
 
   @override
@@ -443,7 +442,7 @@ class _RenderPillRow extends RenderBox
     return Rect.lerp(_item(from), _item(from + 1), at - from)!;
   }
 
-  /// Which item lies at [x], between two of them as a part of one.
+  /// The number of the item at [x], with a fraction between two of them.
   double itemAt(double x) {
     final last = childCount - 2;
     if (last <= 0) return 0;

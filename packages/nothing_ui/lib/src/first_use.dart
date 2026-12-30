@@ -1,6 +1,10 @@
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart'
-    show RawBackdropBlur, RawBackdropScope, RawBackdropSurface;
+    show
+        RawBackdropBlur,
+        RawBackdropScope,
+        RawBackdropSurface,
+        RawLinearGradient;
 
 import 'icons/icons.dart';
 import 'parts/button.dart';
@@ -58,7 +62,7 @@ class _Page extends StatelessWidget {
                 width: double.infinity,
                 child: DecoratedBox(
                   decoration: BoxDecoration(
-                    gradient: LinearGradient(
+                    gradient: RawLinearGradient(
                       begin: Alignment.topCenter,
                       end: Alignment.bottomCenter,
                       colors: [c.page, c.page, c.page.withValues(alpha: 0)],

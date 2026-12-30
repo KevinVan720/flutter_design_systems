@@ -11,29 +11,29 @@ Paint a widget only when nothing else shows what the screen needs. Take the firs
 
 ## What it stands on
 
-The flat face of a `HyperCard`. The drawing adds no panel, frame or ground. Its greys go with what lies under it, and
-inside the card `HyperGround.of(context)` knows what that is.
+A flat `HyperCard`. The drawing adds no panel, frame or background. Its greys depend on what is below it, and inside the
+card `HyperGround.of(context)` says what that is.
 
 ## Colours
 
-- Main shape: `theme.feel.accent ?? theme.colors.accent`. Where one of many is chosen, or is today, it alone has it. The
+- Main shape: `theme.feel.accent ?? theme.colors.accent`. If one of many is chosen, or is today, only that one has it. The
   others are `theme.colors.bars`, but `theme.colors.mark` on a grey strip.
 - A second kind: `theme.colors.warning`, the nearest to the charts' own orange. A third: `theme.colors.success`.
-- Empty part: `HyperGround.of(context).trackColor(theme.colors)`.
+- What is empty: `HyperGround.of(context).trackColor(theme.colors)`.
 - How much, cell by cell: `Color.lerp(HyperGround.of(context).fillColor(theme.colors), theme.colors.accent, …)`, from .1
-  to 1. A cell without a figure is only a hairline in `theme.colors.rule`.
-- Now: a line in `theme.colors.ink`. On a curve it is a `knob` on a guide in `theme.colors.mark`.
+  to 1. A cell without a value is only a thin outline in `theme.colors.rule`.
+- Now: a line in `theme.colors.ink`. On a curve it is a `knob` on a thin line in `theme.colors.mark`.
 - Good: `theme.colors.success`. Late or low: `theme.colors.warning`. Bad: `theme.colors.danger`.
 - Grid: `dotted`, in `theme.colors.wash`.
-- Words: `theme.colors.ink` for figures, `theme.colors.inkMuted` for names, `theme.colors.inkFaint` on a scale.
+- Text: `theme.colors.ink` for numbers, `theme.colors.inkMuted` for labels, `theme.colors.inkFaint` on a scale.
 
 ## Line, ends, corners, fill
 
-Everything is flat, and every end is round. These four draw it:
+Everything is flat, and all ends are round. These four functions draw it:
 
 ```dart
-/// A flat area without an edge: a [box] with round ends, or any closed
-/// [shape]. [under] a curve it fades out towards its foot.
+/// A flat area without an outline: a [box] with round ends, or any closed
+/// [shape]. [under] a curve it fades out toward the bottom.
 void filled(
   Canvas canvas,
   HyperThemeData theme,
@@ -56,7 +56,7 @@ void filled(
 }
 
 /// A line along [path], through points Path()..addPolygon(points, false).
-/// Wide: guide 1, now 2, curve 2.5, ring and arc 14.
+/// Widths: a thin line 1, now 2, a curve 2.5, a ring and an arc 14.
 void lined(Canvas canvas, Path path, Color color, {double width = 2.5}) =>
     canvas.drawPath(
       path,
@@ -68,7 +68,7 @@ void lined(Canvas canvas, Path path, Color color, {double width = 2.5}) =>
         ..color = color,
     );
 
-/// A line of the scale, level or upright: fine dots, close together.
+/// A line of the scale, across or upright: fine dots, close together.
 void dotted(Canvas canvas, HyperColors colors, Offset from, Offset to) {
   final dots = Path(), length = (to - from).distance;
   final dot = from.dy == to.dy ? const Size(1, .7) : const Size(.7, 1);
@@ -79,38 +79,38 @@ void dotted(Canvas canvas, HyperColors colors, Offset from, Offset to) {
   canvas.drawPath(dots.shift(-dot.center(Offset.zero)), Paint()..color = ink);
 }
 
-/// The point that counts on a curve, with a hole that shows the [ground].
+/// The point that matters on a curve, with a hole in the colour [ground].
 void knob(Canvas canvas, Offset at, Color color, Color ground) => canvas
   ..drawCircle(at, 4.6, Paint()..color = color)
   ..drawCircle(at, 2, Paint()..color = ground);
 ```
 
-- Bars are 18 wide at most; those of one group 12, and 3 apart. Nought is a stub 6 high.
-- A strip is 28 thick, a meter 6, a bar of several parts 18. Its parts touch, and only the bar's two ends are round.
-- A ring or an arc is 14 wide with round ends, on a whole one in the empty part's grey. An arc is open at the foot,
-  270°. Now is where the accent ends. To mark it the ring is 28 wide, and a disc of 20 in `theme.colors.knob` lies on
-  that end. Where low or high begins, a gap of 3 cuts both.
-- Cells are 24 high, 4 apart, with corners of 7. The one of now is 3 larger all round, with a line of 2 in
+- Bars are 18 wide at most; those of one group 12, and 3 apart. Zero is still 6 high.
+- A strip is 28 high, a meter 6, a bar of several shares 18. The shares touch, and only the bar's two ends are round.
+- A ring or an arc is 14 wide with round ends, above a whole one in the grey of what is empty. An arc is open at the
+  bottom, 270°. Now is where the accent colour ends. To mark it the ring is 28 wide, and a circle of 20 in
+  `theme.colors.knob` is on that end. Where low or high begins, there is a gap of 3 in both.
+- Cells are 24 high, 4 apart, with corners of 7. The one of now is 3 larger on each side, with an outline of 2 in
   `theme.colors.ink`.
 - Lines go straight from point to point. A second one is dashed, 8 long and 6.5 apart.
-- The ground's colour: `HyperGround.of(context).cardColor(theme.colors)`, on the bare page `theme.colors.page`.
+- The colour behind it: `HyperGround.of(context).cardColor(theme.colors)`, directly on the page `theme.colors.page`.
 
 ## Words
 
-- Large figure: `theme.textTheme.display`, once to a page. In a ring `theme.textTheme.headline`, its name below it.
-- Label, above the figure: `theme.textTheme.secondary`, muted by itself.
+- Large number: `theme.textTheme.display`, once on a page. In a ring `theme.textTheme.headline`, with its label below.
+- Label, above the number: `theme.textTheme.secondary`, which is grey by itself.
 - A scale: `theme.textTheme.secondary.apply(fontSizeFactor: .8)` in `theme.colors.inkFaint`, 8 below the drawing.
-  Figures of the height stand at its end, 11 off.
-- Figures that stand in a row or change have `FontFeature.tabularFigures()`.
+  Numbers for the height are at its end, 11 from it.
+- Numbers in a row, and numbers that change, have `FontFeature.tabularFigures()`.
 
 ## Foreign here
 
-- An axis, a grid in both directions or in whole lines.
+- An axis, a grid in both directions or with solid lines.
 - A square end on a bar, a strip or an arc.
-- A line round a shape: only a cell has one.
-- A shadow, a shine, a gradient. Only the area under a curve fades.
-- The accent on two things when one of them is chosen.
-- A curve rounded off between its points.
+- An outline around a shape: only a cell has one.
+- A shadow or a gradient. Only the area below a curve fades out.
+- The accent colour on two things when one of them is chosen.
+- A smooth curve: lines go straight from point to point.
 
 ## In every drawing
 
@@ -272,7 +272,7 @@ class DayStrip extends StatelessWidget {
           Transform.flip(
             flipX: Directionality.of(context) == TextDirection.rtl,
             child: CustomPaint(
-              size: const Size.fromHeight(36), // 28, and 8 down to the words
+              size: const Size.fromHeight(36), // 28, and 8 down to the text
               painter: _DayPainter(this, theme, HyperGround.of(context)),
             ),
           ),

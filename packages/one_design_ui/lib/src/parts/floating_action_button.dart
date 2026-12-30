@@ -7,11 +7,9 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 
-/// The page's main action: a round button over the page, beside the bar at a
-/// phone's foot or in the page's corner.
-///
-/// It is as white (in the dark look, as grey) as the bar; a style's
-/// `backgroundColor` gives it the accent. Toasts stay clear of it.
+/// A round button for the main action of a page, beside the navigation bar of a
+/// phone or in the corner of the page. It is as white as the bar; give it the
+/// accent colour in its style. Toasts don't cover it.
 ///
 /// ```dart
 /// OneFloatingActionButton(
@@ -23,7 +21,7 @@ import 'common.dart';
 ///
 /// {@category Actions}
 class OneFloatingActionButton extends StatelessWidget {
-  /// A round button with [icon], or a longer one with a [label] too.
+  /// A round button with [icon], and with a [label] a longer one.
   const OneFloatingActionButton({
     super.key,
     required this.icon,
@@ -42,13 +40,13 @@ class OneFloatingActionButton extends StatelessWidget {
   /// The icon.
   final Widget icon;
 
-  /// Words beside it.
+  /// The label beside the icon.
   final Widget? label;
 
-  /// Called on a press; null turns it off.
+  /// Called when pressed; null disables it.
   final VoidCallback? onPressed;
 
-  /// What a screen reader says for it.
+  /// The name for a screen reader; null reads the [label].
   final String? semanticLabel;
 
   /// The focus node; null creates one.
@@ -60,9 +58,9 @@ class OneFloatingActionButton extends StatelessWidget {
   /// Its states, to read or to set.
   final WidgetStatesController? statesController;
 
-  /// Its look over [OneThemeData.floatingActionButtonStyle]: the feel, the
-  /// face, the words, the icon and its size, the corner, the padding and the
-  /// cursor.
+  /// Its style, over [OneThemeData.floatingActionButtonStyle]: the background,
+  /// the text, the icon and its size, the corners, the space inside and the
+  /// mouse cursor.
   final OneStyle? style;
 
   @override

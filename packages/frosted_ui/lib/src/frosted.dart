@@ -1,6 +1,5 @@
-/// Frosted: light through glass. Frosted tiles on a pale canvas lit by three
-/// glows of colour, one ink action, figures in a display style and a spectrum
-/// of pastel hues.
+/// A Flutter design system of frosted glass: translucent cards on a pale page
+/// with soft patches of colour, dark buttons, large numbers and pastel hues.
 library;
 
 // ui_core's types a page gives the parts, so that it needs no other import.
@@ -27,7 +26,7 @@ export 'frosted/components/app_shell/app_shell.dart';
 export 'frosted/components/arriving_text/arriving_text.dart';
 export 'frosted/components/avatar/avatar.dart';
 export 'frosted/components/board/board.dart';
-export 'frosted/components/button/button.dart';
+export 'frosted/components/button/button.dart' hide frostedButtonHeight;
 export 'frosted/components/calendar/calendar.dart'
     hide frostedNamedRangesRoom, frostedRangeHeight;
 export 'frosted/components/card/card.dart';
@@ -54,7 +53,7 @@ export 'frosted/components/heatmap/heatmap.dart';
 export 'frosted/components/hold/hold.dart';
 export 'frosted/components/host.dart';
 export 'frosted/components/icon-button/round_button.dart'
-    hide frostedIconButtonSurface;
+    hide frostedFieldEnd, frostedIconButtonSurface;
 export 'frosted/components/image/image.dart';
 export 'frosted/components/image_viewer/image_viewer.dart';
 export 'frosted/components/lights.dart' hide FrostedLightPainter;

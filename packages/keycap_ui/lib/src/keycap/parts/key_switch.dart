@@ -3,23 +3,22 @@ import 'dart:math' as math;
 
 import 'package:flutter/widgets.dart';
 
-/// A switch without its cap: the hole in the plate and the cross a cap is pushed
-/// onto.
+/// Draws the switch of a keyboard without its key: a hole with a cross in it.
 class KeycapSwitchPainter extends CustomPainter {
-  /// A switch in the middle of its room.
+  /// A switch in the middle of the space.
   const KeycapSwitchPainter({
     required this.hole,
     required this.stem,
     this.radius = 4,
   });
 
-  /// The hole's colour.
+  /// The colour of the hole.
   final Color hole;
 
-  /// The cross's colour.
+  /// The colour of the cross.
   final Color stem;
 
-  /// The hole's corners.
+  /// The corner radius of the hole.
   final double radius;
 
   @override

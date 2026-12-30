@@ -15,7 +15,7 @@ A divider is a line between two parts of a page.
 
 - `double indent = 0`: Space before it.
 - `double endIndent = 0`: Space after it.
-- `bool vertical = false`: Whether it stands upright, between columns.
+- `bool vertical = false`: Whether the line is vertical.
 
 Used with it: [`KeycapButton`](button.md).
 

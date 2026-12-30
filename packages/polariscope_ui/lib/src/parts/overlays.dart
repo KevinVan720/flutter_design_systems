@@ -20,9 +20,7 @@ import 'route_theme.dart';
 
 export 'package:ui_core/ui_core.dart' show RawPopoverAlign;
 
-/// The plate an anchored overlay is moulded as, dropping from its anchor
-/// (or rising, above it) as it opens: it never fades, so the material keeps
-/// its one program.
+/// The piece of plastic of a tooltip, a popover or a hover card.
 class _Plate extends StatelessWidget {
   const _Plate({
     required this.child,
@@ -33,10 +31,10 @@ class _Plate extends StatelessWidget {
     this.styles = const [],
   });
 
-  /// The content, as the plate's own words.
+  /// The content.
   final Widget child;
 
-  /// The part's style over its kind's on the theme.
+  /// The styles, the first over the others.
   final List<PolariscopeStyle?> styles;
   final Animation<double>? animation;
   final bool above;
@@ -79,8 +77,8 @@ class _Plate extends StatelessWidget {
   }
 }
 
-/// Words about [child] on a small plate above it, shown after the pointer
-/// rests on it, on a long press, or while it has keyboard focus.
+/// A short text that explains [child]. It appears when a pointer rests on
+/// [child], after a long press, and when it has the keyboard's focus.
 ///
 /// ```dart
 /// PolariscopeTooltip(
@@ -95,7 +93,7 @@ class _Plate extends StatelessWidget {
 ///
 /// {@category Overlays}
 class PolariscopeTooltip extends StatelessWidget {
-  /// [child] with a tooltip reading [message] (or showing [richMessage]).
+  /// A tooltip for [child]. Give it a [message] or a [richMessage].
   const PolariscopeTooltip({
     super.key,
     this.message,
@@ -104,19 +102,20 @@ class PolariscopeTooltip extends StatelessWidget {
     this.style,
   }) : assert(message != null || richMessage != null);
 
-  /// The words.
+  /// The text. A screen reader reads it too.
   final String? message;
 
-  /// Styled words, in place of [message] on screen.
+  /// A widget in place of [message]. With both, a screen reader reads
+  /// [message].
   final Widget? richMessage;
 
-  /// What the tooltip is about.
+  /// The control.
   final Widget child;
 
-  /// Its style over [PolariscopeThemeData.tooltipStyle]: `backgroundColor` (its
-  /// plate), `foregroundColor` and `textStyle` (its words), `borderRadius`,
-  /// `padding`, and its own light ([PolariscopeBands.asStyle],
-  /// [PolariscopeEffects.asStyle]).
+  /// Its style, over [PolariscopeThemeData.tooltipStyle].
+  ///
+  /// Uses `backgroundColor`, `foregroundColor`, `textStyle`, `borderRadius` and
+  /// `padding`, and [PolariscopeBands] and [PolariscopeEffects].
   final PolariscopeStyle? style;
 
   @override
@@ -178,9 +177,8 @@ RawPopoverPlacement _placementOf(RawPopoverAlign align) => RawPopoverPlacement(
   preferredExtent: 240,
 );
 
-/// A plate of [content] that opens from a key: [builder] builds the key
-/// from the popover's anchor (call its `toggle`). A press outside or
-/// Escape closes it, and focus goes back to the key.
+/// A small window with [content] that opens from a button. A press outside or
+/// Escape closes it.
 ///
 /// ```dart
 /// PolariscopePopover(
@@ -195,7 +193,7 @@ RawPopoverPlacement _placementOf(RawPopoverAlign align) => RawPopoverPlacement(
 ///
 /// {@category Overlays}
 class PolariscopePopover extends StatelessWidget {
-  /// A popover of [content] opened by [builder]'s key.
+  /// A popover with [content] for the button that [builder] builds.
   const PolariscopePopover({
     super.key,
     required this.builder,
@@ -206,27 +204,26 @@ class PolariscopePopover extends StatelessWidget {
     this.style,
   });
 
-  /// Builds the key that opens the popover.
+  /// Builds the button. Call `toggle` of the anchor when it is pressed.
   final Widget Function(BuildContext context, RawOverlayAnchor anchor) builder;
 
-  /// The plate's content; `close` closes it.
+  /// Builds the content. Call `close` to close the popover.
   final Widget Function(BuildContext context, VoidCallback close) content;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// How it lines up with what opens it: with its start, its middle or its end.
-  /// At the end of a page a popover that ends with its button is
-  /// [RawPopoverAlign.end].
+  /// Whether its start, middle or end lines up with that of the button. Use
+  /// [RawPopoverAlign.end] for a button at the end of a page.
   final RawPopoverAlign align;
 
-  /// The plate's widest.
+  /// The greatest width.
   final double width;
 
-  /// Its style over [PolariscopeThemeData.popoverStyle]: `backgroundColor` (its
-  /// plate), `foregroundColor` and `textStyle` (its words), `borderRadius`,
-  /// `padding`, and its own light ([PolariscopeBands.asStyle],
-  /// [PolariscopeEffects.asStyle]).
+  /// Its style, over [PolariscopeThemeData.popoverStyle].
+  ///
+  /// Uses `backgroundColor`, `foregroundColor`, `textStyle`, `borderRadius` and
+  /// `padding`, and [PolariscopeBands] and [PolariscopeEffects].
   final PolariscopeStyle? style;
 
   @override
@@ -260,8 +257,8 @@ class PolariscopePopover extends StatelessWidget {
   }
 }
 
-/// A preview plate that opens while the pointer rests on [child] (or it
-/// has keyboard focus): a person's card over their name.
+/// A card that appears while the pointer rests on [child], or while it has the
+/// keyboard's focus, such as more about a person at their name.
 ///
 /// ```dart
 /// PolariscopeHoverCard(
@@ -272,7 +269,7 @@ class PolariscopePopover extends StatelessWidget {
 ///
 /// {@category Overlays}
 class PolariscopeHoverCard extends StatelessWidget {
-  /// [child] previewing [card].
+  /// A hover card for [child].
   const PolariscopeHoverCard({
     super.key,
     required this.card,
@@ -281,16 +278,16 @@ class PolariscopeHoverCard extends StatelessWidget {
     this.style,
   });
 
-  /// The preview.
+  /// Builds the content of the card.
   final WidgetBuilder card;
 
-  /// What the pointer rests on.
+  /// The widget that the card is about.
   final Widget child;
 
-  /// The plate's widest.
+  /// The greatest width.
   final double width;
 
-  /// Its style over [PolariscopeThemeData.popoverStyle]: as
+  /// Its style, over [PolariscopeThemeData.popoverStyle], as in
   /// [PolariscopePopover.style].
   final PolariscopeStyle? style;
 
@@ -321,9 +318,8 @@ class PolariscopeHoverCard extends StatelessWidget {
   }
 }
 
-/// Lays its child out [overhang] larger than itself and paints it shifted
-/// by it, unclipped: a sheet's plate runs on past the screen's edge, so
-/// only the corners away from that edge are rounded.
+/// Makes a sheet larger than its place, so that its corners at the edge of the
+/// screen are outside of it.
 class _Overhang extends SingleChildRenderObjectWidget {
   const _Overhang({required this.overhang, super.child});
 
@@ -457,8 +453,8 @@ class _RenderOverhang extends RenderShiftedBox {
       (hitTestChildren(result, position: position) || hitTestSelf(position));
 }
 
-/// The grip at a bottom sheet's top: drag it, or press it to step the
-/// sheet's height.
+/// The handle of a bottom sheet. The user can drag it, or press it to change
+/// the height.
 class _Grip extends StatelessWidget {
   const _Grip();
 
@@ -492,7 +488,7 @@ class _Grip extends StatelessWidget {
   }
 }
 
-/// A sheet's title and its close key.
+/// The title of a sheet and its close button.
 class _Heading extends StatelessWidget {
   const _Heading({required this.title, required this.onClose});
 
@@ -533,7 +529,7 @@ class _Heading extends StatelessWidget {
   }
 }
 
-/// A sheet's body: heading, the content scrolling, the footer's keys.
+/// The title, content and buttons of a sheet.
 Widget _sheetBody(
   BuildContext context, {
   required Widget child,
@@ -579,14 +575,12 @@ Widget _sheetBody(
   );
 }
 
-/// A bottom sheet's plate: it rises from the screen's foot, its grip at the
-/// top, then [title], the content and the [footer]'s keys. In the middle of a
-/// wide window it is whole and has no grip. Show it with
-/// [showPolariscopeBottomSheet].
+/// A sheet at the bottom of the screen with a title, content and buttons. Open
+/// it with [showPolariscopeBottomSheet].
 ///
 /// {@category Overlays}
 class PolariscopeSheet extends StatelessWidget {
-  /// A sheet holding [child].
+  /// A sheet with [child].
   const PolariscopeSheet({
     super.key,
     required this.child,
@@ -600,21 +594,23 @@ class PolariscopeSheet extends StatelessWidget {
   /// The content.
   final Widget child;
 
-  /// The heading.
+  /// The title.
   final Widget? title;
 
-  /// Keys at the foot.
+  /// The buttons at the bottom, the main one last.
   final List<Widget> footer;
 
-  /// Closes the sheet: a close key in the heading when given.
+  /// Called when the close button is pressed; null shows no button.
   final VoidCallback? onClose;
 
-  /// The content's scroll controller, so a drag hands over to the sheet.
+  /// The scroll controller of the content. With that of the route, a drag on
+  /// the content can also move the sheet.
   final ScrollController? scrollController;
 
-  /// Its style over [PolariscopeThemeData.sheetStyle]: `backgroundColor` (its
-  /// plate), `foregroundColor` and `textStyle` (its words), `borderRadius`, and
-  /// its own light ([PolariscopeBands.asStyle], [PolariscopeEffects.asStyle]).
+  /// Its style, over [PolariscopeThemeData.sheetStyle].
+  ///
+  /// Uses `backgroundColor`, `foregroundColor`, `textStyle` and `borderRadius`,
+  /// and [PolariscopeBands] and [PolariscopeEffects].
   final PolariscopeStyle? style;
 
   @override
@@ -660,10 +656,12 @@ class PolariscopeSheet extends StatelessWidget {
   }
 }
 
-/// Shows [builder]'s content on a [PolariscopeSheet] rising from the
-/// screen's foot; it drags to its [snapSizes] and down to close. In a window
-/// [dialogFrom] wide it stands in the middle, as a dialog; null keeps it at the
-/// foot there too.
+/// Opens a [PolariscopeSheet] with what [builder] builds, and completes with
+/// the value given to [Navigator.pop].
+///
+/// The user can drag it to each of the [snapSizes], and down to close it. In a
+/// window at least [dialogFrom] wide it is a dialog in the middle; null keeps
+/// it at the bottom.
 ///
 /// {@category Overlays}
 Future<T?> showPolariscopeBottomSheet<T>({
@@ -681,8 +679,9 @@ Future<T?> showPolariscopeBottomSheet<T>({
   final dressed = polariscopeRouteTheme(context);
   return Navigator.of(context, rootNavigator: true).push<T>(
     RawBottomSheetRoute<T>(
-      // Clear of a phone's status bar.
+      // Clear of a phone's status bar, and over its navigation bar.
       useSafeArea: true,
+      coversNavigationBar: true,
       dialogFrom: dialogFrom,
       snapSizes: snapSizes,
       barrierDismissible: barrierDismissible,
@@ -708,12 +707,12 @@ Future<T?> showPolariscopeBottomSheet<T>({
   );
 }
 
-/// A side sheet's plate, running the screen's height at its [edge]. Show it
+/// A sheet at the side of the window with a title, content and buttons. Open it
 /// with [showPolariscopeSideSheet].
 ///
 /// {@category Overlays}
 class PolariscopeSideSheet extends StatelessWidget {
-  /// A side sheet holding [child].
+  /// A sheet with [child].
   const PolariscopeSideSheet({
     super.key,
     required this.child,
@@ -727,19 +726,19 @@ class PolariscopeSideSheet extends StatelessWidget {
   /// The content.
   final Widget child;
 
-  /// The heading.
+  /// The title.
   final Widget? title;
 
-  /// Keys at the foot.
+  /// The buttons at the bottom, the main one last.
   final List<Widget> footer;
 
-  /// Closes the sheet: a close key in the heading when given.
+  /// Called when the close button is pressed; null shows no button.
   final VoidCallback? onClose;
 
-  /// The edge it stands at.
+  /// The side of the window.
   final RawSheetEdge edge;
 
-  /// Its style over [PolariscopeThemeData.sheetStyle]: as
+  /// Its style, over [PolariscopeThemeData.sheetStyle], as in
   /// [PolariscopeSheet.style].
   final PolariscopeStyle? style;
 
@@ -794,8 +793,10 @@ class PolariscopeSideSheet extends StatelessWidget {
   }
 }
 
-/// Shows [builder]'s content on a [PolariscopeSideSheet] sliding in at
-/// [edge]; it drags back out to close.
+/// Opens a [PolariscopeSideSheet] with what [builder] builds, and completes
+/// with the value given to [Navigator.pop].
+///
+/// The user can drag it to the side to close it.
 ///
 /// {@category Overlays}
 Future<T?> showPolariscopeSideSheet<T>({
@@ -830,12 +831,12 @@ Future<T?> showPolariscopeSideSheet<T>({
   );
 }
 
-/// One choice of an action sheet.
+/// An action of a [PolariscopeActionSheet].
 ///
 /// {@category Overlays}
 @immutable
 class PolariscopeSheetAction {
-  /// A choice reading [label] that does [onPressed].
+  /// An action with [label].
   const PolariscopeSheetAction(
     this.label, {
     required this.onPressed,
@@ -843,26 +844,27 @@ class PolariscopeSheetAction {
     this.isDestructiveAction = false,
   });
 
-  /// Its words.
+  /// The label.
   final String label;
 
-  /// What it does, once the sheet has closed.
+  /// Called when it is pressed. With [showPolariscopeActionSheet] it is called
+  /// after the sheet has closed.
   final VoidCallback onPressed;
 
-  /// An icon before the words.
+  /// An icon before the label; null for none.
   final Widget? icon;
 
-  /// Whether it destroys something: its words in the danger ink.
+  /// Whether the action destroys something, such as deleting. It then has the
+  /// colour of errors.
   final bool isDestructiveAction;
 }
 
-/// A short list of choices about one thing, on a plate at the screen's
-/// foot, with Cancel on a plate of its own under it. Show it with
-/// [showPolariscopeActionSheet].
+/// A list of actions at the bottom of the screen, with a Cancel button below
+/// it. Open it with [showPolariscopeActionSheet].
 ///
 /// {@category Overlays}
 class PolariscopeActionSheet extends StatelessWidget {
-  /// A sheet of [actions].
+  /// A sheet with [actions].
   const PolariscopeActionSheet({
     super.key,
     required this.actions,
@@ -873,25 +875,25 @@ class PolariscopeActionSheet extends StatelessWidget {
     this.style,
   });
 
-  /// The choices.
+  /// The actions, in order.
   final List<PolariscopeSheetAction> actions;
 
-  /// Closes the sheet with no choice.
+  /// Called when Cancel is pressed.
   final VoidCallback onCancel;
 
-  /// What the choices are about.
+  /// The title.
   final Widget? title;
 
-  /// More about it.
+  /// A text below the title.
   final Widget? message;
 
-  /// Cancel's words; the localized "Cancel" when null.
+  /// The label of the Cancel button; "Cancel" in the app's language when null.
   final Widget? cancelLabel;
 
-  /// Its style over [PolariscopeThemeData.actionSheetStyle]: `backgroundColor`
-  /// (its plate), `foregroundColor` and `textStyle` (its words),
-  /// `borderRadius`, and its own light ([PolariscopeBands.asStyle],
-  /// [PolariscopeEffects.asStyle]).
+  /// Its style, over [PolariscopeThemeData.actionSheetStyle].
+  ///
+  /// Uses `backgroundColor`, `foregroundColor`, `textStyle` and `borderRadius`,
+  /// and [PolariscopeBands] and [PolariscopeEffects].
   final PolariscopeStyle? style;
 
   @override
@@ -994,7 +996,7 @@ class PolariscopeActionSheet extends StatelessWidget {
   }
 }
 
-/// One row of an action sheet: lit under the pointer or the keyboard.
+/// A row of an action sheet.
 class _SheetRow extends StatelessWidget {
   const _SheetRow({
     required this.label,
@@ -1054,9 +1056,11 @@ class _SheetRow extends StatelessWidget {
   }
 }
 
-/// Shows a [PolariscopeActionSheet] of [actions] at the screen's foot, and in
-/// the middle of a window [dialogFrom] wide; the chosen action runs once the
-/// sheet has closed.
+/// Opens a [PolariscopeActionSheet] with [actions].
+///
+/// The action that the user chooses is called after the sheet has closed. In a
+/// window at least [dialogFrom] wide it is a dialog in the middle; null keeps
+/// it at the bottom.
 ///
 /// {@category Overlays}
 Future<void> showPolariscopeActionSheet({
@@ -1073,8 +1077,9 @@ Future<void> showPolariscopeActionSheet({
   final chosen = await Navigator.of(context, rootNavigator: true)
       .push<PolariscopeSheetAction>(
         RawBottomSheetRoute<PolariscopeSheetAction>(
-          // Clear of a phone's status bar.
+          // Clear of a phone's status bar, and over its navigation bar.
           useSafeArea: true,
+          coversNavigationBar: true,
           dialogFrom: dialogFrom,
           barrierColor: theme.colors.scrim,
           semanticLabel: semanticLabel,
@@ -1109,12 +1114,12 @@ Future<void> showPolariscopeActionSheet({
   chosen?.onPressed();
 }
 
-/// One stop of a [PolariscopeTour]: a part of the page and words about it.
+/// A step of a [PolariscopeTour].
 ///
 /// {@category Overlays}
 @immutable
 class PolariscopeTourStep {
-  /// A stop at [target] titled [title].
+  /// A step with [title] for the widget with the key [target].
   const PolariscopeTourStep({
     this.target,
     required this.title,
@@ -1124,31 +1129,32 @@ class PolariscopeTourStep {
     this.targetInteractive = false,
   });
 
-  /// The part it points at; null centres the card.
+  /// The key of the widget that the step is about; when null, the card is in
+  /// the middle.
   final GlobalKey? target;
 
-  /// The card's heading.
+  /// The title.
   final Widget title;
 
-  /// More words.
+  /// A text below the title.
   final Widget? body;
 
-  /// What a screen reader says for the step.
+  /// What a screen reader reads for the step.
   final String? semanticLabel;
 
-  /// Which side of the target the card stands.
+  /// The side of the target that the card is on, when there is room.
   final RawPopoverSide side;
 
-  /// Whether the target takes presses during the step.
+  /// Whether the target can be used during the step.
   final bool targetInteractive;
 }
 
-/// A walk through the page's parts: the page dims except round the step's
-/// target, and a plate beside it explains it, with Skip, Back and Next.
+/// A tour that explains a page step by step. It shows one widget at a time,
+/// with a card beside it.
 ///
 /// {@category Overlays}
 class PolariscopeTour extends StatelessWidget {
-  /// A tour of [steps] over [child], at [step] (null when not running).
+  /// A tour with [steps] over [child].
   const PolariscopeTour({
     super.key,
     required this.steps,
@@ -1160,28 +1166,28 @@ class PolariscopeTour extends StatelessWidget {
     this.style,
   });
 
-  /// The stops, in order.
+  /// The steps, in order.
   final List<PolariscopeTourStep> steps;
 
-  /// The stop shown, or null.
+  /// The index of the current step; null shows no tour.
   final int? step;
 
-  /// Called with the next stop, or null when the tour ends.
+  /// Called with the index of the next step, and with null when the tour ends.
   final ValueChanged<int?> onStepChanged;
 
   /// The page.
   final Widget child;
 
-  /// Called when the last step's Done is pressed.
+  /// Called when the user finishes the last step.
   final VoidCallback? onFinish;
 
-  /// Called when the tour is skipped.
+  /// Called when the user skips the rest.
   final VoidCallback? onSkip;
 
-  /// Its style over [PolariscopeThemeData.tourStyle]: `backgroundColor` (its
-  /// plate), `foregroundColor` and `textStyle` (its words), `borderRadius`,
-  /// `padding`, and its own light ([PolariscopeBands.asStyle],
-  /// [PolariscopeEffects.asStyle]).
+  /// Its style, over [PolariscopeThemeData.tourStyle].
+  ///
+  /// Uses `backgroundColor`, `foregroundColor`, `textStyle`, `borderRadius` and
+  /// `padding`, and [PolariscopeBands] and [PolariscopeEffects].
   final PolariscopeStyle? style;
 
   @override
@@ -1236,7 +1242,7 @@ class PolariscopeTour extends StatelessWidget {
   }
 }
 
-/// The page dimmed round a clear [hole].
+/// Darkens the page around the [hole].
 class _Scrim extends CustomPainter {
   const _Scrim(this.color, this.hole, this.radius);
 

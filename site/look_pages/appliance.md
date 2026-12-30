@@ -1,4 +1,4 @@
-One orange button does what a page is for, and lamps show what is on. It suits an app that controls or measures something, such as heating, a timer or a home.
+The main button is orange, and lamps show what is on. It suits an app that controls or measures something, such as heating, a timer or a home.
 
 ## Change the colours
 

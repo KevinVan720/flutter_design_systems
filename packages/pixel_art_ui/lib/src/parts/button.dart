@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
@@ -15,12 +17,10 @@ import 'in_field.dart';
 
 enum _Kind { key, primary, text }
 
-/// A button drawn as a key: a face on a front band, its bevel lit from the
-/// top start; a press sinks it into its band. Focus is the corner brackets.
+/// A button.
 ///
-/// [PixelButton] is a key in the palette's key colour, [PixelButton.primary]
-/// the screen's main action in the fill colour, [PixelButton.text] words
-/// alone that a dither washes under on hover and press.
+/// [PixelButton.primary] is for the main action of a page and
+/// [PixelButton.text] for the least important ones.
 ///
 /// ```dart
 /// PixelButton.primary(onPressed: save, child: const Text('Save'))
@@ -28,7 +28,7 @@ enum _Kind { key, primary, text }
 ///
 /// {@category Buttons}
 class PixelButton extends StatelessWidget {
-  /// A key in the key colour: a secondary action.
+  /// A button with [child].
   const PixelButton({
     super.key,
     required this.onPressed,
@@ -43,8 +43,10 @@ class PixelButton extends StatelessWidget {
     this.style,
   }) : _kind = _Kind.key;
 
-  /// A key in the fill colour: the screen's main action. With
-  /// [isDestructiveAction], the danger key that confirms a loss.
+  /// A button in the fill colour, for the main action of a page.
+  ///
+  /// With [isDestructiveAction] it is in the danger colour, for the button that
+  /// confirms it.
   const PixelButton.primary({
     super.key,
     required this.onPressed,
@@ -59,7 +61,7 @@ class PixelButton extends StatelessWidget {
     this.style,
   }) : _kind = _Kind.primary;
 
-  /// Words in the link colour with no key: the least of a screen's actions.
+  /// A button without a surface, for the least important actions.
   const PixelButton.text({
     super.key,
     required this.onPressed,
@@ -76,19 +78,20 @@ class PixelButton extends StatelessWidget {
 
   final _Kind _kind;
 
-  /// Called when pressed; null turns the button off.
+  /// Called when pressed; null disables it.
   final VoidCallback? onPressed;
 
-  /// Called when held.
+  /// Called on a long press.
   final VoidCallback? onLongPress;
 
-  /// The label: usually a [Text], set in the label face.
+  /// The label, usually a [Text].
   final Widget child;
 
-  /// A glyph before the label: usually a [PixelIcon].
+  /// An icon before the label, usually a [PixelIcon].
   final Widget? icon;
 
-  /// Whether the action destroys something: the danger colour.
+  /// Whether the action destroys something. The button then has the danger
+  /// colour.
   final bool isDestructiveAction;
 
   /// The focus node; null creates one.
@@ -97,22 +100,17 @@ class PixelButton extends StatelessWidget {
   /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// What a screen reader says, when the label is not enough.
+  /// The name for a screen reader; the label when null.
   final String? semanticLabel;
 
-  /// Its states, to read them or hold one on (as a state sheet does).
+  /// The states it shows; null creates a controller.
   final WidgetStatesController? statesController;
 
-  /// Overrides, over [PixelThemeData.buttonStyle], for each state: the face
-  /// (`backgroundColor`, or a whole `PixelStyleSlots.ramp`), the label and
-  /// glyph (`foregroundColor`, `iconColor`, `textStyle`), the outline
-  /// (`sideColor`), the corners (`corners`), the room inside (`padding`,
-  /// 7 by 3 art pixels of its own), the least size (`minimumSize`), the
-  /// front band (`depth`) and the cursor (`mouseCursor`).
+  /// Its style, over [PixelThemeData.buttonStyle].
   ///
-  /// Reads only `backgroundColor`, `foregroundColor`, `iconColor`,
-  /// `sideColor`, `corners`, `padding`, `minimumSize`, `textStyle`,
-  /// `depth`, `mouseCursor` and `slots`.
+  /// Uses only `backgroundColor`, `foregroundColor`, `iconColor`, `sideColor`,
+  /// `corners`, `padding`, `minimumSize`, `textStyle`, `depth`, `mouseCursor`
+  /// and `slots`.
   final PixelStyle? style;
 
   @override
@@ -202,9 +200,21 @@ class _ButtonFace extends StatelessWidget {
             _ => ramp.onFace,
           });
     final glyphInk = disabled ? ink : look.glyph(ink);
-    final room =
+    final given =
         look.artPadding(grid, Directionality.of(context)) ??
         pixelRoom(theme, (left: 7, top: 3, right: 7, bottom: 3));
+    // In a field it has only as much space above and below its text as the
+    // field has room for.
+    final line = pixelLineArt(context, look.text(theme.textTheme.label));
+    final spare =
+        PixelInField.heightOf(context, line + given.top + given.bottom) - line;
+    final top = math.max(0, math.min(given.top, spare ~/ 2));
+    final room = (
+      left: given.left,
+      top: top,
+      right: given.right,
+      bottom: math.max(0, math.min(given.bottom, spare - top)),
+    );
     final u = grid.unit;
     final glyph = icon;
     final content = Row(
@@ -271,8 +281,9 @@ class _ButtonFace extends StatelessWidget {
   }
 }
 
-/// A square key holding a glyph: a top bar's back and its actions. With
-/// [isSelected] it stays latched half down, its glyph in the fill colour.
+/// A square button with an icon.
+///
+/// With [isSelected] it switches something on and off.
 ///
 /// ```dart
 /// PixelIconButton(icon: const PixelIcon(PixelIcons.search), semanticLabel: 'Search', onPressed: openSearch)
@@ -280,7 +291,7 @@ class _ButtonFace extends StatelessWidget {
 ///
 /// {@category Buttons}
 class PixelIconButton extends StatelessWidget {
-  /// A key with [icon].
+  /// A button with [icon].
   const PixelIconButton({
     super.key,
     required this.icon,
@@ -294,20 +305,21 @@ class PixelIconButton extends StatelessWidget {
     this.style,
   });
 
-  /// The glyph: usually a [PixelIcon].
+  /// The icon, usually a [PixelIcon].
   final Widget icon;
 
   /// The name for a screen reader.
   final String semanticLabel;
 
-  /// Called when pressed; null turns it off.
+  /// Called when pressed; null disables it.
   final VoidCallback? onPressed;
 
-  /// Whether it is a toggle that is on; null when it is no toggle.
+  /// Whether it is on, for a button that switches something on and off; null
+  /// for any other.
   final bool? isSelected;
 
-  /// Whether it shows no key at rest or off (a bar's quiet action): only a
-  /// pointer, a press or a latch raises its key.
+  /// Whether it has no surface of its own until the pointer is on it or it is
+  /// pressed, such as in a bar.
   final bool flat;
 
   /// The focus node; null creates one.
@@ -316,17 +328,14 @@ class PixelIconButton extends StatelessWidget {
   /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// Its states, to read or to set.
+  /// The states it shows; null creates a controller.
   final WidgetStatesController? statesController;
 
-  /// Overrides, over [PixelThemeData.iconButtonStyle], for each state: the
-  /// key (`backgroundColor`, or a whole `PixelStyleSlots.ramp`), the glyph
-  /// (`iconColor`, `foregroundColor`), the outline (`sideColor`), the
-  /// corners (`corners`), the front band (`depth`) and the cursor
-  /// (`mouseCursor`).
+  /// Its style, over [PixelThemeData.iconButtonStyle].
   ///
-  /// Reads only `backgroundColor`, `foregroundColor`, `iconColor`,
-  /// `sideColor`, `corners`, `depth`, `mouseCursor` and `slots`.
+  /// Uses only `backgroundColor`, `foregroundColor`, `iconColor`, `sideColor`,
+  /// `corners`, `depth`, `mouseCursor` and `slots`, and `textStyle` for its
+  /// size.
   final PixelStyle? style;
 
   @override
@@ -422,3 +431,11 @@ class PixelIconButton extends StatelessWidget {
       );
   }
 }
+
+/// Whether [child] is a button with a border or a background: at the end of a
+/// field it is then as far from the end as from the top. Not exported.
+bool pixelHasFace(Widget? child) => switch (child) {
+  PixelButton(:final _kind) => _kind != _Kind.text,
+  PixelIconButton(:final flat) => !flat,
+  _ => false,
+};

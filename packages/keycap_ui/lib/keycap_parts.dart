@@ -1,6 +1,4 @@
-/// Helpers for customizing components copied from `keycap_ui`.
-///
-/// Import this library in the copied widget to use its theme and component helpers.
+/// Helpers for changing components that you have copied from `keycap_ui` into your app.
 ///
 /// ```dart
 /// import 'package:keycap_ui/keycap_parts.dart';

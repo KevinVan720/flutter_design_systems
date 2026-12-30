@@ -12,7 +12,7 @@ LinearGradient Function({
   required List<Color> colors,
   List<double>? stops,
 })
-studioGradient = LinearGradient.new;
+studioGradient = RawLinearGradient.new;
 
 /// Noor's three plates, painted here: the study brings no pictures.
 List<RawViewerImage> platesIn(StintWords w) => _painted[w.language] ??= [

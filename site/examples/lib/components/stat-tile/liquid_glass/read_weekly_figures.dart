@@ -28,7 +28,6 @@ class ReadWeeklyFigures extends StatelessWidget {
     child: ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: 640),
       child: LayoutBuilder(
-        // Side by side where the figures fit, on one baseline even where a name wraps; else one under another.
         builder: (context, box) => box.maxWidth < 520
             ? const Column(
                 mainAxisSize: MainAxisSize.min,
@@ -36,11 +35,16 @@ class ReadWeeklyFigures extends StatelessWidget {
                 spacing: 16,
                 children: _tiles,
               )
-            : Row(
-                crossAxisAlignment: CrossAxisAlignment.baseline,
-                textBaseline: TextBaseline.alphabetic,
-                spacing: 16,
-                children: [for (final tile in _tiles) Expanded(child: tile)],
+            : RawStatGroup(
+                child: IntrinsicHeight(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    spacing: 16,
+                    children: [
+                      for (final tile in _tiles) Expanded(child: tile),
+                    ],
+                  ),
+                ),
               ),
       ),
     ),

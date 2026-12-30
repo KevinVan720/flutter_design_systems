@@ -129,7 +129,7 @@ class WeCodeBlock extends StatelessWidget {
         signColor: (change) => _toneOf(c, change),
         builder: (context, details, child) => part.surface(
           face.copyWith(focus: details.isFocused),
-          child: ClipRRect(
+          child: RawClipRRect(
             borderRadius: face.corners ?? BorderRadius.circular(face.radius),
             child: Column(
               mainAxisSize: MainAxisSize.min,

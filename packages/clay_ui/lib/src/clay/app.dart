@@ -1,7 +1,5 @@
-/// Clay's app frame: what an app's pages stand in. [ClayApp] the app;
-/// [ClayHost] once over the navigator of any other app widget; [ClayScreen]
-/// round each page; [ClayPage] the route a push raises one in (a sheet's is
-/// `ClaySheetPage`), or [ClayPageRoute] for `Navigator.push`.
+/// The app widget, the host for an app that you already have, a page with a bar
+/// at the top, and Claymorphism's page routes.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -9,25 +7,23 @@ import 'package:flutter/services.dart' show SystemUiOverlayStyle;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import 'shared/page_column.dart';
 import 'navigation.dart';
 import 'overlays.dart';
 import 'page_transitions.dart';
+import 'shared/page_column.dart';
 import 'theme.dart';
 
-/// The app's host, mounted once over its navigator (`WidgetsApp.builder`):
-/// Clay's theme for the brightness asked for, in the [palette] chosen, its
-/// toasts and its background. A change of brightness or palette moves across,
-/// as a Material app's theme change does.
+/// Gives an app Claymorphism's theme, background and toasts. [ClayApp] has it
+/// already; in a `MaterialApp`, `CupertinoApp` or `WidgetsApp`, return it from
+/// the app's `builder`.
+///
+/// It uses [theme] or [darkTheme], as [brightness] or the platform says.
 ///
 /// ```dart
 /// MaterialApp(builder: (context, child) => ClayHost(child: child!))
 /// ```
 class ClayHost extends StatelessWidget {
-  /// Hosts [child] in [theme] or [darkTheme], as [brightness] (or the platform)
-  /// asks; either left out is [palette] in that brightness. [density], when
-  /// given, stands over both. The window's width changes none of them: the
-  /// parts follow the width themselves.
+  /// Claymorphism's theme for [child].
   const ClayHost({
     super.key,
     this.theme,
@@ -38,23 +34,21 @@ class ClayHost extends StatelessWidget {
     required this.child,
   });
 
-  /// The theme in light mode.
+  /// The theme in light mode; null uses the [palette].
   final ClayThemeData? theme;
 
-  /// The theme in dark mode.
+  /// The theme in dark mode; null uses the [palette].
   final ClayThemeData? darkTheme;
 
-  /// The palette in light and dark mode where [theme] or [darkTheme] is null:
-  /// [ClayThemeData.defaultPalette] or one of the app's own (the app's stored
-  /// choice); null, Clay's own.
+  /// The palette of the themes you don't give; null uses
+  /// [ClayThemeData.defaultPalette].
   final RawNamedPalette? palette;
 
-  /// The brightness to draw in; null follows the preview's or the
-  /// platform's.
+  /// Light or dark; null follows the platform.
   final Brightness? brightness;
 
-  /// How tight the controls stand, in light and dark mode; null keeps the
-  /// theme's own (a palette's follows the platform: compact on a desktop).
+  /// How much space the controls take, in light and dark mode; null uses the
+  /// themes'.
   final ClayDensity? density;
 
   /// The app.
@@ -71,15 +65,17 @@ class ClayHost extends StatelessWidget {
         );
     final tight = density;
     final data = tight == null ? chosen : chosen.copyWith(density: tight);
-    return AnimatedClayTheme(
-      data: data,
-      child: ClayToaster(
-        child: Builder(
-          builder: (context) => AnnotatedRegion<SystemUiOverlayStyle>(
-            value: _statusBarOver(ClayTheme.of(context).colors.background),
-            child: ColoredBox(
-              color: ClayTheme.of(context).colors.background,
-              child: child,
+    return RawGradientHost(
+      child: AnimatedClayTheme(
+        data: data,
+        child: ClayToaster(
+          child: Builder(
+            builder: (context) => AnnotatedRegion<SystemUiOverlayStyle>(
+              value: _statusBarOver(ClayTheme.of(context).colors.background),
+              child: ColoredBox(
+                color: ClayTheme.of(context).colors.background,
+                child: child,
+              ),
             ),
           ),
         ),
@@ -136,32 +132,19 @@ SystemUiOverlayStyle _statusBarOver(Color ground) {
   );
 }
 
-/// A Clay app: Flutter's [WidgetsApp] with what Clay asks of it, as
-/// `CupertinoApp` is Cupertino's. It hosts the app in [ClayHost] (the theme for
-/// the brightness in force, the layer toasts show in, the background), raises
-/// each route and named route in Clay's page change (the iOS swipe back
-/// included), gives Hero flights their controller, scrolls with Clay's bar
-/// ([ClayScrollBehavior]), and gives the parts their words: ui_core's
-/// [RawWidgetsLocalizations.delegates], its own words and Flutter's widget
-/// words in the reader's language. An app needs no other app widget and no
-/// Material import. Material or Cupertino widgets of the app's own under it
-/// read their own words: the app adds their delegates to
+/// An app in Claymorphism, as `CupertinoApp` is one in Cupertino. It brings the
+/// theme, the background, the toasts, the page transitions, the scroll bars and
+/// the texts of the components in the user's language.
+///
+/// It uses [theme] or [darkTheme], as [brightness] or the platform says. For
+/// Material's or Cupertino's widgets, add their delegates to
 /// [localizationsDelegates].
-///
-/// [theme] and [darkTheme] are the themes in light and dark mode; either left
-/// out is [palette] in that brightness (Clay's own palette when [palette] is
-/// null). [brightness] pins one; null follows the device. [density], when
-/// given, stands over both.
-///
-/// `MaterialApp`, `CupertinoApp` or [WidgetsApp] with
-/// `builder: (context, child) => ClayHost(child: child!)` hosts Clay too.
 ///
 /// ```dart
 /// ClayApp(home: const ClayScreen(topBar: ClayTopBar(title: Text('Books')), body: ClayGroup(children: [ClayListTile(title: Text('Stoner'))])))
 /// ```
 class ClayApp extends StatefulWidget {
-  /// An app whose navigator opens on [home] or [initialRoute] and builds
-  /// [routes] and [onGenerateRoute]'s pages in Clay's page change.
+  /// An app that opens with [home], or with [initialRoute] from [routes].
   const ClayApp({
     super.key,
     this.navigatorKey,
@@ -201,10 +184,8 @@ class ClayApp extends StatefulWidget {
        backButtonDispatcher = null,
        routerConfig = null;
 
-  /// An app on a [Router]: [routerConfig] (a go_router's, say), or
-  /// [routerDelegate] with [routeInformationParser] and
-  /// [routeInformationProvider]. Its pages are the router's; a [ClayPage]
-  /// raises one in Clay's page change.
+  /// An app whose pages come from a [Router], with a [routerConfig] or a
+  /// [routerDelegate].
   const ClayApp.router({
     super.key,
     this.routeInformationProvider,
@@ -250,7 +231,7 @@ class ClayApp extends StatefulWidget {
   /// {@macro flutter.widgets.widgetsApp.home}
   final Widget? home;
 
-  /// The app's named routes, each raised in Clay's page change.
+  /// The named pages. Each opens with Claymorphism's page transition.
   ///
   /// {@macro flutter.widgets.widgetsApp.routes}
   final Map<String, WidgetBuilder>? routes;
@@ -289,8 +270,8 @@ class ClayApp extends StatefulWidget {
   /// {@macro flutter.widgets.widgetsApp.routerConfig}
   final RouterConfig<Object>? routerConfig;
 
-  /// Builds over the navigator, inside Clay's host: [ClayTheme.of] and
-  /// `showClayToast` work from it.
+  /// Builds what goes between Claymorphism and the pages, such as a provider or
+  /// a banner. The theme can be read there.
   ///
   /// {@macro flutter.widgets.widgetsApp.builder}
   final TransitionBuilder? builder;
@@ -301,32 +282,32 @@ class ClayApp extends StatefulWidget {
   /// {@macro flutter.widgets.widgetsApp.onGenerateTitle}
   final GenerateAppTitle? onGenerateTitle;
 
-  /// The app's colour in the operating system's task switcher; null, the
-  /// accent in light mode.
+  /// The app's colour in the platform's app switcher; null uses the accent
+  /// colour of light mode.
   final Color? color;
 
-  /// The theme in light mode; null, [palette] in light mode.
+  /// The theme in light mode; null uses the [palette].
   final ClayThemeData? theme;
 
-  /// The theme in dark mode; null, [palette] in dark mode.
+  /// The theme in dark mode; null uses the [palette].
   final ClayThemeData? darkTheme;
 
-  /// The palette in light and dark mode where [theme] or [darkTheme] is null:
-  /// the app's own (built with `RawNamedPalette`); null, Clay's own.
+  /// The palette of the themes you don't give; null uses
+  /// [ClayThemeData.defaultPalette].
   final RawNamedPalette? palette;
 
   /// Light or dark; null follows the platform.
   final Brightness? brightness;
 
-  /// How tight the controls stand, in light and dark mode; null keeps the
-  /// theme's own.
+  /// How much space the controls take, in light and dark mode; null uses the
+  /// themes'.
   final ClayDensity? density;
 
   /// {@macro flutter.widgets.widgetsApp.locale}
   final Locale? locale;
 
-  /// The app's own delegates, ahead of Clay's: one for a type Clay also
-  /// gives (Flutter's widget words, say) is the one used.
+  /// Your own localizations. They come before those of ui_core and
+  /// Claymorphism.
   ///
   /// {@macro flutter.widgets.widgetsApp.localizationsDelegates}
   final Iterable<LocalizationsDelegate<dynamic>>? localizationsDelegates;
@@ -334,23 +315,20 @@ class ClayApp extends StatefulWidget {
   /// {@macro flutter.widgets.widgetsApp.localeListResolutionCallback}
   final LocaleListResolutionCallback? localeListResolutionCallback;
 
-  /// Picks the app's locale from the device's first one when
-  /// [localeListResolutionCallback] is null or gives none, as
-  /// [WidgetsApp.localeResolutionCallback] does.
+  /// Picks the language from the first language of the device.
+  /// [localeListResolutionCallback] comes first.
   final LocaleResolutionCallback? localeResolutionCallback;
 
-  /// The locales the app speaks; `RawWidgetsLocalizations.supportedLocales`
-  /// is ui_core's thirty.
+  /// The languages of the app. For all languages of ui_core, use
+  /// `RawWidgetsLocalizations.supportedLocales`.
   ///
   /// {@macro flutter.widgets.widgetsApp.supportedLocales}
   final Iterable<Locale> supportedLocales;
 
-  /// Whether a performance overlay stands over the app, as
-  /// [WidgetsApp.showPerformanceOverlay] shows it.
+  /// Whether Flutter's performance overlay shows.
   final bool showPerformanceOverlay;
 
-  /// Whether the app shows what the semantics tree reports instead of
-  /// itself, as [WidgetsApp.showSemanticsDebugger] does.
+  /// Whether to show what a screen reader reads, over the app.
   final bool showSemanticsDebugger;
 
   /// {@macro flutter.widgets.widgetsApp.debugShowCheckedModeBanner}
@@ -365,8 +343,7 @@ class ClayApp extends StatefulWidget {
   /// {@macro flutter.widgets.widgetsApp.restorationScopeId}
   final String? restorationScopeId;
 
-  /// How the app's scroll views scroll; null, [ClayScrollBehavior]: Clay's
-  /// thin bar on a desktop, the stretch on Android.
+  /// How the app's scroll views scroll; null uses [ClayScrollBehavior].
   final ScrollBehavior? scrollBehavior;
 
   @override
@@ -537,33 +514,17 @@ class _ClayAppState extends State<ClayApp> {
   }
 }
 
-/// A page: its [topBar] (a pushed page's way back stands in it), its [body]
-/// on the background in the page's margins, no wider than 1080 px (or
-/// [maxWidth], from the start of that column), and its [footer], the page's
-/// one coral key.
+/// A page with a [topBar], a [body] that scrolls and a [footer] for its main
+/// button. In a wide window the content is at most 1080 wide, or [maxWidth].
 ///
-/// On a phone (under 600 wide) the footer takes the page's width, fixed at
-/// its foot in the thumb's reach, the page fading into the background above it.
-/// From 600 wide, beside a rail or a sidebar, its keys keep their own width
-/// at the start of the page's column and follow the body, as a form's submit
-/// follows its fields: right under the body's end while the body is shorter
-/// than the window, at the window's foot (the page fading above them) once
-/// it is taller. With [scroll] false the body takes the height left, so the
-/// footer stands at the foot at every width. A toast stands above a footer
-/// at the foot, as a Scaffold keeps a snackbar above its persistent footer
-/// buttons. In a sheet it is as tall as its content allows and stands on the
-/// sheet's clay.
-///
-/// Under a [topBar] the body starts a small step below the bar, which holds
-/// the space under its title itself; with no bar it starts below the status
-/// bar, a large step down. Once the page scrolls, it fades into the ground
-/// under the bar as it does over a footer.
+/// On a phone the footer is fixed at the bottom. From a width of 600 it follows
+/// the body.
 ///
 /// ```dart
 /// ClayScreen(topBar: ClayTopBar(title: const Text('Drink water'), leading: ClayTopBar.autoLeading(context)), body: const Text('Eight glasses a day.'))
 /// ```
 class ClayScreen extends StatelessWidget {
-  /// A page of [body].
+  /// A page with [body].
   const ClayScreen({
     super.key,
     required this.body,
@@ -578,35 +539,27 @@ class ClayScreen extends StatelessWidget {
   /// The page's content.
   final Widget body;
 
-  /// The bar over it, usually a [ClayTopBar]; null on a root that opens on
-  /// its own head.
+  /// The bar at the top, usually a [ClayTopBar].
   final Widget? topBar;
 
-  /// The page's one action, a coral key. On a phone it takes the page's
-  /// width at the page's foot; from 600 wide it is as wide as its keys, at
-  /// the start of the page's column, right under the body (at the window's
-  /// foot once the body is taller than the window).
+  /// The main button of the page, usually a [ClayButton.filled]. On a phone it
+  /// is as wide as the page.
   final Widget? footer;
 
-  /// Whether the page scrolls; false gives [body] the height left, to
-  /// scroll itself.
+  /// Whether the page scrolls. If false, [body] gets the height that is left
+  /// and can scroll by itself.
   final bool scroll;
 
-  /// Whether [body] takes the whole width with no margins of the page's.
+  /// Whether [body] fills the width, without the margins of the page.
   final bool fullBleed;
 
-  /// The page's scroll controller.
+  /// The scroll controller of the page.
   final ScrollController? scrollController;
 
-  /// The widest the page's own column stands, inside its margins, at the
-  /// start of the page's column: [ClayMetrics.readingWidth] for a list or a
-  /// form a reader follows down the page. The [topBar] (its title, its
-  /// actions, a large title and what stands under it) and the [footer] stand
-  /// on the same column, so the bar's actions end where the body does, left
-  /// to right and right to left, and toasts keep clear of the footer on it.
-  /// Null: the page's column, [ClayMetrics.pageWidth]; a wider value stands
-  /// at that width. With [fullBleed] it is left out: the body takes the
-  /// whole width, and the bar and the footer the page's column.
+  /// The largest width of the content; null uses [ClayMetrics.pageWidth]. For a
+  /// list or a form, [ClayMetrics.readingWidth] is easier to read. The [topBar]
+  /// and the [footer] get the same width. It does nothing for the [body] with
+  /// [fullBleed].
   ///
   /// ```dart
   /// ClayScreen(maxWidth: ClayMetrics.readingWidth, topBar: const ClayTopBar(title: Text('Add a book')), body: const Text('Title, author, format.'))
@@ -692,7 +645,7 @@ class ClayScreen extends StatelessWidget {
                   child: IgnorePointer(
                     child: DecoratedBox(
                       decoration: BoxDecoration(
-                        gradient: LinearGradient(
+                        gradient: RawLinearGradient(
                           begin: Alignment.topCenter,
                           end: Alignment.bottomCenter,
                           colors: [ground.withValues(alpha: 0), ground],
@@ -852,7 +805,7 @@ class _FadeUnderBarState extends State<_FadeUnderBar> {
                       if (!_hasTold) _shade = _opensAt();
                       return DecoratedBox(
                         decoration: BoxDecoration(
-                          gradient: LinearGradient(
+                          gradient: RawLinearGradient(
                             begin: Alignment.topCenter,
                             end: Alignment.bottomCenter,
                             colors: [
@@ -872,16 +825,15 @@ class _FadeUnderBarState extends State<_FadeUnderBar> {
       );
 }
 
-/// The router's page for a route pushed over a root: its screen on the
-/// background, changed in Clay's way ([ClayPageTransitionsBuilder]). On iOS it
-/// pops with iOS's swipe back from the leading edge too. A go_router
-/// route's `pageBuilder` returns it with the route's `state.pageKey`.
+/// A page for a router, such as go_router, or for a `Navigator` with a list of
+/// pages. It opens with Claymorphism's transition, and on iOS a swipe from the
+/// edge goes back.
 ///
 /// ```dart
 /// ClayPage<void>(key: state.pageKey, child: const HabitPage())
 /// ```
 class ClayPage<T> extends Page<T> {
-  /// A page of [child].
+  /// A page with [child].
   const ClayPage({
     required this.child,
     this.fullscreenDialog = false,
@@ -891,11 +843,11 @@ class ClayPage<T> extends Page<T> {
     super.restorationId,
   });
 
-  /// The page's screen, usually a [ClayScreen].
+  /// The content, usually a [ClayScreen].
   final Widget child;
 
-  /// Whether it is raised as a whole-screen dialog, closed rather than gone
-  /// back from.
+  /// Whether it opens as a full-screen dialog, with a close button in place of
+  /// back.
   final bool fullscreenDialog;
 
   @override
@@ -915,18 +867,15 @@ class ClayPage<T> extends Page<T> {
   }
 }
 
-/// A Clay page pushed with `Navigator.push`, as `MaterialPageRoute` is a
-/// Material app's: an opaque page on Clay's background, changed by
-/// [ClayPageTransitionsBuilder] (with iOS's swipe back from the leading edge
-/// on iOS). [ClayApp] raises its home
-/// and its named routes in it, and a [ClayPage] is its page in a router's
-/// list.
+/// A route that opens a page with Claymorphism's transition. On iOS a swipe
+/// from the edge goes back. [ClayApp] uses it for its routes; for a router, use
+/// [ClayPage].
 ///
 /// ```dart
 /// Navigator.of(context).push(ClayPageRoute<void>(builder: (context) => const ClayScreen(topBar: ClayTopBar(title: Text('Stoner')), body: Text('John Williams'))))
 /// ```
 class ClayPageRoute<T> extends PageRoute<T> with RawPageRouteTimes<T> {
-  /// A route whose page [builder] builds.
+  /// A route to the page that [builder] builds.
   ClayPageRoute({
     required this.builder,
     super.settings,

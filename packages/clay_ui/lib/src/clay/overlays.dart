@@ -1,5 +1,4 @@
-/// Clay's surfaces over a page: a dialog, a sheet, a side sheet and an
-/// action sheet that float up as clay over a dimmed background, and a toast.
+/// Claymorphism's dialogs, sheets, action sheets and toasts.
 library;
 
 import 'dart:math' as math;
@@ -17,10 +16,10 @@ import 'theme.dart';
 import 'shared/glyph_slot.dart';
 import 'shared/slot.dart';
 
-/// One key of a [ClayDialog].
+/// A button of a [ClayDialog].
 @immutable
 class ClayDialogAction {
-  /// A key reading [label].
+  /// A button with [label].
   const ClayDialogAction({
     required this.label,
     required this.onPressed,
@@ -28,30 +27,28 @@ class ClayDialogAction {
     this.isDestructiveAction = false,
   });
 
-  /// Its text.
+  /// The label.
   final Widget label;
 
-  /// Called on a press.
+  /// Called when pressed; null disables the button.
   final VoidCallback? onPressed;
 
-  /// Whether it is the dialog's one action: the coral key.
+  /// Whether it is the main button, in the accent colour.
   final bool isDefaultAction;
 
-  /// Whether it destroys something: the danger key (with [isDefaultAction]) or
-  /// danger words.
+  /// Whether it destroys something. It is then red.
   final bool isDestructiveAction;
 }
 
-/// A Clay dialog: a floating slab of white clay at the extra-large step, its
-/// [title], its [content] in the secondary text colour, and its keys at its foot
-/// (stacked full width when they do not fit side by side). The safe key takes
-/// the focus as it opens.
+/// A dialog with a [title], [content] and buttons, [actions]. Show it with
+/// [showClayDialog]. The first button gets the focus, so put the one that
+/// cancels first.
 ///
 /// ```dart
 /// ClayDialog(title: const Text('Delete this habit?'), content: const Text('Its 42-day streak goes with it.'), actions: [ClayDialogAction(label: const Text('Keep'), onPressed: () {}), ClayDialogAction(label: const Text('Delete'), onPressed: () {}, isDefaultAction: true, isDestructiveAction: true)])
 /// ```
 class ClayDialog extends StatelessWidget {
-  /// A dialog titled [title].
+  /// A dialog with [title].
   const ClayDialog({
     super.key,
     required this.title,
@@ -61,26 +58,25 @@ class ClayDialog extends StatelessWidget {
     this.style,
   });
 
-  /// What the dialog asks or says.
+  /// The title, usually a [Text].
   final Widget title;
 
-  /// A glyph over the title (an [Icon] or any widget), in the accent's text colour
-  /// at 24, as Material's `AlertDialog.icon` stands; null, none.
+  /// An icon above the title.
   final Widget? icon;
 
-  /// More words under the title.
+  /// A text or other widgets below the title.
   final Widget? content;
 
-  /// Its keys, the safe one first.
+  /// The buttons, with the one that cancels first. They are side by side, or
+  /// below each other when they don't fit.
   final List<ClayDialogAction> actions;
 
-  /// This dialog's own style, over [ClayThemeData.dialogStyle]: `fill` the
-  /// slab.
+  /// The style; it overrides [ClayThemeData.dialogStyle].
   ///
-  /// Doesn't use `foreground`.
+  /// Doesn't use `foregroundColor`.
   final ClayStyle? style;
 
-  /// The widest a dialog stands.
+  /// The largest width of a dialog, unless its style sets one.
   static const double maxWidth = 440;
 
   @override
@@ -202,7 +198,7 @@ class ClayDialog extends StatelessWidget {
   }
 }
 
-/// Clay's scrim: the background dimmed in the text colour's own hue as a surface arrives.
+/// The colour over the page behind a dialog or a sheet.
 RawBarrierBuilder _scrim(Color color) =>
     (context, animation) => AnimatedBuilder(
       animation: animation,
@@ -216,8 +212,7 @@ RawBarrierBuilder _scrim(Color color) =>
       ),
     );
 
-/// A surface floating up as clay: it fades in, rises 12 px and inflates
-/// from [from] of its size, on its route's presence; no bounce.
+/// Fades in [child] with [animation] while it grows from [from] of its size.
 class _Inflate extends StatelessWidget {
   const _Inflate({
     required this.animation,
@@ -259,10 +254,9 @@ class _Inflate extends StatelessWidget {
   }
 }
 
-/// Shows a [ClayDialog] (or any page [builder] paints) over a dimmed background:
-/// it floats up and inflates into place. [isAlert] makes a screen reader
-/// announce it as an alert; [barrierDismissible] lets a tap beside it close
-/// it (true unless it is an alert).
+/// Shows a dialog over the page and completes with the value it is closed with.
+/// Escape and going back close it. A press outside closes a dialog, but not an
+/// alert ([isAlert]), unless you set [barrierDismissible].
 ///
 /// ```dart
 /// showClayDialog<bool>(context: context, isAlert: true, builder: (context) => const ClayDialog(title: Text('Delete this habit?')))
@@ -297,19 +291,13 @@ Future<T?> showClayDialog<T>({
   );
 }
 
-/// Shows a Clay sheet: a slab of clay floating up from the foot of the screen
-/// (edge to edge on a phone, its top corners at the extra-large step), a grip
-/// pressed into its top, its [title] and a close ball, [builder]'s content under
-/// them and [footerBuilder]'s keys at its foot. A drag down or a tap beside it
-/// closes it; Escape and Android's back do too.
+/// Shows a sheet at the bottom of the screen, with a [title], a close button,
+/// the content from [builder] and buttons from [footerBuilder]. A pull down, a
+/// press outside, Escape and going back close it.
 ///
-/// In a window [dialogFrom] wide it stands in the middle, as a dialog, with no
-/// grip; null keeps it at the foot there too, as a floating card.
-///
-/// [style] is this sheet's own, over [ClayThemeData.sheetStyle]: `fill` the
-/// slab.
-///
-/// [style] reads only `fill`.
+/// In a window of [dialogFrom] or wider it is in the middle, like a dialog;
+/// null keeps it at the bottom. [style] overrides [ClayThemeData.sheetStyle]
+/// and uses only `backgroundColor`.
 ///
 /// ```dart
 /// showClayBottomSheet<void>(context: context, title: 'Reminder time', builder: (context) => const Text('8:00'))
@@ -360,6 +348,8 @@ class _SheetRoute<T> extends RawBottomSheetRoute<T> {
     required super.dialogFrom,
     required ({double dampingRatio, double stiffness}) spring,
   }) : super(
+         // Over the navigation bar, as on every phone.
+         coversNavigationBar: true,
          motion: RawMotion.spring(
            dampingRatio: spring.dampingRatio,
            stiffness: spring.stiffness,
@@ -574,22 +564,17 @@ class _Sheet extends StatelessWidget {
   }
 }
 
-/// The router's page for a route raised as a sheet: its screen on a slab
-/// of clay floated up from the foot of the screen, a grip pressed into its
-/// top, edge to edge on a phone; in the middle of a window [dialogFrom] wide a
-/// floating card, 560 wide, with no grip. It stands at most 88% of the screen
-/// tall, or as tall as its content when [drawer]; [fullScreen] raises a whole
-/// page instead. Its screen reads the
-/// route as a sheet ([RawRoutePresentation.sheet]), so the bar's way out is a
-/// close. A tap beside it, a drag down, Escape or Back closes it. A
-/// go_router route's `pageBuilder` returns it with the route's
-/// `state.pageKey`.
+/// A sheet for a router, or for a `Navigator` with a list of pages: at the
+/// bottom of a phone, and in the middle of a window of [dialogFrom] or wider. A
+/// [ClayTopBar] in it has a close button in place of the back button.
+///
+/// It is as high as 88% of the screen, or with [drawer] as its content.
 ///
 /// ```dart
 /// ClaySheetPage<void>(key: state.pageKey, child: const EditHabitPage())
 /// ```
 class ClaySheetPage<T> extends Page<T> {
-  /// A sheet of [child].
+  /// A sheet that shows [child].
   const ClaySheetPage({
     required this.child,
     this.drawer = false,
@@ -601,18 +586,17 @@ class ClaySheetPage<T> extends Page<T> {
     super.restorationId,
   });
 
-  /// The sheet's screen, usually a `ClayScreen`.
+  /// The content, usually a [ClayScreen].
   final Widget child;
 
-  /// Whether it stands as tall as its content rather than 88% of the
-  /// screen.
+  /// Whether it is only as high as its content, and not 88% of the screen.
   final bool drawer;
 
-  /// Whether it is raised as a whole page rather than a sheet.
+  /// Whether it takes the whole screen.
   final bool fullScreen;
 
-  /// The window's width from which it stands in the middle as a dialog; null: it
-  /// stands at the foot of every window.
+  /// The width of the window from which it is in the middle, like a dialog;
+  /// null always keeps it at the bottom.
   final double? dialogFrom;
 
   @override
@@ -694,8 +678,7 @@ class _WholePageRoute<T> extends PageRouteBuilder<T> with RawPageRouteTimes<T> {
   Duration get reverseMotionDuration => const Duration(milliseconds: 300);
 }
 
-/// A [ClaySheetPage]'s slab: the grip and the screen under it, framed as
-/// [showClayBottomSheet]'s.
+/// The panel of a [ClaySheetPage].
 class _PageSheet extends StatelessWidget {
   const _PageSheet({required this.drawer, required this.child});
 
@@ -778,16 +761,12 @@ class _PageSheet extends StatelessWidget {
   }
 }
 
-/// Shows a Clay side sheet: a tall slab of clay floating in from the
-/// window's [edge] (its end by default), its [title] and a close ball at its
-/// top, [builder]'s content under them and [footerBuilder]'s keys at its
-/// foot. A tap beside it, a drag toward its edge, Escape and Android's back
-/// close it.
+/// Shows a sheet at the side of the window, the [edge], with a [title], a close
+/// button, the content from [builder] and buttons from [footerBuilder]. A press
+/// outside, a drag towards the edge, Escape and going back close it.
 ///
-/// [style] is this sheet's own, over [ClayThemeData.sheetStyle]: `fill` the
-/// slab.
-///
-/// [style] reads only `fill`.
+/// [style] overrides [ClayThemeData.sheetStyle] and uses only
+/// `backgroundColor`.
 ///
 /// ```dart
 /// showClaySideSheet<void>(context: context, title: 'Filters', builder: (context) => const Text('Every habit'))
@@ -955,10 +934,10 @@ class _SidePanel extends StatelessWidget {
   }
 }
 
-/// One choice of a Clay action sheet.
+/// An action of [showClayActionSheet].
 @immutable
 class ClaySheetAction<T> {
-  /// A choice named [label] that gives [value].
+  /// An action with [label] that gives [value].
   const ClaySheetAction({
     required this.label,
     required this.value,
@@ -967,26 +946,25 @@ class ClaySheetAction<T> {
     this.enabled = true,
   });
 
-  /// Its text.
+  /// The label.
   final Widget label;
 
-  /// What choosing it gives back.
+  /// The value that [showClayActionSheet] completes with when it is chosen.
   final T value;
 
-  /// Its glyph, before the text: an [Icon] or any widget.
+  /// An icon before the label.
   final Widget? icon;
 
-  /// Whether it destroys something: its text in the danger text colour.
+  /// Whether it destroys something. Its button is then red.
   final bool isDestructiveAction;
 
   /// Whether it can be chosen.
   final bool enabled;
 }
 
-/// Shows a Clay action sheet: a slab floating up from the foot of the
-/// screen, or in the middle of a window [dialogFrom] wide, with its [title],
-/// [message] and a key per action, and a second slab under it holding Cancel.
-/// Gives back the chosen action's value, or null.
+/// Shows [actions] in a sheet with a Cancel button, and completes with the
+/// value of the chosen one, or with null. In a window of [dialogFrom] or wider
+/// it is in the middle, like a dialog.
 ///
 /// ```dart
 /// showClayActionSheet<String>(context: context, title: 'Drink water', actions: const [ClaySheetAction(label: Text('Pause'), value: 'pause'), ClaySheetAction(label: Text('Delete'), value: 'delete', isDestructiveAction: true)])
@@ -1059,14 +1037,15 @@ class _ActionSheet<T> extends StatelessWidget {
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 440),
         child: Padding(
-          // Room at the window's foot; round a dialog the route leaves it.
+          // Room at the window's bottom, or the home bar's where that is more;
+          // round a dialog the route leaves it.
           padding: RawBottomSheetRoute.isDialogOf(context)
               ? EdgeInsets.zero
               : EdgeInsets.fromLTRB(
                   ClaySpacing.small,
                   0,
                   ClaySpacing.small,
-                  ClaySpacing.small + pad.bottom,
+                  math.max(ClaySpacing.small, pad.bottom),
                 ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -1076,7 +1055,7 @@ class _ActionSheet<T> extends StatelessWidget {
               Flexible(
                 child: ClaySurface(
                   decoration: face,
-                  child: ClipRRect(
+                  child: RawClipRRect(
                     borderRadius: BorderRadius.circular(
                       theme.shapeScheme.corners.extraLarge,
                     ),
@@ -1172,25 +1151,22 @@ class _ActionSheet<T> extends StatelessWidget {
   }
 }
 
-/// Puts Clay's toasts over [child]: short notes floating up from the foot of
-/// the screen as small slabs of white clay, an action and a close ball at
-/// their end. Wrap an app's pages in it (a `MaterialApp`'s builder) and show
-/// one with [showClayToast].
+/// Shows toasts over [child]: short messages at the bottom of the screen. Call
+/// [showClayToast] to show one. A [ClayHost] has a toaster already.
 ///
 /// ```dart
 /// ClayToaster(child: child)
 /// ```
 class ClayToaster extends StatelessWidget {
-  /// Toasts over [child].
+  /// Shows toasts over [child].
   const ClayToaster({super.key, required this.child, this.style});
 
   /// The app.
   final Widget child;
 
-  /// The toasts' own style, over [ClayThemeData.toastStyle]: `fill` the
-  /// slab.
+  /// The style; it overrides [ClayThemeData.toastStyle].
   ///
-  /// Doesn't use `foreground` and `iconSize`.
+  /// Doesn't use `foregroundColor` and `iconSize`.
   final ClayStyle? style;
 
   @override
@@ -1315,11 +1291,12 @@ class _Toast extends StatelessWidget {
   }
 }
 
-/// Shows a toast reading [message] under the nearest [ClayToaster], with an
-/// action ([actionLabel], [onAction]) when given. It goes after [duration]
-/// (never while the pointer or the focus rests on it): unless given, 4 s, or
-/// 10 s with an action, time to reach its key. [persist] keeps it until it is
-/// dismissed.
+/// Shows a toast with [message] at the bottom of the screen, and with a button
+/// if you give [actionLabel] and [onAction]. It needs a [ClayToaster], which a
+/// [ClayHost] has.
+///
+/// It goes after [duration]: by default after 4 seconds, or 10 with a button.
+/// With [persist] it stays until the user closes it.
 ///
 /// ```dart
 /// showClayToast(context, 'Habit archived', actionLabel: 'Undo', onAction: undo)
@@ -1344,9 +1321,8 @@ RawToastController showClayToast(
   ),
 );
 
-/// Cuts what runs past the foot of its box, and nothing else: a phone's sheet
-/// runs a corner's height past the screen's foot, so only its top corners
-/// show, and its shadow still falls above and beside it.
+/// Clips only what is below the bottom, so that the shadow of a sheet still
+/// shows above it and beside it.
 class _ClipBelow extends CustomClipper<Rect> {
   const _ClipBelow();
 

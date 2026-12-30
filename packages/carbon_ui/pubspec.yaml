@@ -1,7 +1,7 @@
 name: carbon_ui
 description: >-
-  IBM's Carbon Design System for Flutter: square grey surfaces, thin lines, IBM Plex and one blue for what can be
-  done. Not affiliated with or endorsed by IBM.
+  A design system for Flutter based on IBM's Carbon: square grey surfaces, thin lines, IBM Plex, and blue buttons and
+  links. Not affiliated with or endorsed by IBM.
 version: 5.10.0
 homepage: https://wenkaifan0720.github.io/flutter_design_systems/carbon/
 documentation: https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/carbon/

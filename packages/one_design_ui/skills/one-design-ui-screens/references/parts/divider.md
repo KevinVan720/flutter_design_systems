@@ -15,7 +15,7 @@ A divider is a line between two parts of a page.
 
 - `double indent = 0`: The space left free at both ends of the line.
 
-`OneDivider.dotted(…)`: A row of dots across its place, `indent` in from both ends.
+`OneDivider.dotted(…)`: A dotted line, `indent` from both ends.
 
 Used with it: [`OneButton`](button.md).
 

@@ -1,12 +1,10 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
-/// A sign-in provider's mark, drawn from path data so it costs the app no
-/// asset and draws the same on every platform: Google's four-colour "G"
-/// (its sign-in branding assets) and the Apple logo in one colour, the
-/// label's. Plumbing of the sign-in button; pages never place one.
+/// The logo of a sign-in provider, Google's in its colours or Apple's in one
+/// colour, drawn without an asset. For Frosted's own components.
 class FrostedProviderMark extends StatelessWidget {
-  /// Creates a [FrostedProviderMark].
+  /// The logo of [provider].
   const FrostedProviderMark(
     this.provider, {
     required this.color,
@@ -17,10 +15,10 @@ class FrostedProviderMark extends StatelessWidget {
   /// `apple` or `google`.
   final String provider;
 
-  /// A one-colour mark's text colour.
+  /// The colour of a logo in one colour.
   final Color color;
 
-  /// The mark's square.
+  /// The width and the height.
   final double size;
 
   @override
@@ -75,8 +73,7 @@ class _MarkPainter extends CustomPainter {
       old.provider != provider || old.color != color;
 }
 
-/// Google's "G", 48 × 48 units: each colour's path (Google's sign-in
-/// branding assets).
+/// Google's "G", 48 wide and high, with a path for each colour.
 final List<(Color, Path)> _google = [
   (
     const Color(0xFFEA4335),
@@ -108,7 +105,7 @@ final List<(Color, Path)> _google = [
   ),
 ];
 
-/// The Apple logo, 814 × 1000 units (media_corpus logos/svg/apple.svg).
+/// The Apple logo, 814 wide and 1000 high.
 final Path _apple = _path(
   'M788.1 340.9c-5.8 4.5-108.2 62.2-108.2 190.5 0 148.4 130.3 200.9 134.2 '
   '202.2-.6 3.2-20.7 71.9-68.7 141.9-42.8 61.6-87.5 123.1-155.5 123.1s-85.5'
@@ -120,14 +117,13 @@ final Path _apple = _path(
   '1.9 18.1 3.2.6 8.4 1.3 13.6 1.3 45.4 0 102.5-30.4 135.5-71.3z',
 );
 
-/// One command letter or one number of an SVG path's data.
+/// A letter or a number of an SVG path.
 final RegExp _token = RegExp(
   r'[MmLlHhVvCcSsZz]|-?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?',
 );
 
-/// An SVG path's data as a [Path]: the commands the marks use (move, line,
-/// horizontal, vertical, cubic, smooth cubic, close), absolute or relative,
-/// with repeated parameter groups.
+/// A [Path] from the data of an SVG path. It knows only the commands that the
+/// logos use.
 Path _path(String data) {
   final path = Path();
   final tokens = _token.allMatches(data).map((m) => m.group(0)!).toList();

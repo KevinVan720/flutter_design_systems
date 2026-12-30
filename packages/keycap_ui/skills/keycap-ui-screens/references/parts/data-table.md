@@ -18,7 +18,7 @@ A data table is a table whose rows people can sort.
 - `Widget? Function(BuildContext, R)? detailBuilder`: Builds what opens below a row.
 - `bool selectable = true`: Whether rows can be chosen.
 - `ValueChanged<R>? onActivate`: Opens a row.
-- `String Function(R)? rowLabel`: A row's name, for its checkbox's label.
+- `String Function(R)? rowLabel`: Returns the name of a row, for a screen reader on its checkbox.
 
 Used with it: [`KeycapPagination`](pagination.md).
 

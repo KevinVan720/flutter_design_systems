@@ -43,14 +43,14 @@ DateTime _clampDay(DateTime date, DateTime first, DateTime last) =>
     ? last
     : date;
 
-/// A month of soft day cells. Arrow keys move focus; Enter or Space selects.
-/// Page Up and Page Down change months, Home and End move within the week.
+/// A calendar of one month to choose a day in. The arrow keys move through the days, Page Up and Page Down through the
+/// months, and Enter chooses. For a field that opens one, use a `NeumorphicDateField`.
 ///
 /// ```dart
 /// NeumorphicDatePicker(value: date, onChanged: chooseDate)
 /// ```
 class NeumorphicDatePicker extends StatefulWidget {
-  /// Creates a [NeumorphicDatePicker].
+  /// A calendar with [value] as the chosen day.
   const NeumorphicDatePicker({
     super.key,
     this.value,
@@ -63,33 +63,30 @@ class NeumorphicDatePicker extends StatefulWidget {
     this.errorText,
   });
 
-  /// What is wrong, said under the calendar as a field says it: the look's error mark leads the words, and a screen
-  /// reader hears the calendar as invalid, the words as its hint. Inside a [NeumorphicFormField], leave it null and give
-  /// the field the error.
+  /// The error text under it. In a [NeumorphicFormField], set the error there.
   final String? errorText;
 
-  /// Day cells before the date-picker component theme.
+  /// The style; it overrides [NeumorphicThemeData.datePickerStyle]. It is for the days, in each state.
   ///
-  /// Also uses `overlay` and `tapTargetSize`.
+  /// Also uses `overlayColor` and `tapTargetSize`.
   final NeumorphicStyle? style;
 
-  /// The selected date, or null for no selection.
+  /// The chosen day; null for none.
   final DateTime? value;
 
-  /// The first selectable date; null uses 1 January 1900.
+  /// The first day that can be chosen; null uses 1 January 1900.
   final DateTime? firstDate;
 
-  /// The last selectable date; null uses 31 December 2100.
+  /// The last day that can be chosen; null uses 31 December 2100.
   final DateTime? lastDate;
 
   /// The day marked as today; null takes the device's date.
   final DateTime? currentDate;
 
-  /// Whether the chosen day (else today, within the bounds) takes the focus as the picker mounts, as
-  /// `RawCalendarDatePicker(autofocus:)` does. [showNeumorphicDatePicker] sets it.
+  /// Whether the chosen day, or else today, takes the focus when the calendar first appears.
   final bool autofocus;
 
-  /// Reports a user-requested value change; update the supplied value to reflect it.
+  /// Called with the chosen day; null disables it.
   final ValueChanged<DateTime>? onChanged;
   @override
   State<NeumorphicDatePicker> createState() => _NeumorphicDatePickerState();
@@ -133,7 +130,7 @@ class NeumorphicDatePicker extends StatefulWidget {
   }
 }
 
-/// The most a month stands wide in a wide column: seven days of the medium line ([NeumorphicChromeMetrics.lineOf]).
+/// The largest width of a month.
 double _monthMost(BuildContext context) =>
     7 * NeumorphicChromeMetrics.lineOf(context);
 
@@ -586,25 +583,26 @@ class _NeumorphicDatePickerState extends State<NeumorphicDatePicker> {
   }
 }
 
-/// A time of day independent of Material's TimeOfDay.
+/// A time of day. [format] writes it as text.
 @immutable
 class NeumorphicTime {
-  /// Creates a [NeumorphicTime].
+  /// The time [hour] : [minute].
   const NeumorphicTime(this.hour, this.minute)
     : assert(hour >= 0 && hour < 24),
       assert(minute >= 0 && minute < 60);
 
-  /// The hour in the 24-hour range 0 through 23.
+  /// The hour, from 0 to 23.
   final int hour;
 
-  /// The minute in the range 0 through 59.
+  /// The minute, from 0 to 59.
   final int minute;
 
-  /// Returns a time with the supplied clock fields replaced.
+  /// A copy with the given values replaced.
   NeumorphicTime copyWith({int? hour, int? minute}) =>
       NeumorphicTime(hour ?? this.hour, minute ?? this.minute);
 
-  /// Formats this time using the supplied localizations and clock convention.
+  /// The time as text, such as "4:05 PM", or "16:05" with [twentyFour]. For the user's language, give it the
+  /// [localizations] of the app; otherwise it is in English.
   String format({
     bool twentyFour = false,
     NeumorphicLocalizations? localizations,
@@ -630,13 +628,13 @@ class NeumorphicTime {
   int get hashCode => Object.hash(hour, minute);
 }
 
-/// A clock value chosen from moulded hour and minute banks, with a 12/24-hour mode.
+/// A choice of a time: the hour, the minute and, with a 12-hour clock, AM or PM.
 ///
 /// ```dart
 /// NeumorphicTimePicker(value: time, minuteStep: 15, onChanged: choose)
 /// ```
 class NeumorphicTimePicker extends StatelessWidget {
-  /// Creates a [NeumorphicTimePicker].
+  /// A picker that shows [value].
   const NeumorphicTimePicker({
     super.key,
     this.value,
@@ -650,36 +648,35 @@ class NeumorphicTimePicker extends StatelessWidget {
     this.errorText,
   }) : assert(minuteStep > 0 && minuteStep <= 30 && 60 % minuteStep == 0);
 
-  /// What is wrong, said under the picker as a field says it: the look's error mark leads the words, and a screen
-  /// reader hears the picker as invalid, the words as its hint. Inside a [NeumorphicFormField], leave it null and give
-  /// the field the error.
+  /// The error text under it. In a [NeumorphicFormField], set the error there.
   final String? errorText;
 
-  /// Hour, minute and period cells before the time-picker theme.
+  /// The style; it overrides [NeumorphicThemeData.timePickerStyle]. It is for each hour, minute and period, in each
+  /// state.
   ///
-  /// Also uses `iconColor`, `overlay`, `alignment`, `mouseCursor`, `tapTargetSize`, `motion`, `backgroundBuilder` and
-  /// `foregroundBuilder`.
+  /// Also uses `iconColor`, `overlayColor`, `alignment`, `mouseCursor`, `tapTargetSize`, `motion`, `backgroundBuilder`
+  /// and `foregroundBuilder`.
   final NeumorphicStyle? style;
 
-  /// The selected time, or null for no selection.
+  /// The chosen time; null for none.
   final NeumorphicTime? value;
 
-  /// Reports a user-requested value change; update the supplied value to reflect it.
+  /// Called with the new time; null disables it.
   final ValueChanged<NeumorphicTime>? onChanged;
 
-  /// The interval between selectable minutes.
+  /// The minutes between two choices, such as 5.
   final int minuteStep;
 
-  /// Whether to use 24-hour time; null follows the media query.
+  /// Whether it uses a 24-hour clock; null follows the device.
   final bool? twentyFour;
 
-  /// An optional localized label for the hour group.
+  /// The label above the hours; null uses a text in the user's language.
   final String? hourLabel;
 
-  /// An optional localized label for the minute group.
+  /// The label above the minutes; null uses a text in the user's language.
   final String? minuteLabel;
 
-  /// An optional localized label for the AM/PM group.
+  /// The label above AM and PM; null uses a text in the user's language.
   final String? periodLabel;
   @override
   Widget build(BuildContext context) {
@@ -836,18 +833,14 @@ class NeumorphicTimePicker extends StatelessWidget {
   }
 }
 
-/// Raises a calendar in a sheet and returns its value only when confirmed.
-/// [currentDate] sets the day marked as current and the initial selection when [value]
-/// is omitted. By default the sheet uses the device date when opened.
+/// Opens a calendar in a sheet and completes with the chosen day, or with null if the user cancels.
+///
+/// [value] is the day chosen at first. Without it, that is [currentDate], or else today. [style] is for the days; it
+/// overrides [NeumorphicThemeData.datePickerStyle].
 ///
 /// ```dart
 /// final date = await showNeumorphicDatePicker(context, value: selected);
 /// ```
-///
-/// [style] reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-/// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-/// `fixedSize`, `textStyle`, `iconSize`, `depth`, `shadows` and
-/// `tapTargetSize`.
 Future<DateTime?> showNeumorphicDatePicker(
   BuildContext context, {
   DateTime? value,
@@ -913,23 +906,14 @@ Future<DateTime?> showNeumorphicDatePicker(
   );
 }
 
-/// A day and a time typed in a field's groove: the date's figures, then the
-/// clock's, the one the keys are on lifted in the quiet tint as selected
-/// text is, the label over the groove lit while the keys are in it. The
-/// calendar key at the groove's end raises the month and the time in a sheet;
-/// its filled OK sets both at once, Cancel or Escape leaves the value as it
-/// was.
-///
-/// [onChanged] gets the moment once every figure is set, and null when one
-/// is cleared. [initialTime] is the time the sheet offers before one is set
-/// (null leaves it to be typed).
+/// A field to type a date and a time in, with a button that opens a calendar. There OK sets both, and Cancel or Escape
+/// keeps the old value.
 ///
 /// ```dart
 /// NeumorphicDateTimePicker(labelText: 'Call at', value: callAt, firstDate: DateTime(2026), lastDate: DateTime(2027), onChanged: (next) => setState(() => callAt = next))
 /// ```
 class NeumorphicDateTimePicker extends StatelessWidget {
-  /// A date-time field named [labelText]; a null [onChanged] puts it out of
-  /// use.
+  /// A field with [value].
   const NeumorphicDateTimePicker({
     super.key,
     required this.labelText,
@@ -947,14 +931,13 @@ class NeumorphicDateTimePicker extends StatelessWidget {
     this.style,
   });
 
-  /// The field's name, over the groove.
+  /// The label above it.
   final String labelText;
 
-  /// The moment; null while a figure is empty.
+  /// The date and time; null while something in it is missing.
   final DateTime? value;
 
-  /// Called with the moment typed or chosen; null when a figure is cleared.
-  /// Null puts the field out of use.
+  /// Called with the new date and time, or with null when something in it is cleared; null disables it.
   final ValueChanged<DateTime?>? onChanged;
 
   /// The first day that can be chosen.
@@ -963,29 +946,28 @@ class NeumorphicDateTimePicker extends StatelessWidget {
   /// The last day that can be chosen.
   final DateTime lastDate;
 
-  /// The time the sheet offers while [value] is null; null leaves it to be
-  /// typed.
+  /// The time the calendar begins with while [value] is null; null leaves it to be typed.
   final RawTimeOfDay? initialTime;
 
   /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, under the groove after the mark.
+  /// The error text under it.
   final String? errorText;
 
   /// The day marked as today; null takes the device's date.
   final DateTime? currentDate;
 
-  /// Which days can be chosen, beside the bounds; null for all.
+  /// Whether a day between [firstDate] and [lastDate] can be chosen; null allows all.
   final bool Function(DateTime day)? selectable;
 
-  /// Whether the clock runs to 24; null follows the platform.
+  /// Whether it uses a 24-hour clock; null follows the platform.
   final bool? alwaysUse24HourFormat;
 
-  /// Whether it takes the focus as it first shows, on its first figure.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// The groove's slots, over [NeumorphicThemeData.textFieldStyle].
+  /// The style; it overrides [NeumorphicThemeData.textFieldStyle].
   final NeumorphicStyle? style;
 
   // The groove a text field sinks, the figures in it; [label] over it,
@@ -1276,16 +1258,14 @@ class NeumorphicDateTimePicker extends StatelessWidget {
   }
 }
 
-/// Raises a clock in a sheet and returns its value only when confirmed.
+/// Opens a choice of a time in a sheet and completes with the chosen time, or with null if the user cancels.
+///
+/// [value] is the time chosen at first; null starts at the current time. [style] overrides
+/// [NeumorphicThemeData.timePickerStyle].
 ///
 /// ```dart
 /// final time = await showNeumorphicTimePicker(context, value: selected);
 /// ```
-///
-/// [style] reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-/// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-/// `fixedSize`, `textStyle`, `iconSize`, `depth`, `shadows` and
-/// `tapTargetSize`.
 Future<NeumorphicTime?> showNeumorphicTimePicker(
   BuildContext context, {
   NeumorphicTime? value,

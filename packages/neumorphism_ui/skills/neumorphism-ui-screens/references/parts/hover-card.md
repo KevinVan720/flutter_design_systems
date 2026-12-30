@@ -15,7 +15,7 @@ A hover card previews what is behind a name while someone points at it.
 
 - `required Widget child`: The named link that anchors the preview.
 - `required Widget content`: Supplies the profile information shown on hover.
-- `String? semanticLabel`: What a screen reader calls the preview.
+- `String? semanticLabel`: The name for a screen reader.
 - `double width = 300`: Maximum width of the preview.
 - `Duration openDelay = const Duration(milliseconds: 600)`: Sets how long the pointer rests before the card opens.
 

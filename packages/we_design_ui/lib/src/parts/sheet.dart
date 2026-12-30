@@ -220,7 +220,7 @@ class WeSheet extends StatelessWidget {
     return WeSurface(
       overhang: EdgeInsets.only(bottom: block ? 0 : 24),
       face: face,
-      child: ClipRRect(
+      child: RawClipRRect(
         borderRadius: face.corners!,
         child: SafeArea(
           top: false,

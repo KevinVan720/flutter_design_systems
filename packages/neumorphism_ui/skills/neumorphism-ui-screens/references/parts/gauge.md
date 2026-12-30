@@ -17,15 +17,15 @@ A gauge shows one reading between a lowest and a highest value, as on a dial.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `required double value`: The reading, between min and max.
-- `double min = 0`: The lower bound of the gauge scale.
+- `double min = 0`: The smallest value of the scale.
 - `double max = 100`: The scale's greatest value.
-- `double? now`: An optional reference marker on the gauge scale.
+- `double? now`: A second value to mark on the scale, such as the current one; null marks none.
 - `required String figure`: The reading as written in the middle ("72 GB").
 - `required String name`: What it measures; a screen reader hears it as the name.
 - `String? note`: A line under the figure ("Running low"), heard after the figure.
-- `Widget? noteIcon`: The glyph displayed beside the supporting note.
-- `bool live = false`: Whether to emphasize the active state with the pigment colour.
-- `VoidCallback? onPressed`: Called when the item is activated.
+- `Widget? noteIcon`: An icon before the `note`.
+- `bool live = false`: Whether it has the accent colour, for something that is on.
+- `VoidCallback? onPressed`: Called when it is pressed; null for a gauge that can't be pressed.
 
 Used with it: [`NeumorphicButton`](button.md).
 

@@ -21,12 +21,12 @@ A button runs an action on the current screen.
 - `bool isDestructiveAction = false`: Whether the action destroys something: the danger colour.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
-- `String? semanticLabel`: What a screen reader says, when the label is not enough.
-- `WidgetStatesController? statesController`: Its states, to read them or hold one on (as a state sheet does).
+- `String? semanticLabel`: The name for a screen reader; the label when null.
+- `WidgetStatesController? statesController`: The states it shows; null creates a controller.
 
-`PixelButton.primary(…)`: A key in the fill colour: the screen's main action.
+`PixelButton.primary(…)`: A button in the fill colour, for the main action of a page.
 
-`PixelButton.text(…)`: Words in the link colour with no key: the least of a screen's actions.
+`PixelButton.text(…)`: A button without a surface, for the least important actions.
 
 Used with it: [`PixelGrid`](drawn-in-pixels.md).
 

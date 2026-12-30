@@ -233,7 +233,7 @@ class _Drawer extends StatelessWidget {
                   child: IgnorePointer(
                     child: DecoratedBox(
                       decoration: BoxDecoration(
-                        gradient: LinearGradient(
+                        gradient: RawLinearGradient(
                           begin: rtl
                               ? Alignment.centerRight
                               : Alignment.centerLeft,

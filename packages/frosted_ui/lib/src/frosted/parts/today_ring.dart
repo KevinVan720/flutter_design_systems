@@ -8,17 +8,10 @@ import 'styled.dart';
 // disc's words, as the quiet ink is to the primary one beside it.
 const double _quietOnChosen = .5;
 
-/// Today on a month's grid (the calendar's, the date picker's and the range
-/// picker's): one mark, a hairline ring round the day's figure, the same in
-/// light mode and in dark mode and on any glass. Beside the chosen day it stands at the
-/// day's edge in the quiet text colour ([color] when a style sets today's edge); on
-/// the chosen day it stands [inset] inside the text colour disc in the disc's own
-/// words made quiet ([onChosen] half-way to the disc), so today still reads
-/// when it is the day chosen and stays as quiet as it is beside it. It is
-/// paint on the glass, never a glass of its own, and eases between its two
-/// places as the day is chosen (a cut under Reduce Motion).
+/// The thin ring round today in a calendar and in the pickers. On a selected day it is [inset] inside the background,
+/// in the colour of its text. It changes smoothly, or at once under Reduce Motion.
 class FrostedTodayRing extends StatelessWidget {
-  /// Rings [child], a day's surface of [radius] (or cut to [shape]).
+  /// A ring round [child], a day.
   const FrostedTodayRing({
     required this.chosen,
     required this.radius,
@@ -29,27 +22,25 @@ class FrostedTodayRing extends StatelessWidget {
     super.key,
   });
 
-  /// How far inside the chosen day's disc the ring stands.
+  /// How far the ring is inside the background of a selected day.
   static const double inset = 3;
 
-  /// Whether today is the day chosen (a range's end included).
+  /// Whether the day is selected, also as an end of a range.
   final bool chosen;
 
-  /// The day's surface's corner radius.
+  /// The corner radius of the day.
   final double radius;
 
-  /// The day's surface's outline when a style cuts it to one; null draws
-  /// [radius].
+  /// The shape of the day from a style; null uses [radius].
   final OutlinedBorder? shape;
 
-  /// The ring's colour beside the chosen day; null takes the quiet text colour.
+  /// The colour of the ring when the day isn't selected; null uses that of quieter text.
   final Color? color;
 
-  /// The colour of the chosen day's figure: the ring on the chosen day takes
-  /// it at half strength over the disc.
+  /// The colour of the text of a selected day, which the ring has at half its opacity.
   final Color onChosen;
 
-  /// The day's surface.
+  /// The day.
   final Widget child;
 
   @override

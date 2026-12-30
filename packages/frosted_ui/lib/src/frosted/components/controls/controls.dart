@@ -60,10 +60,9 @@ const double _quickActionWide = 84;
 // metric: from 600 up a way to move money is at least 240 wide; the two of
 // a row equal, as wide as the widest word and line.
 
-/// From 600 up a group of choices or actions keeps to its
-/// content: its cells as wide as the widest of them, the group at the
-/// line's start rather than drawn across the column. Below 600 it is
-/// [child] as it is, its cells sharing the width.
+/// Keeps a group only as wide as its content in a window from 600 wide on, with
+/// all cells as wide as the widest. In a narrower one the cells share the
+/// width.
 Widget _ownWidth(BuildContext context, Widget child) =>
     MediaQuery.sizeOf(context).width < frostedMeasureFrom
     ? child
@@ -74,13 +73,12 @@ Widget _ownWidth(BuildContext context, Widget child) =>
         child: IntrinsicWidth(child: child),
       );
 
-/// A hairline ring just outside a white or glass surface, taking no space, as the tiles draw it; [color] in
-/// place of the glass edge, at the theme's regular stroke.
+/// A thin line just outside a surface, which takes no space, in [color] or that
+/// of the glass's edge.
 BoxShadow _edge(FrostedThemeData t, [Color? color]) =>
     frostedShadow(color: color ?? t.glass.edge, spread: FrostedStrokes.regular);
 
-/// A field's label over a choice group a form labels (12 point medium in
-/// the secondary text colour), 8 over it.
+/// A label above a group of choices in a form.
 class _Labelled extends StatelessWidget {
   const _Labelled(this.label, {required this.child});
 
@@ -108,37 +106,33 @@ class _Labelled extends StatelessWidget {
 // Filter chips
 // ---------------------------------------------------------------------------
 
-/// One chip of a [FrostedFilterChipGroup]: the [value] it stands for, its [label],
-/// and the walkthrough [key] set on its hit target.
+/// A chip of a [FrostedFilterChipGroup].
 @immutable
 class FrostedFilterOption<T> {
-  /// Creates a [FrostedFilterOption].
+  /// A chip with a [label] for a [value].
   const FrostedFilterOption(this.value, this.label, {this.key});
 
-  /// What choosing it sets.
+  /// The value that it stands for.
   final T value;
 
-  /// The chip's words.
+  /// Its label.
   final Widget label;
 
-  /// The walkthrough key set on the chip's hit target.
+  /// Its key.
   final Key? key;
 }
 
-/// One choice among a row of pill chips that scopes the list under it (All,
-/// Unread, Starred, Archived): each 32 tall on the faint glass with its
-/// hairline ring, 4 apart; the chosen one on thicker, brighter glass of its
-/// own, which fades in where the chip stands (nothing slides between the
-/// chips). On a phone the row runs on under the page's gutters and scrolls; on the
-/// desktop it takes its own width. The page
-/// owns [value]; a null [onChanged] leaves the row inert. A screen reader hears
-/// a group named [semanticLabel] of radios, the chosen one checked.
+/// A row of chips to filter the list below it, of which one is selected. On a
+/// phone the row scrolls.
+///
+/// Your app keeps the [value]; with null as [onChanged] the chips are disabled.
+/// A screen reader reads a group of radio buttons.
 ///
 /// ```dart
 /// FrostedFilterChipGroup(options: const [FrostedFilterOption('all', Text('All')), FrostedFilterOption('in', Text('Money in')), FrostedFilterOption('out', Text('Money out'))], value: scope, onChanged: (v) => setState(() => scope = v))
 /// ```
 class FrostedFilterChipGroup<T> extends StatelessWidget {
-  /// Creates a [FrostedFilterChipGroup].
+  /// A row of chips for [options].
   const FrostedFilterChipGroup({
     required this.options,
     required this.value,
@@ -148,20 +142,20 @@ class FrostedFilterChipGroup<T> extends StatelessWidget {
     super.key,
   });
 
-  /// The chips, in order.
+  /// The chips.
   final List<FrostedFilterOption<T>> options;
 
-  /// The chosen chip's value.
+  /// The value of the selected chip.
   final T value;
 
-  /// Called with the chip chosen; null leaves the chips inert.
+  /// Called with the value of the pressed chip; null disables them.
   final ValueChanged<T>? onChanged;
 
-  /// The name for a screen reader.
+  /// Its name for a screen reader.
   final String? semanticLabel;
 
-  /// This part's style, over the theme's `components.choiceGroup`: a plate
-  /// round the part, its text and glyphs ([FrostedStyled]).
+  /// Its style, over [FrostedComponentThemes.choiceGroup], for the surface
+  /// round it, its text and its icons.
   final FrostedStyle? style;
 
   @override
@@ -355,38 +349,37 @@ class FrostedFilterChipGroup<T> extends StatelessWidget {
 // Segmented control
 // ---------------------------------------------------------------------------
 
-/// One segment of a [FrostedSegmentedButton]: the [value] it stands for, its
-/// [label], and the walkthrough [key] set on its hit target.
+/// A segment of a [FrostedSegmentedButton].
 @immutable
 class FrostedButtonSegment<T> {
-  /// Creates a [FrostedButtonSegment].
+  /// A segment with a [label] for a [value].
   const FrostedButtonSegment(this.value, this.label, {this.key});
 
-  /// What choosing it sets.
+  /// The value that it stands for.
   final T value;
 
-  /// The segment's words.
+  /// Its label.
   final Widget label;
 
-  /// The walkthrough key set on the segment's hit target.
+  /// Its key.
   final Key? key;
 }
 
-/// One choice among a few words in a pill of the tint (1M, 3M, 1Y, All; Today,
-/// Tomorrow, Choose a date): each segment 26 tall and at least 36 wide, the
-/// chosen one raised on a white surface with its hairline edge and soft shadow;
-/// [fill] is a form field's, the segments 36 tall and sharing the field's
-/// width at every size, as a form's other fields take it (without it the pill
-/// keeps to its segments, at the line's start), and [labelled] writes [label]
-/// over it as the field's label. The page owns [value]; a null [onChanged] leaves it inert. A
-/// screen reader hears a group named [label] of radios, the chosen one
-/// checked.
+/// A segmented control: a few choices side by side, of which one is selected,
+/// as "1M, 3M, 1Y".
+///
+/// In a form [fill] makes it as wide as the other fields, and [labelled] shows
+/// the [label] above it. When the labels don't fit, the segments are below each
+/// other.
+///
+/// Your app keeps the [value]; with null as [onChanged] it is disabled. A
+/// screen reader reads a group of radio buttons.
 ///
 /// ```dart
 /// FrostedSegmentedButton(segments: const [FrostedButtonSegment('1m', Text('1M')), FrostedButtonSegment('3m', Text('3M')), FrostedButtonSegment('1y', Text('1Y')), FrostedButtonSegment('all', Text('All'))], value: range, onChanged: (v) => setState(() => range = v), label: 'Range')
 /// ```
 class FrostedSegmentedButton<T> extends StatelessWidget {
-  /// Creates a [FrostedSegmentedButton].
+  /// A control with [segments].
   const FrostedSegmentedButton({
     required this.segments,
     required this.value,
@@ -398,39 +391,31 @@ class FrostedSegmentedButton<T> extends StatelessWidget {
     super.key,
   });
 
-  /// The segments, in order.
+  /// The segments.
   final List<FrostedButtonSegment<T>> segments;
 
-  /// The chosen segment's value.
+  /// The value of the selected segment.
   final T value;
 
-  /// Called with the segment chosen; null leaves it inert.
+  /// Called with the value of the pressed segment; null disables it.
   final ValueChanged<T>? onChanged;
 
-  /// What a screen reader calls the control (Range, When, Split).
+  /// Its name for a screen reader, shown above it with [labelled].
   final String label;
 
-  /// Whether the pill is a form field: the pill takes the field's width at
-  /// every size, as a form's other fields do (it stands as tall either way:
-  /// the theme's medium control height, [FrostedControlHeights]).
-  /// The segments share it equally while each label fits its share, else
-  /// each gets its label's width and an equal share of the rest; the
-  /// choices stack when their labels need more space. Without it the pill
-  /// keeps to its segments.
+  /// Whether it is as wide as the space, as a field of a form, and the segments
+  /// share the width. Otherwise it is as wide as its labels need.
   final bool fill;
 
-  /// Whether [label] is written over the pill as a field's label (When,
-  /// Split).
+  /// Whether [label] is shown above it.
   final bool labelled;
 
-  /// This control's own style, over
-  /// `FrostedThemeData.components.segmentedButton`: each segment's fill
-  /// (selected for the chosen one), foreground, edge or side, overlay,
-  /// shape (the strip takes it, the segments and the chosen plate running
-  /// concentric inside), padding, size (fixedSize,
-  /// else minimumSize sets each segment's height, by default the theme's
-  /// medium control height less the strip's inset, and least
-  /// width; maximumSize caps the height) and text style, each per state.
+  /// Its style, over [FrostedComponentThemes.segmentedButton], for the
+  /// segments, also in the state `selected`.
+  ///
+  /// The shape is that of the whole control, and the segments follow it. The
+  /// height comes from `fixedSize` or `minimumSize`, and `maximumSize` limits
+  /// it.
   ///
   /// ```dart
   /// FrostedSegmentedButton(
@@ -448,7 +433,7 @@ class FrostedSegmentedButton<T> extends StatelessWidget {
   /// )
   /// ```
   ///
-  /// Doesn't use `iconColor` and `iconSize`. Also uses `overlay`.
+  /// Doesn't use `iconColor` and `iconSize`. Also uses `overlayColor`.
   final FrostedStyle? style;
 
   @override
@@ -669,10 +654,9 @@ class FrostedSegmentedButton<T> extends StatelessWidget {
   }
 }
 
-/// Arranges segments with a two-point gap. Each segment keeps its label's
-/// natural width; [fill] shares the space equally while every label fits its
-/// share, else shares the extra space equally. When the row would clip a
-/// label, the segments stack and fill the available width.
+/// The layout of the segments: each as wide as its label, or with [fill] all of
+/// the same width. When a label would be cut off, the segments are below each
+/// other.
 class _SegmentShares extends MultiChildRenderObjectWidget {
   const _SegmentShares({required this.fill, required super.children});
 
@@ -723,8 +707,7 @@ class _RenderSegmentShares extends RenderBox
 
   double _gaps(int n) => _gap * math.max(0, n - 1);
 
-  /// Uses one row while every label fits. In a narrow field, each option
-  /// receives the width of the field and the active plate moves vertically.
+  /// The widths of the segments, and whether they are below each other.
   ({List<double> widths, bool stacked}) _layoutFor(double width) {
     final own = [
       for (var c = firstChild; c != null; c = childAfter(c))
@@ -844,19 +827,19 @@ class _RenderSegmentShares extends RenderBox
 // The check printed in an on switch's room, at the look's track height.
 const double _toggleCheck = 12;
 
-/// A settings toggle: a 44 by 26 pill, the faint text colour track with a white 22 knob
-/// at its start, the ink act under the knob at its end when on. The page owns
-/// [value]; a null [onChanged] draws it at the disabled share and inert, unless
-/// [readOnly] keeps it at full strength as a setting reported, not taken. Lays
-/// out at its own size and answers taps over the target minimum round it, and
-/// Enter and Space from the keyboard. A screen reader hears a switch named
-/// [semanticLabel], on or off.
+/// A switch.
+///
+/// Your app keeps the [value]. With null as [onChanged] it is disabled, or with
+/// [readOnly] it only shows the value.
+///
+/// The tap target is larger than the switch, and Enter and Space work too. A
+/// screen reader reads [semanticLabel].
 ///
 /// ```dart
 /// FrostedSwitch(value: faceId, onChanged: (v) => setState(() => faceId = v), semanticLabel: 'Face ID')
 /// ```
 class FrostedSwitch extends StatelessWidget {
-  /// Creates a [FrostedSwitch].
+  /// A switch with a [value].
   const FrostedSwitch({
     required this.value,
     required this.onChanged,
@@ -874,7 +857,7 @@ class FrostedSwitch extends StatelessWidget {
   /// Whether it is on.
   final bool value;
 
-  /// Called with the new state; null leaves it inert.
+  /// Called with the new value; null disables it.
   final ValueChanged<bool>? onChanged;
 
   /// {@macro frosted.focusNode}
@@ -883,23 +866,19 @@ class FrostedSwitch extends StatelessWidget {
   /// {@macro frosted.autofocus}
   final bool autofocus;
 
-  /// The name for a screen reader.
+  /// Its name for a screen reader.
   final String semanticLabel;
 
-  /// Draws [value] as a live switch does but takes no tap, key or focus,
-  /// and says it is read only: a setting its page shows on. Takes a null
-  /// [onChanged].
+  /// Whether it only shows its value. It isn't pale then, but can't be pressed,
+  /// and [onChanged] has to be null.
   final bool readOnly;
 
-  /// This switch's own style, over
-  /// `FrostedThemeData.components.switchTheme`: the track's fill (selected
-  /// while on), the knob's colour (foreground), the track's edge or side,
-  /// overlay and shape (the knob follows it), each per state, and the
-  /// track's size (fixedSize; 44 by 26 by default), the space round the knob
-  /// (padding; 2 all round, the knob as tall as the track inside it), the
-  /// knob's shadows and the on check's size (iconSize; 12, growing with the
-  /// track). Its tap target stays at least 40 square however small the
-  /// track.
+  /// Its style, over [FrostedComponentThemes.switchTheme], also in the state
+  /// `selected`.
+  ///
+  /// `foregroundColor` is the knob, `fixedSize` the size of the switch,
+  /// `padding` the space round the knob, and `iconSize` the size of the check
+  /// mark. The tap target stays at least 40.
   ///
   /// ```dart
   /// FrostedSwitch(
@@ -907,7 +886,7 @@ class FrostedSwitch extends StatelessWidget {
   ///   onChanged: setOn,
   ///   semanticLabel: 'Face ID',
   ///   style: FrostedStyle(
-  ///     fill: WidgetStateProperty.resolveWith(
+  ///     backgroundColor: WidgetStateProperty.resolveWith(
   ///       (states) => states.contains(WidgetState.selected)
   ///           ? const Color(0xFF2F7D5B)
   ///           : null,
@@ -916,7 +895,7 @@ class FrostedSwitch extends StatelessWidget {
   /// )
   /// ```
   ///
-  /// Doesn't use `iconColor` and `textStyle`. Also uses `overlay`.
+  /// Doesn't use `iconColor` and `textStyle`. Also uses `overlayColor`.
   final FrostedStyle? style;
 
   @override
@@ -1228,11 +1207,10 @@ class FrostedSwitch extends StatelessWidget {
 // Quick actions
 // ---------------------------------------------------------------------------
 
-/// One of a [FrostedQuickActions]: a glyph on its round and its word, and
-/// the walkthrough [key] set on its hit target.
+/// An action of [FrostedQuickActions].
 @immutable
 class FrostedQuickAction {
-  /// Creates a [FrostedQuickAction].
+  /// An action with an [icon] and a [label].
   const FrostedQuickAction(
     this.icon,
     this.label, {
@@ -1240,30 +1218,27 @@ class FrostedQuickAction {
     this.key,
   });
 
-  /// The glyph in its disc.
+  /// Its icon.
   final Widget icon;
 
-  /// The text under it.
+  /// Its label.
   final Widget label;
 
-  /// Where the action goes; null shows it inert.
+  /// Called when it is pressed; null disables it.
   final VoidCallback? onPressed;
 
-  /// The walkthrough key set on its hit target.
+  /// Its key.
   final Key? key;
 }
 
-/// Home's quick actions: a tile 14 by 8 inside holding four ways across, 4
-/// apart, each a 44 round of the brighter glass with its rim and edge wearing
-/// an 18 glyph in the text colour, its word 8 under in the secondary text colour (Transfer, Pay
-/// a bill, Add to goal, Split). Each is a link named by its word; [semanticLabel] names
-/// the group.
+/// A card with up to four actions side by side, each a round icon above its
+/// label. A screen reader reads [semanticLabel] with the group.
 ///
 /// ```dart
 /// FrostedQuickActions([FrostedQuickAction(Icon(FrostedGlyphs.arrowLeftRight), Text('Transfer'), onPressed: transfer), FrostedQuickAction(Icon(FrostedGlyphs.receipt), Text('Pay a bill'), onPressed: bills), FrostedQuickAction(Icon(FrostedGlyphs.piggyBank), Text('Add to goal'), onPressed: goal), FrostedQuickAction(Icon(FrostedGlyphs.split), Text('Split'), onPressed: split)])
 /// ```
 class FrostedQuickActions extends StatelessWidget {
-  /// Creates a [FrostedQuickActions].
+  /// A card with [actions].
   const FrostedQuickActions(
     this.actions, {
     this.semanticLabel,
@@ -1271,15 +1246,14 @@ class FrostedQuickActions extends StatelessWidget {
     super.key,
   });
 
-  /// The actions, in order.
+  /// The actions.
   final List<FrostedQuickAction> actions;
 
-  /// The name for a screen reader.
+  /// Its name for a screen reader.
   final String? semanticLabel;
 
-  /// This part's style, over the theme's `components.actionTiles`: its own
-  /// surface's fill, edge or side, outline, shadows, depth and space
-  /// ([FrostedStyled.isSurface]), its size, and its text and glyphs.
+  /// Its style, over [FrostedComponentThemes.actionTiles], for its surface, its
+  /// size, its text and its icons.
   final FrostedStyle? style;
 
   @override
@@ -1387,9 +1361,8 @@ class FrostedQuickActions extends StatelessWidget {
 // Quick amounts
 // ---------------------------------------------------------------------------
 
-/// [face] with, when [on], the chosen dot printed in its top corner: a 7
-/// disc in the text colour, 5 in from the top and the end, inside the glass. The
-/// surface keeps the constraints it was given, so a well still fills its cell.
+/// Adds the dot of a selected choice in the top corner of [face], when it is
+/// [on].
 Widget _chosenDot(FrostedThemeData t, bool on, Widget face) => Stack(
   fit: StackFit.passthrough,
   children: [
@@ -1419,37 +1392,33 @@ Widget _chosenDot(FrostedThemeData t, bool on, Widget face) => Stack(
 // Icon picker
 // ---------------------------------------------------------------------------
 
-/// One of a [FrostedIconPicker]: a glyph from the Lucide set, the word a
-/// screen reader hears for it (and the value the picker hands back), and
-/// the walkthrough [key] set on its hit target.
+/// An icon of a [FrostedIconPicker].
 @immutable
 class FrostedIconChoice {
-  /// Creates a [FrostedIconChoice].
+  /// An [icon] with its [label].
   const FrostedIconChoice(this.icon, this.label, {this.key});
 
-  /// The choice's glyph.
+  /// The icon.
   final Widget icon;
 
-  /// What a screen reader calls it, and its value.
+  /// Its name for a screen reader, which is also its value.
   final String label;
 
-  /// The walkthrough key set on its hit target.
+  /// Its key.
   final Key? key;
 }
 
-/// A goal's icon picker: wells six across, 8 apart, each 44 tall and 12 round
-/// on the white well with its hairline ring, an 18 glyph in the secondary text colour;
-/// the chosen one stays glass, a little clearer, its glyph in the text colour and a dot
-/// printed in its top corner; [labelled] writes [label] over the wells as the
-/// field's label. The page owns [value], a choice's word; a null [onChanged]
-/// leaves them inert. A screen reader hears a group named [label] of radios,
-/// the chosen one checked.
+/// A grid of icons, of which one is selected. With [labelled] the [label] is
+/// shown above it.
+///
+/// Your app keeps the [value], which is the label of an icon. With null as
+/// [onChanged] it is disabled. A screen reader reads a group of radio buttons.
 ///
 /// ```dart
 /// FrostedIconPicker(icons: const [FrostedIconChoice(Icon(FrostedGlyphs.plane), 'Plane'), FrostedIconChoice(Icon(FrostedGlyphs.bike), 'Bike'), FrostedIconChoice(Icon(FrostedGlyphs.house), 'Home')], value: icon, onChanged: (v) => setState(() => icon = v))
 /// ```
 class FrostedIconPicker extends StatelessWidget {
-  /// Creates a [FrostedIconPicker].
+  /// A grid of [icons].
   const FrostedIconPicker({
     required this.icons,
     required this.value,
@@ -1460,23 +1429,23 @@ class FrostedIconPicker extends StatelessWidget {
     super.key,
   });
 
-  /// The choices, in order.
+  /// The icons.
   final List<FrostedIconChoice> icons;
 
-  /// The chosen choice's word; null chooses none.
+  /// The label of the selected icon; null for none.
   final String? value;
 
-  /// Called with the chosen label; null leaves them inert.
+  /// Called with the label of the pressed icon; null disables it.
   final ValueChanged<String>? onChanged;
 
-  /// What a screen reader calls the group.
+  /// Its name for a screen reader, shown above it with [labelled].
   final String? label;
 
-  /// Whether [label] is written over the wells as a field's label.
+  /// Whether [label] is shown above it.
   final bool labelled;
 
-  /// This part's style, over the theme's `components.choiceGroup`: a plate
-  /// round the part, its text and glyphs ([FrostedStyled]).
+  /// Its style, over [FrostedComponentThemes.choiceGroup], for the surface
+  /// round it, its text and its icons.
   final FrostedStyle? style;
 
   @override
@@ -1576,12 +1545,9 @@ class FrostedIconPicker extends StatelessWidget {
   }
 }
 
-/// A strip whose controls stand in touch targets taller than their surfaces
-/// (a segmented strip, the month switch): [child], the controls, [inset]
-/// from the strip's sides, and [band], the strip as drawn, behind them at
-/// their surfaces' height and [inset] round them, centred. A control's target
-/// reaches [reach] past its surface above and below; where that is more than
-/// [inset] the targets stand past the band, else the band holds them.
+/// Draws [band] behind [child], for controls whose tap targets are higher than
+/// they look. The band is as high as the controls look, with [inset] round
+/// them.
 class _Band extends StatelessWidget {
   const _Band({
     required this.reach,
@@ -1613,15 +1579,12 @@ class _Band extends StatelessWidget {
   }
 }
 
-/// A grid of equal columns, [gap] apart each way, as CSS's
-/// `grid-template-columns: repeat(n, minmax(0, 1fr))` lays one out: the
-/// last row's empty cells keep their width. Asked its own width (under
-/// [_ownWidth]) each cell is the widest cell's, at least [least]. Cells
-/// drawn [drawn] tall stand in taller touch targets: the rows close up by
-/// the difference, so the drawn cells stay [gap] apart. A cell is never
-/// narrower than the touch target while the row can help it: the gaps close
-/// first (to 4 at the least: six icon wells in a card's 326 stay 40 wide),
-/// then a column moves to the next row.
+/// A grid of [columns] of the same width with a [gap] between them. Under
+/// [_ownWidth] the cells are as wide as the widest, at least [least].
+///
+/// Cells that are lower than their tap targets ([drawn]) still have the same
+/// gap. When there is little space the gaps become smaller first, down to 4,
+/// and then there are fewer columns.
 class _Grid extends StatelessWidget {
   const _Grid({
     required this.columns,
@@ -1660,10 +1623,8 @@ class _Grid extends StatelessWidget {
   }
 }
 
-/// [_Grid]'s layout: [columns] cells to a row (fewer where a cell would
-/// stand under [floor] even with the gaps closed to 4), [gap] apart across
-/// (less, to keep a cell at [floor]), [rowGap] apart down, each row as tall
-/// as its tallest cell, the cells at its top.
+/// The layout of a [_Grid]: at most [columns] in a row, none narrower than
+/// [floor], with [gap] between them and [rowGap] between the rows.
 class _Cells extends MultiChildRenderObjectWidget {
   const _Cells({
     required this.columns,
@@ -1767,7 +1728,7 @@ class _RenderCells extends RenderBox
     if (child.parentData is! _CellData) child.parentData = _CellData();
   }
 
-  /// The columns, the gap across and a cell's width in [width].
+  /// The number of columns, the gap and the width of a cell at [width].
   (int, double, double) _fit(double width) {
     final closest = math.min(_gap, FrostedSpacing.s4);
     var n = math.max(1, _columns);
@@ -1873,9 +1834,8 @@ class _RenderCells extends RenderBox
       defaultPaint(context, offset);
 }
 
-/// [builder]'s surface round [child], which lives on when the surface turns from
-/// glass to an app's fill and back: a surface of paint holds it in another
-/// shape of tree, where the knob would begin again instead of sliding.
+/// Keeps the state of [child] when its surface changes from glass to a plain
+/// colour and back, so that a knob goes on moving.
 class _KeptInside extends StatefulWidget {
   const _KeptInside({required this.builder, required this.child});
 

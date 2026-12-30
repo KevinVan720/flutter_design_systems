@@ -40,38 +40,37 @@ import '../../parts/words.dart';
 // Time of day
 // ---------------------------------------------------------------------------
 
-/// A time of day, hour and minute on the 24-hour clock, owing nothing to a
-/// platform's design library.
+/// A time of day, without a dependency on Material.
 ///
 /// ```dart
 /// const FrostedTime(hour: 9, minute: 30)
 /// ```
 @immutable
 class FrostedTime {
-  /// [hour] 0 to 23 and [minute] 0 to 59.
+  /// A time with an [hour] from 0 to 23 and a [minute] from 0 to 59.
   const FrostedTime({required this.hour, required this.minute})
     : assert(hour >= 0 && hour < 24),
       assert(minute >= 0 && minute < 60);
 
-  /// The wall-clock time of [value].
+  /// The time of [value].
   factory FrostedTime.fromDateTime(DateTime value) =>
       FrostedTime(hour: value.hour, minute: value.minute);
 
-  /// The time now, on this device's clock.
+  /// The current time.
   factory FrostedTime.now() => FrostedTime.fromDateTime(DateTime.now());
 
-  /// The hour, 0 to 23.
+  /// The hour, from 0 to 23.
   final int hour;
 
-  /// The minute, 0 to 59.
+  /// The minute, from 0 to 59.
   final int minute;
 
-  /// This time with [hour] or [minute] changed.
+  /// A copy with another [hour] or [minute].
   FrostedTime copyWith({int? hour, int? minute}) =>
       FrostedTime(hour: hour ?? this.hour, minute: minute ?? this.minute);
 
-  /// The time in the installed words: 9:30 AM, or 09:30 where the platform
-  /// or the text keeps the 24-hour clock.
+  /// The time as text: 9:30 AM, or 09:30 where the platform or the language
+  /// uses 24 hours.
   String format(BuildContext context) =>
       FrostedSharedLocalizations.of(context)
           .time(hour, minute, use24: _use24(context));
@@ -101,21 +100,18 @@ bool _use24(BuildContext context) =>
 const double _wheelRow = 40;
 const int _wheelRows = 5;
 
-/// A drum of [options] turned by a drag, a fling, a wheel or the arrow keys
-/// (Cupertino's picker): the chosen row on a band of the brighter glass
-/// with its hairline edge and rim, the rows above and below it receding and
-/// fading to nothing. It settles on a row and hands over that row's value.
-/// Read aloud as an adjustable value named [semanticLabel]: a swipe up or down
-/// turns it a row. A disabled option stands faded and the wheel turns past
-/// it. ui_core's [RawPicker] is the behaviour: the arrows, Page Up
-/// and Down, Home and End, and typing a row's first letters turn it on a
-/// spring, and a row crossing the band ticks.
+/// A wheel to select one of several [options], which turns by a drag, the mouse
+/// wheel or the arrow keys, as Cupertino's picker.
+///
+/// Page Up, Page Down, Home, End and typed letters turn it too. Disabled
+/// options are passed over. A screen reader reads a value that can be changed,
+/// named [semanticLabel].
 ///
 /// ```dart
 /// FrostedWheelPicker<int>(semanticLabel: 'Guests', options: [for (var n = 1; n <= 12; n++) FrostedSelectOption(n, Text('$n'))], value: guests, onChanged: (v) => setState(() => guests = v))
 /// ```
 class FrostedWheelPicker<T> extends StatelessWidget {
-  /// A wheel over [options], standing on [value].
+  /// A wheel with [options], of which [value] is selected.
   const FrostedWheelPicker({
     required this.options,
     required this.value,
@@ -127,26 +123,26 @@ class FrostedWheelPicker<T> extends StatelessWidget {
     super.key,
   });
 
-  /// The rows, top to bottom.
+  /// The options.
   final List<FrostedSelectOption<T>> options;
 
-  /// The value the wheel stands on.
+  /// The selected value.
   final T value;
 
-  /// What a screen reader calls the wheel.
+  /// Its name for a screen reader.
   final String semanticLabel;
 
-  /// Hands over the value the wheel settles on; null leaves it inert.
+  /// Called with the value at which the wheel stops; null disables it.
   final ValueChanged<T>? onChanged;
 
-  /// Whether the last row runs on into the first.
+  /// Whether the first option follows the last.
   final bool looping;
 
-  /// The wheel's width; null fills what it is given.
+  /// Its width; null uses the whole width.
   final double? width;
 
-  /// This part's style, over the theme's `components.wheelPicker`: a plate
-  /// round the part, its text and glyphs ([FrostedStyled]).
+  /// Its style, over [FrostedComponentThemes.wheelPicker], for the surface
+  /// round it, its text and its icons.
   final FrostedStyle? style;
 
   @override
@@ -210,17 +206,16 @@ class FrostedWheelPicker<T> extends StatelessWidget {
   }
 }
 
-/// The band the chosen row of a wheel stands on.
+/// The band behind the selected row of a wheel.
 class _WheelBand extends StatelessWidget {
   const _WheelBand({required this.t, this.style, this.error = false});
 
   final FrostedThemeData t;
 
-  /// The time picker's own style, over its theme's.
+  /// The style of the time picker, over that of the theme.
   final FrostedStyle? style;
 
-  /// Whether the time is wrong: the band takes the danger's tint, as a
-  /// wrong field's glass does.
+  /// Whether the time has an error, which makes the band red.
   final bool error;
 
   @override
@@ -266,14 +261,10 @@ class _WheelBand extends StatelessWidget {
   );
 }
 
-/// Frosted's wheels on ui_core's [RawPicker] (the turning, its
-/// settling and its spring, the keys, a screen reader's steps, the haptic
-/// tick): [columns] standing on [selection], each row in the body type (the
-/// chosen one in the 600 text colour), the rows above and below receding and fading
-/// to nothing on Frosted's drum, a column's focus ring at the band's
-/// radius. [align] places a column's rows (centred when null); [layout]
-/// lays the columns out (a row of equal ones when null). Inert, and dimmed,
-/// unless [live].
+/// The wheels of a picker, with [columns] and the selected row of each in
+/// [selection]. [align] aligns the rows of a column, or else they are in the
+/// middle, and [layout] places the columns, or else they have the same width.
+/// When it isn't [live] it is disabled.
 // A wheel row's figures: the body size on half the row's line.
 TextStyle _wheelStyle(FrostedThemeData t) =>
     t.textTheme.bodyLarge.line(_wheelRow / 2);
@@ -360,7 +351,7 @@ Widget _wheels(
         column.states,
         ShaderMask(
           blendMode: BlendMode.dstIn,
-          shaderCallback: (bounds) => const LinearGradient(
+          shaderCallback: (bounds) => const RawLinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
             colors: [
@@ -383,18 +374,18 @@ Widget _wheels(
 // Time picker
 // ---------------------------------------------------------------------------
 
-/// A time of day on wheels (Cupertino's time picker, `showTimePicker`'s role):
-/// the hour, the minute and, on the 12-hour clock, the half of the day, side by
-/// side on one band of the brighter glass. Each wheel is read aloud as an
-/// adjustable value (Hour, Minute) and turns with the arrow keys once focused.
-/// [minuteInterval] steps the minutes (5 shows:00,:05 …).
-/// [showFrostedTimePicker] raises it in a card with Cancel and OK.
+/// Wheels to select a time: the hour, the minute, and AM or PM where the time
+/// has 12 hours.
+///
+/// The arrow keys turn the wheel that has the focus, and a screen reader reads
+/// each as a value that can be changed. [showFrostedTimePicker] shows them in a
+/// dialog.
 ///
 /// ```dart
 /// FrostedTimePicker(value: alarm, onChanged: (v) => setState(() => alarm = v))
 /// ```
 class FrostedTimePicker extends StatelessWidget {
-  /// A picker standing on [value] (midnight when null).
+  /// Wheels with a [value], or midnight without one.
   const FrostedTimePicker({
     this.value,
     this.onChanged,
@@ -404,23 +395,23 @@ class FrostedTimePicker extends StatelessWidget {
     super.key,
   }) : assert(minuteInterval > 0 && 60 % minuteInterval == 0);
 
-  /// The time it stands on.
+  /// The time.
   final FrostedTime? value;
 
-  /// Hands over the time once a wheel settles; null leaves it inert.
+  /// Called with the time when a wheel stops; null disables it.
   final ValueChanged<FrostedTime>? onChanged;
 
-  /// The step between the minutes shown.
+  /// The steps of the minutes: 5 shows 00, 05, 10.
   final int minuteInterval;
 
-  /// What is wrong with the time chosen, said and drawn under it in the over text
-  /// colour; null when nothing is. A FrostedFormField round it in error
-  /// marks it as well.
+  /// The error message below it; null for none. A FrostedFormField with an
+  /// error marks it too.
   final String? errorText;
 
-  /// This picker's own style, over `FrostedThemeData.components.timePicker`: the band the chosen row stands in: its fill, edge or side and shape, each per state.
+  /// Its style, over [FrostedComponentThemes.timePicker], for the band behind
+  /// the selected row.
   ///
-  /// Doesn't use `foreground`, `iconColor` and `iconSize`.
+  /// Doesn't use `foregroundColor`, `iconColor` and `iconSize`.
   final FrostedStyle? style;
 
   @override
@@ -661,9 +652,9 @@ class FrostedTimePicker extends StatelessWidget {
   }
 }
 
-/// Raises a [FrostedTimePicker] in a card over the whole app, standing on
-/// [initialTime] (now, when null), and completes with the time chosen: null
-/// when cancelled or dismissed. The same role as `showTimePicker`.
+/// Shows a [FrostedTimePicker] in a dialog, as `showTimePicker` does, and
+/// completes with the time, or null when it is cancelled. It starts with
+/// [initialTime], or else with the current time.
 ///
 /// ```dart
 /// final time = await showFrostedTimePicker(context, initialTime: alarm);
@@ -703,9 +694,8 @@ Future<FrostedTime?> showFrostedTimePicker(
 DateTime _day(DateTime d) => DateTime(d.year, d.month, d.day);
 DateTime _monthOf(DateTime d) => DateTime(d.year, d.month);
 
-/// The month a picker opens on for [d]: [d]'s, kept between the months of
-/// [first] and [last], so a range that ended before today (or starts after
-/// it) opens where its days can be picked.
+/// The month with which a picker opens: that of [d], or the nearest one with
+/// days between [first] and [last].
 DateTime _openingMonth(DateTime d, DateTime? first, DateTime? last) {
   final month = _monthOf(d);
   if (last != null && month.isAfter(_monthOf(last))) return _monthOf(last);
@@ -716,20 +706,18 @@ DateTime _openingMonth(DateTime d, DateTime? first, DateTime? last) {
 bool _sameDay(DateTime a, DateTime b) =>
     a.year == b.year && a.month == b.month && a.day == b.day;
 
-/// A month of days to choose one from (`CalendarDatePicker`): the month's
-/// name between a step back and a step on, the weekdays' two letters in the
-/// quiet caption, then the days in rows of seven from the text's first day
-/// of the week. The chosen day stands on the ink act's light, today in a
-/// hairline ring (inside the disc when it is the day chosen), a day outside
-/// [firstDate] to [lastDate] faded and inert. Each day
-/// is a button read as its full date; the month's name is announced as it
-/// turns. [showFrostedDatePicker] raises it in a card with Cancel and OK.
+/// A calendar with one month to select a day, as Material's
+/// `CalendarDatePicker`.
+///
+/// The selected day has a dark background, and today a ring. Days outside
+/// [firstDate] and [lastDate] can't be selected. A screen reader reads the
+/// whole date of a day. [showFrostedDatePicker] shows it in a dialog.
 ///
 /// ```dart
 /// FrostedDatePicker(value: due, firstDate: DateTime(2026), lastDate: DateTime(2027, 12, 31), onChanged: (d) => setState(() => due = d))
 /// ```
 class FrostedDatePicker extends StatefulWidget {
-  /// A month standing on [value] (or today's month).
+  /// A calendar with [value] selected.
   const FrostedDatePicker({
     this.value,
     this.onChanged,
@@ -742,33 +730,32 @@ class FrostedDatePicker extends StatefulWidget {
     super.key,
   });
 
-  /// The chosen day.
+  /// The selected day.
   final DateTime? value;
 
-  /// Hands over the day pressed; null leaves the days inert.
+  /// Called with the pressed day; null disables it.
   final ValueChanged<DateTime>? onChanged;
 
-  /// The first day that can be chosen; null sets no limit.
+  /// The first day that can be selected; null for no limit.
   final DateTime? firstDate;
 
-  /// The last day that can be chosen; null sets no limit.
+  /// The last day that can be selected; null for no limit.
   final DateTime? lastDate;
 
-  /// The day marked as today; null takes the device's date.
+  /// Today; null uses the clock.
   final DateTime? currentDate;
 
-  /// Hands over the first day of the month shown each time an arrow steps
-  /// to another (`CalendarDatePicker.onDisplayedMonthChanged`'s role).
+  /// Called with the first day of the month when an arrow shows another month.
   final ValueChanged<DateTime>? onDisplayedMonthChanged;
 
-  /// What is wrong with the date chosen, said and drawn under it in the over text
-  /// colour; null when nothing is. A FrostedFormField round it in error
-  /// marks it as well.
+  /// The error message below it; null for none. A FrostedFormField with an
+  /// error marks it too.
   final String? errorText;
 
-  /// This picker's own style, over `FrostedThemeData.components.datePicker`: the day cells' fill (selected for the chosen day), words, edge (today's ring) or side, overlay and shape, each per state, a day's size (38 across by default), its shadows and the month arrows' glyph size. `padding` doesn't apply: a day's figure stands centred on its bead.
+  /// Its style, over [FrostedComponentThemes.datePicker], for the days, also in
+  /// the state `selected`, and for the size of the arrows.
   ///
-  /// Doesn't use `iconColor`. Also uses `overlay`.
+  /// Doesn't use `iconColor` and `padding`. Also uses `overlayColor`.
   final FrostedStyle? style;
 
   @override
@@ -1218,10 +1205,9 @@ class _FrostedDatePickerState extends State<FrostedDatePicker> {
   }
 }
 
-/// Raises a [FrostedDatePicker] in a card over the whole app, standing on
-/// [initialDate] (today, when null), and completes with the day chosen:
-/// null when cancelled or dismissed; [currentDate] is the day ringed as
-/// today (the clock's, when null). The same role as `showDatePicker`.
+/// Shows a [FrostedDatePicker] in a dialog, as `showDatePicker` does, and
+/// completes with the day, or null when it is cancelled. It starts with
+/// [initialDate], or else in the month of [currentDate].
 ///
 /// ```dart
 /// final day = await showFrostedDatePicker(context, initialDate: due, first: DateTime(2026), last: DateTime(2027, 12, 31));
@@ -1280,11 +1266,8 @@ Future<DateTime?> showFrostedDatePicker(
   );
 }
 
-/// Raises a [FrostedDateRangePicker] in the date picker's card over the whole
-/// app, standing on [value], and completes with the span chosen once both its
-/// ends are set: null when cancelled or dismissed. [FrostedDateRangeField]'s
-/// calendar; [currentDate] is the day ringed as today (the clock's, when
-/// null).
+/// Shows a [FrostedDateRangePicker] in a dialog and completes with the range,
+/// or null when it is cancelled. For a [FrostedDateRangeField].
 Future<RawDateRange?> frostedShowDateRangeCard(
   BuildContext context, {
   required RawDateRange? value,
@@ -1337,9 +1320,8 @@ Future<RawDateRange?> frostedShowDateRangeCard(
   );
 }
 
-/// Raises a picker's card as [showFrostedDialog] raises a dialog. Where the
-/// window is too short for a card with a picker [height] tall, the room over
-/// and under it gives way from 24 to 16.
+/// Shows the dialog of a picker with [height]. In a window that is too low the
+/// space above and below the dialog becomes smaller, from 24 to 16.
 Future<T?> _raisePicker<T>(
   BuildContext context, {
   required _PickerHeight height,
@@ -1361,20 +1343,18 @@ Future<T?> _raisePicker<T>(
   },
 );
 
-/// How tall a picker stands: its head (none for the wheels) and what the head
-/// stands over, its days or its wheels.
+/// The height of a picker: its header, and its days or wheels.
 typedef _PickerHeight = ({double head, double body}) Function(BuildContext);
 
 ({double head, double body}) _wheelsHeight(BuildContext context) =>
     (head: 0, body: _wheelRow * _wheelRows);
 
-/// The card a picker is raised in: the dialog's surface, 360 at most, the
-/// [title] over the picker (none when null, the card then named a dialog),
-/// Cancel and OK at its foot, on the dialog's own inset and acts so a picker
-/// reads as one family with a confirm. In a window too short for that (a
-/// phone on its side) the title, the picker's head and the acts stand at the
-/// start and the days beside them ([FrostedPickerSides]); where it is too
-/// narrow as well, the picker scrolls between the title and the acts.
+/// The dialog of a picker: a [title], the picker, and the buttons Cancel and
+/// OK.
+///
+/// In a low window, as a phone on its side, the title and the buttons are
+/// beside the days ([FrostedPickerSides]). Where it is too narrow for that, the
+/// picker scrolls.
 class _PickerCard extends StatefulWidget {
   const _PickerCard({
     required this.title,
@@ -1390,30 +1370,31 @@ class _PickerCard extends StatefulWidget {
   final String? title;
   final VoidCallback? onDone;
 
-  /// [child]'s height upright, with [below]'s in its head.
+  /// The height of [child], with that of [below] in its header.
   final _PickerHeight height;
   final Widget child;
 
-  /// What stands under [child], such as a time.
+  /// What is below [child], such as a time.
   final Widget? below;
 
-  /// The room kept under the card for the weeks the month shown lacks.
+  /// The empty space below the dialog when the month has fewer than six weeks.
   final double spare;
 
-  /// Whether [child] is a month of days, whose seven columns keep the touch
-  /// target before the card keeps the dialog's inset.
+  /// Whether [child] is a month, whose columns need the width of a tap target
+  /// more than the dialog needs its padding.
   final bool month;
 
-  /// The upright card's widest.
+  /// The greatest width of the dialog when it isn't in a low window.
   final double widest;
 
-  /// The card's widest, for one picker alone.
+  /// The greatest width for one picker.
   static const double _widest = 360;
 
-  /// The start's width beside the days: its widest and its least.
+  /// The greatest and the smallest width of what is beside the days.
   static const double _start = 240, _startLeast = 160;
 
-  /// The height of an upright card round a picker [height] tall.
+  /// The height of the dialog for a picker with [height], when it isn't in a
+  /// low window.
   static double uprightHeight(BuildContext context, _PickerHeight height) {
     final (:head, :body) = height(context);
     return 2 * FrostedChromeMetrics.dialogEdge +
@@ -1606,26 +1587,18 @@ class _PickerCardState extends State<_PickerCard> {
 // Date and time
 // ---------------------------------------------------------------------------
 
-/// A day and a time in one field, as a meeting's start: a field's recessed
-/// glass holding the day's and the time's figures, each typed in its place,
-/// and a round glass calendar button at its end. The button raises the
-/// date picker's card holding the month, the time in a glass of its own,
-/// and Cancel and OK: a day picked and a time typed stay a draft until OK
-/// (or Enter in the time) commits them together, and Escape or Cancel drops
-/// them.
+/// A field for a day with a time, which can be typed, and with a
+/// button that opens a calendar with the time below it.
 ///
-/// Typed in the field, the value is sent once both the day and the time are
-/// whole: never the day alone. The figure the keys hold stands on the
-/// selection's tint and the glass's frost clears, as a text field's does.
-/// Wrong, the glass takes the danger's tint and [errorText] stands under it
-/// in the over text colour. Right to left the button stands at the left;
-/// at large text sizes the time moves under the day.
+/// A typed value counts when both the day and the time are complete, and one
+/// from the calendar at OK. Cancel or Escape changes nothing. With large text
+/// the time is below the day.
 ///
 /// ```dart
 /// FrostedDateTimePicker(labelText: 'Call starts', value: start, firstDate: DateTime(2026), lastDate: DateTime(2027, 12, 31), onChanged: (when) => setState(() => start = when))
 /// ```
 class FrostedDateTimePicker extends StatelessWidget {
-  /// A date-time picker at [value].
+  /// A field for a day with a time.
   const FrostedDateTimePicker({
     super.key,
     required this.value,
@@ -1644,51 +1617,48 @@ class FrostedDateTimePicker extends StatelessWidget {
     this.style,
   });
 
-  /// The day and the time; null while none is chosen.
+  /// The day with the time; null for none.
   final DateTime? value;
 
-  /// Called with the day at the time once both are whole; null turns the
-  /// field off.
+  /// Called with the day and the time when both are complete, and with null
+  /// when one is cleared. Null disables the field.
   final ValueChanged<DateTime?>? onChanged;
 
-  /// The first day that can be chosen.
+  /// The first day that can be selected.
   final DateTime firstDate;
 
-  /// The last day that can be chosen.
+  /// The last day that can be selected.
   final DateTime lastDate;
 
-  /// The text over the glass, the field's spoken name and the card's title.
+  /// The label above the field, which is also the title of the calendar.
   final String? labelText;
 
-  /// [labelText] as a widget of the app's own, drawn in its place.
+  /// The label as a widget, instead of [labelText].
   final Widget? label;
 
   /// {@macro frosted.helper}
   final String? helperText;
 
-  /// [helperText] as a widget of the app's own, drawn in its place.
+  /// The help text as a widget, instead of [helperText].
   final Widget? helper;
 
   /// {@macro frosted.error}
   final String? errorText;
 
-  /// [errorText] as a widget of the app's own, drawn in its place in the
-  /// over text colour.
+  /// The error message as a widget, instead of [errorText].
   final Widget? error;
 
-  /// The day marked as today; null takes the device's date.
+  /// Today; null uses the clock.
   final DateTime? currentDate;
 
-  /// The time the card offers with a day while [value] is null; null leaves
-  /// it empty, so OK waits for one.
+  /// The time in the calendar while [value] is null; null leaves it empty, and
+  /// OK needs one.
   final RawTimeOfDay? initialTime;
 
-  /// Whether the time is written on a 24-hour clock; null: the platform's.
+  /// Whether the time has 24 hours; null uses the setting of the platform.
   final bool? alwaysUse24HourFormat;
 
-  /// This field's own style, over `FrostedThemeData.components.textField`,
-  /// as a text field's: the glass's fill, edge, overlay, side and shape,
-  /// each per state, its size and its text style.
+  /// Its style, over [FrostedComponentThemes.textField], as in a text field.
   final FrostedStyle? style;
 
   @override

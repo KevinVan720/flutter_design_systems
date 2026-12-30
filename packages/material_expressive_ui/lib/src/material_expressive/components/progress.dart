@@ -1,4 +1,4 @@
-/// Linear and circular progress indicators and labelled meters.
+/// Progress bars and rings, and meters.
 library;
 
 import 'dart:math' as math;
@@ -38,8 +38,7 @@ export 'package:ui_core/ui_core.dart' show RawMeterPart;
 // The indeterminate timelines (ProgressIndicator.kt's keyframes)
 // ---------------------------------------------------------------------------
 
-/// Compose's `CubicBezierEasing(x1, y1, x2, y2).transform(x)`: the curve's
-/// y where its x is [x].
+/// The value of a curve at [x].
 double _bezier(double x1, double y1, double x2, double y2, double x) {
   if (x <= 0) return 0;
   if (x >= 1) return 1;
@@ -78,17 +77,14 @@ double _standard(double x) => _bezier(
 double _ms(Duration elapsed) =>
     elapsed.inMicroseconds / Duration.microsecondsPerMillisecond;
 
-/// One of the linear indeterminate lines' ends: 0 until [delay], then
-/// emphasized-accelerate to 1 over [duration], then 1 (`keyframes { 0f at
-/// delay using LinearIndeterminateProgressEasing; 1f at duration + delay }`).
+/// Where one end of a moving line is.
 double _lineEnd(double ms, int delay, int duration) {
   if (ms <= delay) return 0;
   if (ms >= delay + duration) return 1;
   return _emphasizedAccelerate((ms - delay) / duration);
 }
 
-/// The four line ends of the linear indeterminate indicator at [elapsed]:
-/// first head, first tail, second head, second tail.
+/// Where the ends of the two moving lines are.
 List<double> _linearIndeterminateEnds(Duration elapsed) {
   final ms = _ms(elapsed) % ExpressiveProgressIndicatorBehavior.linearDuration;
   return <double>[
@@ -115,10 +111,7 @@ List<double> _linearIndeterminateEnds(Duration elapsed) {
   ];
 }
 
-/// The circular indeterminate indicator at [elapsed]: its rotation in
-/// degrees (the linear global turn plus the four quarter steps) and its
-/// sweep as a fraction of the circle (min → max linearly over the first
-/// half, back with the standard easing over the second).
+/// The turn and the length of the moving arc.
 ({double rotation, double sweep}) _circularIndeterminateState(
   Duration elapsed,
 ) {
@@ -149,12 +142,7 @@ List<double> _linearIndeterminateEnds(Duration elapsed) {
 // The shared state: a frame clock for motion, a spring for the amplitude
 // ---------------------------------------------------------------------------
 
-/// Where an infinite timeline's zero is. Compose's infinite animations
-/// start their clock on the first frame their coroutine awaits, the frame
-/// after the one they are composed in; a Flutter ticker started while a
-/// frame is being built counts from that frame instead. So the timeline's
-/// zero is the ticker's first tick (the oracle's frame images agree only
-/// so).
+/// The time since the animation has started.
 class _TimelineOrigin {
   Duration? _origin;
 
@@ -163,7 +151,7 @@ class _TimelineOrigin {
   void reset() => _origin = null;
 }
 
-/// The frame clock and the wave's amplitude an indicator paints from.
+/// The time and the height of the wave.
 class _Clock extends ChangeNotifier {
   Duration elapsed = Duration.zero;
   double amplitude = 0;
@@ -181,7 +169,7 @@ class _Clock extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Stops the timeline at [frame].
+  /// Stops the animation at [frame].
   void hold(Duration frame) {
     if (elapsed == frame) return;
     elapsed = frame;
@@ -202,15 +190,13 @@ abstract class _ProgressState<T extends StatefulWidget> extends State<T>
   late final AnimationController _amplitude = AnimationController(vsync: this)
     ..addListener(() => clock.setAmplitude(_amplitude.value));
 
-  /// The drawn value, or null when indeterminate.
+  /// The value that is shown, or null when it isn't known.
   double? get value;
 
-  /// Whether the indicator draws a wave.
+  /// Whether it is a wave.
   bool get wavy;
 
-  /// The amplitude the wave rests at for [value] (Compose's
-  /// `WavyProgressIndicatorDefaults.indicatorAmplitude`; 1 when
-  /// indeterminate).
+  /// The height of the wave for the [value].
   double get targetAmplitude {
     if (!wavy) return 0;
     final v = value;
@@ -221,17 +207,13 @@ abstract class _ProgressState<T extends StatefulWidget> extends State<T>
         : 1;
   }
 
-  /// Under Reduce Motion ([ExpressiveMotion.reduceMotion]) nothing loops:
-  /// the wave stands still and an indeterminate indicator holds one frame
-  /// of its cycle, its first line part way out.
+  /// Whether it stands still because the device reduces motion.
   bool _still = false;
 
-  /// Whether [_still] has been read once and the ticker set to it.
+  /// Whether it has checked that already.
   bool _followed = false;
 
-  /// Reads Reduce Motion as the indicator builds (each subclass's build
-  /// starts with it): iOS's comes as a build, not as a change of
-  /// dependencies (`rawReduceMotionOf`).
+  /// Stops the animation when the device reduces motion.
   void _followReduceMotion() {
     final still = ExpressiveMotion.of(context).reduceMotion;
     if (_followed && still == _still) return;
@@ -261,7 +243,7 @@ abstract class _ProgressState<T extends StatefulWidget> extends State<T>
     if (!_moves && _still && value == null) clock.hold(_stillFrame);
   }
 
-  /// The frame a still indeterminate indicator holds.
+  /// What it shows while it stands still.
   static const Duration _stillFrame = Duration(
     milliseconds: ExpressiveProgressIndicatorBehavior.firstLineTailDelay,
   );
@@ -288,8 +270,7 @@ abstract class _ProgressState<T extends StatefulWidget> extends State<T>
   }
 }
 
-/// The progress semantics Compose sets: the value as a percentage, or none
-/// while indeterminate.
+/// Gives the progress its name and its value for a screen reader.
 Widget _semantics(
   BuildContext context, {
   required double? value,
@@ -304,14 +285,11 @@ Widget _semantics(
   child: child,
 );
 
-/// Compose's `IncreaseVerticalSemanticsBounds` for the linear indicators: a
-/// negative padding that keeps the track's layout height but grows the
-/// merged semantics node `VerticalSemanticsBoundsPadding` above and below it,
-/// so a screen reader gets a minimum-size box.
+/// Makes a bar higher for a screen reader.
 class _VerticalSemanticsBounds extends SingleChildRenderObjectWidget {
   const _VerticalSemanticsBounds({required super.child});
 
-  /// The padding in whole device pixels, as Compose's `roundToPx` takes it.
+  /// How much higher, in whole pixels of the screen.
   static double _padding(BuildContext context) {
     final ratio = MediaQuery.maybeDevicePixelRatioOf(context) ?? 1;
     return (ExpressiveProgressIndicatorBehavior.verticalSemanticsBoundsPadding *
@@ -365,18 +343,14 @@ Paint _stroke(Color color, double width) => Paint()
 // Linear
 // ---------------------------------------------------------------------------
 
-/// A linear progress indicator (Compose `LinearProgressIndicator`, or with
-/// [wavy] `LinearWavyProgressIndicator`, a hero).
-///
-/// [value] 0–1 is determinate (the stop indicator marks the track's end);
-/// null is indeterminate (two lines chase across the track). 240dp wide
-/// unless [expand] fills the width available.
+/// A bar that shows how much of something is done, such as an upload. Without a
+/// [value] it moves, to show that something is running.
 ///
 /// ```dart
 /// ExpressiveLinearProgressIndicator(value: 0.4, semanticLabel: 'Upload')
 /// ```
 class ExpressiveLinearProgressIndicator extends StatefulWidget {
-  /// A linear progress indicator at [value], indeterminate when null.
+  /// A bar that shows [value].
   const ExpressiveLinearProgressIndicator({
     this.value,
     this.wavy = false,
@@ -388,27 +362,27 @@ class ExpressiveLinearProgressIndicator extends StatefulWidget {
     super.key,
   });
 
-  /// State-dependent overrides for the frame; foregroundColor colours its data.
+  /// Its style, over [ExpressiveThemeData.progressIndicatorTheme].
+  ///
+  /// Uses `foregroundColor` for the bar.
   final ExpressiveComponentThemeData? style;
 
-  /// The progress 0–1, or null while indeterminate.
+  /// How much is done, from 0 to 1; null when that isn't known.
   final double? value;
 
-  /// Whether the active indicator displays a travelling wave, which
-  /// Material's guidance keeps to one standout indicator a page.
+  /// Whether it is a wave.
   final bool wavy;
 
-  /// Whether the indicator fills the width available instead of its 240dp.
+  /// Whether it fills the width. If not, it is 240 wide.
   final bool expand;
 
-  /// The active indicator's colour
-  /// (`ExpressiveProgressIndicatorTokens.activeIndicatorColor`).
+  /// The colour; the theme's when null.
   final Color? color;
 
-  /// The track's colour (`ExpressiveProgressIndicatorTokens.trackColor`).
+  /// The colour of what isn't done yet; the theme's when null.
   final Color? trackColor;
 
-  /// What a screen reader calls the indicator.
+  /// The name for a screen reader, such as "Upload".
   final String? semanticLabel;
 
   @override
@@ -435,19 +409,17 @@ class ExpressiveLinearProgressIndicator extends StatefulWidget {
   }
 }
 
-/// An amount against its limit: the [label] at the start and the figure at
-/// the end over a determinate [ExpressiveLinearProgressIndicator] that fills
-/// the width, and a [note] under it. Past [limit] the indicator stays full
-/// and the figure and the indicator turn `error`. Announced as one node:
-/// the label, the figure of the limit, the note.
+/// A bar that shows how much of a [limit] is used, such as storage. Above the
+/// limit it has the colour of errors.
 ///
-/// With [ExpressiveMeter.parts] the track holds several amounts.
+/// With [ExpressiveMeter.parts] it shows what the amount is made of. For the
+/// progress of a task, use an [ExpressiveLinearProgressIndicator].
 ///
 /// ```dart
 /// ExpressiveMeter(label: Text('Storage'), value: 148, limit: 200, note: Text('52 GB left'))
 /// ```
 class ExpressiveMeter extends StatelessWidget {
-  /// A meter of [value] against [limit].
+  /// A meter at [value] of [limit].
   const ExpressiveMeter({
     required this.label,
     required this.value,
@@ -466,11 +438,9 @@ class ExpressiveMeter extends StatelessWidget {
        valueLabel = null,
        semanticLabel = null;
 
-  /// A meter of several [parts], one after the other in the bar, each in a chart
-  /// colour, and under it each one's name and amount.
+  /// A bar with several [parts], and their names and values below it.
   ///
-  /// The pointer, a tap or the arrow keys pick a part, which grows as the others
-  /// fade.
+  /// The pointer, a tap or the arrow keys pick a part.
   ///
   /// ```dart
   /// ExpressiveMeter.parts(const [RawMeterPart('Photos', 84.2), RawMeterPart('Videos', 61)], label: const Text('Storage'), total: 256, freeLabel: 'Free', format: (value) => '$value GB')
@@ -492,51 +462,50 @@ class ExpressiveMeter extends StatelessWidget {
        limit = 1,
        wavy = false;
 
-  /// The parts, in order ([ExpressiveMeter.parts]); null: it measures one thing.
+  /// The parts; null for a meter with one [value].
   final List<RawMeterPart>? parts;
 
-  /// The whole the [parts] are of; null, or less than they are together: their
-  /// sum.
+  /// The value of the whole. When it is null or less than the sum of the
+  /// [parts], the sum is the whole.
   final double? total;
 
-  /// What is left of [total], in words ("Free"), which makes it a part to pick
-  /// as the others; null: only the empty track.
+  /// The label for what is left of [total], such as "Free"; null for none.
   final String? freeLabel;
 
-  /// Whether each part's name and value stand under the bar.
+  /// Whether the names and values of the [parts] are shown below the bar.
   final bool legend;
 
-  /// Hears the part picked, by its place in [parts], or [parts]' length for what
-  /// is free; null: none.
+  /// Called with the index of the picked part, which is the length of [parts]
+  /// for what is left, and with null when none is picked.
   final ValueChanged<int?>? onActivePartChanged;
 
-  /// The amount in words at the end of the [label]'s line, for a meter of
-  /// [parts]; null: none.
+  /// The value of a bar with [parts] as text, such as "7.2 of 10 GB"; null for
+  /// none.
   final String? valueLabel;
 
-  /// What a screen reader calls a meter of [parts]; null: [label]'s words.
+  /// The name for a screen reader of a bar with [parts]; the text of [label]
+  /// when null.
   final String? semanticLabel;
 
-  /// State-dependent overrides for the frame; foregroundColor colours its data.
+  /// Its style, over [ExpressiveThemeData.meterTheme].
   final ExpressiveComponentThemeData? style;
 
-  /// What is measured.
+  /// What it measures.
   final Widget label;
 
-  /// How much there is.
+  /// The value.
   final double value;
 
-  /// How much there may be.
+  /// The highest value.
   final double limit;
 
-  /// A line under the indicator (what is left, when it resets); none when
-  /// null.
+  /// A text below the bar; null for none.
   final Widget? note;
 
-  /// Writes a figure; whole numbers when null.
+  /// Writes a value, such as with a unit; as a whole number when null.
   final String Function(double value)? format;
 
-  /// The wavy indicator (Material 3 Expressive's).
+  /// Whether the bar is a wave.
   final bool wavy;
 
   String _figure(BuildContext context, double v) =>
@@ -1041,7 +1010,7 @@ class _ExpressiveLinearProgressState
   }
 }
 
-/// `LinearProgressIndicator`'s drawing (ProgressIndicator.kt).
+/// Draws a bar.
 class _LinearPainter extends CustomPainter {
   _LinearPainter({
     required this.clock,
@@ -1115,8 +1084,7 @@ class _LinearPainter extends CustomPainter {
     }
   }
 
-  /// `ProgressIndicatorDefaults.drawStopIndicator`: a round dot at the
-  /// track's end.
+  /// Draws the dot at the end of the bar.
   void _stop(Canvas canvas, Size size) {
     final stop = math.min(
       ExpressiveLinearProgressIndicatorTokens.stopSize,
@@ -1144,8 +1112,7 @@ class _LinearPainter extends CustomPainter {
       old.direction != direction;
 }
 
-/// `LinearProgressDrawingCache`: the full wave, rebuilt only when the size
-/// or the wave's presence changes.
+/// Keeps the wave of a bar until its size changes.
 class _LinearWavyCache {
   Size? _size;
   bool? _waved;
@@ -1185,7 +1152,7 @@ class _LinearWavyCache {
       _metric!.extractPath(from * _scale, to * _scale);
 }
 
-/// `LinearWavyProgressIndicator`'s drawing (LinearWavyProgressModifiers.kt).
+/// Draws a bar with a wave.
 class _LinearWavyPainter extends CustomPainter {
   _LinearWavyPainter({
     required this.clock,
@@ -1289,8 +1256,7 @@ class _LinearWavyPainter extends CustomPainter {
     canvas.restore();
   }
 
-  /// The wavy indicator's `drawStopIndicator`: it shrinks as the progress
-  /// reaches it.
+  /// Draws the dot at the end, which gets smaller when the wave reaches it.
   void _stop(
     Canvas canvas,
     Size size,
@@ -1328,18 +1294,14 @@ class _LinearWavyPainter extends CustomPainter {
 // Circular
 // ---------------------------------------------------------------------------
 
-/// A circular progress indicator (Compose `CircularProgressIndicator`, 40dp;
-/// or with [wavy] `CircularWavyProgressIndicator`, 48dp, a hero).
-///
-/// [value] 0–1 is determinate, from 12 o'clock clockwise with the track
-/// after a gap; null is indeterminate (a growing and shrinking arc that
-/// turns; the flat one has no track).
+/// A ring that turns while something loads. With a [value] it shows how much is
+/// done.
 ///
 /// ```dart
 /// ExpressiveCircularProgressIndicator(semanticLabel: 'Syncing')
 /// ```
 class ExpressiveCircularProgressIndicator extends StatefulWidget {
-  /// A circular progress indicator at [value], indeterminate when null.
+  /// A ring that shows [value].
   const ExpressiveCircularProgressIndicator({
     this.value,
     this.wavy = false,
@@ -1350,23 +1312,24 @@ class ExpressiveCircularProgressIndicator extends StatefulWidget {
     super.key,
   });
 
-  /// State-dependent overrides for the frame; foregroundColor colours its data.
+  /// Its style, over [ExpressiveThemeData.progressIndicatorTheme].
+  ///
+  /// Uses `foregroundColor` for the ring and `iconSize` for its size.
   final ExpressiveComponentThemeData? style;
 
-  /// The progress 0–1, or null while indeterminate.
+  /// How much is done, from 0 to 1; null when that isn't known.
   final double? value;
 
-  /// Whether the active indicator is a travelling wave (a hero).
+  /// Whether it is a wave.
   final bool wavy;
 
-  /// The active indicator's colour.
+  /// The colour; the theme's when null.
   final Color? color;
 
-  /// The track's colour; a flat indeterminate indicator has none unless
-  /// given one (`circularIndeterminateTrackColor` is transparent).
+  /// The colour of what isn't done yet; the theme's when null.
   final Color? trackColor;
 
-  /// What a screen reader calls the indicator.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   @override
@@ -1461,7 +1424,7 @@ class _ExpressiveCircularProgressState
 
 double _radians(double degrees) => degrees * math.pi / 180;
 
-/// `CircularProgressIndicator`'s drawing (ProgressIndicator.kt).
+/// Draws a ring.
 class _CircularPainter extends CustomPainter {
   _CircularPainter({
     required this.clock,
@@ -1543,9 +1506,7 @@ class _CircularPainter extends CustomPainter {
       old.value != value || old.color != color || old.trackColor != trackColor;
 }
 
-/// `CircularShapes` + `CircularProgressDrawingCache`: the circle the track
-/// follows and the star the wave is drawn from, morphed by the amplitude,
-/// scaled into the stroke's inset box and centred.
+/// Keeps the wave of a ring until its size changes.
 class _CircularWavyCache {
   Size? _size;
   int _vertices = 0;
@@ -1611,9 +1572,7 @@ class _CircularWavyCache {
         .first;
   }
 
-  /// The internal `pathFromCubics`: the cubics (twice round when
-  /// [repeat]), closed, turned about the origin so the first anchor sits
-  /// at 12 o'clock (start angle 270), as Compose turns it.
+  /// Makes a path from curves, which begins at the top.
   static Path _pathFrom(
     List<ExpressiveShapeCubic> cubics, {
     required bool repeat,
@@ -1649,8 +1608,7 @@ class _CircularWavyCache {
     return path.transform(Matrix4.rotationZ(_radians(270 - angle)).storage);
   }
 
-  /// The active arc from [start] to [end] (fractions of one lap), the
-  /// wave travelled by [offset] laps and turned back so the arc stays put.
+  /// The part of the ring that is done.
   Path progress(double start, double end, double offset) {
     final lap = _progress!.length / 2;
     final shift = offset.clamp(0.0, 1.0) * lap;
@@ -1666,7 +1624,7 @@ class _CircularWavyCache {
     return path;
   }
 
-  /// The track, from after the arc's end (and its gap) to before its start.
+  /// The part of the ring that isn't done yet.
   Path track(double end, double gap, double cap) {
     final length = _track!.length;
     final stop = end * (_progress!.length / 2);
@@ -1675,8 +1633,7 @@ class _CircularWavyCache {
   }
 }
 
-/// `CircularWavyProgressIndicator`'s drawing
-/// (CircularWavyProgressModifiers.kt).
+/// Draws a ring with a wave.
 class _CircularWavyPainter extends CustomPainter {
   _CircularWavyPainter({
     required this.clock,
@@ -1763,12 +1720,12 @@ enum ExpressiveStepProgressKind {
   segmented,
 }
 
-/// A step indicator: where a flow is among [count] steps. Material 3 has
-/// none; it is built from the progress tokens — the active and track
-/// colours, the track's thickness, shape and gap.
+/// A step indicator: where a flow is among [count] steps. Material 3 has none;
+/// it is built from the progress tokens — the active and track colours, the
+/// track's thickness, shape and gap.
 ///
-/// Steps before [currentStep] are done (a check), [currentStep] is active,
-/// the rest are to come; [currentStep] == [count] is every step done.
+/// Steps before [currentStep] are done (a check), [currentStep] is active, the
+/// rest are to come; [currentStep] == [count] is every step done.
 ///
 /// ```dart
 /// ExpressiveStepProgress(count: 3, currentStep: 1, labels: ['Cart', 'Address', 'Pay'])
@@ -1785,7 +1742,7 @@ class ExpressiveStepProgress extends StatelessWidget {
     super.key,
   }) : assert(currentStep >= 0 && currentStep <= count);
 
-  /// How many steps there are.
+  /// The number of steps.
   final int count;
 
   /// The active step, from 0 (`count` when every step is done).

@@ -6,28 +6,28 @@ Find the part, then read its file: how it is made, what each parameter does, cod
 
 All in [page.md](parts/page.md).
 
-- `HyperApp`: The app itself: theme, dark theme, toasts, page motion. Takes `navigatorKey`, `home`, `routes`, `initialRoute`, `onGenerateRoute`, `onGenerateInitialRoutes`, `onUnknownRoute`, `onNavigationNotification` and 21 more.
-- `HyperSliverPage`: What a page holds under its bar: the margins, the width, room for what floats. Needs `sliver`. Takes `maxWidth`, `padding`.
-- `HyperPageRoute`: Pushes a page. Needs `builder`. Takes `settings`, `fullscreenDialog`, `allowSnapshotting`, `requestFocus`, `maintainState`.
+- `HyperApp`: The whole app, with light and dark mode and toasts. Takes `navigatorKey`, `home`, `routes`, `initialRoute`, `onGenerateRoute`, `onGenerateInitialRoutes`, `onUnknownRoute`, `onNavigationNotification` and 21 more.
+- `HyperSliverPage`: The content below that bar: one column in the middle, with the margins of the page. Needs `sliver`. Takes `maxWidth`, `padding`.
+- `HyperPageRoute`: Opens a page with the `Navigator`. Needs `builder`. Takes `settings`, `fullscreenDialog`, `allowSnapshotting`, `requestFocus`, `maintainState`.
 - `HyperPage`: A page in a router's list. Needs `child`. Takes `maintainState`, `fullscreenDialog`, `allowSnapshotting`, `canPop`, `onPopInvoked`, `name`, `arguments`.
-- `HyperHost`: The look in a MaterialApp or another app widget, in its builder. Needs `child`. Takes `theme`, `darkTheme`, `brightness`, `feel`, `scrollBehavior`.
-- `HyperScene`: A page on a picture; all parts on it are glass. Needs `backdrop`, `child`.
+- `HyperHost`: HyperOS in a MaterialApp or another app widget, in its builder. Needs `child`. Takes `theme`, `darkTheme`, `brightness`, `feel`, `scrollBehavior`.
+- `HyperScene`: A page with a picture behind it; all components on it are of glass. Needs `backdrop`, `child`.
 - `HyperBackdrop`: The picture and the deep colour of a HyperScene. Takes `shade`, `picture`.
-- `HyperFeel`: The accent, the corners, the press, the shadows and the glass, for the app or for one part. Takes `accent`, `onAccent`, `corners`, `smooth`, `give`, `press`, `lift`, `glass`.
+- `HyperFeel`: The accent colour, the corners, the press, the shadows and the glass, for the app or for one component. Takes `accent`, `onAccent`, `corners`, `smooth`, `give`, `press`, `lift`, `glass`.
 
 ## Forms
 
 All in [forms.md](parts/forms.md).
 
-- `HyperField`: A name and a line of help round a control that has none of its own. Needs `child`. Takes `labelText`, `helperText`, `errorText`, `required`, `enabled`, `mergeSemantics`.
-- `HyperHoldToConfirm`: A button that has to be held, for a step that should never happen by accident. Needs `label`, `onConfirm`. Takes `duration`, `workingLabel`, `doneLabel`, `icon`, `isDestructiveAction`, `onError`.
+- `HyperField`: A label, a help text and an error for any control. Needs `child`. Takes `labelText`, `helperText`, `errorText`, `required`, `enabled`, `mergeSemantics`.
+- `HyperHoldToConfirm`: A button that is held, for what must not happen by accident. Needs `label`, `onConfirm`. Takes `duration`, `workingLabel`, `doneLabel`, `icon`, `isDestructiveAction`, `onError`.
 
 ## Over the page
 
 All in [over-the-page.md](parts/over-the-page.md).
 
-- `showHyperDialog`: Shows a dialog and gives back its answer. Needs `context`, `builder`. Takes `barrierDismissible`, `isAlert`.
-- `HyperDialog`: The question, its words and its buttons. Needs `title`. Takes `content`, `actions`.
+- `showHyperDialog`: Opens a dialog and returns what it was closed with. Needs `context`, `builder`. Takes `barrierDismissible`, `isAlert`.
+- `HyperDialog`: A dialog with a title, a text and buttons. Needs `title`. Takes `content`, `actions`.
 
 ## Actions
 
@@ -73,7 +73,7 @@ All in [over-the-page.md](parts/over-the-page.md).
 - [Wheel picker](parts/wheel-picker.md), `HyperWheelPicker`: A wheel picker turns through a list of values, one step at a time. Use it for a short list with an order people know, such as the days of the week. Needs `columns`, `selection`, `onChanged`. Takes `headings`, `separators`, `visibleItemCount`, `isLarge`.
 - [Ruler picker](parts/ruler-picker.md), `HyperRulerPicker`: A ruler picker sets a number by sliding a scale under a fixed mark, as on a tape measure. Use it for a long range with small steps, such as a weight or a length. Needs `value`, `onChanged`. Takes `min`, `max`, `step`, `majorEvery`, `format`, `onChangeStart`, `onChangeEnd`.
 - [Dial picker](parts/dial-picker.md), `HyperDialPicker`: A dial picker sets a number by turning a knob, as on a thermostat. Use it where people know the value from a real dial, such as the temperature of a room. Needs `value`, `onChanged`. Takes `min`, `max`, `step`, `tickCount`, `size`, `format`, `onChangeStart`, `onChangeEnd`.
-- [Color picker](parts/color-picker.md), `HyperColorPicker`: A colour picker takes a colour and shows its hex code. Use it for a colour people mix or match themselves, such as the colour of a label. Needs `value`, `onChanged`. Takes `showAlpha`.
+- [Colour picker](parts/color-picker.md), `HyperColorPicker`: A colour picker takes a colour and shows its hex code. Use it for a colour people mix or match themselves, such as the colour of a label. Needs `value`, `onChanged`. Takes `showAlpha`.
 - [Form field](parts/form-field.md), `HyperTextField`: A form field puts a label, a hint and an error message around one input. Use it around each input in a form. Takes `controller`, `labelText`, `hintText`, `helperText`, `errorText`, `leading`, `trailing`, `prefixText` and 22 more.
 
 ## Navigation

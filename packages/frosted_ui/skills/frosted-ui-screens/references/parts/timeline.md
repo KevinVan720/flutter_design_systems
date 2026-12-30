@@ -20,11 +20,11 @@ A timeline lists events in the order they happened.
 `FrostedTimelineEntry(…)`
 
 - `required Widget title`: What happened.
-- `Widget? meta`: A line under it.
-- `Widget? time`: When, at the row's end.
-- `FrostedHue? hue`: The dot's hue.
-- `Widget? mark`: A small mark in the dot's place, 20 across at the reader's normal text size: a `FrostedWorkMark`.
-- `bool current = false`: Whether the record stands here now.
+- `Widget? meta`: The text below the title.
+- `Widget? time`: The time, at the end.
+- `FrostedHue? hue`: The colour of the dot; null uses the default.
+- `Widget? mark`: A mark instead of the dot, 20 wide, such as a `FrostedWorkMark`.
+- `bool current = false`: Whether it is the current event.
 
 Used with it: [`FrostedButton`](button.md).
 

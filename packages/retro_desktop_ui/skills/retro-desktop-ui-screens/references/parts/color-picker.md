@@ -1,4 +1,4 @@
-# Color picker: `RetroDesktopColorPicker`
+# Colour picker: `RetroDesktopColorPicker`
 
 A colour picker takes a colour and shows its hex code.
 

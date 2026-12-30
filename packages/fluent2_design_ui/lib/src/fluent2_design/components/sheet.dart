@@ -544,8 +544,9 @@ class Fluent2Sheet extends StatelessWidget {
     }
     return navigator.push(
       RawBottomSheetRoute<T>(
-        // Clear of a phone's status bar.
+        // Clear of a phone's status bar, and over its navigation bar.
         useSafeArea: true,
+        coversNavigationBar: true,
         motion: const RawMotion.spring(
           dampingRatio: Fluent2Motion.springDamping,
           stiffness: Fluent2Motion.springGentle,
@@ -631,6 +632,8 @@ class Fluent2Sheet extends StatelessWidget {
     // A page sheet stands at the tallest a sheet stands (a share of the room
     // over the keyboard); a drawer as tall as its content.
     return RawBottomSheetRoute<T>(
+      // Over the navigation bar, as on every phone.
+      coversNavigationBar: true,
       motion: const RawMotion.spring(
         dampingRatio: Fluent2Motion.springDamping,
         stiffness: Fluent2Motion.springGentle,

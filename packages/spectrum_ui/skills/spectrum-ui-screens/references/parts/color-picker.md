@@ -1,4 +1,4 @@
-# Color picker: `SpectrumColorPicker`
+# Colour picker: `SpectrumColorPicker`
 
 A colour picker takes a colour and shows its hex code.
 

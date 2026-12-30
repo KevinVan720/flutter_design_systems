@@ -164,7 +164,7 @@ Widget weTray(
             corners: corners,
           ),
         ),
-        child: ClipRRect(
+        child: RawClipRRect(
           borderRadius: corners,
           child: WeEqualRow(
             expand: expanded,

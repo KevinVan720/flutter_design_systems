@@ -22,19 +22,15 @@ import '../../theme.dart';
 import '../host.dart';
 import '../pressable/pressable.dart';
 
-/// One choice in a sheet its options: an optional [hue] swatch (a category's
-/// light) or [lead] mark, the [label] in the body type, a quiet [trailing] note
-/// (an amount), and at the end the round check, 24 across: a ring while
-/// unchosen, and when [selected] the same ring round a little clearer glass
-/// with its tick printed in the text colour, the chosen one's label semibold. At least
-/// 52 tall, 6 over and under, its parts 12 apart, a hairline between two. A
-/// null [onPressed] leaves it inert.
+/// An option in a sheet with its [label], before it the dot of a [hue] or a
+/// [lead] mark, at the end a text, and a check mark when it is [selected]. With
+/// null as [onPressed] it is disabled.
 ///
 /// ```dart
 /// FrostedOption(label: Text('Dining out'), hue: t.hue(2).a, selected: true, onPressed: () => Navigator.of(context).pop('dining'))
 /// ```
 class FrostedOption extends StatelessWidget {
-  /// Creates a [FrostedOption].
+  /// An option with a [label].
   const FrostedOption({
     required this.label,
     required this.onPressed,
@@ -48,10 +44,10 @@ class FrostedOption extends StatelessWidget {
     super.key,
   });
 
-  /// The choice's name.
+  /// The label.
   final Widget label;
 
-  /// What choosing it does.
+  /// Called when it is pressed; null disables it.
   final VoidCallback? onPressed;
 
   /// {@macro frosted.focusNode}
@@ -60,21 +56,23 @@ class FrostedOption extends StatelessWidget {
   /// {@macro frosted.autofocus}
   final bool autofocus;
 
-  /// The light of the swatch before the name.
+  /// The colour of the dot before the label.
   final Color? hue;
 
-  /// A mark before the name in place of the swatch (a category's token).
+  /// The mark before the label, instead of the dot.
   final Widget? lead;
 
-  /// The quiet note at the end (an amount: `FrostedAmount(v, signed: false)`).
+  /// What is at the end, such as an amount.
   final Widget? trailing;
 
-  /// Whether it is the chosen one.
+  /// Whether it is selected.
   final bool selected;
 
-  /// This option's own style, over `FrostedThemeData.components.option`:
-  /// the check's fill (selected when chosen), its tick (foreground) and its
-  /// ring at rest (edge), the text's style and the row's padding.
+  /// Its style, over [FrostedComponentThemes.option], also in the state
+  /// `selected`.
+  ///
+  /// `backgroundColor`, `foregroundColor` and `sideColor` are those of the
+  /// check mark's circle, and `textStyle` and `padding` those of the row.
   ///
   /// ```dart
   /// FrostedOption(
@@ -82,7 +80,7 @@ class FrostedOption extends StatelessWidget {
   ///   selected: true,
   ///   onPressed: pick,
   ///   style: const FrostedStyle(
-  ///     fill: WidgetStatePropertyAll(Color(0xFF2F7D5B)),
+  ///     backgroundColor: WidgetStatePropertyAll(Color(0xFF2F7D5B)),
   ///   ),
   /// )
   /// ```
@@ -227,20 +225,20 @@ class FrostedOption extends StatelessWidget {
   }
 }
 
-/// A category's light as a swatch: 8 across in its [color].
+/// The dot of a colour, as before an option.
 ///
 /// ```dart
 /// FrostedHueDot(t.hue(0).a)
 /// ```
 class FrostedHueDot extends StatelessWidget {
-  /// Creates a [FrostedHueDot].
+  /// A dot of a [color].
   const FrostedHueDot(this.color, {this.style, super.key});
 
-  /// The dot's colour.
+  /// The colour.
   final Color color;
 
-  /// This part's style, over the theme's `components.mark`: a plate
-  /// round the part, its text and glyphs ([FrostedStyled]).
+  /// Its style, over [FrostedComponentThemes.mark], for the surface round it,
+  /// its text and its icons.
   final FrostedStyle? style;
 
   @override
@@ -268,14 +266,10 @@ class FrostedHueDot extends StatelessWidget {
   }
 }
 
-/// One choice of a [FrostedMenu]: its [value], its [label], an optional
-/// [hue] swatch and quiet [trailing] note, the check when [checked], whether
-/// it can be chosen ([enabled]; a disabled one stands faded and inert),
-/// whether it is a loss ([isDestructiveAction], its text in the over text colour, as the
-/// action sheet sets one), and the walkthrough [key] set on its row.
+/// An item of a [FrostedMenu].
 @immutable
 class FrostedMenuItem<T> {
-  /// Creates a [FrostedMenuItem].
+  /// An item with a [label] for a [value].
   const FrostedMenuItem(
     this.value,
     this.label, {
@@ -289,55 +283,51 @@ class FrostedMenuItem<T> {
     this.key,
   });
 
-  /// What choosing it hands back.
+  /// The value that it stands for.
   final T value;
 
-  /// The item's words: a [Text], or your own widget.
+  /// The label, usually a [Text].
   final Widget label;
 
-  /// A sign before the words: an icon, a small picture, a face.
+  /// What is before the label, such as an icon.
   final Widget? leading;
 
-  /// What a screen reader says and typing finds; null: the text of [label].
-  /// Give it where [label] is no [Text].
+  /// Its name for a screen reader and for typing; null uses the text of
+  /// [label]. It is needed when the label isn't a [Text].
   final String? semanticLabel;
 
-  /// A dot of this colour before the text.
+  /// The colour of a dot before the label.
   final Color? hue;
 
-  /// What stands at the item's end.
+  /// What is at the end.
   final Widget? trailing;
 
-  /// Whether it carries the check.
+  /// Whether it has the check mark.
   final bool checked;
 
-  /// Whether it can be chosen.
+  /// Whether it can be selected.
   final bool enabled;
 
-  /// Whether choosing it loses something (Delete): its text stands in the
-  /// over text colour.
+  /// Whether it loses something, as "Delete", which makes it red.
   final bool isDestructiveAction;
 
-  /// The walkthrough key set on its row.
+  /// The key of its row.
   final Key? key;
 
   String? get _said => semanticLabel ?? frostedPlainText(label);
 }
 
-/// A menu dropping from the control that opened it: a white card 288 wide, 6 inside, its corners at 16, a hairline round
-/// it and a deep soft shadow, its [title] in the caption type over the [items]:
-/// each a row 40 tall with its corners at 10, the check's column 16 wide before
-/// the label where one is checked, the chosen one on the tint with its label in the text colour. It stands 8
-/// under the control, centred on it on a phone and with its end on the
-/// control's end at desktop width, and drops no scrim. [show] opens it and
-/// completes with the chosen value, or null when it is dismissed (a tap
-/// outside, the system back).
+/// A menu below the button that opens it, with an optional [title] above its
+/// [items]. One can be [FrostedMenuItem.checked].
+///
+/// [show] opens it and completes with the selected value, or null when it is
+/// dismissed.
 ///
 /// ```dart
 /// Builder(builder: (anchor) => FrostedButton.glass(onPressed: () async { final month = await FrostedMenu.show<String>(anchor, title: 'Spent each month', items: months); }, child: Text('October 2026')))
 /// ```
 class FrostedMenu<T> extends StatelessWidget {
-  /// Creates a [FrostedMenu].
+  /// A menu with [items].
   const FrostedMenu({
     required this.items,
     required this.onSelected,
@@ -374,38 +364,30 @@ class FrostedMenu<T> extends StatelessWidget {
   // last went (_MenuKeys).
   final _MenuPlace? _place;
 
-  /// The items, in order.
+  /// The items.
   final List<FrostedMenuItem<T>> items;
 
-  /// The menu's width; null keeps Frosted's 288. One [show] raises with words
-  /// alone, no caption and no notes at the rows' ends, is as wide as its words
-  /// then, 180 to 288.
+  /// The width; null uses 288. A menu from [show] with only labels, without a
+  /// title, is as wide as its labels need, from 180 to 288.
   final double? width;
 
-  /// Called with the chosen item's value.
+  /// Called with the value of the selected item.
   final ValueChanged<T> onSelected;
 
-  /// The caption over the items.
+  /// The title above the items.
   final Widget? title;
 
-  /// What a screen reader calls the menu; null says the [title].
+  /// Its name for a screen reader; null uses the [title].
   final String? semanticLabel;
 
-  /// Opens a menu under the control [context] belongs to, over the whole app:
-  /// the context of a [Builder] round that control, never the page's (whose box
-  /// is the whole screen, so the menu would drop from nowhere). [anchor] widens
-  /// the box it drops from: a context round the control's row (a month
-  /// menu hangs from the whole month switch). With [fitAnchor] the menu is
-  /// at least as wide as that box and stands on its leading edge, as a select's
-  /// list stands under its field.
+  /// Opens a menu below the control at [context], which has to be the context
+  /// of a [Builder] round that control, not that of the page. [anchor] is the
+  /// context of a larger area, such as the row of the control. With [fitAnchor]
+  /// the menu is at least as wide as that area and starts at its edge.
   ///
-  /// The keyboard walks it as every list ui_core opens: opened by a key
-  /// (Enter, Space or an arrow on its control) the chosen item takes the
-  /// focus, or the first when none is chosen; opened by a pointer the menu
-  /// holds it, and the first arrow moves on from the chosen item. The arrows
-  /// go round the ends, Home and End go to them, a typed letter jumps to the
-  /// next item it starts, Enter or Space chooses and closes, and Escape
-  /// closes; the control opened by a key has the focus back.
+  /// Opened with a key, the checked item has the focus, or the first. The arrow
+  /// keys, Home, End and a typed letter move between the items, Enter or Space
+  /// selects, and Escape closes the menu.
   static Future<T?> show<T>(
     BuildContext context, {
     required List<FrostedMenuItem<T>> items,
@@ -484,9 +466,8 @@ class FrostedMenu<T> extends StatelessWidget {
     LogicalKeyboardKey.arrowUp,
   };
 
-  /// [base] grown with the text, as far as the window's gutters: a menu's
-  /// names keep their space at 200% rather than cutting off beside amounts
-  /// that stay whole.
+  /// Makes [base] wider for large text, as far as the window allows, so that
+  /// long labels fit beside their amounts.
   static double _grown(BuildContext context, double base) {
     final grow = MediaQuery.textScalerOf(context).scale(16) / 16;
     if (grow <= 1) return base;
@@ -495,8 +476,8 @@ class FrostedMenu<T> extends StatelessWidget {
     return math.max(base, math.min(base * grow, room));
   }
 
-  /// This part's style, over the theme's `components.menuList`: a plate
-  /// round the part, its text and glyphs ([FrostedStyled]).
+  /// Its style, over [FrostedComponentThemes.menuList], for the surface round
+  /// it, its text and its icons.
   final FrostedStyle? style;
 
   @override
@@ -655,14 +636,9 @@ class FrostedMenu<T> extends StatelessWidget {
   }
 }
 
-/// A menu's row: 40 tall, 10 in, corners 10; the check's
-/// column 16 wide, then the label in the link type, then the end note; the
-/// chosen one on the chosen plate, its label in the text colour and semibold; a loss
-/// sets its label in the over text colour, lit or not. The
-/// row the keys or a moving pointer last went to lights with the quieter
-/// tint (the row a press would pick), never the plate, so it never
-/// reads as a second choice; one row at a time. The keyboard's ring stands
-/// inside the row, concentric with the menu, never against its edge.
+/// A row of a menu: the check mark, the label, and what is at the end. The row
+/// under the pointer or with the focus is lighter, only one at a time. A label
+/// that is too long wraps.
 // The rows of a menu with less height than they need: they scroll under the
 // one bar the app's scroll behaviour draws (Frosted's thin bar on a desktop).
 class _MenuScroll extends StatelessWidget {
@@ -881,7 +857,7 @@ class _MenuRow extends StatelessWidget {
   }
 }
 
-/// The one row a raised menu lights, and the pointer's way to move it.
+/// Which row is highlighted, and how the pointer moves it.
 class _MenuPlace {
   _MenuPlace(this.point);
 
@@ -889,11 +865,9 @@ class _MenuPlace {
   final void Function(int index) point;
 }
 
-/// The keys of a menu [FrostedMenu.show] raises, round it: as it opens the
-/// chosen row takes the focus when a key opened it ([keyed]; the first row
-/// when none is chosen), the menu itself when a pointer did. A key goes up
-/// from the focus, so they are read here, above every row and the menu's
-/// own node, before the app's shortcuts (a web app's arrows scroll).
+/// Handles the keys of an open menu. When a key opened it ([keyed]) the checked
+/// row gets the focus, or else the first; when a pointer did, the menu itself.
+/// It gets the keys before the shortcuts of the app.
 class _MenuKeys<T> extends StatefulWidget {
   const _MenuKeys({
     required this.items,
@@ -983,8 +957,8 @@ class _MenuKeysState<T> extends State<_MenuKeys<T>> {
     return i < 0 ? null : i;
   }
 
-  /// The next row that can be chosen from [from], [by] at a time, round the
-  /// ends; null when none can.
+  /// The next item from [from] that can be selected, in steps of [by], going
+  /// round the ends; null when there is none.
   int? _step(int from, int by) {
     final n = widget.items.length;
     for (var k = 1; k <= n; k++) {
@@ -1061,9 +1035,8 @@ class _MenuKeysState<T> extends State<_MenuKeys<T>> {
     return c.toLowerCase();
   }
 
-  /// The type-ahead: letters typed within a moment of each other spell the
-  /// start of an item's words, from the row held; a letter alone jumps to
-  /// the next row it starts.
+  /// Moves to the item that begins with the typed letters. After a second a new
+  /// search begins.
   void _jump(String letter, int from) {
     final now = DateTime.now();
     final last = _typedAt;
@@ -1113,8 +1086,8 @@ class _MenuKeysState<T> extends State<_MenuKeys<T>> {
   );
 }
 
-/// The route a menu rides: no scrim, dismissed by a tap outside or Escape,
-/// laid out under its anchor.
+/// The route of a menu, which a press outside or Escape closes. It doesn't
+/// cover the page with a colour.
 class _MenuRoute<T> extends PopupRoute<T> {
   _MenuRoute({
     required this.duration,
@@ -1130,7 +1103,7 @@ class _MenuRoute<T> extends PopupRoute<T> {
   final Duration duration;
   final Duration reverseDuration;
 
-  /// Where the control was as it opened the menu, and where it is now.
+  /// Where the control was when the menu opened, and where it is now.
   final Rect anchor;
   final ValueGetter<Rect?> place;
   final bool wide;
@@ -1232,7 +1205,8 @@ class _Below extends SingleChildLayoutDelegate {
   final bool wide;
   final TextDirection direction;
 
-  /// Whether it stands on the anchor's leading edge (a select's list).
+  /// Whether the menu starts at the edge of the control, as the list of a
+  /// select.
   final bool start;
 
   @override

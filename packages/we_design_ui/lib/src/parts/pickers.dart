@@ -38,7 +38,7 @@ class _Faded extends StatelessWidget {
       const full = Color(0xFF000000);
       final edge = full.withValues(alpha: least);
       final near = full.withValues(alpha: most);
-      return LinearGradient(
+      return RawLinearGradient(
         begin: along ? Alignment.centerLeft : Alignment.topCenter,
         end: along ? Alignment.centerRight : Alignment.bottomCenter,
         colors: [edge, near, full, full, near, edge],

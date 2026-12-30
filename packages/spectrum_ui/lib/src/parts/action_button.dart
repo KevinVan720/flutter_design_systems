@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
@@ -320,9 +322,17 @@ class _Tool extends StatelessWidget {
               ...SpectrumOpener.statesOf(context, states),
               if (waits) WidgetState.disabled,
             }, size: size ?? group?.size ?? SpectrumSize.m);
+            final most = SpectrumInField.heightOf(context, double.infinity);
+            final high = math.min(part.height, most);
+            final line = MediaQuery.textScalerOf(context).scale(part.line);
             return spectrumToolBox(
               part,
-              high: SpectrumInField.heightOf(context, part.height),
+              high: high,
+              // In a field also large text leaves the button lower than the field.
+              over: math.max(
+                0,
+                math.min((high - part.line) / 2, (most - line) / 2),
+              ),
               icon: icon,
               words: child,
               staticColor: own,
@@ -341,7 +351,7 @@ class _Tool extends StatelessWidget {
 }
 
 /// The box of an action button with [icon] and [words]. It is as tall as its
-/// size, or [high].
+/// size, or [high], with [over] above and below its text.
 Widget spectrumToolBox(
   SpectrumPart part, {
   required Widget? icon,
@@ -354,6 +364,7 @@ Widget spectrumToolBox(
   bool more = false,
   bool waits = false,
   double? high,
+  double? over,
 }) {
   final c = part.colors;
   final Color fill;
@@ -397,6 +408,7 @@ Widget spectrumToolBox(
     iconColor: part.iconInk(ink),
     inset: words == null ? 0 : part.edge,
     high: high,
+    over: over,
     maxLines: 1,
     ring: waits
         ? SpectrumProgressCircle(
@@ -536,3 +548,11 @@ class SpectrumCloseButton extends StatelessWidget {
       ..add(ObjectFlagProperty<VoidCallback>.has('onPressed', onPressed));
   }
 }
+
+/// Whether [child] is a button with a border or a background: at the end of a
+/// field it is then as far from the end as from the top. Not exported.
+bool spectrumHasFace(Widget? child) => switch (child) {
+  SpectrumActionButton(:final quiet) ||
+  SpectrumToggleButton(:final quiet) => quiet != true,
+  _ => false,
+};

@@ -1,15 +1,13 @@
-/// A number that springs to each new value it is given.
+/// A number and a colour that move to each new value.
 library;
 
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-/// Rebuilds [builder] with a value moving toward [value] on [spring] (any
-/// motion token), under the motion mode in force (a spring critically damped
-/// under Reduce Motion; [spatial] false runs it as an effect: a colour, a
-/// fade).
+/// Builds [builder] with a number that moves to [value]. With Reduce Motion it
+/// is there at once.
 class KeycapSpringValue extends StatefulWidget {
-  /// Springs toward [value].
+  /// A number that moves to [value].
   const KeycapSpringValue({
     super.key,
     required this.value,
@@ -19,20 +17,21 @@ class KeycapSpringValue extends StatefulWidget {
     this.child,
   });
 
-  /// Where the value is going.
+  /// The value it moves to.
   final double value;
 
-  /// How it goes there.
+  /// How it moves.
   final RawMotion spring;
 
-  /// Whether the value moves something (true) or changes an effect (false).
+  /// Whether it moves something, which doesn't bounce with Reduce Motion, or
+  /// only changes a colour.
   final bool spatial;
 
-  /// Builds with the value as it moves.
+  /// Builds the widget for the current number.
   final Widget Function(BuildContext context, double value, Widget? child)
   builder;
 
-  /// Handed to [builder] unchanged.
+  /// A widget that [builder] gets; it isn't built again as the number moves.
   final Widget? child;
 
   @override
@@ -72,11 +71,9 @@ class _KeycapSpringValueState extends State<KeycapSpringValue>
   );
 }
 
-/// Rebuilds [builder] with a colour moving toward [color]: on [darken] when
-/// the new colour is more opaque (a background going down under a finger), else on
-/// [lighten]. An effect: Reduce Motion keeps it, quickened.
+/// Builds [builder] with a colour that changes to [color] slowly.
 class KeycapSpringColor extends StatefulWidget {
-  /// Springs toward [color].
+  /// A colour that changes to [color].
   const KeycapSpringColor({
     super.key,
     required this.color,
@@ -86,20 +83,20 @@ class KeycapSpringColor extends StatefulWidget {
     this.child,
   });
 
-  /// Where the colour is going.
+  /// The colour it changes to.
   final Color color;
 
-  /// The motion toward a more opaque colour.
+  /// How it changes to a more opaque colour.
   final RawMotion darken;
 
-  /// The motion toward a clearer one.
+  /// How it changes to a more transparent colour.
   final RawMotion lighten;
 
-  /// Builds with the colour as it moves.
+  /// Builds the widget for the current colour.
   final Widget Function(BuildContext context, Color color, Widget? child)
   builder;
 
-  /// Handed to [builder] unchanged.
+  /// A widget that [builder] gets; it isn't built again as the colour changes.
   final Widget? child;
 
   @override

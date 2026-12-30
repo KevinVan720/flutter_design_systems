@@ -17,15 +17,15 @@ A bottom navigation bar keeps the main places of an app within reach of the thum
 - `required List<ClayDestination> destinations`: The destinations.
 - `required int selectedIndex`: The current place.
 - `required ValueChanged<int> onDestinationSelected`: Called with the place chosen.
-- `Widget? action`: A key at the dock's end.
+- `Widget? action`: The button for the app's main action, at the end of the bar.
 
 ## Its pieces
 
 `ClayDestination(…)`
 
-- `required Widget icon`: Its glyph: an `Icon` or any widget, drawn at the place's icon size in its text colour.
-- `required Widget label`: Its name.
-- `Widget? selectedIcon`: Its glyph while it is the current place; null, `icon`.
+- `required Widget icon`: The icon.
+- `required Widget label`: The label.
+- `Widget? selectedIcon`: The icon while the destination is selected; null uses `icon`.
 
 ## Switch destinations
 

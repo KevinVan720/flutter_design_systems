@@ -19,8 +19,8 @@ Breadcrumbs show where a page lies and lead back to the levels above it.
 
 `NeumorphicCrumb(…)`
 
-- `required Widget label`: The place's name.
-- `VoidCallback? onPressed`: Goes to the place; the last crumb, the current place, takes none.
+- `required Widget label`: Its label.
+- `VoidCallback? onPressed`: Called when it is pressed; null for the page the user is on.
 
 Used with it: [`NeumorphicButton`](button.md).
 

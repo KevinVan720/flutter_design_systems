@@ -1,6 +1,5 @@
-/// Helpers for customizing components copied from `material_expressive_ui`.
-///
-/// Import this library in the copied widget to use its theme and component helpers.
+/// For a component that you copied out of `material_expressive_ui` to change
+/// it: import this library in the copy.
 ///
 /// ```dart
 /// import 'package:material_expressive_ui/material_expressive_parts.dart';

@@ -19,14 +19,14 @@ A heatmap shows amounts as colours in a grid of rows and columns.
 - `required String semanticLabel`: What the chart shows, for a screen reader.
 - `double? min`: The low end of the scale. By default the smallest value.
 - `double? max`: The high end of the scale. By default the largest value.
-- `double cellHeight = 28`: How high a row is.
+- `double cellHeight = 28`: The height of a row.
 - `OneChartValueFormat? valueFormat`: How the value of the picked cell is written.
-- `OneHeatmapCell? highlighted`: The cell with the line while none is picked: this hour, today.
-- `bool showLegend = true`: Whether a line under it says what faint and strong stand for.
-- `String? semanticSummary`: What a screen reader hears of the data; null, a sentence made from it.
-- `OneChartInteraction interaction = OneChartInteraction.tapAndDrag`: Which touches and clicks pick a cell.
-- `ValueChanged<OneHeatmapCell?>? onActiveCellChanged`: Called with the picked cell, or null when it is let go.
-- `VoidCallback? onShowTable`: Shows the data as a table: offered to a screen reader.
+- `OneHeatmapCell? highlighted`: The cell that has a ring while no other is chosen, such as today.
+- `bool showLegend = true`: Whether a legend below says what pale and strong colours mean.
+- `String? semanticSummary`: The summary for a screen reader; null takes one made from the values.
+- `OneChartInteraction interaction = OneChartInteraction.tapAndDrag`: Which touches and clicks choose a cell.
+- `ValueChanged<OneHeatmapCell?>? onActiveCellChanged`: Called with the chosen cell, or null when none is chosen any more.
+- `VoidCallback? onShowTable`: Shows the values as a table.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
 

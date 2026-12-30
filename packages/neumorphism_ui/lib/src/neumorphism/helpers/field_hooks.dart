@@ -1,10 +1,8 @@
 import 'package:flutter/widgets.dart';
 
-/// How a form that says a field's text itself wires the text field under
-/// it: the form's own parts (a combobox's input, a search field's) and kit
-/// adapters, never a page. A text field reads the nearest one.
+/// Lets a component that has a text field in it name that field itself.
 class NeumorphicFieldHooks extends InheritedWidget {
-  /// Hooks for the text field in [child].
+  /// For the text field in [child].
   const NeumorphicFieldHooks({
     super.key,
     this.decorate,
@@ -15,27 +13,23 @@ class NeumorphicFieldHooks extends InheritedWidget {
     required super.child,
   });
 
-  /// Wraps the editable in the form's own name and hint. The field then
-  /// says none of its text itself, and leaves its help out of the tree.
+  /// Gives the field its name and its help text for a screen reader.
   final Widget Function(Widget editable)? decorate;
 
-  /// Wraps the drawn error line, which is then no live region of its own.
+  /// Wraps the error text, which a screen reader then doesn't read by itself.
   final Widget Function(Widget failure)? failureLine;
 
-  /// Uses the field's label only as the input's name; no label is drawn
-  /// above it.
+  /// Whether the label is only the name for a screen reader, and doesn't show.
   final bool nameOnly;
 
-  /// Whether the field draws its help and error lines under it; false where the
-  /// form draws them under its whole (a combobox, whose list opens at the
-  /// groove). The field's node still says them.
+  /// Whether the field shows its help and error text. Set it to false if they
+  /// show somewhere else.
   final bool lines;
 
-  /// Whether the list the field opens is showing, said on the input's node;
-  /// null for a field that opens none.
+  /// Whether the list of the field is open; null for a field without one.
   final bool? expanded;
 
-  /// The hooks round [context], or null.
+  /// The nearest one, or null.
   static NeumorphicFieldHooks? maybeOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<NeumorphicFieldHooks>();
 

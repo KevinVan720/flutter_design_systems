@@ -531,7 +531,18 @@ void main() {
       tester.layers.whereType<BackdropFilterLayer>().map((l) => l.backdropKey),
       [isNotNull, isNotNull, isNull],
     );
-    expect(find.byType(ClipRRect), findsNWidgets(3));
+    expect(find.byType(RawClipRRect), findsNWidgets(3));
+  });
+
+  test('every pane blurs with one program of the web engine', () {
+    // For a sigma of 2.34 to 3.66 pixels it takes the same number of steps.
+    for (final sigma in const <double>[6, 10, 13, 18, 22, 26, 30, 40, 52, 68]) {
+      for (final fine in const <double>[1, 1.5, 2, 2.625, 3, 4, .117, .04]) {
+        if (sigma * fine < 2.34 && fine >= 1) continue;
+        final drawn = RawBackdropScope.debugBlurDrawn(sigma, fine);
+        expect(drawn, inInclusiveRange(2.34, 3.66), reason: '$sigma at $fine');
+      }
+    }
   });
 
   group('looks as a backdrop filter', () {

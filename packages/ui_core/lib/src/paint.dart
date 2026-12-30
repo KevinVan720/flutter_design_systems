@@ -3,12 +3,12 @@
 library;
 
 import 'dart:math' as math;
-import 'dart:ui' as ui show Gradient;
 import 'dart:ui' show lerpDouble;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/painting.dart';
 
+import 'gradients.dart' show RawGradient;
 import 'marks.dart';
 
 /// Cuts [holes] out of all that is painted on [canvas] until the next
@@ -124,7 +124,7 @@ class RawLitEdge with Diagnosticable {
       // A light straight ahead lights the whole edge.
       stroke.color = highlight;
     } else {
-      stroke.shader = ui.Gradient.linear(
+      stroke.shader = RawGradient.linear(
         from,
         to,
         [highlight, highlight, shade, shade],

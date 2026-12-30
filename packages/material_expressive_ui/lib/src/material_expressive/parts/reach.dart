@@ -1,6 +1,4 @@
-/// A box narrower than its child, the child reaching past its edges and
-/// taking hits there: what stands on a keyline is the drawn thing, while
-/// its touch area hangs outside it.
+/// Lets a component react to a press beyond its edges.
 library;
 
 import 'dart:math' as math;
@@ -8,13 +6,11 @@ import 'dart:math' as math;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
-/// Lays its child out [start] and [end] wider than itself, reaching past
-/// its own edges by them (mirrored right to left), and takes hits there:
-/// a flush row's highlight and touch area run into the column's margin
-/// while its text and control stay on the column's edges; a stepper's touch
-/// targets past its end circles, the circles on the row's keyline.
+/// Makes [child] wider than its place in the layout, on both sides.
+///
+/// It also reacts to presses there.
 class ExpressiveReach extends SingleChildRenderObjectWidget {
-  /// A box reaching [start] and [end] past its edges.
+  /// [child], wider by [start] and [end].
   const ExpressiveReach({
     required this.start,
     required this.end,
@@ -22,10 +18,10 @@ class ExpressiveReach extends SingleChildRenderObjectWidget {
     super.key,
   });
 
-  /// How far the child reaches past the start edge.
+  /// How much wider it is at the start.
   final double start;
 
-  /// How far the child reaches past the end edge.
+  /// How much wider it is at the end.
   final double end;
 
   @override
@@ -135,21 +131,14 @@ class _RenderReach extends RenderShiftedBox {
     return false;
   }
 
-  /// A screen reader outlines the box itself: the reach past it is paint
-  /// and, where the parent passes it on, touch, but a parent as narrow as
-  /// this box (a padded page) stops taps at its edge.
+  /// A screen reader marks only the place in the layout.
   @override
   Rect? describeSemanticsClip(RenderObject? child) => Offset.zero & size;
 }
 
-/// A field's line in a taller box: its child (one line of text) centred
-/// on the box's middle at its start edge, and a tap anywhere in the box
-/// taken by the line, at the nearest spot on it, as a tap anywhere on
-/// Flutter's decorated `TextField` places the caret. The box is [height]
-/// tall, else at least [minHeight]; it fills the width it is given unless
-/// [fillWidth] is false.
+/// Makes a press anywhere in a taller box reach the line of text in it.
 class ExpressiveLineReach extends SingleChildRenderObjectWidget {
-  /// A box whose taps reach [child].
+  /// A box whose presses reach [child].
   const ExpressiveLineReach({
     this.height,
     this.minHeight = 0,
@@ -158,13 +147,13 @@ class ExpressiveLineReach extends SingleChildRenderObjectWidget {
     super.key,
   });
 
-  /// The box's height, or null for the child's, at least [minHeight].
+  /// The height; when null, that of [child], but at least [minHeight].
   final double? height;
 
-  /// The least height of the box.
+  /// The least height.
   final double minHeight;
 
-  /// Whether the box takes the whole width it is given.
+  /// Whether it fills the width.
   final bool fillWidth;
 
   @override

@@ -4,11 +4,10 @@ import 'package:ui_core/ui_core.dart' show RawPlatformScope;
 
 import '../theme.dart';
 
-/// [ExpressiveApp]'s scrolling: Material's on the host's platform (a stretch
-/// past the end on Android, a glow on Fuchsia, a scrollbar on a desktop), in
-/// the theme's colours.
+/// How lists scroll in an [ExpressiveApp]: as Material does it on each
+/// platform.
 class ExpressiveAppScrollBehavior extends ScrollBehavior {
-  /// The app's scrolling.
+  /// The scrolling of an app.
   const ExpressiveAppScrollBehavior();
 
   @override
@@ -54,11 +53,9 @@ class ExpressiveAppScrollBehavior extends ScrollBehavior {
   };
 }
 
-/// A desktop scrollbar as Material draws one, in the theme's `onSurface`: a
-/// faint thumb that darkens while the pointer is over it and more while it is
-/// dragged, 8 wide with round ends, fading 600 ms after the scroll stops.
+/// The scrollbar of an app on a desktop.
 class ExpressiveAppScrollbar extends RawScrollbar {
-  /// A scrollbar for [child]'s scroll view.
+  /// A scrollbar for the scroll view in [child].
   const ExpressiveAppScrollbar({
     super.key,
     required super.child,

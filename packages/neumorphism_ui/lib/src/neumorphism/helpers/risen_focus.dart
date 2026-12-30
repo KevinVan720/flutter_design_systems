@@ -2,24 +2,20 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
-/// Whether the pressable around [child] is showing keyboard focus by rising off the wall (a list row, a card, a key).
-///
-/// The hollows inside such a part (an icon's well in a row, a card's picture window, a box's socket) keep their depth
-/// while it rises: the part's rise already says where focus is, and a second change inside it would read as the
-/// hollow taking focus of its own. A hollow that is itself the focused control (a field's well, a radio's socket)
-/// stands under a pressable that does not rise, and deepens.
+/// Tells the widgets inside a button, a row or a card that it shows the keyboard focus by itself, so that their
+/// recessed surfaces don't change as well.
 class NeumorphicRisenFocus extends InheritedWidget {
-  /// Marks whether [child]'s pressable is risen for keyboard focus.
+  /// Tells [child] whether the widget round it shows the keyboard focus.
   const NeumorphicRisenFocus({
     super.key,
     required this.risen,
     required super.child,
   });
 
-  /// Whether the pressable is risen for keyboard focus.
+  /// Whether the widget shows the keyboard focus.
   final bool risen;
 
-  /// Whether the nearest pressable around [context] is risen for keyboard focus; false outside one.
+  /// Whether the nearest widget round [context] shows the keyboard focus; false without one.
   static bool of(BuildContext context) =>
       context
           .dependOnInheritedWidgetOfExactType<NeumorphicRisenFocus>()

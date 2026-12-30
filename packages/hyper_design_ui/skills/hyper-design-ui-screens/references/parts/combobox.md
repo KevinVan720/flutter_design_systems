@@ -28,7 +28,7 @@ A combobox is a field that suggests matching items from a list as people type.
 - `bool Function(T)? isOptionEnabled`: Decides which options can be chosen.
 - `TextEditingController? controller`: The controller of the text. By default the field has its own.
 - `FocusNode? focusNode`: The focus node of the field.
-- `HyperStyle? menuStyle`: The list's look over `HyperThemeData.menuStyle`.
+- `HyperStyle? menuStyle`: The style of the list, over `HyperThemeData.menuStyle`.
 
 ## Find a city
 

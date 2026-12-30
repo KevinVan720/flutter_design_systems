@@ -1,7 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart'
-    show RawWidgetsLocalizations, avatarGroupStep;
+    show RawLinearGradient, RawWidgetsLocalizations, avatarGroupStep;
 
 import '../../chrome_metrics.dart';
 import '../../format.dart';
@@ -14,18 +14,18 @@ import '../../theme.dart';
 import '../pressable/pressable.dart';
 import '../../parts/words.dart';
 
-/// How large a [FrostedAvatar] stands, and the size of its initials.
+/// The size of a [FrostedAvatar] and of its letters.
 enum FrostedAvatarSize {
-  /// 40 across, its initials 14: a top bar's.
+  /// For a top bar: 40 wide.
   regular(FrostedChromeMetrics.avatar, FrostedChromeMetrics.avatarType),
 
-  /// 36 across, 13: the sidebar foot's and a row's.
+  /// For a row, and at the bottom of the sidebar: 36 wide.
   small(FrostedChromeMetrics.avatarSmall, FrostedChromeMetrics.avatarTypeSmall),
 
-  /// 52 across, 16: a person in a row of people.
+  /// For a row of people: 52 wide.
   large(FrostedChromeMetrics.avatarLarge, FrostedChromeMetrics.avatarTypeLarge),
 
-  /// 80 across, 28: the profile's own ([FrostedProfileHero]).
+  /// For a profile: 80 wide.
   extraLarge(
     FrostedChromeMetrics.avatarProfile,
     FrostedChromeMetrics.avatarTypeProfile,
@@ -33,26 +33,24 @@ enum FrostedAvatarSize {
 
   const FrostedAvatarSize(this.diameter, this.fontSize);
 
-  /// How wide the disc is.
+  /// The width of the avatar.
   final double diameter;
 
-  /// The letters' size.
+  /// The size of the letters.
   final double fontSize;
 }
 
-/// The owner as their [initials] on a pearl of light, lilac through rose to
-/// peach, in the display style, with the rim of light along its top and its
-/// hairline edge; an [image] (a photo) fills the disc instead, the initials
-/// showing until it loads or when it fails. With [onPressed] it is a link named
-/// [name] (the bar's avatar opening the profile); without, an image of the
-/// person. [dimmed] draws one not chosen at the quieter share and [selected]
-/// one chosen in a ring of white and text colour (a row of people).
+/// The [initials] of a person on a round background in pale colours, or an
+/// [image]. The initials show until the image is loaded, or when it can't be.
+///
+/// With [onPressed] it is a link with [name]. In a row of people [selected]
+/// adds a ring, and [dimmed] makes the others pale.
 ///
 /// ```dart
 /// FrostedAvatar('MH', name: 'Profile and settings', onPressed: () => Navigator.of(context).pushNamed('/profile'))
 /// ```
 class FrostedAvatar extends StatelessWidget {
-  /// Creates a [FrostedAvatar].
+  /// An avatar with [initials].
   const FrostedAvatar(
     this.initials, {
     this.image,
@@ -70,38 +68,36 @@ class FrostedAvatar extends StatelessWidget {
   /// One or two letters.
   final String initials;
 
-  /// A photo over the initials.
+  /// A picture over the initials.
   final ImageProvider? image;
 
-  /// How large it stands.
+  /// Its size.
   final FrostedAvatarSize size;
 
-  /// What a screen reader says; null says the initials.
+  /// What a screen reader reads; null reads the initials.
   final String? name;
 
-  /// Makes the avatar a link.
+  /// Called when it is pressed; null for no action.
   final VoidCallback? onPressed;
 
   /// {@template frosted.focusNode}
-  /// The focus node; null creates one.
+  /// The focus node; null uses its own.
   /// {@endtemplate}
   final FocusNode? focusNode;
 
   /// {@template frosted.autofocus}
-  /// Whether it takes the focus when it first appears.
+  /// Whether it gets the focus when it first appears.
   /// {@endtemplate}
   final bool autofocus;
 
-  /// A ring of white and text colour round it: the person chosen.
+  /// Whether it is selected, which adds a ring.
   final bool selected;
 
-  /// Drawn at the quieter share: a person not chosen.
+  /// Whether it is pale, as a person who isn't selected.
   final bool dimmed;
 
-  /// This avatar's own style, over `FrostedThemeData.components.avatar`:
-  /// its fill (a flat colour in place of the pearl), the initials' colour
-  /// and style, the edge's colour or a whole side, and its shape (a disc by
-  /// default), each per state (selected while [selected]).
+  /// Its style, over [FrostedComponentThemes.avatar], also in the state
+  /// `selected`.
   ///
   /// ```dart
   /// FrostedAvatar(
@@ -136,7 +132,7 @@ class FrostedAvatar extends StatelessWidget {
         dimmed ? Color.lerp(t.colorScheme.background, c, share)! : c;
     final pearl = t.pearl.avatarGradient;
     final gradient = dimmed
-        ? LinearGradient(
+        ? RawLinearGradient(
             begin: pearl.begin,
             end: pearl.end,
             colors: [for (final c in pearl.colors) quiet(c)],
@@ -265,31 +261,27 @@ class FrostedAvatar extends StatelessWidget {
   }
 }
 
-/// A count on the owner's [FrostedProfileHero]: the [count] over its
-/// [label] (5 over Accounts).
+/// A number on a [FrostedProfileHero] with its [label], as "5 Accounts".
 @immutable
 class FrostedProfileCount {
-  /// Creates a [FrostedProfileCount].
+  /// A [count] with a [label].
   const FrostedProfileCount(this.count, this.label);
 
-  /// How many more there are.
+  /// The number.
   final int count;
 
-  /// What is counted, in the plural the count needs (accounts, card).
+  /// What is counted, in the right plural.
   final String label;
 }
 
-/// The owner as the profile leads: the [initials] on the profile's
-/// [FrostedAvatar], the [name] in the name type 14 under it, the quiet [meta]
-/// line 6 under (Member since October 2023), the [contact] lines in the quieter
-/// text colour, and the [counts] three across over a hairline, each figure over its
-/// caption; all centred. Read as the name, its heading.
+/// The top of a profile: the avatar, the [name], a [meta] line, the lines of
+/// [contact], and up to three [counts], all in the middle.
 ///
 /// ```dart
 /// FrostedProfileHero(initials: 'MH', name: Text('Maren Holt'), meta: Text('Member since October 2023'), contact: const ['maren.holt@example.com', '+1 (415) 555-0142'], counts: const [FrostedProfileCount(5, 'Accounts'), FrostedProfileCount(2, 'Cards'), FrostedProfileCount(3, 'Goals')])
 /// ```
 class FrostedProfileHero extends StatelessWidget {
-  /// Creates a [FrostedProfileHero].
+  /// The top of a profile, with a [name].
   const FrostedProfileHero({
     required this.initials,
     required this.name,
@@ -300,24 +292,24 @@ class FrostedProfileHero extends StatelessWidget {
     super.key,
   });
 
-  /// One or two letters, the avatar's surface.
+  /// One or two letters for the avatar.
   final String initials;
 
-  /// The person's name, under the avatar.
+  /// The name.
   final Widget name;
 
-  /// The quiet line under the name.
+  /// The text below the name.
   final Widget? meta;
 
-  /// The lines of how to reach the owner (an email, a phone), set left to
-  /// right in any language.
+  /// How to reach the person, as an email address and a phone number. They are
+  /// always written from left to right.
   final List<String> contact;
 
-  /// What the owner holds, three across at the hero's foot.
+  /// The numbers at the bottom, side by side.
   final List<FrostedProfileCount> counts;
 
-  /// This part's style, over the theme's `components.header`: a plate
-  /// round the part, its text and glyphs ([FrostedStyled]).
+  /// Its style, over [FrostedComponentThemes.header], for the surface round it,
+  /// its text and its icons.
   final FrostedStyle? style;
 
   @override
@@ -447,19 +439,17 @@ class FrostedProfileHero extends StatelessWidget {
   }
 }
 
-/// Overlapping avatars for the people of a group: each person's initials on
-/// a pearl, [size] across, the next covering 28% of the last and each cut
-/// clear of the next by a 2 px gap, so the glass under the group shows
-/// between them (a gap is cut, never painted in the background's colour). Past [max] the rest fold into one
-/// round of the tint printing `+N`; [total] says how many there are when
-/// the page holds only the first few. Read aloud as one image naming who is
-/// shown and how many more.
+/// Avatars that overlap, for a group of people. After [max] of them a last
+/// circle says how many more there are, as "+4".
+///
+/// With [total] you say how many people there are when you give only some
+/// names. A screen reader reads the names shown and how many more there are.
 ///
 /// ```dart
 /// FrostedAvatarGroup(const ['Maren Holt', 'Jonas Reyes', 'Ines Park'], total: 7)
 /// ```
 class FrostedAvatarGroup extends StatelessWidget {
-  /// Creates a [FrostedAvatarGroup].
+  /// Avatars for [names].
   const FrostedAvatarGroup(
     this.names, {
     this.size = FrostedChromeMetrics.avatarStack,
@@ -469,20 +459,20 @@ class FrostedAvatarGroup extends StatelessWidget {
     super.key,
   }) : assert(max > 0, 'A group shows at least one avatar.');
 
-  /// The people shown, in order.
+  /// The names.
   final List<String> names;
 
-  /// Each circle's outer size, its ring of background included.
+  /// The width of an avatar, with its gap.
   final double size;
 
-  /// How many surfaces show before the rest fold into `+N`.
+  /// How many are shown at most.
   final int max;
 
-  /// How many people there are in all, where the page holds only some.
+  /// How many people there are in all, when [names] has only some.
   final int? total;
 
-  /// This part's style, over the theme's `components.avatarGroup`: a plate
-  /// round the part, its text and glyphs ([FrostedStyled]).
+  /// Its style, over [FrostedComponentThemes.avatarGroup], for the surface
+  /// round it, its text and its icons.
   final FrostedStyle? style;
 
   @override

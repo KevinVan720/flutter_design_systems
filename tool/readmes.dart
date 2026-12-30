@@ -10,7 +10,7 @@
 //
 //   - the opening: the pubspec's description, then the first paragraph of the design system's page;
 //   - the first app: "Books", with one row, and the package's own library alone;
-//   - the table of components: those of the documentation site, by its groups and its names;
+//   - the table of components: those of the documentation site, by its groups and its names, with _notes behind some;
 //   - the description in the repository's own README.
 //
 // With --write the opening, the table and the description are written. The row of Stint's pages is written with its
@@ -45,6 +45,15 @@ const _others = {
     'Licence',
   ],
 };
+
+/// What a component is, where its name alone doesn't say it. The table has it in brackets behind the name.
+const _notes = {
+  'arriving text': 'text that streams in',
+  'followed list': 'stays at its end',
+  'swap': 'one thing changes into another',
+  'work mark': 'the state of a task',
+};
+
 const _mostWords = 450;
 
 /// The sentence a pubspec's description ends with where a company's design is followed. A README says it in full.
@@ -90,7 +99,10 @@ String _components() {
       );
   final groups = <String, List<String>>{};
   for (final (:about, :name) in all) {
-    (groups[about['group'] as String] ??= []).add(name.toLowerCase());
+    final plain = name.toLowerCase(), note = _notes[plain];
+    (groups[about['group'] as String] ??= []).add(
+      note == null ? plain : '$plain ($note)',
+    );
   }
   return [
     '| Group | Components |',

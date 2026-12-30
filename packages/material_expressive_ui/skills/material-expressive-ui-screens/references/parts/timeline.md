@@ -20,10 +20,10 @@ A timeline lists events in the order they happened.
 
 `ExpressiveTimelineEntry(…)`
 
-- `required Widget title`: What happened, in `titleSmall`.
-- `Widget? time`: When, in `labelMedium` `onSurfaceVariant` beside the title.
-- `Widget? description`: More about it, in `bodyMedium` `onSurfaceVariant`.
-- `Widget? icon`: A glyph in the marker (one of `ExpressiveSymbols`); a dot when null.
+- `required Widget title`: The title.
+- `Widget? time`: The time or the date.
+- `Widget? description`: More about it, below the title.
+- `Widget? icon`: The icon of its mark; a dot when null.
 
 Used with it: [`ExpressiveOutlinedButton`](buttons.md).
 

@@ -1,5 +1,4 @@
-/// Widens a select's field to its widest option on windows at least 600
-/// logical pixels wide.
+/// Makes a select as wide as its widest option.
 library;
 
 import 'dart:math' as math;
@@ -11,13 +10,8 @@ import 'package:flutter/widgets.dart';
 import '../components/menus.dart' show ExpressiveMenu;
 import '../components/select.dart' show ExpressiveSelect;
 
-/// [field], a select's read-only field: in a window
-/// [ExpressiveSelect.wideFrom] or wider, at least as wide as its widest
-/// option of [labels] needs, up to the width it is given (Flutter's
-/// `DropdownButton` is as wide as its widest item), so a person reads any
-/// choice whole and the field does not change width as they choose; on a
-/// phone, as it is (its column's width; a choice too long for it ends in an
-/// ellipsis).
+/// Makes the [field] of a select as wide as the widest of its [labels], in a
+/// window at least [ExpressiveSelect.wideFrom] wide.
 Widget expressiveWidestOption(
   BuildContext context,
   List<String> labels,
@@ -107,17 +101,17 @@ RenderEditable? _entryIn(RenderObject node) {
   return found;
 }
 
-/// A choice's field's state (a select's, a combobox's): where its value
-/// starts from its start edge, read after each frame from the field keyed
-/// [valueField], for its list's text ([ExpressiveMenu.textStart]).
+/// Finds where the value of a select starts, so that its list can line up with
+/// it, with [ExpressiveMenu.textStart].
 mixin ExpressiveValueStart<W extends StatefulWidget> on State<W> {
-  /// The field's key.
+  /// The key of the field.
   final GlobalKey valueField = GlobalKey();
 
-  /// Where the field's value starts; null before the field is laid out.
+  /// The distance from the start of the field to its value; null before it is
+  /// laid out.
   double? valueStart;
 
-  /// Reads [valueStart] once this frame is laid out (called from build).
+  /// Measures [valueStart] after this frame. Call it from `build`.
   void measureValueStart() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;

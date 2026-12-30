@@ -19,8 +19,8 @@ Breadcrumbs show where a page lies and lead back to the levels above it.
 
 `LacquerCrumb(…)`
 
-- `required Widget label`: Its name.
-- `VoidCallback? onPressed`: Goes there; null for the place the reader is.
+- `required Widget label`: The label.
+- `VoidCallback? onPressed`: Called when pressed; null for the current page.
 
 Used with it: [`LacquerButton`](button.md).
 

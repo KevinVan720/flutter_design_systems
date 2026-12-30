@@ -1,6 +1,4 @@
-/// What an Expressive field shows while you edit in it, drawn by the look
-/// in Material 3's language: the menu over a selection, the selection
-/// handles and the lens.
+/// The menu, the handles and the magnifier of a text field.
 library;
 
 import 'dart:math' as math;
@@ -16,37 +14,30 @@ import '../states.dart';
 import '../theme.dart';
 import '../internal/tokens/tokens.g.dart';
 
-/// The menu over a selection in an Expressive field: Cut, Copy, Paste,
-/// Select all and what else the platform offers, in the platform's words.
+/// The menu for selected text in a field, with Cut, Copy, Paste, Select all and
+/// what else the platform has.
 ///
-/// It stands on the theme's menu container (the `surfaceContainer` role at
-/// elevation 2, as [ExpressiveMenu] does). On a phone it is Material 3's
-/// toolbar: a pill 44 high, one line of words in `onSurface` over the
-/// selection (under it where there is no room above); what doesn't fit goes
-/// to further pages, turned by a chevron at the pill's ends. On a desktop it
-/// is a card 222 wide at the pointer in the menu's corners, one row 36 high
-/// per entry. ui_core's
-/// [RawTextSelectionMenu] places it.
+/// The text fields already have it.
 ///
 /// ```dart
 /// RawTextField(contextMenuBuilder: ExpressiveTextContextMenu.editable)
 /// ```
 class ExpressiveTextContextMenu extends StatelessWidget {
-  /// A menu of [buttonItems] at [anchors].
+  /// A menu with [buttonItems] at [anchors].
   const ExpressiveTextContextMenu({
     super.key,
     required this.anchors,
     required this.buttonItems,
   });
 
-  /// Where the selection is: the menu stands above it, or below where there
-  /// is no room above.
+  /// Where the selection is. The menu is above it, or below when there is too
+  /// little space.
   final TextSelectionToolbarAnchors anchors;
 
-  /// What the menu offers.
+  /// The entries of the menu.
   final List<ContextMenuButtonItem> buttonItems;
 
-  /// The menu for [editableTextState]'s selection: a field's
+  /// The menu for the selection of [editableTextState], for a field's
   /// `contextMenuBuilder`.
   static Widget editable(
     BuildContext context,
@@ -234,11 +225,9 @@ class ExpressiveTextContextMenu extends StatelessWidget {
   }
 }
 
-/// An Expressive field's selection handles, in the `primary` role. On
-/// Android Material's: a 22-wide drop hanging under each end of the
-/// selection, its point toward the text, and one under the caret. On iOS a
-/// bar the line's height with a dot at its outer end, as iOS draws its own,
-/// which a tap leaves alone. A desktop has none: a pointer selects.
+/// The handles at the ends of selected text, on a phone or a tablet.
+///
+/// The text fields already have them.
 ///
 /// ```dart
 /// RawTextField(selectionControls: ExpressiveTextSelectionControls.of(RawPlatformScope.of(context)))
@@ -423,16 +412,15 @@ class _UntappedHandles extends RawTextSelectionControls {
   }
 }
 
-/// An Expressive field's lens on Android and iOS, placed and moved as the
-/// platform's own (ui_core's [RawTextMagnifier]): on Android Material's, a
-/// round-ended card with a faint shadow under it; on iOS a rounder one
-/// ringed in the `primary` role. None on a desktop.
+/// The magnifier over the text while dragging, on Android and iOS.
+///
+/// The text fields already have it.
 ///
 /// ```dart
 /// RawTextField(magnifierConfiguration: ExpressiveTextMagnifier.configuration)
 /// ```
 abstract final class ExpressiveTextMagnifier {
-  /// The lens for a field's `magnifierConfiguration`.
+  /// The magnifier for a field's `magnifierConfiguration`.
   static final TextMagnifierConfiguration configuration =
       TextMagnifierConfiguration(
         magnifierBuilder: (context, controller, magnifierInfo) {

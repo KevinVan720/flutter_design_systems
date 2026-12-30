@@ -11,7 +11,8 @@ import '../theme/theme.dart';
 import 'common.dart';
 import 'scroll_area.dart' show HyperFocusFrame, hyperGroundColor;
 
-/// A field of shades with a strip of hues under it, to pick any colour.
+/// A colour picker: an area for the shade, a slider for the hue and, with
+/// [showAlpha], one for the opacity.
 ///
 /// ```dart
 /// HyperColorPicker(
@@ -22,7 +23,7 @@ import 'scroll_area.dart' show HyperFocusFrame, hyperGroundColor;
 ///
 /// {@category Inputs}
 class HyperColorPicker extends StatefulWidget {
-  /// A picker at the colour [value].
+  /// A picker with the colour [value].
   const HyperColorPicker({
     super.key,
     required this.value,
@@ -31,17 +32,17 @@ class HyperColorPicker extends StatefulWidget {
     this.style,
   });
 
-  /// The colour picked.
+  /// The chosen colour.
   final Color value;
 
-  /// Called with the colour as it changes.
+  /// Called with the new colour while it changes.
   final ValueChanged<Color> onChanged;
 
-  /// Whether a second strip sets how clear the colour is.
+  /// Whether the opacity can be chosen.
   final bool showAlpha;
 
-  /// Its look over [HyperThemeData.pickerStyle]: the words and the knobs'
-  /// ring as [HyperStyle.iconColor].
+  /// Its style, over [HyperThemeData.pickerStyle]: the text, and the ring of
+  /// the knobs ([HyperStyle.iconColor]).
   final HyperStyle? style;
 
   @override
@@ -213,7 +214,7 @@ class _Shades extends StatelessWidget {
       borderRadius: BorderRadius.circular(16),
       child: DecoratedBox(
         decoration: BoxDecoration(
-          gradient: LinearGradient(
+          gradient: RawLinearGradient(
             colors: [
               const Color(0xFFFFFFFF),
               HSVColor.fromAHSV(1, hue, 1, 1).toColor(),
@@ -222,7 +223,7 @@ class _Shades extends StatelessWidget {
         ),
         child: const DecoratedBox(
           decoration: BoxDecoration(
-            gradient: LinearGradient(
+            gradient: RawLinearGradient(
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
               colors: [Color(0x00000000), Color(0xFF000000)],
@@ -285,7 +286,7 @@ class _StripPainter extends CustomPainter {
     canvas.drawRRect(
       strip,
       Paint()
-        ..shader = LinearGradient(
+        ..shader = RawLinearGradient(
           colors: along,
         ).createShader(Rect.fromLTRB(over, 0, size.width - over, size.height)),
     );

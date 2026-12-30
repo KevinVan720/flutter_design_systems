@@ -51,10 +51,10 @@ import 'package:ui_core/ui_core.dart';
 // Items
 // ---------------------------------------------------------------------------
 
-/// A named navigation destination with an icon and an optional badge.
+/// A destination of the navigation.
 @immutable
 class ExpressiveNavItem {
-  /// A destination showing [icon] and labelled [label].
+  /// A destination with [icon] and [label].
   const ExpressiveNavItem(
     this.icon,
     this.label, {
@@ -65,49 +65,46 @@ class ExpressiveNavItem {
     this.style,
   });
 
-  /// Stateful visual overrides for this destination.
+  /// Its style, over [ExpressiveThemeData.navigationItemTheme].
   ///
   /// Uses only `backgroundColor`, `foregroundColor`, `outline`, `overlayColor`,
   /// `side`, `shape`, `minimumSize` and `textStyle`.
   final ExpressiveComponentThemeData? style;
 
-  /// The glyph: one of `ExpressiveSymbols`, which fills when selected.
+  /// The icon.
   final Widget icon;
 
-  /// The label under (or beside) the glyph.
+  /// The label.
   final Widget label;
 
-  /// The key for the destination's interactive area.
+  /// The key of its button.
   final Key? key;
 
-  /// The glyph while selected; null fills [icon] instead.
+  /// The icon while it is selected; when null, [icon] is drawn filled.
   final Widget? selectedIcon;
 
-  /// A badge on the glyph's top end corner: an [ExpressiveBadge].
+  /// Something at the corner of the icon, usually an [ExpressiveBadge].
   final Widget? badge;
 
-  /// Whether it can be chosen.
+  /// Whether it can be selected.
   final bool enabled;
 }
 
-/// Where a navigation item's glyph stands against its label (Compose
-/// `NavigationItemIconPosition`).
+/// Where the icon of a destination is.
 enum ExpressiveNavItemPosition {
-  /// Icon over label: a vertical item (a phone's bar, the rail).
+  /// Above the label.
   top,
 
-  /// Icon beside label, both inside the indicator: a horizontal item (a
-  /// wider window's bar).
+  /// Before the label.
   start,
 }
 
-/// How a bar spreads its destinations (Compose `ShortNavigationBarArrangement`).
+/// How a bar spreads its destinations.
 enum ExpressiveNavigationBarArrangement {
-  /// Every item the same width, the bar's width shared out.
+  /// All have the same width.
   equalWeight,
 
-  /// The destinations gathered in the middle of the bar, each as wide as it needs
-  /// up to its share.
+  /// They are together in the middle.
   centered,
 }
 
@@ -115,16 +112,12 @@ enum ExpressiveNavigationBarArrangement {
 // The flexible navigation bar
 // ---------------------------------------------------------------------------
 
-/// The flexible navigation bar (Compose `ShortNavigationBar`): a 64dp
-/// `surfaceContainer` band of [destinations] — 3 to 5 — over the system's bottom
-/// and side insets, the [selectedIndex] item wearing the active indicator
-/// (a `secondaryContainer` pill, the icon filled, the label in
-/// `secondary`). Selecting an item calls `onSelected`.
+/// The navigation bar at the bottom of a phone, with three to five
+/// destinations.
 ///
-/// [itemPosition] top is the phone's vertical item; start the horizontal
-/// item of a wider window, usually with [arrangement] centered.
+/// An [ExpressiveAppShell] has one already.
 class ExpressiveNavigationBar extends StatelessWidget {
-  /// A navigation bar of [destinations] with [selectedIndex] active.
+  /// A bar with [destinations].
   const ExpressiveNavigationBar({
     required this.destinations,
     required this.selectedIndex,
@@ -138,24 +131,25 @@ class ExpressiveNavigationBar extends StatelessWidget {
          'selectedIndex names one of the destinations',
        );
 
-  /// Stateful visual overrides for this navigation frame.
+  /// Its style, over [ExpressiveThemeData.navigationBarTheme].
   ///
-  /// Also uses `tapTargetSize`.
+  /// Also uses `tapTargetSize`. For the destinations use
+  /// [ExpressiveNavItem.style].
   final ExpressiveComponentThemeData? style;
 
   /// The destinations, in order.
   final List<ExpressiveNavItem> destinations;
 
-  /// The selected destination's index.
+  /// The index of the selected destination.
   final int selectedIndex;
 
-  /// Called with an item's index when it is tapped.
+  /// Called with the index of the pressed destination.
   final ValueChanged<int> onDestinationSelected;
 
-  /// Vertical (top) or horizontal (start) destinations.
+  /// Whether the icons are above or before the labels.
   final ExpressiveNavItemPosition itemPosition;
 
-  /// How the destinations share the bar's width.
+  /// How the destinations share the width.
   final ExpressiveNavigationBarArrangement arrangement;
 
   @override
@@ -172,9 +166,7 @@ class ExpressiveNavigationBar extends StatelessWidget {
     ),
   );
 
-  /// The largest text scale a bar's or a rail's destinations take, their
-  /// labels and counts (Material's NavigationBar, 1.3): at 300% text an item
-  /// broke its word ("Toda/y") or cut its count.
+  /// The largest text scale for the labels, which leaves room for all of them.
   static const double maxTextScale = 1.3;
 
   Widget _bar(BuildContext context) {
@@ -339,9 +331,7 @@ class ExpressiveNavigationBar extends StatelessWidget {
   }
 }
 
-/// `EqualWeightContentMeasurePolicy` and `CenteredContentMeasurePolicy`:
-/// the destinations share the width in whole device pixels, as Compose divides
-/// integer pixels, and stand as tall as the tallest (at least 64dp).
+/// Gives each destination its width.
 class _NavBarLayout extends MultiChildRenderObjectWidget {
   const _NavBarLayout({
     required this.arrangement,
@@ -413,7 +403,7 @@ class _RenderNavBar extends RenderBox
     }
   }
 
-  /// [dp] floored to whole device pixels (Compose's integer division).
+  /// [dp] rounded down to whole pixels of the screen.
   double _floorPx(double dp) =>
       (dp * _devicePixelRatio).floorToDouble() / _devicePixelRatio;
 
@@ -500,8 +490,7 @@ class _RenderNavBar extends RenderBox
     size = constraints.constrain(Size(width, itemHeight));
   }
 
-  /// `calculateCenteredContentHorizontalPadding`: the share of the bar
-  /// either side of centred destinations, by their count.
+  /// The space at both sides of destinations in the middle.
   double _centeredPadding(int count, double width) {
     const maxCount = _centeredMaxItems;
     if (count > maxCount) return 0;
@@ -531,23 +520,12 @@ class _RenderNavBar extends RenderBox
 // The navigation rail
 // ---------------------------------------------------------------------------
 
-/// The navigation rail (Compose `WideNavigationRail`), collapsed: a 96dp
-/// `surface` column along the leading edge, [header] (the floating action
-/// button, a menu button) 44dp below the top inset, then [destinations] 4dp apart
-/// under it, each a 64dp vertical item.
+/// The navigation at the side of a wide window.
 ///
-/// [expanded], it is the wide rail: as wide as its longest label needs,
-/// from 220 to 360dp, each item its icon and label in a row (the item's
-/// icon at the start), the indicator round both, 20dp in from the rail's
-/// edges, the destinations flush one under another. A collapsed rail holds three
-/// to seven destinations; an expanded one holds more, and stands at
-/// large widths (1200dp and up, where the shell expands it). [showExpressiveNavigationDrawer] raises
-/// the same rail modally, the drawer of a phone.
-///
-/// [ExpressiveAppShell] stands the collapsed rail instead of the bar from
-/// 600dp, and the expanded one from 1200dp.
+/// With [expanded], the labels are beside the icons. An [ExpressiveAppShell]
+/// has one already.
 class ExpressiveNavigationRail extends StatelessWidget {
-  /// A navigation rail of [destinations] with [selectedIndex] active.
+  /// A rail with [destinations].
   const ExpressiveNavigationRail({
     required this.destinations,
     required this.selectedIndex,
@@ -579,35 +557,33 @@ class ExpressiveNavigationRail extends StatelessWidget {
        _modal = false,
        _drawer = true;
 
-  /// Whether the rail stands expanded: labels beside the icons, 220 to
-  /// 360dp wide (Compose's `WideNavigationRailValue.Expanded`).
+  /// Whether the labels are beside the icons and not below them.
   final bool expanded;
 
-  /// The modal rail [showExpressiveNavigationDrawer] raises: the modal
-  /// container colour, its end corners large.
+  /// Whether it opens over the page.
   final bool _modal;
 
-  /// The drawer, standing or raised: each destination's indicator spans
-  /// the drawer, 12dp in from its edges, and its count stands at the row's
-  /// end (Material's navigation drawer); the rail's hug their content.
+  /// Whether it is a drawer, whose selected destination is marked over its
+  /// whole width.
   final bool _drawer;
 
-  /// Stateful visual overrides for this navigation frame.
+  /// Its style, over [ExpressiveThemeData.navigationRailTheme].
   ///
-  /// Also uses `tapTargetSize`.
+  /// Also uses `tapTargetSize`. For the destinations use
+  /// [ExpressiveNavItem.style].
   final ExpressiveComponentThemeData? style;
 
-  /// The destinations, top to bottom.
+  /// The pages.
   final List<ExpressiveNavItem> destinations;
 
-  /// The selected destination's index.
+  /// The index of the selected destination.
   final int selectedIndex;
 
-  /// Called with an item's index when it is tapped.
+  /// Called with the index of the pressed destination.
   final ValueChanged<int> onDestinationSelected;
 
-  /// What stands above the destinations, 40dp over the first (Compose's
-  /// `HeaderSpaceMinimum`): the shell's floating action button.
+  /// Something above the destinations, usually an
+  /// `ExpressiveFloatingActionButton`.
   final Widget? header;
 
   @override
@@ -807,11 +783,7 @@ class ExpressiveNavigationRail extends StatelessWidget {
 // Named: an app's copy of this file renames each public top-level name, and
 // would read an unnamed extension's `on` as its name.
 extension _ExpandedRailWidth on ExpressiveNavigationRail {
-  /// The expanded rail's width: its widest item (Compose measures each
-  /// item at the start position and adds the item padding either side),
-  /// within 220 and 360dp; with [inset] (the start's system bar) before it,
-  /// at most the window less 56dp, a strip of the page to press on
-  /// (Material's drawer).
+  /// The width of a rail with labels beside the icons.
   double _expandedWidth(
     BuildContext context,
     ExpressiveThemeData t,
@@ -856,19 +828,10 @@ extension _ExpandedRailWidth on ExpressiveNavigationRail {
   }
 }
 
-/// Raises the expanded rail modally over a scrim, from the leading edge
-/// (Compose's `ModalWideNavigationRail`, expanded and hidden when
-/// collapsed): the navigation drawer of a phone, where a bar has no space
-/// for every destination. It slides in on the fast spatial spring, the
-/// modal container colour, its end corners large, its indicators spanning
-/// it as [ExpressiveNavigationDrawer]'s do; a tap on the scrim or the system
-/// back closes it. Resolves to the index chosen, or null.
+/// Opens a navigation drawer over the page, and returns the index of the chosen
+/// destination, or null when the user closes it.
 ///
-/// [style] reads only `backgroundColor`, `foregroundColor`, `outline`,
-/// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
-/// `textStyle`, `iconSize`, `iconColor`, `borderRadius`, `maximumSize`,
-/// `fixedSize`, `alignment`, `elevation`, `shadows`, `motion`,
-/// `backgroundBuilder` and `foregroundBuilder`.
+/// [style] is over [ExpressiveThemeData.navigationRailTheme].
 ///
 /// ```dart
 /// final index = await showExpressiveNavigationDrawer(context, destinations: destinations, selectedIndex: page);
@@ -930,20 +893,15 @@ Future<int?> showExpressiveNavigationDrawer(
   );
 }
 
-/// The navigation drawer, standing: the expanded navigation rail (Material 3
-/// Expressive retires the drawer for it), as wide as its longest label
-/// needs, from 220 to 360dp, each destination its icon and label in a row
-/// under a round indicator that spans the drawer 12dp in from its edges, a
-/// count at the row's end (Material's drawer), beside the page at expanded
-/// widths (840dp and up). On a phone the same drawer rises modally over a
-/// scrim with [ExpressiveNavigationDrawer.show]. The expanded
-/// [ExpressiveNavigationRail], whose indicators hug their content.
+/// The navigation as a list beside the page, for a wide window.
+///
+/// On a phone open it over the page with [ExpressiveNavigationDrawer.show].
 ///
 /// ```dart
 /// ExpressiveNavigationDrawer(destinations: destinations, selectedIndex: page, onDestinationSelected: go)
 /// ```
 class ExpressiveNavigationDrawer extends StatelessWidget {
-  /// A drawer of [destinations] with [selectedIndex] active.
+  /// A drawer with [destinations].
   const ExpressiveNavigationDrawer({
     required this.destinations,
     required this.selectedIndex,
@@ -953,9 +911,8 @@ class ExpressiveNavigationDrawer extends StatelessWidget {
     super.key,
   });
 
-  /// Raises the drawer modally from the leading edge
-  /// ([showExpressiveNavigationDrawer]); resolves to the index chosen, or
-  /// null when it is dismissed.
+  /// Opens a drawer over the page, and returns the index of the chosen
+  /// destination, or null when the user closes it.
   static Future<int?> show(
     BuildContext context, {
     required List<ExpressiveNavItem> destinations,
@@ -972,21 +929,22 @@ class ExpressiveNavigationDrawer extends StatelessWidget {
     useRootNavigator: useRootNavigator,
   );
 
-  /// The destinations, top to bottom.
+  /// The destinations.
   final List<ExpressiveNavItem> destinations;
 
-  /// The selected destination's index.
+  /// The index of the selected destination.
   final int selectedIndex;
 
-  /// Called with an item's index when it is tapped.
+  /// Called with the index of the pressed destination.
   final ValueChanged<int> onDestinationSelected;
 
-  /// What stands above the destinations: a floating action button, a title.
+  /// Something above the destinations, such as a title.
   final Widget? header;
 
-  /// Stateful visual overrides for this navigation frame.
+  /// Its style, over [ExpressiveThemeData.navigationRailTheme].
   ///
-  /// Also uses `tapTargetSize`.
+  /// Also uses `tapTargetSize`. For the destinations use
+  /// [ExpressiveNavItem.style].
   final ExpressiveComponentThemeData? style;
 
   @override
@@ -1025,8 +983,7 @@ class ExpressiveNavigationDrawer extends StatelessWidget {
 // One navigation item
 // ---------------------------------------------------------------------------
 
-/// The numbers one item form is measured with (`ShortNavigationBarItem`'s
-/// and `WideNavigationRailItem`'s arguments to `NavigationItem`).
+/// The sizes of a destination.
 @immutable
 class _NavItemGeometry {
   const _NavItemGeometry({
@@ -1042,7 +999,7 @@ class _NavItemGeometry {
     this.reserveLabelPadding = false,
   });
 
-  /// `ShortNavigationBarItem`, icon on top.
+  /// In a bar, with the icon above the label.
   static const _NavItemGeometry barTop = _NavItemGeometry(
     position: ExpressiveNavItemPosition.top,
     // TopIconIndicatorHorizontalPadding: (56 - 24) / 2.
@@ -1067,7 +1024,7 @@ class _NavItemGeometry {
     iconSize: ExpressiveNavigationBarVerticalItemTokens.iconSize,
   );
 
-  /// `ShortNavigationBarItem`, icon at the start.
+  /// In a bar, with the icon before the label.
   static const _NavItemGeometry barStart = _NavItemGeometry(
     position: ExpressiveNavItemPosition.start,
     // StartIconIndicatorHorizontalPadding.
@@ -1089,8 +1046,7 @@ class _NavItemGeometry {
     iconSize: ExpressiveNavigationBarHorizontalItemTokens.iconSize,
   );
 
-  /// `WideNavigationRailItem` in a collapsed rail: the animated layout at
-  /// icon-top, whose indicator padding is `IndicatorCollapsedPadding`.
+  /// In a rail, with the icon above the label.
   static const _NavItemGeometry railTop = _NavItemGeometry(
     position: ExpressiveNavItemPosition.top,
     indicatorHorizontalPadding:
@@ -1111,10 +1067,7 @@ class _NavItemGeometry {
     iconSize: ExpressiveNavigationRailBaselineItemTokens.iconSize,
   );
 
-  /// `WideNavigationRailItem` in an expanded rail: icon at the start,
-  /// `IndicatorExpandedPadding` (16dp either side, (56 − 24) / 2 above and
-  /// below: a 56dp indicator), 8dp from the icon to the label in
-  /// `labelLarge`.
+  /// In a rail, with the icon before the label.
   static const _NavItemGeometry railStart = _NavItemGeometry(
     position: ExpressiveNavItemPosition.start,
     indicatorHorizontalPadding:
@@ -1189,7 +1142,7 @@ class _NavItemGeometry {
   }
 }
 
-/// `NavigationItemColors` for one item form.
+/// The colours of a destination.
 @immutable
 class _NavItemColors {
   const _NavItemColors({
@@ -1201,7 +1154,7 @@ class _NavItemColors {
     required this.ripple,
   });
 
-  /// `ShortNavigationBarItemDefaults.colors()`.
+  /// The colours in a bar.
   factory _NavItemColors.bar(ExpressiveThemeData t, {required bool top}) =>
       _NavItemColors(
         selectedIcon: t.colors.role(
@@ -1228,10 +1181,7 @@ class _NavItemColors {
         ripple: t.colors.onSurface,
       );
 
-  /// `WideNavigationRailItemDefaults.colors()`. A start-icon item's label
-  /// stands inside the indicator and takes the icon's colour, as the bar's
-  /// start-icon item's does: `secondary` on `secondaryContainer` reads
-  /// faint in some schemes.
+  /// The colours in a rail.
   factory _NavItemColors.rail(ExpressiveThemeData t, {bool start = false}) =>
       _NavItemColors(
         selectedIcon: t.colors.role(
@@ -1278,8 +1228,7 @@ class _NavItemColors {
       : unselectedText;
 }
 
-/// One navigation item (Compose `NavigationItem`): the whole item is the
-/// target; the ripple, focus and hover layers are the indicator's.
+/// One destination.
 class _NavItem extends StatelessWidget {
   const _NavItem({
     required this.item,
@@ -1301,17 +1250,10 @@ class _NavItem extends StatelessWidget {
   final _NavItemColors colors;
   final bool animateLabelColor;
 
-  /// A drawer's item: its indicator spans the item's width, the icon and
-  /// label at its start, a badge at its end instead of on the icon.
+  /// Whether the selected one is marked over its whole width.
   final bool spans;
 
-  /// The states of the shell's press round this destination, under
-  /// [ExpressiveAppShell]; null when the item presses itself.
-  ///
-  /// The shell's press holds the focus, the keys and the node a screen
-  /// reader hears; the destination keeps the ripple and its state layers from the
-  /// pointer, a tap going to the shell's press (so choosing the place again
-  /// goes back to its first page), and shows the shell's keyboard focus.
+  /// The states from an [ExpressiveAppShell]; null outside one.
   final Set<WidgetState>? shellStates;
 
   @override
@@ -1497,8 +1439,7 @@ class _NavItem extends StatelessWidget {
   static const int _transparent = 0;
 }
 
-/// Compose's `Indicator`: the active indicator at [progress] opacity (its
-/// width is the layout's).
+/// The mark of the selected destination.
 class _Indicator extends StatelessWidget {
   const _Indicator({
     required this.color,
@@ -1523,9 +1464,7 @@ class _Indicator extends StatelessWidget {
   );
 }
 
-/// `NavigationItemLayout`: the indicator's ripple, the indicator, the icon
-/// and the label, measured by `TopIconOrIconOnlyMeasurePolicy` or
-/// `StartIconMeasurePolicy`.
+/// Places the icon, the label and the mark.
 class _NavItemLayout extends MultiChildRenderObjectWidget {
   const _NavItemLayout({
     required this.geometry,
@@ -1581,7 +1520,7 @@ class _RenderNavItem extends RenderBox
     markNeedsLayout();
   }
 
-  /// The item's indicator spans its width (a drawer's).
+  /// Whether the mark is as wide as the destination.
   bool _fill;
   set fill(bool value) {
     if (value == _fill) return;
@@ -1627,9 +1566,7 @@ class _RenderNavItem extends RenderBox
   double _px(double dp) =>
       (dp * _devicePixelRatio).roundToDouble() / _devicePixelRatio;
 
-  /// The indicator's width [_progress] of the way open: on whole device
-  /// pixels while it grows (no shimmer), exactly [full] once open, so a
-  /// settled indicator never overhangs its item.
+  /// The width of the mark while it grows.
   double _animated(double full) =>
       (1 - _progress).abs() < 1e-3 ? full : _px(full * _progress);
 
@@ -1901,55 +1838,48 @@ class _RenderNavItem extends RenderBox
 // Tabs
 // ---------------------------------------------------------------------------
 
-/// Primary or secondary tabs (Compose `PrimaryTabRow` / `SecondaryTabRow`).
+/// The kinds of tabs.
 enum ExpressiveTabBarVariant {
-  /// Top-level content tabs: a short 3dp indicator under the label, the
-  /// selected label in `primary`.
+  /// For the main sections of a page.
   primary,
 
-  /// Tabs inside a content area: a full-width indicator, the selected label
-  /// in `onSurface`.
+  /// For the groups in a section.
   secondary,
 }
 
-/// One tab: a [label], an [icon], or both (the icon over the label).
+/// A tab with a label, an icon or both.
 @immutable
 class ExpressiveTab {
-  /// A tab showing a [label], an [icon] or both.
+  /// A tab with [label] or [icon].
   const ExpressiveTab({this.label, this.icon, this.badge, this.key, this.style})
     : assert(label != null || icon != null, 'a tab has a label or an icon');
 
-  /// Stateful visual overrides for this tab.
+  /// Its style, over [ExpressiveThemeData.tabTheme].
   ///
   /// Doesn't use `corners`, `padding`, `minimumSize`, `textStyle` and
   /// `iconSize`. Also uses `mouseCursor` and `tapTargetSize`.
   final ExpressiveComponentThemeData? style;
 
-  /// The tab's text.
+  /// The label.
   final Widget? label;
 
-  /// The tab's glyph: one of `ExpressiveSymbols`.
+  /// An icon above the label.
   final Widget? icon;
 
-  /// A badge on the icon (or on the label, when there is no icon).
+  /// Something at the corner of the icon, or after the label when there is no
+  /// icon.
   final Widget? badge;
 
-  /// The key on the tab's hit target.
+  /// The key of its button.
   final Key? key;
 }
 
-/// In-page tabs (Compose `PrimaryTabRow`, `SecondaryTabRow`,
-/// `PrimaryScrollableTabRow`, `SecondaryScrollableTabRow`): [tabs] on a
-/// `surface` band over a hairline divider, the [selectedIndex] tab in the
-/// selected colour over its indicator, which slides and resizes to a new
-/// selection on a spatial spring. Fixed tabs share the width on a phone;
-/// in a window [ExpressiveSelect.wideFrom] or wider they keep to their
-/// labels (90dp at least) from the start edge, as Material's
-/// `TabAlignment.start` lays them out (sharing the width only when their
-/// labels need it all). [scrollable] tabs are as wide as their labels (90dp
-/// at least), start 52dp in and scroll the selected tab to the middle.
+/// Tabs for the sections of a page.
+///
+/// On a phone they share the width. With [scrollable] each is as wide as its
+/// label, and the bar scrolls to the selected one.
 class ExpressiveTabBar extends StatefulWidget {
-  /// A row of [tabs] with [selectedIndex] selected.
+  /// A bar with [tabs].
   const ExpressiveTabBar({
     required this.tabs,
     required this.selectedIndex,
@@ -1961,27 +1891,28 @@ class ExpressiveTabBar extends StatefulWidget {
     super.key,
   }) : assert(selectedIndex >= 0, 'selectedIndex names one of the tabs');
 
-  /// Stateful visual overrides for the tab-row frame.
+  /// Its style, over [ExpressiveThemeData.tabBarTheme].
   ///
-  /// Also uses `mouseCursor` and `tapTargetSize`.
+  /// Also uses `mouseCursor` and `tapTargetSize`. For the tabs use
+  /// [ExpressiveTab.style].
   final ExpressiveComponentThemeData? style;
 
   /// The tabs, in order.
   final List<ExpressiveTab> tabs;
 
-  /// The selected tab's index.
+  /// The index of the selected tab.
   final int selectedIndex;
 
-  /// Called with a tab's index when it is tapped.
+  /// Called with the index of the pressed tab.
   final ValueChanged<int> onChanged;
 
-  /// Primary or secondary.
+  /// The kind.
   final ExpressiveTabBarVariant variant;
 
-  /// Whether the tabs scroll (as wide as their content) or share the width.
+  /// Whether the tabs scroll to the side.
   final bool scrollable;
 
-  /// A scrollable row's padding before its first tab and after its last.
+  /// The space before the first and after the last tab when they scroll.
   final double edgePadding;
 
   @override
@@ -2032,8 +1963,7 @@ class _ExpressiveTabBarState extends State<ExpressiveTabBar>
   )..addListener(_scrolled);
   final ScrollController _scrollController = ScrollController();
 
-  /// The indicator's targets once laid out; null before the first layout,
-  /// when it stands at them without motion.
+  /// Where the line below the selected tab goes; null before it is laid out.
   ({double left, double width})? _target;
   int? _scrolledTo;
   double? _room;
@@ -2058,9 +1988,7 @@ class _ExpressiveTabBarState extends State<ExpressiveTabBar>
     }
   }
 
-  /// Told by the layout where the selected tab's indicator belongs (and,
-  /// scrollable, where the row should scroll): springs there on
-  /// `ExpressiveTabRowBehavior.indicatorMotion` (`TabIndicatorOffsetNode`).
+  /// Moves the line to the selected tab.
   void _laidOut(double left, double width, _TabPosition selected) {
     if (!mounted) return;
     final motion = ExpressiveMotion.of(context);
@@ -2090,8 +2018,7 @@ class _ExpressiveTabBarState extends State<ExpressiveTabBar>
     }
   }
 
-  /// `ScrollableTabData.onLaidOut`: brings the selected tab to the middle
-  /// of the viewport, as far as the row can scroll.
+  /// Scrolls the selected tab to the middle.
   void _scrollToCentre(_TabPosition tab) {
     if (!_scrollController.hasClients) return;
     final position = _scrollController.position;
@@ -2243,7 +2170,7 @@ class _ExpressiveTabBarState extends State<ExpressiveTabBar>
   }
 }
 
-/// A corners token as a border (the primary indicator's 3dp corners).
+/// The corners of the line.
 ExpressiveCornerBorder _cornerBorder(ExpressiveCornersToken corners) {
   ExpressiveCornerSize size(ExpressiveCornerToken corner) => switch (corner) {
     ExpressiveCornerDp(:final dp) => ExpressiveCornerSize.dp(dp),
@@ -2261,9 +2188,7 @@ ExpressiveCornerBorder _cornerBorder(ExpressiveCornersToken corners) {
 
 const int _hundred = 100;
 
-/// One tab (Compose `Tab`): the whole tab is the pressable; its content
-/// colour fades to the selected colour on `ExpressiveTabBehavior.fadeInMotion` and
-/// back on `fadeOutMotion` (`TabTransition`).
+/// One tab.
 class _Tab extends StatelessWidget {
   const _Tab({
     required this.tab,
@@ -2389,12 +2314,12 @@ class _Tab extends StatelessWidget {
     );
   }
 
-  /// Compose's samples' `maxLines = 2`.
+  /// The most lines of a label.
   static const int _maxLines = 2;
   static const int _transparent = 0;
 }
 
-/// `TabBaselineLayout`, centred across the tab (`Tab`'s column).
+/// Places the label and the icon of a tab.
 class _TabContent extends MultiChildRenderObjectWidget {
   _TabContent({
     required this.textScaler,
@@ -2525,7 +2450,7 @@ class _RenderTabContent extends RenderBox
     );
   }
 
-  /// The label's last baseline above the tab's bottom, under an icon.
+  /// The distance from the last line of the label to the bottom, below an icon.
   static double _textOffset(int lines) =>
       (lines == 1
           ? ExpressiveTabBehavior.singleLineTextBaselineWithIcon
@@ -2535,11 +2460,7 @@ class _RenderTabContent extends RenderBox
   static int _lines(double text, double lineHeight) =>
       math.max(1, (text / lineHeight).round());
 
-  /// The height an icon over a label needs, placed as [performLayout]
-  /// places them: the label's last baseline [_textOffset] above the bottom,
-  /// the icon [_iconDistance] above its first. A label printed smaller to
-  /// keep its word whole is shorter than that distance, so the placement,
-  /// not the label's height, sets the tab's.
+  /// The height of a tab with an icon above its label.
   double _stackedHeight(double icon, double text, double lineHeight) {
     final lines = _lines(text, lineHeight);
     return math.max(
@@ -2621,7 +2542,7 @@ class _RenderTabContent extends RenderBox
       defaultHitTestChildren(result, position: position);
 }
 
-/// A tab's place in its row (Compose `TabPosition`).
+/// The place of a tab in its bar.
 @immutable
 class _TabPosition {
   const _TabPosition(this.left, this.width, this.contentWidth);
@@ -2647,8 +2568,7 @@ typedef _TabLaidOut = void Function(
   _TabPosition selected,
 );
 
-/// `TabRowImpl` / `ScrollableTabRowImpl`: the tabs, then the divider, then
-/// the indicator (the last two children).
+/// Places the tabs and the lines below them.
 class _TabRowLayout extends MultiChildRenderObjectWidget {
   const _TabRowLayout({
     required this.scrollable,
@@ -2668,8 +2588,7 @@ class _TabRowLayout extends MultiChildRenderObjectWidget {
 
   final bool scrollable;
 
-  /// Fixed tabs at their labels' widths from the start edge, not sharing
-  /// the width.
+  /// Whether the tabs are as wide as their labels, from the start.
   final bool start;
   final double dividerThickness;
   final double indicatorThickness;

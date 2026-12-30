@@ -8,10 +8,9 @@ import '../frames.dart';
 import '../shapes.dart';
 import '../theme.dart' show NeumorphicTheme;
 
-/// Where a grouped list's row stands in its card: whether it is the first thing in the card and whether it is the last,
-/// and how far below it the next row starts.
+/// The place of a row in its card: whether it is the first or the last thing there, and the space to the next row.
 class NeumorphicGroupRowScope extends InheritedWidget {
-  /// Publishes a row's place to [child].
+  /// Tells the row [child] its place.
   const NeumorphicGroupRowScope({
     super.key,
     required this.top,
@@ -20,31 +19,30 @@ class NeumorphicGroupRowScope extends InheritedWidget {
     required super.child,
   });
 
-  /// Whether nothing stands between the row and the card's top.
+  /// Whether nothing is between the row and the top of the card.
   final bool top;
 
-  /// Whether nothing stands between the row and the card's bottom.
+  /// Whether nothing is between the row and the bottom of the card.
   final bool bottom;
 
-  /// The space between this row and the next, where the next row's rule starts: the row's surface runs down to it.
+  /// The space between this row and the next one.
   final double gap;
 
-  /// Whether the row in [context] is the first of its card with nothing above it: the card's edge closes it.
+  /// Whether the row at [context] is the first thing in its card, so that it needs no line above it.
   static bool firstOf(BuildContext context) =>
       context
           .dependOnInheritedWidgetOfExactType<NeumorphicGroupRowScope>()
           ?.top ??
       false;
 
-  /// How far a row's card runs past a side the row shares with a neighbour: far enough that its corners never reach
-  /// the row, so that side's corners are square.
+  /// How much further the card goes than a row, on the side of another row, so that the corners there are square.
   static const double far = 4096;
 
-  /// How far inside the card's edge a row's band stands.
+  /// The space between the edge of the card and the surface of a row.
   static const double breath = 6;
 
-  /// The surface of a row standing in [context]: its outline, a cell of its card, and how far that surface runs past the
-  /// row's own box, side by side. Null outside a grouped list.
+  /// The outline of the row at [context] as a cell of its card, and how far its surface goes beyond the row; null
+  /// outside a card.
   static ({NeumorphicCellBorder border, EdgeInsets outset})? cellOf(
     BuildContext context,
   ) {

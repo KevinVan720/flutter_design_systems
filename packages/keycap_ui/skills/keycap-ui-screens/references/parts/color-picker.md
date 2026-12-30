@@ -1,4 +1,4 @@
-# Color picker: `KeycapColorPicker`
+# Colour picker: `KeycapColorPicker`
 
 A colour picker takes a colour and shows its hex code.
 
@@ -14,7 +14,7 @@ A colour picker takes a colour and shows its hex code.
 
 - `required RawColorController controller`: The colour.
 - `bool showAlpha = false`: Whether it has an alpha channel.
-- `double areaHeight = 160`: The square's height.
+- `double areaHeight = 160`: The height of the area.
 
 ## Choose a colour
 

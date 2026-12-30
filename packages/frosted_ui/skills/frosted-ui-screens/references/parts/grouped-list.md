@@ -16,11 +16,11 @@ A grouped list puts rows that belong together under one name.
 
 - `required List<Widget> rows`: The tiles grouped beneath the section heading.
 - `Widget? title`: The main heading or row label.
-- `Widget? aside`: Words at the head's end (32 in October).
-- `Widget? trailing`: An act at the head's end (See all).
-- `bool tile = true`: Whether the head stands in the tile (true) or on the canvas above it.
-- `bool timeline = false`: Whether the group runs a timeline's thread down its rows.
-- `bool hairlines = false`: Whether the group rules hairlines between its rows.
+- `Widget? aside`: The text at the end of the header, as "3 people".
+- `Widget? trailing`: The button at the end of the header, as "See all".
+- `bool tile = true`: Whether the header is in the card; false puts it above the card.
+- `bool timeline = false`: Whether a line connects the rows, as in a timeline.
+- `bool hairlines = false`: Whether there are thin lines between the rows.
 - `String? label`: The label exposed to a screen reader.
 
 Used with it: [`FrostedListTile`](list-row.md).

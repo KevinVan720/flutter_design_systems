@@ -258,7 +258,7 @@ Widget weKnob(WePart part) => Center(
     child: SizedBox.square(
       dimension: weKnobSize,
       child: DecoratedBox(
-        decoration: BoxDecoration(
+        decoration: RawBoxDecoration(
           shape: BoxShape.circle,
           color: part.look.iconColor ?? const Color(0xFFFFFFFF),
           boxShadow: [BoxShadow(color: part.colors.line, blurRadius: 3)],

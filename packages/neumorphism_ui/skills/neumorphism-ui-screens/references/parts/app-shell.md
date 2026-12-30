@@ -19,18 +19,18 @@ An app shell holds the main places of an app and shows the navigation that fits 
 - `int? selectedIndex`: The place on screen.
 - `ValueChanged<int>? onDestinationSelected`: Receives the place the reader chooses.
 - `Widget? header`: Names the app beside its navigation on wider windows.
-- `Widget? footer`: What stands at the sidebar's foot: the account, say.
-- `List<GlobalKey<NavigatorState>>? navigatorKeys`: The destinations' navigators' keys, to push in a destination from outside (a notification opening a record); null: the frame's own.
-- `RawBranchBackBehavior backBehavior = RawBranchBackBehavior.firstDestination`: Where back goes from a destination at its root page.
-- `bool hideBarOnPush = true`: Whether the tab bar steps away while a page is pushed over a destination's root (the sidebar stays).
-- `double sidebarWidth = neumorphicPilasterWidth`: How wide the sidebar stands, its own width whatever the page's.
+- `Widget? footer`: What is at the bottom of the sidebar, such as the account.
+- `List<GlobalKey<NavigatorState>>? navigatorKeys`: The keys of the destinations' navigators, to open a page from elsewhere, such as from a notification.
+- `RawBranchBackBehavior backBehavior = RawBranchBackBehavior.firstDestination`: Where "back" leads from the first page of a destination.
+- `bool hideBarOnPush = true`: Whether the bar is hidden while a page is open over the first one of a destination.
+- `double sidebarWidth = neumorphicPilasterWidth`: The width of the sidebar.
 
 ## Its pieces
 
 `NeumorphicBrandRow(…)`
 
-- `required Widget name`: The name displayed for this item.
-- `Widget? mark`: An app's own picture or logo in the brand slot.
+- `required Widget name`: The name of the app.
+- `Widget? mark`: The mark before the name, such as your logo; null shows Neumorphism's.
 
 Used with it: [`NeumorphicAppBar`](app-bar.md), [`NeumorphicDestination`](page.md), [`NeumorphicScaffold`](page.md).
 

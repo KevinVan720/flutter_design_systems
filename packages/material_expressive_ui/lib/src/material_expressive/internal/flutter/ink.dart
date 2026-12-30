@@ -132,7 +132,8 @@ InteractiveInkFeatureFactory get _fallbackSplashFactory =>
 
 // ---- material.dart ----
 
-/// Signature for the callback used by ink effects to obtain the rectangle for the effect.
+/// Signature for the callback used by ink effects to obtain the rectangle for
+/// the effect.
 ///
 /// Used by [InkHighlight] and [InkSplash], for example.
 typedef RectCallback = Rect Function();
@@ -296,7 +297,8 @@ abstract class InkFeature {
   MaterialInkController get controller => _controller;
   final _RenderInkFeatures _controller;
 
-  /// The render box whose visual position defines the frame of reference for this ink feature.
+  /// The render box whose visual position defines the frame of reference for
+  /// this ink feature.
   final RenderBox referenceBox;
 
   /// Called when the ink feature is no longer visible on the material.
@@ -424,16 +426,18 @@ abstract class InteractiveInkFeature extends InkFeature {
     super.onRemoved,
   });
 
-  /// Called when the user input that triggered this feature's appearance was confirmed.
+  /// Called when the user input that triggered this feature's appearance was
+  /// confirmed.
   ///
-  /// Typically causes the ink to propagate faster across the material. By default this
-  /// method does nothing.
+  /// Typically causes the ink to propagate faster across the material. By
+  /// default this method does nothing.
   void confirm() {}
 
-  /// Called when the user input that triggered this feature's appearance was canceled.
+  /// Called when the user input that triggered this feature's appearance was
+  /// canceled.
   ///
-  /// Typically causes the ink to gradually disappear. By default this method does
-  /// nothing.
+  /// Typically causes the ink to gradually disappear. By default this method
+  /// does nothing.
   void cancel() {}
 
   /// The ink's color.
@@ -460,20 +464,22 @@ abstract class InteractiveInkFeature extends InkFeature {
 
   /// Draws an ink splash or ink ripple on the passed in [Canvas].
   ///
-  /// The [transform] argument is the [Matrix4] transform that typically
-  /// shifts the coordinate space of the canvas to the space in which
-  /// the ink circle is to be painted.
+  /// The [transform] argument is the [Matrix4] transform that typically shifts
+  /// the coordinate space of the canvas to the space in which the ink circle is
+  /// to be painted.
   ///
-  /// [center] is the [Offset] from origin of the canvas where the center
-  /// of the circle is drawn.
+  /// [center] is the [Offset] from origin of the canvas where the center of the
+  /// circle is drawn.
   ///
-  /// [paint] takes a [Paint] object that describes the styles used to draw the ink circle.
-  /// For example, [paint] can specify properties like color, strokewidth, colorFilter.
+  /// [paint] takes a [Paint] object that describes the styles used to draw the
+  /// ink circle. For example, [paint] can specify properties like color,
+  /// strokewidth, colorFilter.
   ///
   /// [radius] is the radius of ink circle to be drawn on canvas.
   ///
-  /// [clipCallback] is the callback used to obtain the [Rect] used for clipping the ink effect.
-  /// If [clipCallback] is null, no clipping is performed on the ink circle.
+  /// [clipCallback] is the callback used to obtain the [Rect] used for clipping
+  /// the ink effect. If [clipCallback] is null, no clipping is performed on the
+  /// ink circle.
   ///
   /// Clipping can happen in 3 different ways:
   ///  1. If [customBorder] is provided, it is used to determine the path
@@ -483,9 +489,9 @@ abstract class InteractiveInkFeature extends InkFeature {
   ///  3. If [borderRadius] is the default [BorderRadius.zero], then the [Rect] provided
   ///      by [clipCallback] is used for clipping.
   ///
-  /// [textDirection] is used by [customBorder] if it is non-null. This allows the [customBorder]'s path
-  /// to be properly defined if it was the path was expressed in terms of "start" and "end" instead of
-  /// "left" and "right".
+  /// [textDirection] is used by [customBorder] if it is non-null. This allows
+  /// the [customBorder]'s path to be properly defined if it was the path was
+  /// expressed in terms of "start" and "end" instead of "left" and "right".
   ///
   /// For examples on how the function is used, see [InkSplash] and [InkRipple].
   @protected
@@ -605,18 +611,17 @@ typedef _CheckContext = bool Function(BuildContext context);
 /// An [InkResponse] widget does two things when responding to a tap:
 ///
 ///  * It starts to animate a _highlight_. The shape of the highlight is
-///    determined by [highlightShape]. If it is a [BoxShape.circle], the
-///    default, then the highlight is a circle of fixed size centered in the
-///    [InkResponse]. If it is [BoxShape.rectangle], then the highlight is a box
-///    the size of the [InkResponse] itself, unless [getRectCallback] is
-///    provided, in which case that callback defines the rectangle. The color of
-///    the highlight is set by [highlightColor].
+/// determined by [highlightShape]. If it is a [BoxShape.circle], the default,
+/// then the highlight is a circle of fixed size centered in the [InkResponse].
+/// If it is [BoxShape.rectangle], then the highlight is a box the size of the
+/// [InkResponse] itself, unless [getRectCallback] is provided, in which case
+/// that callback defines the rectangle. The color of the highlight is set by
+/// [highlightColor].
 ///
 ///  * Simultaneously, it starts to animate a _splash_. This is a growing circle
-///    initially centered on the tap location. If this is a [containedInkWell],
-///    the splash grows to the [radius] while remaining centered at the tap
-///    location. Otherwise, the splash migrates to the center of the box as it
-///    grows.
+/// initially centered on the tap location. If this is a [containedInkWell], the
+/// splash grows to the [radius] while remaining centered at the tap location.
+/// Otherwise, the splash migrates to the center of the box as it grows.
 ///
 /// The following two diagrams show how [InkResponse] looks when tapped if the
 /// [highlightShape] is [BoxShape.circle] (the default) and [containedInkWell]
@@ -625,11 +630,13 @@ typedef _CheckContext = bool Function(BuildContext context);
 /// The first diagram shows how it looks if the [InkResponse] is relatively
 /// large:
 ///
-/// ![The highlight is a disc centered in the box, smaller than the child widget.](https://flutter.github.io/assets-for-api-docs/assets/material/ink_response_large.png)
+/// ![The highlight is a disc centered in the box, smaller than the child
+/// widget.](https://flutter.github.io/assets-for-api-docs/assets/material/ink_response_large.png)
 ///
 /// The second diagram shows how it looks if the [InkResponse] is small:
 ///
-/// ![The highlight is a disc overflowing the box, centered on the child.](https://flutter.github.io/assets-for-api-docs/assets/material/ink_response_small.png)
+/// ![The highlight is a disc overflowing the box, centered on the
+/// child.](https://flutter.github.io/assets-for-api-docs/assets/material/ink_response_small.png)
 ///
 /// The main thing to notice from these diagrams is that the splashes happily
 /// exceed the bounds of the widget (because [containedInkWell] is false).
@@ -638,10 +645,11 @@ typedef _CheckContext = bool Function(BuildContext context);
 /// [highlightShape] of [BoxShape.rectangle] with [containedInkWell] set to
 /// true. These are the values used by [InkWell].
 ///
-/// ![The highlight is a rectangle the size of the box.](https://flutter.github.io/assets-for-api-docs/assets/material/ink_well.png)
+/// ![The highlight is a rectangle the size of the
+/// box.](https://flutter.github.io/assets-for-api-docs/assets/material/ink_well.png)
 ///
-/// The [InkResponse] widget must have an [InkLayer] as an ancestor: the layer is
-/// where the ink reactions are actually painted (in Flutter, a `Material`).
+/// The [InkResponse] widget must have an [InkLayer] as an ancestor: the layer
+/// is where the ink reactions are actually painted (in Flutter, a `Material`).
 ///
 /// ## Troubleshooting
 ///
@@ -649,9 +657,9 @@ typedef _CheckContext = bool Function(BuildContext context);
 ///
 /// If there is an opaque graphic, e.g. painted using a [Container], [Image], or
 /// [DecoratedBox], between the [Material] widget and the [InkResponse] widget,
-/// then the splash won't be visible because it will be under the opaque graphic.
-/// This is because ink splashes draw on the underlying [Material] itself, as
-/// if the ink was spreading inside the material.
+/// then the splash won't be visible because it will be under the opaque
+/// graphic. This is because ink splashes draw on the underlying [Material]
+/// itself, as if the ink was spreading inside the material.
 ///
 /// The [Ink] widget can be used as a replacement for [Image], [Container], or
 /// [DecoratedBox] to ensure that the image or decoration also paints in the
@@ -660,8 +668,8 @@ typedef _CheckContext = bool Function(BuildContext context);
 /// If this is not possible for some reason, e.g. because you are using an
 /// opaque [CustomPaint] widget, alternatively consider using a second
 /// [Material] above the opaque widget but below the [InkResponse] (as an
-/// ancestor to the ink response). The [MaterialType.transparency] material
-/// kind can be used for this purpose.
+/// ancestor to the ink response). The [MaterialType.transparency] material kind
+/// can be used for this purpose.
 ///
 /// See also:
 ///
@@ -740,18 +748,19 @@ class InkResponse extends StatelessWidget {
 
   /// Called when the user lifts their finger after a long press on the button.
   ///
-  /// This callback is triggered at the end of a long press gesture, specifically
-  /// after the user holds a long press and then releases it. It does not include
-  /// position details.
+  /// This callback is triggered at the end of a long press gesture,
+  /// specifically after the user holds a long press and then releases it. It
+  /// does not include position details.
   ///
-  /// Common use cases include performing an action only after the long press completes,
-  /// such as displaying a context menu or confirming a held gesture.
+  /// Common use cases include performing an action only after the long press
+  /// completes, such as displaying a context menu or confirming a held gesture.
   ///
   /// See also:
   ///  * [onLongPress], which is triggered when the long press gesture is first recognized.
   final GestureLongPressUpCallback? onLongPressUp;
 
-  /// Called when the user taps this part of the material with a secondary button.
+  /// Called when the user taps this part of the material with a secondary
+  /// button.
   ///
   /// See also:
   ///
@@ -820,9 +829,9 @@ class InkResponse extends StatelessWidget {
   /// become highlighted and false if this part of the material has stopped
   /// being highlighted.
   ///
-  /// If all of [onTap], [onDoubleTap], [onLongPress], and [onLongPressUp] become null while a
-  /// gesture is ongoing, then [onTapCancel] will be fired and
-  /// [onHighlightChanged] will be fired with the value false _during the
+  /// If all of [onTap], [onDoubleTap], [onLongPress], and [onLongPressUp]
+  /// become null while a gesture is ongoing, then [onTapCancel] will be fired
+  /// and [onHighlightChanged] will be fired with the value false _during the
   /// build_. This means, for instance, that in that scenario [State.setState]
   /// cannot be called.
   final ValueChanged<bool>? onHighlightChanged;
@@ -846,7 +855,8 @@ class InkResponse extends StatelessWidget {
   ///  * [WidgetState.disabled].
   /// {@endtemplate}
   ///
-  /// If this property is null, [WidgetStateMouseCursor.adaptiveClickable] will be used.
+  /// If this property is null, [WidgetStateMouseCursor.adaptiveClickable] will
+  /// be used.
   final MouseCursor? mouseCursor;
 
   /// Whether this ink response should be clipped its bounds.
@@ -988,7 +998,8 @@ class InkResponse extends StatelessWidget {
 
   /// Defines the appearance of the splash.
   ///
-  /// Defaults to the value of the theme's splash factory: [ThemeData.splashFactory].
+  /// Defaults to the value of the theme's splash factory:
+  /// [ThemeData.splashFactory].
   ///
   /// See also:
   ///
@@ -997,7 +1008,7 @@ class InkResponse extends StatelessWidget {
   ///  * [highlightColor], the color of the highlight.
   ///  * [InkSplash.splashFactory], which defines the default splash.
   ///  * [InkRipple.splashFactory], which defines a splash that spreads out
-  ///    more aggressively than the default.
+  /// more aggressively than the default.
   final InteractiveInkFeatureFactory? splashFactory;
 
   /// Whether detected gestures should provide acoustic and/or haptic feedback.
@@ -1951,7 +1962,8 @@ class _InkResponseState extends State<_InkResponseStateWidget>
 /// The following diagram shows how an [InkWell] looks when tapped, when using
 /// default values.
 ///
-/// ![The highlight is a rectangle the size of the box.](https://flutter.github.io/assets-for-api-docs/assets/material/ink_well.png)
+/// ![The highlight is a rectangle the size of the
+/// box.](https://flutter.github.io/assets-for-api-docs/assets/material/ink_well.png)
 ///
 /// The [InkWell] widget must have an [InkLayer] as an ancestor: the layer is
 /// where the ink reactions are actually painted (in Flutter, a `Material`).
@@ -1963,8 +1975,8 @@ class _InkResponseState extends State<_InkResponseStateWidget>
 /// If there is an opaque graphic, e.g. painted using a [Container], [Image], or
 /// [DecoratedBox], between the [Material] widget and the [InkWell] widget, then
 /// the splash won't be visible because it will be under the opaque graphic.
-/// This is because ink splashes draw on the underlying [Material] itself, as
-/// if the ink was spreading inside the material.
+/// This is because ink splashes draw on the underlying [Material] itself, as if
+/// the ink was spreading inside the material.
 ///
 /// The [Ink] widget can be used as a replacement for [Image], [Container], or
 /// [DecoratedBox] to ensure that the image or decoration also paints in the
@@ -1972,17 +1984,17 @@ class _InkResponseState extends State<_InkResponseStateWidget>
 ///
 /// If this is not possible for some reason, e.g. because you are using an
 /// opaque [CustomPaint] widget, alternatively consider using a second
-/// [Material] above the opaque widget but below the [InkWell] (as an
-/// ancestor to the ink well). The [MaterialType.transparency] material
-/// kind can be used for this purpose.
+/// [Material] above the opaque widget but below the [InkWell] (as an ancestor
+/// to the ink well). The [MaterialType.transparency] material kind can be used
+/// for this purpose.
 ///
 /// ### InkWell isn't clipping properly
 ///
 /// If you want to clip an InkWell or any [Ink] widgets you need to keep in mind
-/// that the [Material] that the Ink will be printed on is responsible for clipping.
-/// This means you can't wrap the [Ink] widget in a clipping widget directly,
-/// since this will leave the [Material] not clipped (and by extension the printed
-/// [Ink] widgets as well).
+/// that the [Material] that the Ink will be printed on is responsible for
+/// clipping. This means you can't wrap the [Ink] widget in a clipping widget
+/// directly, since this will leave the [Material] not clipped (and by extension
+/// the printed [Ink] widgets as well).
 ///
 /// An easy solution is to deliberately wrap the [Ink] widgets you want to clip
 /// in a [Material], and wrap that in a clipping widget instead. See [Ink] for
@@ -2220,21 +2232,21 @@ class _InkRippleFactory extends InteractiveInkFeatureFactory {
 /// animates to the center of its [referenceBox].
 ///
 /// This object is rarely created directly. Instead of creating an ink ripple,
-/// consider using an [InkResponse] or [InkWell] widget, which uses
-/// gestures (such as tap and long-press) to trigger ink splashes. This class
-/// is used when the [Theme]'s [ThemeData.splashFactory] is [InkRipple.splashFactory].
+/// consider using an [InkResponse] or [InkWell] widget, which uses gestures
+/// (such as tap and long-press) to trigger ink splashes. This class is used
+/// when the [Theme]'s [ThemeData.splashFactory] is [InkRipple.splashFactory].
 ///
 /// See also:
 ///
 ///  * [InkSplash], which is an ink splash feature that expands less
-///    aggressively than the ripple.
+/// aggressively than the ripple.
 ///  * [InkResponse], which uses gestures to trigger ink highlights and ink
-///    splashes in the parent [Material].
+/// splashes in the parent [Material].
 ///  * [InkWell], which is a rectangular [InkResponse] (the most common type of
-///    ink response).
+/// ink response).
 ///  * [Material], which is the widget on which the ink splash is painted.
 ///  * [InkHighlight], which is an ink feature that emphasizes a part of a
-///    [Material].
+/// [Material].
 class InkRipple extends InteractiveInkFeature {
   /// Begin a ripple, centered at [position] relative to [referenceBox].
   ///
@@ -2762,11 +2774,12 @@ class InkSparkle extends InteractiveInkFeature {
   /// This should be called before painting ink features that do not use
   /// [paintInkCircle].
   ///
-  /// The [transform] argument is the [Matrix4] transform that typically
-  /// shifts the coordinate space of the canvas to the space in which
-  /// the ink feature is to be painted.
+  /// The [transform] argument is the [Matrix4] transform that typically shifts
+  /// the coordinate space of the canvas to the space in which the ink feature
+  /// is to be painted.
   ///
-  /// For examples on how the function is used, see [InkSparkle] and [paintInkCircle].
+  /// For examples on how the function is used, see [InkSparkle] and
+  /// [paintInkCircle].
   void _transformCanvas({required Canvas canvas, required Matrix4 transform}) {
     final Offset? originOffset = MatrixUtils.getAsTranslation(transform);
     if (originOffset == null) {
@@ -2781,8 +2794,8 @@ class InkSparkle extends InteractiveInkFeature {
   /// This should be called before painting ink features with [paintFeature]
   /// that do not use [paintInkCircle].
   ///
-  /// The [clipCallback] is the callback used to obtain the [Rect] used for clipping
-  /// the ink effect.
+  /// The [clipCallback] is the callback used to obtain the [Rect] used for
+  /// clipping the ink effect.
   ///
   /// If [clipCallback] is null, no clipping is performed on the ink circle.
   ///
@@ -2819,8 +2832,8 @@ class InkSparkle extends InteractiveInkFeature {
   }
 }
 
-/// The uniforms declared in `lib/shaders/ink_sparkle.frag`, looked up by name once
-/// so that [InkSparkle] only has to set their values on each frame.
+/// The uniforms declared in `lib/shaders/ink_sparkle.frag`, looked up by name
+/// once so that [InkSparkle] only has to set their values on each frame.
 class _InkSparkleUniforms {
   _InkSparkleUniforms(ui.FragmentShader shader)
     : color = shader.getUniformVec4('u_color'),

@@ -18,11 +18,8 @@ import 'common.dart';
 /// {@category Charts}
 typedef OneHeatmapCell = RawHeatmapCell;
 
-/// Amounts in rows and columns, as the accent from faint to strong: which hours
-/// are busy, which days were missed.
-///
-/// A cell without a value is an empty outline. The cell that is picked has a
-/// line round it, or [highlighted] while none is.
+/// Values in rows and columns as cells in paler and stronger shades, such as
+/// how busy each hour of a week is.
 ///
 /// ```dart
 /// OneHeatmap(
@@ -39,7 +36,7 @@ typedef OneHeatmapCell = RawHeatmapCell;
 ///
 /// {@category Charts}
 class OneHeatmap extends StatelessWidget {
-  /// A heatmap of [values], a row for each of [rowLabels].
+  /// A heatmap of [values], with a row for each of [rowLabels].
   const OneHeatmap({
     super.key,
     required this.values,
@@ -61,7 +58,7 @@ class OneHeatmap extends StatelessWidget {
     this.style,
   });
 
-  /// The values by row, then by column; null where one is missing.
+  /// The values by row and then by column; null for a missing one.
   final List<List<double?>> values;
 
   /// The names of the rows.
@@ -70,40 +67,39 @@ class OneHeatmap extends StatelessWidget {
   /// The names of the columns.
   final List<String> columnLabels;
 
-  /// The chart's name for a screen reader, which then says what the data
-  /// shows.
+  /// The name for a screen reader, which reads a summary of the values after
+  /// it.
   final String semanticLabel;
 
-  /// The value of the faintest grey; null, the least of the values.
+  /// The value of the faintest colour; null takes the lowest one.
   final double? min;
 
-  /// The value of the strongest grey; null, the greatest of the values.
+  /// The value of the strongest colour; null takes the highest one.
   final double? max;
 
-  /// How high a row is. The columns share the width.
+  /// The height of a row. The columns share the width.
   final double cellHeight;
 
-  /// How values are written.
+  /// How the values are written.
   final OneChartValueFormat? valueFormat;
 
-  /// The cell with the line while none is picked: this hour, today.
+  /// The cell that has a ring while no other is chosen, such as today.
   final OneHeatmapCell? highlighted;
 
-  /// Whether a line under it says what faint and strong stand for.
+  /// Whether a legend below says what pale and strong colours mean.
   final bool showLegend;
 
-  /// What a screen reader hears of the data; null, a sentence made from it.
+  /// The summary for a screen reader; null takes one made from the values.
   final String? semanticSummary;
 
-  /// Which touches and clicks pick a cell. A pointer over it and the arrow
+  /// Which touches and clicks choose a cell. The mouse over it and the arrow
   /// keys always do.
   final OneChartInteraction interaction;
 
-  /// Called with the picked cell, or null when it is let go.
+  /// Called with the chosen cell, or null when none is chosen any more.
   final ValueChanged<OneHeatmapCell?>? onActiveCellChanged;
 
-  /// Shows the data as a table: offered to a screen reader. Null, not
-  /// offered.
+  /// Shows the values as a table. A screen reader offers it; null: it doesn't.
   final VoidCallback? onShowTable;
 
   /// The focus node; null creates one.
@@ -112,8 +108,8 @@ class OneHeatmap extends StatelessWidget {
   /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// Its look over [OneThemeData.chartStyle]: the accent, which the
-  /// cells are shades of, and the words round them.
+  /// Its style, over [OneThemeData.chartStyle]: the colour of the cells
+  /// ([OneStyle.backgroundColor]) and the text around them.
   final OneStyle? style;
 
   @override

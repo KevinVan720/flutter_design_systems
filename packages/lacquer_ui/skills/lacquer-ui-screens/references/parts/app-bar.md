@@ -18,7 +18,7 @@ An app bar names the current page and holds its main actions.
 - `VoidCallback? onBack`: What the back button does; null, none.
 - `String? backLabel`: The back button's name to a screen reader; when null, the locale's (`RawWidgetsLocalizations.backButtonTooltip`).
 - `bool closes = false`: Whether the back button closes (a cross) rather than goes back.
-- `Widget? leading`: Before the title, after the back button when there is one: an app's mark or an avatar.
+- `Widget? leading`: Something before the title, such as a logo.
 - `List<Widget> actions = const []`: Buttons at its end.
 
 Used with it: [`LacquerButton`](button.md).

@@ -4,6 +4,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart' show RawLinearGradient;
 
 import 'controls.dart';
 import 'frames.dart';
@@ -54,13 +55,13 @@ Widget _letters(String letters, TextStyle words, {double? radius}) => Center(
   ),
 );
 
-/// A portrait in a moulded cap, with initials until the image loads or if it fails.
+/// An avatar: the picture of a person in a circle, or their initials if there is none.
 ///
 /// ```dart
 /// NeumorphicAvatar('NW', name: 'Nia Walker', image: NetworkImage(url))
 /// ```
 class NeumorphicAvatar extends StatelessWidget {
-  /// Creates a [NeumorphicAvatar].
+  /// An avatar with [initials].
   const NeumorphicAvatar(
     this.initials, {
     super.key,
@@ -71,22 +72,22 @@ class NeumorphicAvatar extends StatelessWidget {
     this.style,
   }) : assert(size > 0);
 
-  /// Portrait frame and fallback text before the avatar theme.
+  /// The style; it overrides [NeumorphicThemeData.avatarStyle].
   final NeumorphicStyle? style;
 
-  /// The initials shown when no usable image is available.
+  /// The initials, shown without an image or if it can't be loaded.
   final String initials;
 
-  /// The optional image provider; failed images fall back to initials.
+  /// The picture; null shows the initials.
   final ImageProvider? image;
 
-  /// The avatar face diameter in logical pixels, whatever the letters; it grows with the reader's text size.
+  /// The width and height. They grow with the user's text size, so that the initials fit.
   final double size;
 
-  /// Whether this item is selected.
+  /// Whether it is selected.
   final bool selected;
 
-  /// The full accessible name; null falls back to initials.
+  /// The name for a screen reader; null reads the initials.
   final String? name;
   @override
   Widget build(BuildContext context) {
@@ -195,32 +196,30 @@ class NeumorphicAvatar extends StatelessWidget {
   }
 }
 
-/// One person's initials, name and optional picture for a face pile.
+/// A person in a [NeumorphicAvatarGroup].
 @immutable
 class NeumorphicFace {
-  /// Creates a [NeumorphicFace].
+  /// A person with [initials].
   const NeumorphicFace(this.initials, {this.name, this.image});
 
-  /// The initials shown when no usable image is available.
+  /// The initials, shown without an image or if it can't be loaded.
   final String initials;
 
-  /// The full accessible name; null falls back to initials.
+  /// The name for a screen reader; null reads the initials.
   final String? name;
 
-  /// The optional image provider; failed images fall back to initials.
+  /// The picture; null shows the initials.
   final ImageProvider? image;
 }
 
-/// A few people as one moulded cluster: their faces are bumps cast in one piece of the wall, like drops that ran
-/// together before they set, joined by a soft neck where neighbours meet, and the number of people beyond them is the
-/// cluster's last bump. The first face sits in front: a faint crease runs along its edge. Raised from the wall as one
-/// piece, with one light and one shadow; with [onPressed] it is a button, and a press sinks the whole cluster.
+/// The avatars of several people in one group, with the number of those that aren't shown. With [onPressed] the whole
+/// group can be pressed.
 ///
 /// ```dart
 /// NeumorphicAvatarGroup(const [NeumorphicFace('NW', name: 'Nia Walker'), NeumorphicFace('AK', name: 'Amir Khan')])
 /// ```
 class NeumorphicAvatarGroup extends StatelessWidget {
-  /// Creates a [NeumorphicAvatarGroup].
+  /// A group with the people in [faces].
   const NeumorphicAvatarGroup(
     this.faces, {
     super.key,
@@ -235,33 +234,32 @@ class NeumorphicAvatarGroup extends StatelessWidget {
   }) : assert(most >= 0),
        assert(size > 0);
 
-  /// The cluster's face and the text of its initials and count, before the avatar theme. The cluster keeps its own
-  /// round outline: a shape is for a lone [NeumorphicAvatar].
+  /// The style; it overrides [NeumorphicThemeData.avatarStyle]. The group keeps its own outline, so `shape` does
+  /// nothing.
   final NeumorphicStyle? style;
 
-  /// The available face data, in display order.
+  /// The people, in order.
   final List<NeumorphicFace> faces;
 
-  /// The maximum number of individual faces displayed.
+  /// The most avatars that it shows.
   final int most;
 
-  /// The complete count when only some portraits have been loaded.
+  /// How many people there are, if that is more than in [faces].
   final int? total;
 
-  /// The diameter of each face in logical pixels, whatever the letters; it grows with the reader's text size.
+  /// The width and height of an avatar. They grow with the user's text size, so that the initials fit.
   final double size;
 
-  /// The name for a screen reader.
+  /// The name for a screen reader; null reads the names of the people.
   final String? semanticLabel;
 
-  /// Opens the people behind the group. Null shows the group without a press.
+  /// Called when it is pressed, such as to show all people; null for a group that can't be pressed.
   final VoidCallback? onPressed;
 
-  /// How far each lobe stands from the one before it, as a share of a face: the lobes overlap a little, joined by
-  /// filleted necks into one moulded body, and every face sits whole on its own lobe.
+  /// The distance between two avatars, as a share of their width.
   static const double step = .85;
 
-  /// How far a picture stands in from its lobe's edge and from the neck to the next lobe.
+  /// The space between a picture and the edge of its circle.
   static const double inset = 3;
 
   /// The focus node; null creates one.
@@ -409,9 +407,7 @@ class NeumorphicAvatarGroup extends StatelessWidget {
   }
 }
 
-/// One moulded cluster's outline: [count] round bumps of [diameter] in a row, each [step] on from the last, and where
-/// two meet, a concave fillet of [fillet] instead of a corner, so the join reads as a neck of the same material. The
-/// fillet's circle touches both bumps, so the outline turns without a corner anywhere.
+/// The outline of a group: circles in a row that run into each other.
 class _ClusterBorder extends OutlinedBorder {
   const _ClusterBorder({
     super.side,
@@ -425,22 +421,22 @@ class _ClusterBorder extends OutlinedBorder {
 
   double get width => diameter + step * (count - 1);
 
-  /// The centre of bump [i] across the cluster, the first at the start.
+  /// The centre of circle [i], the first at the start.
   double centre(int i, bool rtl) {
     final x = diameter / 2 + step * i;
     return rtl ? width - x : x;
   }
 
-  /// How far above and below the axis each fillet's centre sits.
+  /// How far the centres of the small curves between two circles are from the middle line.
   double get _lift {
     final reach = diameter / 2 + fillet;
     return math.sqrt(math.max(0, reach * reach - step * step / 4));
   }
 
-  /// The angle off the axis at which a fillet meets its bumps.
+  /// The angle at which such a curve meets its circles.
   double get meet => math.atan2(_lift, step / 2);
 
-  /// How far the neck between two lobes reaches above and below the axis at its narrowest.
+  /// Half the height of the group between two circles.
   double get neck => _lift - fillet;
 
   Path _outline(Rect rect, double into) {
@@ -525,8 +521,7 @@ class _ClusterBorder extends OutlinedBorder {
   int get hashCode => Object.hash(side, count, diameter, step, fillet);
 }
 
-/// The creases: one faint line across each neck, where two lobes of the one body meet. The body keeps one light and
-/// one shadow; the crease only says where one face ends. A flat cluster has none; high contrast prints the join.
+/// Draws a thin line between two circles of a group.
 class _Creases extends CustomPainter {
   _Creases(
     this.cluster,
@@ -554,7 +549,7 @@ class _Creases extends CustomPainter {
       line
         ..strokeWidth = 1.5
         ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 1)
-        ..shader = LinearGradient(
+        ..shader = RawLinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
           colors: [

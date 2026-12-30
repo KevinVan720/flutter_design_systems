@@ -13,15 +13,15 @@ import 'package:ui_core/ui_core.dart';
 
 import 'inner_shade.dart' show NeumorphicOutline;
 
-/// The warning glyph in the danger text colour on a bead of the material, [size] across.
+/// The error mark: a warning icon on a small raised circle.
 class NeumorphicErrorMark extends StatelessWidget {
-  /// An error mark [size] across, its glyph [glyphSize].
+  /// A mark that is [size] wide, with an icon of [glyphSize].
   const NeumorphicErrorMark({super.key, this.size = 24, this.glyphSize = 14});
 
-  /// The bead's diameter.
+  /// The width and height.
   final double size;
 
-  /// The glyph's size on it.
+  /// The size of the icon.
   final double glyphSize;
 
   @override
@@ -59,10 +59,9 @@ class NeumorphicErrorMark extends StatelessWidget {
   }
 }
 
-/// A bead (a badge's, an error's mark): raised off what it sits on, its surface the material's (or an app's fill), its lit side and surface
-/// warmed by the pigment while the count is [fresh].
+/// Draws the small raised circle of a badge or an error mark.
 class NeumorphicBeadPainter extends CustomPainter {
-  /// A bead of [border]'s shape in [c]'s material; [fresh] (0 to 1) warms it with the pigment.
+  /// A circle with the outline [border].
   const NeumorphicBeadPainter(
     this.border,
     this.c,
@@ -72,22 +71,22 @@ class NeumorphicBeadPainter extends CustomPainter {
     this.flat,
   );
 
-  /// The bead's outline.
+  /// The outline.
   final ShapeBorder border;
 
-  /// The material's colours.
+  /// The colours.
   final NeumorphicColors c;
 
-  /// An app's own surface; null is the material's.
+  /// The colour from a style; null uses the background's.
   final Color? fill;
 
-  /// How warm the bead stands, from 0 (the material's) to 1 (warmed by the pigment).
+  /// How much of the accent colour it has, from 0 to 1, for a number that has just changed.
   final double fresh;
 
-  /// The theme's depth.
+  /// How strong the relief is.
   final NeumorphicReliefDepth elevation;
 
-  /// Whether casts are off (high contrast, a flat scope).
+  /// Whether it has no shadows.
   final bool flat;
 
   @override
@@ -103,12 +102,12 @@ class NeumorphicBeadPainter extends CustomPainter {
       dark: (const Offset(1.5, 1.5), 4),
       lightColor: warm,
       surface: fill == null
-          ? LinearGradient(
+          ? RawLinearGradient(
               begin: c.light,
               end: -c.light,
               colors: [c.surfaceStart, c.surfaceEnd],
             ).createShader(box)
-          : LinearGradient(colors: [fill!, fill!]).createShader(box),
+          : RawLinearGradient(colors: [fill!, fill!]).createShader(box),
       flat: flat,
       elevation: elevation,
     );

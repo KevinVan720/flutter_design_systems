@@ -1,4 +1,4 @@
-Buttons jump rather than glide, and what somebody says is in a balloon that points at them. It suits an app that tells a story or wants to make people smile, such as a game, a club or a diary.
+Buttons jump rather than glide, and what somebody says is in a balloon that points at them. It suits an app that tells a story or makes people smile, such as a game or a club.
 
 ## Change the colours
 

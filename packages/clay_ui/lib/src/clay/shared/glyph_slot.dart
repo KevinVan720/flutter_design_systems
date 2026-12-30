@@ -1,4 +1,4 @@
-/// An app's icon widget where a Clay part puts its glyph.
+/// The icons in Claymorphism's components.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -7,9 +7,9 @@ import 'package:ui_core/ui_core.dart';
 
 import '../theme.dart';
 
-/// The theme's glyph for [role] ([ClayThemeData.glyphs]), at [size] in
-/// [color] when given, else the ambient [IconTheme]'s: how a Clay part draws
-/// a close, a check, a chevron or any other glyph of its own.
+/// The theme's icon for [role], in [size] and [color], or in those of the
+/// [IconTheme]. An icon that shows a direction is mirrored in a right-to-left
+/// language.
 Widget clayGlyph(
   BuildContext context,
   RawGlyph role, {
@@ -24,51 +24,48 @@ Widget clayGlyph(
   );
 }
 
-/// Clay's own glyph roles, beside ui_core's shared ones: a pull to refresh,
-/// a date range, attaching and a file, an empty media frame, an empty state
-/// and a state that could not load.
+/// The icons in Claymorphism's components, besides those of ui_core's
+/// [RawGlyph]. To replace one, set it in [ClayThemeData.glyphs].
 abstract final class ClayGlyph {
-  /// A pull to refresh, still to let go.
+  /// Shows that the user can pull further to load a list again.
   static const pull = RawGlyph('clay.pull');
 
-  /// A date range field.
+  /// The icon of a field for a range of days.
   static const dateRange = RawGlyph('clay.dateRange');
 
-  /// A file drop's way to choose a file.
+  /// The icon of the button that chooses files.
   static const attach = RawGlyph('clay.attach');
 
-  /// A file dropped or chosen.
+  /// The icon of a file.
   static const file = RawGlyph('clay.file');
 
-  /// A media frame with nothing in it yet.
+  /// The icon in place of a picture that isn't there.
   static const image = RawGlyph('clay.image');
 
-  /// An empty state.
+  /// The icon of an empty list or page.
   static const empty = RawGlyph('clay.empty');
 
-  /// A state that could not load.
+  /// The icon of a page that couldn't be loaded.
   static const offline = RawGlyph('clay.offline');
 }
 
-/// [icon], an app's [Icon] or any widget, where a Clay part draws its glyph:
-/// at [size] in [color] through the ambient [IconTheme], centred in a [size]
-/// square, so an image or a glyph of the app's own takes the space an [Icon]
-/// takes.
+/// An icon that the app gives, in the size and colour of the component. An
+/// image or another widget gets the same space as an [Icon].
 ///
 /// ```dart
 /// ClayGlyphSlot(const Icon(LucideIcons.house), size: 22)
 /// ```
 class ClayGlyphSlot extends StatelessWidget {
-  /// [icon] at [size], in [color] when given.
+  /// [icon] in [size].
   const ClayGlyphSlot(this.icon, {super.key, required this.size, this.color});
 
-  /// The app's icon.
+  /// The icon.
   final Widget icon;
 
-  /// Its side.
+  /// The width and height.
   final double size;
 
-  /// Its colour; null keeps the ambient icon colour.
+  /// The colour; null uses that of the [IconTheme].
   final Color? color;
 
   @override

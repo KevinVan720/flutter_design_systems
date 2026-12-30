@@ -14,17 +14,17 @@ import 'screen.dart' show OneScreen;
 
 enum _Kind { neutral, primary, text }
 
-/// How large a [OneButton] is: a pill in each size.
+/// The size of a [OneButton].
 ///
 /// {@category Actions}
 enum OneButtonSize {
-  /// 53 high: a button at the foot of a page, as in [OneFootButtons].
+  /// 53 high, for a button at the bottom of a page, as in [OneFootButtons].
   large(53, 24, 160, 20, 17),
 
-  /// 40 high: a button on a page or a card.
+  /// 40 high, for a button on a page or a card.
   medium(40, 20, 92, 18, 15.2),
 
-  /// 32 high: a button in a row.
+  /// 32 high, for a button in a row.
   small(32, 16, 0, 16, 14.6);
 
   const OneButtonSize(
@@ -35,22 +35,20 @@ enum OneButtonSize {
     this._words,
   );
 
-  /// How high it is at the standard density.
+  /// Its height in the standard density.
   final double height;
 
   final double _room, _least, _icon, _words;
 }
 
-/// How large the words of a button of [size] are. Not exported.
+/// The text size of a button of [size].
 double oneButtonWords(OneButtonSize size) => size._words;
 
-/// A button: a grey pill with its words in the middle.
+/// A button. Use [OneButton.primary] once on a page, for its main action, and
+/// [OneButton.text] for a quieter one. While it is [loading] it can't be
+/// pressed.
 ///
-/// [OneButton.primary] is the page's main action, in the accent.
-/// [OneButton.text] is its words without a face. At the foot of a
-/// dialog every button is words alone, with a short line between two of them.
-/// While [loading] is true a ring turns in it, the button keeps its width and
-/// its focus, and a press does nothing.
+/// At the bottom of a dialog all buttons are only their labels.
 ///
 /// ```dart
 /// OneButton.primary(
@@ -79,7 +77,7 @@ class OneButton extends StatelessWidget {
     this.style,
   }) : _kind = _Kind.neutral;
 
-  /// The main action, in the accent.
+  /// The main button of a page, in the accent colour.
   const OneButton.primary({
     super.key,
     required this.onPressed,
@@ -96,7 +94,7 @@ class OneButton extends StatelessWidget {
     this.style,
   }) : _kind = _Kind.primary;
 
-  /// Words alone, with a face under a pointer, a press or the keyboard.
+  /// A button without a background until it is used.
   const OneButton.text({
     super.key,
     required this.onPressed,
@@ -115,26 +113,27 @@ class OneButton extends StatelessWidget {
 
   final _Kind _kind;
 
-  /// Called on a press; null turns the button off.
+  /// Called when pressed; null disables it.
   final VoidCallback? onPressed;
 
   /// Called on a long press.
   final VoidCallback? onLongPress;
 
-  /// The words.
+  /// The label.
   final Widget child;
 
-  /// An icon before them.
+  /// The icon before the label.
   final Widget? icon;
 
-  /// Whether it destroys something: red words, or a red face on the main
-  /// action.
+  /// Whether it deletes something: the label or, on a main button, the
+  /// background is red.
   final bool isDestructiveAction;
 
-  /// Whether its work goes on.
+  /// Whether it is working. It keeps its width and the focus, and can't be
+  /// pressed.
   final bool loading;
 
-  /// How large it is.
+  /// Its size.
   final OneButtonSize size;
 
   /// The focus node; null creates one.
@@ -143,14 +142,15 @@ class OneButton extends StatelessWidget {
   /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// What a screen reader reads instead of the text.
+  /// The name for a screen reader; null reads the label.
   final String? semanticLabel;
 
   /// Its states, to read or to set.
   final WidgetStatesController? statesController;
 
-  /// Its look over [OneThemeData.buttonStyle]: the feel, the face, the
-  /// words, the icon, the corner, the padding, the least size and the cursor.
+  /// Its style, over [OneThemeData.buttonStyle]: the background, the outline,
+  /// the text, the icon, the corners, the space inside, the smallest size and
+  /// the mouse cursor.
   final OneStyle? style;
 
   @override
@@ -344,8 +344,7 @@ class OneButton extends StatelessWidget {
   }
 }
 
-/// The one or two buttons over the foot of a page, for [OneScreen.foot]: one alone
-/// is a little wider than its words, two share the width of a phone.
+/// One or two buttons above the bottom of a page, for [OneScreen.foot].
 ///
 /// ```dart
 /// OneScreen(
@@ -406,7 +405,8 @@ class OneFootButtons extends StatelessWidget {
   }
 }
 
-/// The face of what is on or acts first: the accent, or [color]. Not exported.
+/// The surface of what is on or of a main button: in the accent colour, or in
+/// [color].
 OneFace oneAccentFace(
   OnePart part, {
   double radius = 100,
@@ -421,13 +421,9 @@ OneFace oneAccentFace(
   );
 }
 
-/// A round button that holds one icon, 40 wide.
-///
-/// With [isSelected] it is a toggle, in the accent while it is on.
-/// [OneIconButton.primary] is a main action (send, add) and
-/// [OneIconButton.plain] shows no face until it is used, as in a row. In the
-/// bar of a page the buttons share one round face, which comes as the page
-/// scrolls under them.
+/// A round button with an icon. With [isSelected] it can be on or off. Use
+/// [OneIconButton.primary] for a main action, such as sending, and
+/// [OneIconButton.plain] in a bar or a row.
 ///
 /// ```dart
 /// OneIconButton(
@@ -439,7 +435,7 @@ OneFace oneAccentFace(
 ///
 /// {@category Actions}
 class OneIconButton extends StatelessWidget {
-  /// A grey round button.
+  /// A round grey button.
   const OneIconButton({
     super.key,
     required this.icon,
@@ -453,7 +449,7 @@ class OneIconButton extends StatelessWidget {
     this.style,
   }) : _kind = _Kind.neutral;
 
-  /// The main action, in the accent.
+  /// A main button, in the accent colour.
   const OneIconButton.primary({
     super.key,
     required this.icon,
@@ -467,7 +463,7 @@ class OneIconButton extends StatelessWidget {
   }) : _kind = _Kind.primary,
        isSelected = null;
 
-  /// The icon alone, with a face under a pointer, a press or the keyboard.
+  /// A button without a background until it is used.
   const OneIconButton.plain({
     super.key,
     required this.icon,
@@ -486,16 +482,16 @@ class OneIconButton extends StatelessWidget {
   /// The icon.
   final Widget icon;
 
-  /// What it does, for a screen reader.
+  /// The name for a screen reader.
   final String semanticLabel;
 
-  /// Called on a press; null turns it off.
+  /// Called when pressed; null disables it.
   final VoidCallback? onPressed;
 
-  /// Whether it is on, for one that toggles; null for one that acts.
+  /// Whether it is on; null for a button that is never on or off.
   final bool? isSelected;
 
-  /// Whether its work goes on.
+  /// Whether it is working.
   final bool loading;
 
   /// The focus node; null creates one.
@@ -507,8 +503,9 @@ class OneIconButton extends StatelessWidget {
   /// Its states, to read or to set.
   final WidgetStatesController? statesController;
 
-  /// Its look over [OneThemeData.iconButtonStyle]: the feel, the face,
-  /// the icon and its size, the corner, the least size and the cursor.
+  /// Its style, over [OneThemeData.iconButtonStyle]: the background, the
+  /// outline, the icon and its size, the corners, the smallest size and the
+  /// mouse cursor.
   final OneStyle? style;
 
   @override
@@ -625,15 +622,15 @@ class OneIconButton extends StatelessWidget {
   }
 }
 
-/// Tells the buttons on it that they share a bar's round face. Not exported.
+/// Tells the buttons in the bar of a page that they share a background.
 class OneBarScope extends InheritedWidget {
   /// Tells [child].
   const OneBarScope({super.key, required this.alone, required super.child});
 
-  /// Whether one button has the face for itself.
+  /// Whether there is only one button on the background.
   final bool alone;
 
-  /// The bar's face round [context], or null outside one.
+  /// The one around [context], or null.
   static OneBarScope? maybeOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<OneBarScope>();
 
@@ -641,16 +638,16 @@ class OneBarScope extends InheritedWidget {
   bool updateShouldNotify(OneBarScope old) => alone != old.alone;
 }
 
-/// Tells the buttons at a dialog's foot, or on a floating bar, to be words
-/// alone. Not exported.
+/// Tells the buttons at the bottom of a dialog or on a toolbar above the page
+/// to be only their labels.
 class OneFootScope extends InheritedWidget {
   /// Tells [child].
   const OneFootScope({super.key, this.floats = false, required super.child});
 
-  /// Whether it is a floating bar.
+  /// Whether it is a toolbar above the page.
   final bool floats;
 
-  /// The foot [context] is at, or null.
+  /// The one around [context], or null.
   static OneFootScope? maybeOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<OneFootScope>();
 
@@ -658,9 +655,7 @@ class OneFootScope extends InheritedWidget {
   bool updateShouldNotify(OneFootScope old) => floats != old.floats;
 }
 
-/// Four dots going round, nearer to each other on one side than on the other,
-/// with one ahead of the rest. Under Reduce Motion they stand still. Not
-/// exported.
+/// Dots that turn, for work that goes on in a button.
 class OneTurning extends StatefulWidget {
   /// Dots in [color], on a circle that fits into [size].
   const OneTurning({super.key, required this.color, this.lead, this.size = 18});
@@ -668,10 +663,10 @@ class OneTurning extends StatefulWidget {
   /// Their colour.
   final Color color;
 
-  /// The colour of the one ahead; [color] when null.
+  /// The colour of the first dot; null takes [color].
   final Color? lead;
 
-  /// How wide the place is they go round in.
+  /// The width of the circle.
   final double size;
 
   @override

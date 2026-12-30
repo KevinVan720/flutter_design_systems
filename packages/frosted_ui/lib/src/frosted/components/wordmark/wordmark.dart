@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:ui_core/ui_core.dart' show RawCorner, RawWholeLetters;
+import 'package:ui_core/ui_core.dart'
+    show RawLinearGradient, RawCorner, RawWholeLetters;
 
 import '../../glyphs.dart';
 
@@ -9,25 +10,22 @@ import '../../parts/face.dart';
 import '../../theme.dart';
 import '../../parts/styled.dart';
 
-/// How a [FrostedWordmark] sets the name: beside its [mark] (the text colour tile with
-/// the glyph lit by the spectrum), as [type]
-/// alone in the wordmark surface, or on a [badge] of the text colour.
+/// The layouts of a [FrostedWordmark].
 enum FrostedWordmarkForm {
-  /// The name beside its mark.
+  /// The name beside a mark.
   mark,
 
-  /// The name alone.
+  /// Only the name.
   type,
 
-  /// The name on a badge of the text colour.
+  /// The name on a dark background.
   badge,
 }
 
-/// The app's name as its mark: in the wordmark type as it is given, with
-/// its form's company: the ink mark, or the app's own [logo] in its place. The sidebar heads itself with it, and a nav root's head
-/// takes it where its title would stand (`FrostedAppBar(title:)`). It
-/// shrinks to the space it is given rather than overflowing. Read aloud as
-/// the name alone. One to a page; the page's title still says where it is.
+/// The name of an app, with a mark or with a [logo] of your own beside it, for
+/// the top of the sidebar or for the title of a first page.
+///
+/// It becomes smaller when it doesn't fit. A screen reader reads only the name.
 ///
 /// ```dart
 /// FrostedWordmark('Harbor')
@@ -41,7 +39,7 @@ enum FrostedWordmarkForm {
 /// FrostedWordmark('Shelf', logo: FlutterLogo())
 /// ```
 class FrostedWordmark extends StatelessWidget {
-  /// Creates a [FrostedWordmark].
+  /// An app's [name].
   const FrostedWordmark(
     this.name, {
     this.form = FrostedWordmarkForm.mark,
@@ -51,22 +49,21 @@ class FrostedWordmark extends StatelessWidget {
     super.key,
   });
 
-  /// The app's name, drawn as it is given.
+  /// The name.
   final String name;
 
-  /// How it sets the name.
+  /// The layout.
   final FrostedWordmarkForm form;
 
-  /// The glyph on the mark, from the Lucide set.
+  /// The icon on the mark.
   final Widget glyph;
 
-  /// The app's own logo, standing in the mark's place in a 28 square (its
-  /// words beside it); null draws the ink mark with [glyph]. Decoration:
-  /// the wordmark is read as [name].
+  /// The logo of your app instead of the mark, 28 wide and high; null draws the
+  /// mark with [glyph]. A screen reader doesn't read it.
   final Widget? logo;
 
-  /// This part's style, over the theme's `components.mark`: a plate
-  /// round the part, its text and glyphs ([FrostedStyled]).
+  /// Its style, over [FrostedComponentThemes.mark], for the surface round it,
+  /// its text and its icons.
   final FrostedStyle? style;
 
   @override
@@ -172,15 +169,13 @@ class FrostedWordmark extends StatelessWidget {
   }
 }
 
-/// The ink mark: a tile 28 across with its corners at 9 on the text colour, a light
-/// along its top, its [glyph] 18 lit by the spectrum. The wordmark's company; a
-/// sign-in's or an about page's mark on its own.
+/// The dark mark with a coloured icon, as beside the name of an app.
 ///
 /// ```dart
 /// FrostedMark(glyph: Icon(FrostedGlyphs.triangle))
 /// ```
 class FrostedMark extends StatelessWidget {
-  /// Creates a [FrostedMark].
+  /// A mark with a [glyph].
   const FrostedMark({
     this.glyph = const Icon(FrostedGlyphs.triangle),
     this.size = FrostedChromeMetrics.inkMark,
@@ -188,15 +183,14 @@ class FrostedMark extends StatelessWidget {
     super.key,
   });
 
-  /// The glyph lit on the tile.
+  /// The icon.
   final Widget glyph;
 
-  /// The tile's side; its corner and glyph scale with it.
+  /// Its width and height; the corners and the icon follow.
   final double size;
 
-  /// This part's style, over the theme's `components.mark`: its own surface's
-  /// fill, edge or side, outline, shadows, depth and space
-  /// ([FrostedStyled.isSurface]), its size, and its text and glyphs.
+  /// Its style, over [FrostedComponentThemes.mark], for its surface, its size,
+  /// its text and its icons.
   final FrostedStyle? style;
 
   @override
@@ -223,7 +217,7 @@ class FrostedMark extends StatelessWidget {
               blendMode: BlendMode.srcIn,
               // The look's five spectrum hues, corner to corner (the
               // pearl card's rim is neutral; the mark keeps its colour).
-              shaderCallback: (bounds) => LinearGradient(
+              shaderCallback: (bounds) => RawLinearGradient(
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
                 colors: t.glass.spectrumStops,

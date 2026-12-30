@@ -4,11 +4,11 @@
 // exactly what this look must not do.
 
 import 'dart:math' as math;
-import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart' show RawGradient, RawLinearGradient;
 
 import '../helpers/icon_slot.dart';
 
@@ -25,9 +25,9 @@ import '../styled.dart';
 import '../helpers/moulded.dart';
 import 'dial.dart';
 
-/// One bay of a course: a figure, a name, a state, and a window that shows how lit it is.
+/// One thing in a [NeumorphicRelief], such as a room, with a window that shows how much light is on.
 class NeumorphicBay {
-  /// Creates a [NeumorphicBay].
+  /// A thing called [name].
   const NeumorphicBay({
     required this.name,
     this.figure,
@@ -38,37 +38,37 @@ class NeumorphicBay {
     this.onPressed,
   });
 
-  /// The name displayed for this item.
+  /// The name.
   final String name;
 
-  /// The formatted value to display.
+  /// The value as a text.
   final String? figure;
 
-  /// Supporting text displayed with the primary content.
+  /// A second text, such as the state.
   final String? note;
 
-  /// The glyph displayed beside the supporting note.
+  /// An icon before the [note].
   final Widget? noteIcon;
 
-  /// 0 to 1: how much light is in its window. Over 0 it's live: an LED at the crown, its note in the pigment.
+  /// How much light is in its window, from 0 to 1. Above 0 it has an LED, and its [note] has the accent colour.
   final double windowLight;
 
-  /// A glyph on the pigment at the window's crown: this one wants you. Use it for one bay.
+  /// An icon above the window, in the accent colour. Use it only for the one that needs the user's attention.
   final Widget? flag;
 
-  /// Called when the item is activated.
+  /// Called when it is pressed; null for one that can't be pressed.
   final VoidCallback? onPressed;
 }
 
-/// One group of bays, and its name on the course under them.
+/// A group of things in a [NeumorphicRelief], such as a floor of a house.
 class NeumorphicCourse {
-  /// Creates a [NeumorphicCourse].
+  /// A group called [name] with the things in [bays].
   const NeumorphicCourse(this.name, this.bays);
 
-  /// The name displayed for this item.
+  /// The name, below the group.
   final String name;
 
-  /// The data bays displayed in this architectural course.
+  /// The things in the group.
   final List<NeumorphicBay> bays;
 }
 
@@ -250,7 +250,7 @@ class _WallPainter extends CustomPainter {
       o.elevation != elevation;
 }
 
-/// The pressed window: a full round head on a small foot, lamplight in it by how lit it is, and nothing written in it.
+/// Draws a window with its light.
 class _WindowPainter extends CustomPainter {
   _WindowPainter(this.c, this.flat, this.lit, this.foot, this.elevation);
   final NeumorphicReliefDepth elevation;
@@ -303,7 +303,7 @@ class _WindowPainter extends CustomPainter {
         shape,
         Paint()
           ..isAntiAlias = true
-          ..shader = ui.Gradient.radial(
+          ..shader = RawGradient.radial(
             box.topCenter + Offset(0, h * .1),
             math.max(w, h) * (.7 + lit * .4),
             [
@@ -362,7 +362,7 @@ class _BayCell extends StatelessWidget {
               child: DecoratedBox(
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  gradient: LinearGradient(
+                  gradient: RawLinearGradient(
                     begin: c.light,
                     end: -c.light,
                     colors: [c.pigment, c.pigmentDk],
@@ -448,7 +448,7 @@ class _BayCell extends StatelessWidget {
   }
 }
 
-/// Text at the foot, the window taking every pixel above them, however tall the bay is stretched.
+/// A window above its text. It takes all the height that the text leaves.
 class _WindowAbove extends MultiChildRenderObjectWidget {
   _WindowAbove({
     required Widget window,
@@ -580,7 +580,7 @@ class _Sill extends StatelessWidget {
   }
 }
 
-/// The small elevation for a phone's compact band: a gable, a wall, a window per bay, lit by how lit it is.
+/// Draws the small picture for a phone: a house with a window for each thing.
 class _MiniElevation extends CustomPainter {
   _MiniElevation(this.c, this.flat, this.courses, this.elevation);
   final NeumorphicReliefDepth elevation;
@@ -684,15 +684,16 @@ class _MiniElevation extends CustomPainter {
       o.elevation != elevation;
 }
 
-/// The hero of a home page: a set of grouped things as one moulded casting, on the wall and not in a card. Each
-/// [courses] entry is a minimum of bays with its name on a string course; [title] and [subtitle] are cast in the
-/// pediment. Use one on an app, on its home. [compact]: on a phone a small elevation beside the text, about 130 tall.
+/// A large raised picture for the top of a home page: rows of windows, one row for each group of things, such as the
+/// rooms on each floor of a house. Each window shows how much light is on.
+///
+/// With [compact] it is small on a phone, with its text beside it.
 ///
 /// ```dart
 /// NeumorphicRelief(title: '14', subtitle: 'A place', count: '*5 of 9* on', courses: const [NeumorphicCourse('Upper', [NeumorphicBay(name: 'A room', figure: '18.2', note: 'Off')])])
 /// ```
 class NeumorphicRelief extends StatelessWidget {
-  /// Creates a [NeumorphicRelief].
+  /// A picture with a row for each of the [courses].
   const NeumorphicRelief({
     super.key,
     this.style,
@@ -708,29 +709,28 @@ class NeumorphicRelief extends StatelessWidget {
     this.headerArt,
   });
 
-  /// Optional decorative header. The app owns this art; the package supplies
-  /// no static illustration. Words remain separate and grow with text scale.
+  /// A picture of your own behind the title, such as the roof of a house; null shows only the title.
   final Widget? headerArt;
 
-  /// A big figure or a word, cast in the pediment.
+  /// The title.
   final String title;
 
-  /// Supporting text beneath the relief heading.
+  /// The text below the title.
   final String? subtitle;
 
-  /// Over the pediment's right slope, with an LED: how many are live. `*bold*` the count.
+  /// A short text at the top with an LED, such as how many lights are on. What is between two asterisks is bold.
   final String? count;
 
-  /// Top minimum first. The last one's name goes on the plinth.
+  /// The groups, from the top floor to the bottom one.
   final List<NeumorphicCourse> courses;
 
-  /// The background band's text. On a phone the middle of three goes.
+  /// Short facts below the picture. On a phone, the middle one of three doesn't show.
   final List<NeumorphicReliefNote> notes;
 
-  /// Whether to use the compact arrangement.
+  /// Whether it is small on a phone, with its text beside it.
   final bool compact;
 
-  /// The whole relief opens something, in its compact form.
+  /// Called when it is pressed, with [compact].
   final VoidCallback? onPressed;
 
   /// The focus node; null creates one.
@@ -739,12 +739,9 @@ class NeumorphicRelief extends StatelessWidget {
   /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// The part's own style, over the theme's [NeumorphicThemeData.heroStyle].
+  /// The style; it overrides [NeumorphicThemeData.heroStyle]. `side` does nothing.
   ///
-  /// `side` doesn't apply: the wall, its bays and its sills are moulded by their own painters, with no outline to
-  /// take one.
-  ///
-  /// Doesn't use `edge` and `iconSize`. Also uses `overlay` and `tapTargetSize`.
+  /// Doesn't use `sideColor` and `iconSize`. Also uses `overlayColor` and `tapTargetSize`.
   final NeumorphicStyle? style;
   @override
   Widget build(BuildContext context) {
@@ -1040,15 +1037,15 @@ class NeumorphicRelief extends StatelessWidget {
   }
 }
 
-/// A short fact on the band under a relief.
+/// A short fact below a [NeumorphicRelief].
 class NeumorphicReliefNote {
-  /// Creates a [NeumorphicReliefNote].
+  /// A fact that says [text].
   const NeumorphicReliefNote(this.text, {this.icon});
 
-  /// The text displayed by this indicator.
+  /// The text.
   final String text;
 
-  /// The glyph displayed with the content.
+  /// An icon before the text.
   final Widget? icon;
 }
 

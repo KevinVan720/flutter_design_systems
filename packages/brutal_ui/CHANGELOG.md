@@ -9,6 +9,11 @@
 - The skill `brutal-ui-screens` has a page on painting a widget of your own, a chart or a dial say, that looks like the
   package's.
 
+### Changed
+
+- On a phone a sheet and an action sheet cover the navigation bar, down to the bottom of the screen. They ended above
+  the dimmed bar. What scrolls in a sheet without a footer runs on to the bottom; it was cut off above the home bar.
+
 ### Fixed
 
 - The slashes of a `BrutalBreadcrumb` stand as far from a short step as from a long one. A step of a few letters had the
@@ -19,6 +24,8 @@
   in, and couldn't be read for some 60 ms at every tap.
 - A `BrutalTagInput` is as high as a `BrutalTextField`, with a tag as without one: 48 under a finger, 40 under a
   pointer. It was 4 to 8 px higher. So is a `BrutalDateTimePicker`.
+- A button at the end of a `BrutalTextField` is flush with the field's end, as it is with its top and its foot. There
+  was a gap of 14 px behind it.
 - A series has the same colour in every chart: blue, pink, the lead block's colour, violet, the signal. In
   `BrutalScatter` and in the segments of a meter the third and the fourth stood the other way round, and the fifth was
   blue again.

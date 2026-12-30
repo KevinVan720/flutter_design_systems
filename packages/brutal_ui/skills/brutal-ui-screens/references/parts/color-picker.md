@@ -1,4 +1,4 @@
-# Color picker: `BrutalColorPicker`
+# Colour picker: `BrutalColorPicker`
 
 A colour picker takes a colour and shows its hex code.
 

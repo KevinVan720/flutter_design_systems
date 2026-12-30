@@ -1,6 +1,8 @@
 /// The text field.
 library;
 
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -13,10 +15,12 @@ import 'parts/entry_parts.dart';
 import 'parts/field_frame.dart';
 import 'parts/field_text.dart';
 import 'parts/glaze_state.dart';
+import 'parts/in_field.dart';
 import 'parts/part_style.dart';
 import 'parts/take_key.dart';
 import 'text_selection.dart';
 import 'theme.dart';
+import 'button.dart';
 
 /// A field's label, 8 px above it.
 ///
@@ -419,12 +423,15 @@ class _GlossTextFieldState extends State<GlossTextField> {
         // In a field of several lines, what stands at its start is on the first
         // line and what stands at its end on the last: each is as high as a field
         // of one line.
-        Widget beside(Widget child) => oneLine
-            ? child
-            : ConstrainedBox(
-                constraints: BoxConstraints(minHeight: height),
-                child: Center(widthFactor: 1, heightFactor: 1, child: child),
-              );
+        Widget beside(Widget child) => GlossInField(
+          most: height - 8,
+          child: oneLine
+              ? child
+              : ConstrainedBox(
+                  constraints: BoxConstraints(minHeight: height),
+                  child: Center(widthFactor: 1, heightFactor: 1, child: child),
+                ),
+        );
         final entry = RawTextEntryBox(
           minHeight: height,
           controller: _controller,
@@ -511,8 +518,16 @@ class _GlossTextFieldState extends State<GlossTextField> {
                 ),
                 if (widget.suffix != null)
                   Padding(
-                    padding: const EdgeInsetsDirectional.only(
-                      end: GlossSpacing.medium,
+                    // The same space after a button with a surface as above it.
+                    padding: EdgeInsetsDirectional.only(
+                      end: glossHasFace(widget.suffix)
+                          ? widget.suffix is GlossButton
+                                ? 4
+                                : math.max(
+                                    0,
+                                    (height - theme.controlHeight + 8) / 2,
+                                  )
+                          : GlossSpacing.medium,
                     ),
                     child: DefaultTextStyle(
                       style: glossAffixStyle(theme, enabled: widget.enabled),

@@ -1,4 +1,4 @@
-Buttons stand up from the page and lists and fields are pressed into it, so people see at once what can be used. It suits apps with one clear action on a page and values that are good to look at: a tracker, a player, a recipe book.
+Buttons stand up from the page, and lists and fields are pressed into it. It suits an app with one main button on a page and a few values to show, such as a tracker, a player or a recipe book.
 
 ## Change the colours
 

@@ -20,16 +20,7 @@ final looks = (jsonDecode(File('../looks.json').readAsStringSync()) as Map).keys
 const _others = {'material', 'cupertino', 'liquid_glass'};
 
 /// Those that still have some.
-const _later = {
-  'ant',
-  'carbon',
-  'frosted',
-  'material_expressive',
-  'neumorphism',
-  'one_ui',
-  'streamline',
-  'weui',
-};
+const _later = {'one_ui', 'streamline'};
 
 /// The middle of what a screen reader hears as [label] and can be pressed.
 Offset? _pressed(WidgetTester tester, String label) {

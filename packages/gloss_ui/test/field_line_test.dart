@@ -54,6 +54,10 @@ void main() {
       'text field': () => GlossTextField(controller: _words('')),
       'text field with a sign': () =>
           GlossTextField(controller: _words('Hall'), suffix: _sign),
+      'text field with a button of words': () => GlossTextField(
+        controller: _words('Hall'),
+        suffix: GlossButton(onPressed: () {}, child: const Text('Go')),
+      ),
       'text field with a button': () => GlossTextField(
         controller: _words('Hall'),
         suffix: GlossIconButton(icon: _sign, tooltip: 'Send', onPressed: () {}),

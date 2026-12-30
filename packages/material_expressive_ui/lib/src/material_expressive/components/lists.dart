@@ -1,4 +1,5 @@
-/// List rows, grouped sections, reordering, swipe actions and disclosures.
+/// Lists: rows, sections, headers and dividers, and rows that can be moved,
+/// swiped or opened.
 library;
 
 import 'dart:math' as math;
@@ -44,9 +45,7 @@ import 'selection.dart'
 // Where an item sits
 // ---------------------------------------------------------------------------
 
-/// An item's place in a segmented group: Compose's `segmentedShapes(index,
-/// count)` inputs, the group's container colour, and a shape a composite
-/// (the accordion) imposes on its header.
+/// The place of a row in its section, and the section's colours and corners.
 class _Segment extends InheritedWidget {
   const _Segment({
     required super.child,
@@ -58,22 +57,20 @@ class _Segment extends InheritedWidget {
     this.outer,
   });
 
-  /// The item's index in its group; null when not segmented.
+  /// The index in the section; null outside one.
   final int? index;
   final RawReorderItemDetails? reorder;
 
-  /// The group's size; null when not segmented.
+  /// The number of rows in the section; null outside one.
   final int? count;
 
-  /// The group's container colour (Compose's `segmentedColors(
-  /// containerColor = …)`); the token colour when null.
+  /// The background of the rows.
   final Color? containerColor;
 
-  /// A resting shape imposed on the item (an expanded accordion's header).
+  /// The corners of this row, when something else decides them.
   final ExpressiveCornerBorder? corners;
 
-  /// The group's outer corners (a section's style); the tokens' 16dp when
-  /// null.
+  /// The outer corners of the section.
   final ExpressiveCornerBorder? outer;
 
   bool get segmented => index != null && count != null;
@@ -91,7 +88,7 @@ class _Segment extends InheritedWidget {
       outer != oldWidget.outer;
 }
 
-/// Marks an item as the one being dragged (a reorderable list's proxy).
+/// Marks the row that is being dragged.
 class _Dragged extends InheritedWidget {
   const _Dragged({required super.child});
 
@@ -102,10 +99,7 @@ class _Dragged extends InheritedWidget {
   bool updateShouldNotify(_Dragged oldWidget) => false;
 }
 
-/// Compose's `ListItemDefaults.segmentedShapes(index, count)`: the item's
-/// base shape (`ItemContainerExpressiveShape`, 4dp) with the group's outer
-/// corners (`ExpressiveListTokens.ContainerShape`, 16dp) on the first item's top, the
-/// last item's bottom, or all four for a group of one.
+/// The shape of row [index] of [count].
 ExpressiveCornerBorder _segmentShape(
   ExpressiveShapes s,
   int index,
@@ -126,8 +120,7 @@ ExpressiveCornerBorder _segmentShape(
   );
 }
 
-/// The shape a row rests in where [context] stands: an imposed shape, its
-/// segment's, or the item's base shape.
+/// The usual shape of a row at [context].
 ExpressiveCornerBorder _restingShape(BuildContext context) {
   final s = context.expressiveTheme.shapes;
   final segment = _Segment.of(context);
@@ -146,9 +139,7 @@ ExpressiveCornerBorder _restingShape(BuildContext context) {
 // Colours
 // ---------------------------------------------------------------------------
 
-/// One state's colours (Compose's `ListItemColors` resolved for enabled,
-/// selected and dragged): what the item springs between on
-/// `ExpressiveListItemBehavior.colorMotion`.
+/// The colours of a row in one state.
 @immutable
 class _Palette {
   const _Palette({
@@ -160,9 +151,7 @@ class _Palette {
     required this.supporting,
   });
 
-  /// `ListItemColors.containerColor(enabled, selected, dragged)` and the
-  /// rest, from `ListItemDefaults.colors()` / `segmentedColors()` (the two
-  /// differ only in their container token, both `surface`).
+  /// The colours of a row for its state.
   factory _Palette.of(
     BuildContext context, {
     required bool enabled,
@@ -245,9 +234,7 @@ class _Palette {
   final Color overline;
   final Color supporting;
 
-  /// This with [theme]'s properties for [states] over it: the content colour
-  /// paints every word and icon; the container colour only when [ownContainer]
-  /// is false (a row's own `containerColor` wins).
+  /// These with the style from the [theme].
   _Palette themed(
     ExpressiveComponentThemeData theme,
     Set<WidgetState> states, {
@@ -305,31 +292,17 @@ class _Palette {
 
 enum _ItemKind { click, select, toggle }
 
-/// A Material 3 Expressive list item (Compose's interactive `ListItem`, and
-/// `SegmentedListItem` inside an [ExpressiveListSection]): a `headline`
-/// with an optional [overline] above and `supporting` text below, between
-/// [leading] content (an icon, avatar, image or checkbox) and [trailing]
-/// content (text, an icon, a switch or a checkbox).
+/// A row of a list: a [title], with something before, after, above or below it.
 ///
-/// One line is 56dp tall, two 72dp, three 88dp (overline and supporting
-/// both, or supporting that wraps); content centres until the item is
-/// taller than the midpoint of two and three lines, then tops. Headline in
-/// `bodyLarge`, supporting in `bodyMedium`, overline and trailing text in
-/// `labelSmall`, leading text in `titleMedium`; icons 24dp.
-///
-/// With `onPressed` it is a button: state layers, the ripple, and corners that
-/// spring from 4dp to 16dp pressed or focused (12dp hovered). Without it
-/// the item is static. [ExpressiveListTile.selectable] is one of a set
-/// (radio semantics) and [ExpressiveListTile.toggleable] a check (checkbox
-/// semantics): selected, both fill with `secondaryContainer` and round to
-/// 16dp. Dragged (in an [ExpressiveReorderableListView], or [dragged]) it lifts
-/// to level 4 in `tertiaryContainer`.
+/// With [onTap] it can be pressed. Use [ExpressiveListTile.selectable] for one
+/// choice of several, and [ExpressiveListTile.toggleable] for something that is
+/// on or off.
 ///
 /// ```dart
 /// ExpressiveListTile(title: Text('Wi-Fi'), subtitle: Text('Home network'), leading: Icon(ExpressiveSymbols.wifi), onTap: openWifi)
 /// ```
 class ExpressiveListTile extends StatefulWidget {
-  /// A clickable item (with [onTap] or [onLongPress]) or a static one.
+  /// A row with [title].
   const ExpressiveListTile({
     required this.title,
     this.style,
@@ -350,8 +323,7 @@ class ExpressiveListTile extends StatefulWidget {
        selected = false,
        onChanged = null;
 
-  /// One item of a mutually exclusive set (Compose's `ListItem(selected,
-  /// onClick)`): selected colours and shape, radio semantics.
+  /// A row that is one choice of several, as a radio button.
   const ExpressiveListTile.selectable({
     required this.title,
     this.style,
@@ -372,11 +344,10 @@ class ExpressiveListTile extends StatefulWidget {
        expanded = null,
        onChanged = null;
 
-  /// An item that is checked or not (Compose's `ListItem(checked,
-  /// onCheckedChange)`): [onChanged] is told the next value; selected
-  /// colours and shape while checked, checkbox semantics. With an
-  /// [ExpressiveSwitch] at its end (`ExpressiveSwitch.mark`) it is heard as
-  /// a switch, on or off, as [ExpressiveSwitchRow] is.
+  /// A row that is on or off, as a checkbox.
+  ///
+  /// Put an `ExpressiveSwitch.mark` or an `ExpressiveCheckbox.mark` at its end
+  /// to show it.
   const ExpressiveListTile.toggleable({
     required this.title,
     this.style,
@@ -400,54 +371,49 @@ class ExpressiveListTile extends StatefulWidget {
 
   final _ItemKind _kind;
 
-  /// Stateful visual overrides before the list-tile theme: the container
-  /// (`backgroundColor`; the section's, else `surface`, when null), the
-  /// space round the content (`padding`; `ListItemDefaults.ContentPadding`,
-  /// 16dp at the sides and 10dp above and below, when null), and every other
-  /// property.
+  /// Its style, over [ExpressiveThemeData.listTileTheme].
   ///
   /// Also uses `mouseCursor` and `tapTargetSize`.
   final ExpressiveComponentThemeData? style;
 
-  /// The main line (Compose's `content`): usually a `Text`.
+  /// The title.
   final Widget title;
 
-  /// A line above the headline.
+  /// A small text above the title.
   final Widget? overline;
 
-  /// Text below the headline; the item grows to three lines when it wraps.
+  /// A text below the title.
   final Widget? subtitle;
 
-  /// Content before the text: an icon, avatar, image or checkbox.
+  /// Something at the start, such as an icon or an avatar.
   final Widget? leading;
 
-  /// Content after the text: supporting text, an icon, a switch.
+  /// Something at the end, such as a short text, an icon or a switch.
   final Widget? trailing;
 
-  /// What a tap does; null (and no [onLongPress]) makes a static item.
+  /// Called when pressed; null for a row that can't be pressed.
   final VoidCallback? onTap;
 
-  /// What a long press does.
+  /// Called on a long press.
   final VoidCallback? onLongPress;
 
-  /// A toggleable item's handler: told the next checked value.
+  /// Called with the new value of a row that is on or off.
   final ValueChanged<bool>? onChanged;
 
-  /// Whether the item is selected (checked, for a toggleable one).
+  /// Whether it is selected or on.
   final bool selected;
 
-  /// Whether the item takes input; disabled colours when false.
+  /// Whether it can be used.
   final bool enabled;
 
-  /// Whether the item is being dragged: `tertiaryContainer`, level 4, the
-  /// dragged shape. A reorderable list sets it on its own.
+  /// Whether it is being dragged. An [ExpressiveReorderableListView] sets it by
+  /// itself.
   final bool dragged;
 
-  /// For an expandable item (an accordion's header): whether its content is
-  /// shown, announced as expanded or collapsed. Null for any other item.
+  /// Whether what it opens is shown; null when it opens nothing.
   final bool? expanded;
 
-  /// What a screen reader says, over the content's own text.
+  /// The name for a screen reader, in place of the text in the row.
   final String? semanticLabel;
 
   /// The focus node; null creates one.
@@ -456,7 +422,7 @@ class ExpressiveListTile extends StatefulWidget {
   /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// Compose's `ListItemDefaults.ContentPadding`.
+  /// The usual space around the content.
   static const EdgeInsetsDirectional defaultContentPadding =
       EdgeInsetsDirectional.fromSTEB(
         ExpressiveListTokens.itemLeadingSpace,
@@ -520,8 +486,7 @@ class _ExpressiveListTileState extends State<ExpressiveListTile> {
   bool _hovered = false;
   bool _pressed = false;
 
-  /// Only focus and hover reshape the item here (the pressable settles
-  /// pressed and selected itself, and marks disabled while it builds).
+  /// Follows the focus and the pointer, which change its shape.
   void _statesChanged() {
     final focused = _states.value.contains(WidgetState.focused);
     final hovered = _states.value.contains(WidgetState.hovered);
@@ -827,11 +792,7 @@ class _ExpressiveListTileState extends State<ExpressiveListTile> {
     );
   }
 
-  /// Compose's `LeadingDecorator`/`TrailingDecorator`: the 12dp between
-  /// space, the item's colour and text style, and touch targets shrunk to
-  /// their drawn size (Compose lowers `LocalMinimumInteractiveComponentSize`
-  /// by the padding around the item, 48 − 28 = 20dp, below every control's
-  /// drawn size).
+  /// Gives what is at the start or the end its colour, text style and size.
   static Widget _decorate(
     BuildContext context, {
     required Color color,
@@ -874,9 +835,7 @@ class _ExpressiveListTileState extends State<ExpressiveListTile> {
   );
 }
 
-/// A list item with no click (Compose's `ListItem` without `onClick`): its
-/// container and shape, the dragged lift and state layer, merged
-/// semantics (a control inside keeps its own), and no touch target.
+/// A row that can't be pressed.
 class _StaticItem extends StatelessWidget {
   const _StaticItem({
     required this.componentStyle,
@@ -893,7 +852,7 @@ class _StaticItem extends StatelessWidget {
     required this.child,
   });
 
-  /// The row's own elevation, shadows and sizes.
+  /// The style of the row.
   final ExpressiveComponentThemeData componentStyle;
 
   final OutlinedBorder shape;
@@ -1019,7 +978,7 @@ class _ItemLayout
   }
 }
 
-/// How a measure pass sizes a child: laying it out, or asking its dry size.
+/// Measures a widget, or lays it out.
 typedef _Measure = Size Function(RenderBox child, BoxConstraints constraints);
 
 class _RenderItemLayout extends RenderBox
@@ -1084,7 +1043,7 @@ class _RenderItemLayout extends RenderBox
     _trailing,
   ].whereType<RenderBox>();
 
-  /// `ListItemType`'s minimum container height for the lines present.
+  /// The least height for the lines there are.
   static double _containerHeight(bool overline, bool supporting, bool multi) {
     if ((overline && supporting) || multi) {
       return ExpressiveListTokens.itemThreeLineContainerHeight;
@@ -1095,8 +1054,7 @@ class _RenderItemLayout extends RenderBox
     return ExpressiveListTokens.itemOneLineContainerHeight;
   }
 
-  /// `InteractiveListVerticalAlignmentBreakpoint`: how tall the content box
-  /// must be before content tops instead of centring.
+  /// The height from which the content is at the top and not in the middle.
   static double get _breakpoint =>
       (ExpressiveListTokens.itemThreeLineContainerHeight +
               ExpressiveListTokens.itemTwoLineContainerHeight) *
@@ -1104,13 +1062,12 @@ class _RenderItemLayout extends RenderBox
       ExpressiveListTokens.itemTopSpace -
       ExpressiveListTokens.itemBottomSpace;
 
-  /// `ListItemDefaults.verticalAlignment()`.
+  /// The distance from the top.
   static double _align(double size, double space) =>
       space < _breakpoint ? (space - size) * 0.5 : 0;
 
-  /// Whether a trailing part [trailing] wide leaves the row's words their
-  /// longest word of the [room] the two share. One that doesn't stands under
-  /// the words.
+  /// Whether there is room for what is at the end beside the text. If not, it
+  /// goes below.
   bool _besideWords(double room, double trailing) {
     bool fits(RenderBox? words) =>
         words == null ||
@@ -1281,7 +1238,7 @@ class _RenderItemLayout extends RenderBox
   double computeMaxIntrinsicHeight(double width) =>
       _intrinsicHeight(width, (child, w) => child.getMaxIntrinsicHeight(w));
 
-  /// Compose's `calculateIntrinsicHeight`.
+  /// The height that the row needs at this width.
   double _intrinsicHeight(double width, double Function(RenderBox, double) of) {
     var remaining = width;
     double take(RenderBox? child) {
@@ -1358,38 +1315,30 @@ class _RenderItemLayout extends RenderBox
 // Sections
 // ---------------------------------------------------------------------------
 
-/// Where a divider sits between its edges.
+/// Whether a divider goes to the edges.
 enum ExpressiveDividerInset {
-  /// Edge to edge.
+  /// From edge to edge.
   none,
 
-  /// Inset at the start by the list's leading space (16dp): under text.
+  /// With a space at the start.
   start,
 
-  /// Inset at both ends (16dp each): the middle inset.
+  /// With a space at both ends.
   both,
 }
 
-/// A group of list items (Compose's `SegmentedListItem`s spaced
-/// `ListItemDefaults.SegmentedGap`, 2dp, apart): each item's corners are
-/// 4dp inside the group and 16dp on its outer edges, and a selected,
-/// pressed or focused item rounds to 16dp. With [segmented] false it is a
-/// plain list: items flush, optionally split by [divider]s.
+/// Rows that belong together, with an optional [header] above and [footer]
+/// below.
 ///
-/// Its children are [ExpressiveListTile]s (or accordions, swipe wrappers
-/// around items): the section hands each its place, so no item names it. A
-/// control row ([ExpressiveCheckboxRow], [ExpressiveSwitchRow]) is not a list
-/// item and draws no segment: in a segmented section, a setting is an
-/// [ExpressiveListTile.toggleable] with the control's mark at its end
-/// (`ExpressiveCheckbox.mark`, `ExpressiveSwitch.mark`).
-/// [header] titles the group ([ExpressiveSectionHeader]) and [footer]
-/// explains it beneath.
+/// Its children are [ExpressiveListTile]s, or widgets around them. For a
+/// setting use an [ExpressiveListTile.toggleable]; an [ExpressiveSwitchRow] or
+/// an [ExpressiveCheckboxRow] doesn't take the section's shape.
 ///
 /// ```dart
 /// ExpressiveListSection(header: const Text('Network'), children: [ExpressiveListTile(title: const Text('Wi-Fi'), onTap: openWifi), ExpressiveListTile(title: const Text('Bluetooth'), onTap: openBluetooth)])
 /// ```
 class ExpressiveListSection extends StatelessWidget {
-  /// A list section of [children], with an optional [header] and [footer].
+  /// A section with the rows [children].
   const ExpressiveListSection({
     required this.children,
     this.header,
@@ -1401,38 +1350,31 @@ class ExpressiveListSection extends StatelessWidget {
     super.key,
   });
 
-  /// Stateful visual overrides before the list section theme: the
-  /// segments' background (backgroundColor, under [containerColor]) and the
-  /// footer's text (textStyle, foregroundColor).
+  /// Its style, over [ExpressiveThemeData.listSectionTheme].
   ///
-  /// Uses only `backgroundColor`, `foregroundColor`, `shape`, `corners`,
-  /// `padding`, `textStyle` and `borderRadius`. `minimumSize`, `maximumSize`
-  /// and `fixedSize` don't apply: the section takes its parent's width and its
-  /// rows' height. `side` doesn't apply: each row draws its own edge, in its
-  /// list tile style. The shape, radius or corners go on the rows' outer
-  /// corners, and all round a chosen, focused or pressed row. A shape with no
-  /// corners of its own (a library shape) keeps the section's.
+  /// `backgroundColor` is for the rows, and `textStyle` and `foregroundColor`
+  /// for the [footer]. Uses only these and `shape`, `corners`, `padding` and
+  /// `borderRadius`.
   final ExpressiveComponentThemeData? style;
 
-  /// The items, top to bottom.
+  /// The items.
   final List<Widget> children;
 
-  /// The group's title, above it.
+  /// The title above the rows.
   final Widget? header;
 
-  /// A note beneath the group.
+  /// A text below the rows.
   final Widget? footer;
 
-  /// Whether the items are segments (gapped, cornered) or a plain list.
+  /// Whether the rows have a small space between them and round outer corners.
+  /// If false, it is a plain list.
   final bool segmented;
 
-  /// For a plain list: a divider between items, inset so; none when null.
+  /// The line between the rows of a plain list; null for none.
   final ExpressiveDividerInset? divider;
 
-  /// The items' container colour at rest. Null: a segmented group's items
-  /// stand on `surfaceContainer` (Compose's segmented samples), so the
-  /// group reads as one tonal container on the page's `surface`; a plain
-  /// list's on `surface`, flush with the page.
+  /// The background of the rows; when null, that of the style, or else the
+  /// theme's.
   final Color? containerColor;
 
   @override
@@ -1488,9 +1430,7 @@ class ExpressiveListSection extends StatelessWidget {
     );
   }
 
-  /// A style's outline as the segments' outer corners: its shape or radius,
-  /// else its corners over the section's own 16dp; null when it gives none,
-  /// or a shape with no corners to take (a library shape).
+  /// The outer corners from the style; null when it has none.
   static ExpressiveCornerBorder? _sectionOuter(
     ExpressiveThemeData t,
     ExpressivePartStyle own,
@@ -1531,7 +1471,7 @@ class ExpressiveListSection extends StatelessWidget {
     };
   }
 
-  /// [child] inside a style's [padding], the space round the section.
+  /// [child] with the space [padding] around it.
   static Widget _padded(EdgeInsetsGeometry? padding, Widget child) =>
       padding == null ? child : Padding(padding: padding, child: child);
 
@@ -1562,15 +1502,13 @@ class ExpressiveListSection extends StatelessWidget {
   }
 }
 
-/// A section's title (a list subheader): `titleSmall` in `primary`, set in
-/// line with the items' text (the list's 16dp leading space), announced as
-/// a heading, with an optional [trailing] action at the end.
+/// A heading above a list or a section, with an optional [trailing] button.
 ///
 /// ```dart
 /// ExpressiveSectionHeader(Text('Recent'))
 /// ```
 class ExpressiveSectionHeader extends StatelessWidget {
-  /// A section header reading [label], with an optional [trailing] action.
+  /// A heading with [label].
   const ExpressiveSectionHeader(
     this.label, {
     this.trailing,
@@ -1578,13 +1516,13 @@ class ExpressiveSectionHeader extends StatelessWidget {
     super.key,
   });
 
-  /// The title.
+  /// The heading.
   final Widget label;
 
-  /// An action at the end of the line ("See all").
+  /// Something at the end, such as a button "See all".
   final Widget? trailing;
 
-  /// Stateful visual overrides before the section header theme.
+  /// Its style, over [ExpressiveThemeData.sectionHeaderTheme].
   ///
   /// Doesn't use `overlayColor`, `iconSize` and `motion`.
   final ExpressiveComponentThemeData? style;
@@ -1637,15 +1575,13 @@ class ExpressiveSectionHeader extends StatelessWidget {
   }
 }
 
-/// A Material divider (Compose's `HorizontalDivider` / `VerticalDivider`):
-/// a 1dp `outlineVariant` line, full width or inset by the list's 16dp
-/// divider spaces ([inset]).
+/// A thin line between two things.
 ///
 /// ```dart
 /// ExpressiveDivider(inset: ExpressiveDividerInset.start)
 /// ```
 class ExpressiveDivider extends StatelessWidget {
-  /// A divider, inset by [inset] and running down when [vertical].
+  /// A line across, or down when [vertical].
   const ExpressiveDivider({
     this.inset = ExpressiveDividerInset.none,
     this.vertical = false,
@@ -1653,19 +1589,16 @@ class ExpressiveDivider extends StatelessWidget {
     super.key,
   });
 
-  /// Stateful visual overrides before the divider theme: the line's colour
-  /// (foregroundColor, else side's colour), its thickness (side's width)
-  /// and its insets (padding).
+  /// Its style, over [ExpressiveThemeData.dividerTheme].
   ///
-  /// Uses only `foregroundColor`, `side` and `padding`. `minimumSize`,
-  /// `maximumSize` and `fixedSize` don't apply: the line spans its parent.
+  /// Uses only `foregroundColor` for its colour, `side` for its colour and
+  /// width, and `padding` for the space at its ends.
   final ExpressiveComponentThemeData? style;
 
-  /// Where the line starts and ends.
+  /// Whether it keeps a space at its ends.
   final ExpressiveDividerInset inset;
 
-  /// Whether the line runs top to bottom (`VerticalDivider`); [inset] then
-  /// applies at the top and bottom.
+  /// Whether it goes down and not across.
   final bool vertical;
 
   @override
@@ -1734,19 +1667,17 @@ class ExpressiveDivider extends StatelessWidget {
 // Reorderable list
 // ---------------------------------------------------------------------------
 
-/// A list whose items reorder by drag (Compose's reorderable list item
-/// colours: the dragged item lifts to level 4 in `tertiaryContainer` with
-/// 16dp corners — `ExpressiveReorderListTokens`): each item from [itemBuilder] must
-/// carry a key, and usually an [ExpressiveReorderHandle] as its trailing
-/// content. [onReorder] is told the item's old index and its new one.
-/// Segmented like [ExpressiveListSection] unless [segmented] is false. It
-/// lays out at its content's height inside a scrolling page.
+/// A list whose rows can be moved by dragging them.
+///
+/// Every row needs a key. Put an [ExpressiveReorderHandle] at the end of a row
+/// to drag it by. The list doesn't scroll by itself, so put it in a page that
+/// does.
 ///
 /// ```dart
 /// ExpressiveReorderableListView(itemCount: tasks.length, onReorder: move, itemBuilder: (context, i) => ExpressiveListTile(key: ValueKey(tasks[i]), title: Text(tasks[i]), trailing: ExpressiveReorderHandle(index: i)))
 /// ```
 class ExpressiveReorderableListView extends StatelessWidget {
-  /// A reorderable list of [itemCount] items from [itemBuilder] that reports a drag through [onReorder].
+  /// A list with [itemCount] rows.
   const ExpressiveReorderableListView({
     required this.itemCount,
     required this.itemBuilder,
@@ -1756,19 +1687,19 @@ class ExpressiveReorderableListView extends StatelessWidget {
     super.key,
   });
 
-  /// How many items.
+  /// How many rows there are.
   final int itemCount;
 
-  /// Builds item `index`; the widget must have a key.
+  /// Builds the row with this index. It needs a key.
   final IndexedWidgetBuilder itemBuilder;
 
-  /// Told `(from, to)`: the moved item's index before and after.
+  /// Called with the old and the new index of the moved row.
   final void Function(int from, int to) onReorder;
 
-  /// Whether the items are segments.
+  /// Whether the rows have a small space between them and round outer corners.
   final bool segmented;
 
-  /// The items' container colour at rest.
+  /// The background of the rows; the theme's when null.
   final Color? containerColor;
 
   @override
@@ -1850,10 +1781,9 @@ class ExpressiveReorderableListView extends StatelessWidget {
   }
 }
 
-/// The drag handle of an item in an [ExpressiveReorderableListView]: the
-/// `drag_indicator` glyph; a drag starting on it moves item [index].
+/// The handle to drag a row of an [ExpressiveReorderableListView].
 class ExpressiveReorderHandle extends StatelessWidget {
-  /// A drag handle for the item at [index].
+  /// A handle for the row at [index].
   const ExpressiveReorderHandle({
     required this.index,
     this.semanticLabel,
@@ -1861,17 +1791,16 @@ class ExpressiveReorderHandle extends StatelessWidget {
     super.key,
   });
 
-  /// Visual overrides: the glyph's colour (foregroundColor) and size (iconSize), and the focus ring (outline, in the focused state).
+  /// Its style. The theme has none for it.
   ///
   /// Uses only `foregroundColor`, `outline`, `side`, `shape`, `corners`,
-  /// `iconSize` and `borderRadius`.
+  /// `iconSize` and `borderRadius`. The outline is that of the focus ring.
   final ExpressiveComponentThemeData? style;
 
-  /// The item's index in its list.
+  /// The index of the row.
   final int index;
 
-  /// What a screen reader says for the handle (the strings' `reorder` when
-  /// null).
+  /// The name for a screen reader; "Reorder" when null.
   final String? semanticLabel;
 
   @override
@@ -1956,35 +1885,29 @@ class ExpressiveReorderHandle extends StatelessWidget {
 // uses it)
 // ---------------------------------------------------------------------------
 
-/// Which way a swipe travels, in reading order.
+/// The direction of a swipe.
 enum ExpressiveSwipeDirection {
-  /// From the start edge toward the end (rightward in LTR).
+  /// From the start to the end.
   startToEnd,
 
-  /// From the end edge toward the start (leftward in LTR).
+  /// From the end to the start.
   endToStart,
 }
 
-/// The anchored horizontal drag both swipe components share: the content
-/// follows the finger within its anchors, then springs to the anchor
-/// Compose's `AnchoredDraggable` fling behaviour picks — the next anchor in
-/// the release's direction at or above 125dp/s, else the next one when the
-/// drag travelled 56dp past the resting anchor, else back
-/// (`ExpressiveSwipeToDismissBoxBehavior`). Offsets are logical: positive toward the
-/// end edge.
+/// A row that follows a swipe, and then stays open or goes back.
 mixin _AnchoredSwipe<T extends StatefulWidget>
     on State<T>, SingleTickerProviderStateMixin<T> {
   late final AnimationController offset = AnimationController.unbounded(
     vsync: this,
   );
 
-  /// The resting anchor the drag started from.
+  /// Where the row was when the swipe started.
   double settled = 0;
 
-  /// The anchors for a box [width] wide, logical.
+  /// The places where the row can stay.
   List<double> anchorsFor(double width);
 
-  /// Told when the drag settles on [anchor].
+  /// Called when the row stays at [anchor].
   void onSettled(double anchor, double width);
 
   bool get swipeEnabled;
@@ -2015,7 +1938,7 @@ mixin _AnchoredSwipe<T extends StatefulWidget>
     springTo(_target(anchorsFor(_width), velocity), velocity: velocity);
   }
 
-  /// Springs to [target] and reports it settled.
+  /// Moves the row to [target].
   Future<void> springTo(double target, {double velocity = 0}) async {
     final spring = ExpressiveMotion.of(context)
         .spring(ExpressiveMotionKey.defaultSpatial);
@@ -2046,8 +1969,7 @@ mixin _AnchoredSwipe<T extends StatefulWidget>
         : settled;
   }
 
-  /// The swipe's box: [background] under [content], which follows the
-  /// drag.
+  /// The row over what is behind it.
   Widget swipeBox({
     required Widget Function(double logical) background,
     required Widget content,
@@ -2092,22 +2014,16 @@ mixin _AnchoredSwipe<T extends StatefulWidget>
   );
 }
 
-/// A row that dismisses by a horizontal swipe (Compose's
-/// `SwipeToDismissBox`): the content follows the finger over its
-/// [background], and a swipe past 56dp or faster than 125dp/s settles off
-/// the edge and reports [onDismissed] once; slower and shorter springs
-/// back. The list removes the item on [onDismissed].
+/// A row that can be swiped away. Remove it from your list in [onDismissed].
 ///
-/// Only [directions] dismiss: by default the end-to-start swipe (from the
-/// trailing edge), since a swipe from the start edge is back on both
-/// platforms. The default background is `errorContainer` with the delete
-/// glyph on the side the swipe reveals.
+/// It goes only in [directions]; at first from the end to the start, since a
+/// swipe from the start edge goes back on a phone.
 ///
 /// ```dart
 /// ExpressiveSwipeToDismiss(key: ValueKey(mail.id), onDismissed: (_) => archive(mail), child: ExpressiveListTile(title: Text(mail.subject)))
 /// ```
 class ExpressiveSwipeToDismiss extends StatefulWidget {
-  /// A row that reports [onDismissed] when swiped away in [directions].
+  /// A row that can be swiped away.
   const ExpressiveSwipeToDismiss({
     required this.child,
     required this.onDismissed,
@@ -2122,24 +2038,24 @@ class ExpressiveSwipeToDismiss extends StatefulWidget {
   /// The row.
   final Widget child;
 
-  /// Told the direction once the row has swiped off.
+  /// Called with the direction when the row is gone.
   final ValueChanged<ExpressiveSwipeDirection> onDismissed;
 
-  /// The directions that dismiss.
+  /// The directions in which it can be swiped away.
   final Set<ExpressiveSwipeDirection> directions;
 
-  /// What shows under the row as it moves, for the direction it moves in.
+  /// What is behind the row while it moves; red with an icon to delete when
+  /// null.
   final Widget Function(
     BuildContext context,
     ExpressiveSwipeDirection direction,
   )?
   background;
 
-  /// Whether it takes input: false when directions is null, as in Flutter.
+  /// Whether it can be swiped away.
   bool get enabled => directions.isNotEmpty;
 
-  /// The dismiss action's name for assistive technology (reached without
-  /// swiping).
+  /// The name of the action for a screen reader; "Delete" when null.
   final String? dismissLabel;
 
   @override
@@ -2257,10 +2173,10 @@ class _ExpressiveSwipeToDismissState extends State<ExpressiveSwipeToDismiss>
   }
 }
 
-/// An action a swipe reveals beside a row ([ExpressiveSwipeActions]).
+/// An action of an [ExpressiveSwipeActions].
 @immutable
 class ExpressiveSwipeAction {
-  /// A swipe action labelled [label], showing [icon], that runs [onPressed].
+  /// An action with [label] and [icon].
   const ExpressiveSwipeAction({
     required this.label,
     required this.icon,
@@ -2270,43 +2186,39 @@ class ExpressiveSwipeAction {
     this.style,
   });
 
-  /// Stateful visual overrides for the revealed action.
+  /// Its style, over [ExpressiveThemeData.iconButtonTheme].
   ///
   /// Doesn't use `corners`, `padding`, `minimumSize`, `textStyle` and
   /// `iconSize`. Also uses `mouseCursor` and `tapTargetSize`.
   final ExpressiveComponentThemeData? style;
 
-  /// What the action is called: its tooltip and screen-reader label.
+  /// The name, for a tooltip and a screen reader.
   final Widget label;
 
-  /// Its glyph (one of `ExpressiveSymbols`).
+  /// The icon.
   final Widget icon;
 
-  /// What it does; the row closes after.
+  /// Called on a tap. The row closes after it.
   final VoidCallback onPressed;
 
-  /// The row's main action: `primary` on a 16dp-cornered container
-  /// (`ExpressiveRevealListTokens` action button), not the round `secondaryContainer`
-  /// one.
+  /// Whether it is the most important action, which has the main colour.
   final bool emphasized;
 
-  /// A destructive action: `error` colours on the emphasized shape.
+  /// Whether the action destroys something, such as deleting. It then has the
+  /// colour of errors.
   final bool isDestructiveAction;
 }
 
-/// A row that reveals actions by a horizontal swipe (Material's reveal
-/// list, `ExpressiveRevealListTokens`): [trailing] actions show when the row swipes
-/// from its end edge, [leading] ones from its start edge (either side
-/// follows the reading direction). The row rests open with its actions
-/// shown; tapping one runs it and closes the row. With [allowsFullSwipe], a
-/// swipe across the whole row runs the outermost action (each list's
-/// first) once. Every action is also a screen-reader action on the row.
+/// A row that shows actions when it is swiped to the side.
+///
+/// A screen reader and the keyboard get the actions too, but not everybody
+/// finds them, so put them in another place as well.
 ///
 /// ```dart
 /// ExpressiveSwipeActions(trailing: [ExpressiveSwipeAction(label: const Text('Delete'), icon: const Icon(ExpressiveSymbols.delete), isDestructiveAction: true, onPressed: delete), ExpressiveSwipeAction(label: const Text('Archive'), icon: const Icon(ExpressiveSymbols.archive), onPressed: archive)], child: const ExpressiveListTile(title: Text('Trip')))
 /// ```
 class ExpressiveSwipeActions extends StatefulWidget {
-  /// A row of [child] that reveals [leading] and [trailing] actions on a swipe.
+  /// [child] with actions behind it.
   const ExpressiveSwipeActions({
     required this.child,
     this.leading = const <ExpressiveSwipeAction>[],
@@ -2318,16 +2230,16 @@ class ExpressiveSwipeActions extends StatefulWidget {
   /// The row.
   final Widget child;
 
-  /// Actions at the start edge, outermost first.
+  /// The actions at the start of the row, the outermost first.
   final List<ExpressiveSwipeAction> leading;
 
-  /// Actions at the end edge, outermost first.
+  /// The actions at the end of the row, the outermost first.
   final List<ExpressiveSwipeAction> trailing;
 
-  /// Whether a swipe across the whole row runs the outermost action.
+  /// Whether a swipe across the whole row calls the outermost action at once.
   final bool allowsFullSwipe;
 
-  /// Whether it takes input: false when leading is null, as in Flutter.
+  /// Whether it can be swiped.
   bool get enabled => leading.isNotEmpty || trailing.isNotEmpty;
 
   @override
@@ -2426,7 +2338,7 @@ class _ExpressiveSwipeActionsState extends State<ExpressiveSwipeActions>
   @override
   bool get swipeEnabled => widget.enabled;
 
-  /// A row of [count] actions: 40dp buttons 8dp apart, 16dp from each edge.
+  /// The width of [count] actions.
   static double _revealWidth(int count) => count == 0
       ? 0
       : ExpressiveListTokens.itemLeadingSpace +
@@ -2547,8 +2459,7 @@ class _ExpressiveSwipeActionsState extends State<ExpressiveSwipeActions>
   }
 }
 
-/// One revealed action: a 40dp button, round in `secondaryContainer` or,
-/// emphasized, 16dp-cornered in `primary` (`ExpressiveRevealListTokens`).
+/// The button of one action.
 class _RevealButton extends StatelessWidget {
   const _RevealButton({
     required this.action,
@@ -2615,24 +2526,16 @@ class _RevealButton extends StatelessWidget {
 // Accordion
 // ---------------------------------------------------------------------------
 
-/// An expandable list item (Material's expanded list, `ExpressiveExpandedListTokens`):
-/// a header [ExpressiveListTile] whose trailing chevron sits in a round
-/// container (`surface` collapsed, `surfaceContainer` expanded) and turns
-/// as [child] opens beneath it on the default spatial spring. Expanded, the
-/// header and its content become two segments with 16dp outer corners
-/// (`ExpressiveExpandedListTokens.ContainerShape`), 2dp apart.
+/// A row that opens and closes what is below it.
 ///
-/// Uncontrolled with [initiallyExpanded]; controlled when [expanded] is
-/// given (then [onExpansionChanged] must change it). A screen reader hears
-/// the header expanded or collapsed and the open content as a region named
-/// by the title. In an [ExpressiveAccordion] its [value] makes it one of the
-/// accordion's sections. Built on ui_core's RawDisclosure.
+/// It keeps by itself whether it is open, or you give it [expanded] and
+/// [onExpansionChanged]. In an [ExpressiveAccordion] give it a [value].
 ///
 /// ```dart
 /// ExpressiveDisclosure(title: Text('Shipping'), child: Text('Ships in two days.'))
 /// ```
 class ExpressiveDisclosure extends StatefulWidget {
-  /// An accordion with the given [title] that opens to show [child].
+  /// A row with [title] that opens [child].
   const ExpressiveDisclosure({
     required this.title,
     required this.child,
@@ -2652,55 +2555,54 @@ class ExpressiveDisclosure extends StatefulWidget {
     super.key,
   });
 
-  /// The header's focus node; one is made when null.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether the header takes focus when first built.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// Which section of an [ExpressiveAccordion] it is: the accordion keeps
-  /// its open state by this value. Null: it keeps its own, and still joins
-  /// the accordion's arrow keys.
+  /// What identifies it in an [ExpressiveAccordion], which then keeps whether
+  /// it is open.
   final Object? value;
 
-  /// The header's level as a heading (1 to 6), as the page's outline places
-  /// it; an [ExpressiveAccordion]'s sections take the accordion's. Given, or
-  /// in an accordion, a screen reader hears the title as a heading too.
+  /// The level of the title as a heading for a screen reader, from 1 to 6. When
+  /// null, that of the [ExpressiveAccordion].
   final int? headingLevel;
 
-  /// Stateful visual overrides for the header and expanded panel.
+  /// The style of the row and of what it opens, over
+  /// [ExpressiveThemeData.listTileTheme].
   ///
   /// Also uses `mouseCursor` and `tapTargetSize`.
   final ExpressiveComponentThemeData? style;
 
-  /// The header's main line.
+  /// The title.
   final Widget title;
 
-  /// The header's overline.
+  /// A small text above the title.
   final Widget? overline;
 
-  /// The header's supporting text.
+  /// A text below the title.
   final Widget? subtitle;
 
-  /// The header's leading content.
+  /// Something before the title, such as an icon.
   final Widget? leading;
 
-  /// What opens beneath the header.
+  /// What it shows when it is open.
   final Widget child;
 
-  /// Whether it is open (controlled); null to keep its own state.
+  /// Whether it is open, when you keep that yourself.
   final bool? expanded;
 
-  /// Whether it starts open, uncontrolled.
+  /// Whether it is open at first, when it keeps that itself.
   final bool initiallyExpanded;
 
-  /// Told the next open state on a tap.
+  /// Called with the new value when the user opens or closes it.
   final ValueChanged<bool>? onExpansionChanged;
 
-  /// Whether the header takes input.
+  /// Whether it can be opened and closed.
   final bool enabled;
 
-  /// Padding around [child]; the list item's content padding when null.
+  /// The space around [child]; that of a row when null.
   final EdgeInsetsGeometry? contentPadding;
 
   @override
@@ -2871,24 +2773,18 @@ class _ExpressiveDisclosureState extends State<ExpressiveDisclosure> {
   }
 }
 
-/// Expandable list items in a segmented group (Material's expanded list in
-/// an [ExpressiveListSection]): each [ExpressiveDisclosure] a segment, 2dp
-/// apart, 16dp corners on the group's outer edges. Several may be open at
-/// once ([multiple], the default) or one ([multiple] false), the open one
-/// closing on its own press unless [collapsible] is false.
+/// Sections that open and close under their titles, such as questions with
+/// their answers.
 ///
-/// Give each disclosure a `value`: the accordion keeps which are open, from
-/// [initiallyExpanded], or the page does with [expanded] and
-/// [onExpansionChanged]. Each header is a tab stop; with one focused, Up and
-/// Down move to the previous and next header, Home and End to the first and
-/// last, wrapping at the ends. A screen reader hears each as a heading (at
-/// [headingLevel]), expanded or collapsed. Built on ui_core's RawAccordion.
+/// Give each [ExpressiveDisclosure] in it a `value`. The accordion remembers
+/// which are open, from [initiallyExpanded] on. To keep that yourself, set
+/// [expanded] and change it in [onExpansionChanged].
 ///
 /// ```dart
 /// ExpressiveAccordion<String>(multiple: false, children: const [ExpressiveDisclosure(value: 'shipping', title: Text('Shipping'), child: Text('Ships in two days.')), ExpressiveDisclosure(value: 'returns', title: Text('Returns'), child: Text('Thirty days.'))])
 /// ```
 class ExpressiveAccordion<T> extends StatelessWidget {
-  /// An accordion of [children], usually [ExpressiveDisclosure]s.
+  /// An accordion with [children].
   const ExpressiveAccordion({
     required this.children,
     this.expanded,
@@ -2902,35 +2798,32 @@ class ExpressiveAccordion<T> extends StatelessWidget {
     super.key,
   });
 
-  /// The sections, top to bottom.
+  /// The sections.
   final List<Widget> children;
 
-  /// The values of the open sections, when the page holds them; null keeps
-  /// them here, from [initiallyExpanded].
+  /// The values of the open sections, when you keep them yourself.
   final Set<T>? expanded;
 
-  /// The sections open on first build, when the page does not hold them.
+  /// The values of the rows that are open at first, when [expanded] is null.
   final Set<T> initiallyExpanded;
 
-  /// Told the open sections' values as a person opens or closes one.
+  /// Called with the values of the open sections when one opens or closes.
   final ValueChanged<Set<T>>? onExpansionChanged;
 
-  /// Whether several sections may be open at once. Defaults to true.
+  /// Whether several can be open at once.
   final bool multiple;
 
-  /// Whether the open section of a one-open accordion ([multiple] false)
-  /// closes on its own press. Defaults to true.
+  /// Whether the last open section can be closed, when only one can be open.
   final bool collapsible;
 
-  /// The sections' level as headings, 1 to 6; a disclosure's own
-  /// `headingLevel` wins.
+  /// The level of the titles as headings, from 1 to 6. A section's own
+  /// `headingLevel` comes first.
   final int? headingLevel;
 
-  /// The group's title, above it, as [ExpressiveListSection.header].
+  /// The title above the sections.
   final Widget? header;
 
-  /// The sections' container colour at rest, as
-  /// [ExpressiveListSection.containerColor]; null: `surfaceContainer`.
+  /// The background of the sections; the theme's when null.
   final Color? containerColor;
 
   @override
@@ -3006,19 +2899,16 @@ class _ExpressiveAccordionScope extends InheritedWidget {
 // Grid
 // ---------------------------------------------------------------------------
 
-/// A lazy grid (Compose's `LazyVerticalGrid`): [itemCount] cells from
-/// [itemBuilder], built as they scroll into view, in [columns] equal
-/// columns or — with [minItemWidth] — as many as fit at that width
-/// (`GridCells.Adaptive`), [spacing] apart both ways. Cells are
-/// [childAspectRatio] wide per tall unless [itemHeight] fixes them. With
-/// [shrinkWrap] it lays out at its content's height inside a scrolling
-/// page.
+/// A grid of cells, for pictures or cards. It builds only what can be seen.
+///
+/// Give it a number of [columns], or a [minItemWidth] to have as many as fit.
+/// In a page that scrolls, set [shrinkWrap].
 ///
 /// ```dart
 /// ExpressiveGrid(itemCount: photos.length, columns: 3, itemBuilder: (context, i) => photoTile(photos[i]))
 /// ```
 class ExpressiveGrid extends StatelessWidget {
-  /// A lazy grid of [itemCount] cells from [itemBuilder].
+  /// A grid with [itemCount] cells.
   const ExpressiveGrid({
     required this.itemCount,
     required this.itemBuilder,
@@ -3034,37 +2924,38 @@ class ExpressiveGrid extends StatelessWidget {
     super.key,
   });
 
-  /// How many cells.
+  /// How many cells there are.
   final int itemCount;
 
-  /// Builds cell `index`.
+  /// Builds the cell with this index.
   final IndexedWidgetBuilder itemBuilder;
 
-  /// The column count, when [minItemWidth] is null.
+  /// The number of columns, when there is no [minItemWidth].
   final int columns;
 
-  /// The narrowest a cell may be: as many columns as fit.
+  /// The least width of a cell; there are as many columns as fit.
   final double? minItemWidth;
 
-  /// The space between cells, both ways.
+  /// The space between the cells.
   final double spacing;
 
-  /// A cell's width over its height.
+  /// The width of a cell divided by its height.
   final double childAspectRatio;
 
-  /// A fixed cell height, over [childAspectRatio].
+  /// The height of a cell, in place of [childAspectRatio].
   final double? itemHeight;
 
-  /// Padding around the grid.
+  /// The space around the grid.
   final EdgeInsetsGeometry? padding;
 
   /// The scroll controller.
   final ScrollController? controller;
 
-  /// Whether the grid sizes to its content (inside another scroll view).
+  /// Whether it is as high as its cells and doesn't scroll by itself. It then
+  /// builds all of them.
   final bool shrinkWrap;
 
-  /// The scroll physics; not scrollable itself when [shrinkWrap] and null.
+  /// How it scrolls. When null, it doesn't scroll with [shrinkWrap].
   final ScrollPhysics? physics;
 
   @override
@@ -3130,8 +3021,7 @@ class ExpressiveGrid extends StatelessWidget {
   }
 }
 
-/// `GridCells.Fixed` / `GridCells.Adaptive`: equal columns, the adaptive
-/// count `max(1, (width + spacing) / (minSize + spacing))` rounded down.
+/// The places of the cells.
 class _GridCells extends SliverGridDelegate {
   const _GridCells({
     required this.columns,

@@ -1,4 +1,4 @@
-# Color picker: `HyperColorPicker`
+# Colour picker: `HyperColorPicker`
 
 A colour picker takes a colour and shows its hex code.
 

@@ -1,6 +1,6 @@
-/// An independent Flutter version of the open-source Ant Design, with its parts
-/// for the computer and for the phone. Not affiliated with or endorsed by Ant
-/// Group.
+/// An independent Flutter version of the open-source Ant Design, with its
+/// components for the desktop and for phones. Not affiliated with or endorsed
+/// by Ant Group.
 library;
 
 export 'package:flutter/services.dart'
@@ -26,7 +26,7 @@ export 'src/parts/avatar.dart';
 export 'src/parts/badge.dart' hide antBadgeWords, antBadged;
 export 'src/parts/board.dart';
 export 'src/parts/breadcrumb.dart';
-export 'src/parts/button.dart';
+export 'src/parts/button.dart' hide antHasFace;
 export 'src/parts/calendar.dart';
 export 'src/parts/card.dart';
 export 'src/parts/carousel.dart';

@@ -1,11 +1,9 @@
-/// English formats for amounts, counts, dates and times (the copy ui_core
-/// 0.8 carried as ExpressiveDisplayFormat). [ExpressiveDisplayFormat.relative] takes the time to
-/// measure against.
+/// English formats for amounts, numbers, dates and times.
 library;
 
 import 'package:flutter/widgets.dart';
 
-/// English display formats for amounts, counts and dates.
+/// English formats for amounts, numbers, dates and times.
 abstract final class ExpressiveDisplayFormat {
   static const List<String> _months = <String>[
     'January',
@@ -32,10 +30,9 @@ abstract final class ExpressiveDisplayFormat {
     'Sunday',
   ];
 
-  /// Currency from MINOR units — cents, pence — so app data carries integers
-  /// and never a float that drifts. `cents: false` rounds half up to whole
-  /// units where the decimals are noise (a headline total,
-  /// a price chip). The sign leads the symbol: `-$12.00`.
+  /// An amount of money from its smallest unit, such as cents: "$12.00".
+  ///
+  /// Set [cents] to false to round it to whole units.
   static String money(
     int minorUnits, {
     String symbol = r'$',
@@ -51,43 +48,34 @@ abstract final class ExpressiveDisplayFormat {
     return '${negative ? '-' : ''}$symbol$body';
   }
 
-  /// A count with thousands separators — steps, followers, a place in a
-  /// league: `1240` → "1,240". The sign leads: "-1,240".
+  /// A number with separators: "1,240".
   static String count(int value) =>
       '${value < 0 ? '-' : ''}${_grouped(value.abs())}';
 
-  /// The full day: "28 Aug 2026". Day first, month as a word — a numeric
-  /// month is the one date shape that means two different days on two sides
-  /// of the Atlantic.
+  /// A date: "28 Aug 2026".
   static String date(DateTime d) => '${d.day} ${month(d)} ${d.year}';
 
-  /// The day without the year: "28 Aug", for anything inside the current
-  /// season of use, where the year is noise.
+  /// A date without the year: "28 Aug".
   static String dayMonth(DateTime d) => '${d.day} ${month(d)}';
 
-  /// "Aug", or "August" with `short: false` — a month header, a wheel.
+  /// A month: "Aug", or "August" with `short: false`.
   static String month(DateTime d, {bool short = true}) {
     final name = _months[d.month - 1];
     return short ? name.substring(0, 3) : name;
   }
 
-  /// "Fri", or "Friday" with `short: false`.
+  /// A day of the week: "Fri", or "Friday" with `short: false`.
   static String weekday(DateTime d, {bool short = true}) {
     final name = _weekdays[d.weekday - 1];
     return short ? name.substring(0, 3) : name;
   }
 
-  /// The time of day as the reader's device prints it: the 24-hour clock
-  /// ("07:05", "21:30") when the platform asks for it
-  /// ([MediaQuery.alwaysUse24HourFormatOf]), else the 12-hour clock
-  /// ("7:05 AM", "9:30 PM"). It never hard-codes either.
+  /// A time on a 12-hour or a 24-hour clock, as the device is set: "7:05 AM" or
+  /// "07:05".
   static String time(BuildContext context, DateTime d) =>
       clock(d, twentyFourHour: MediaQuery.alwaysUse24HourFormatOf(context));
 
-  /// The time of day on the clock asked for: [twentyFourHour] prints
-  /// "07:05" (the hour zero-padded, as a 24-hour device prints it),
-  /// otherwise "7:05 AM" — no leading zero on a twelve-hour clock.
-  /// [time] is the one a screen calls; this is its pure core.
+  /// A time on a 24-hour clock ("07:05"), or on a 12-hour one ("7:05 AM").
   static String clock(DateTime d, {required bool twentyFourHour}) {
     final minute = _two(d.minute);
     if (twentyFourHour) return '${_two(d.hour)}:$minute';
@@ -95,16 +83,12 @@ abstract final class ExpressiveDisplayFormat {
     return '$hour:$minute ${d.hour < 12 ? 'AM' : 'PM'}';
   }
 
-  /// The sortable day an audit trail or a property prints: "2026-06-02".
+  /// A date that sorts as text: "2026-06-02".
   static String isoDate(DateTime d) =>
       '${d.year.toString().padLeft(4, '0')}-${_two(d.month)}-${_two(d.day)}';
 
-  /// The human answer to "when": "Today", "Yesterday", "Tomorrow", "3 days
-  /// ago", "In 2 days", and past a week the plain [dayMonth].
-  ///
-  /// Measured in CALENDAR days, not elapsed hours: 11pm to 1am is one sleep
-  /// and the reader calls it yesterday, however few hours it was. It gives
-  /// up at a week because "In 23 days" is a worse answer than the date.
+  /// A day in relation to [now]: "Today", "Yesterday", "3 days ago", "In 2
+  /// days". From a week on, it is the date.
   static String relative(DateTime d, {required DateTime now}) {
     // Calendar days compared as UTC dates: two LOCAL midnights across a
     // daylight-saving change are 23 or 25 hours apart, and `inDays` would
@@ -125,8 +109,7 @@ abstract final class ExpressiveDisplayFormat {
 
   static String _two(int value) => value.toString().padLeft(2, '0');
 
-  /// Thousands separators, built by hand because intl is not a
-  /// dependency.
+  /// A number with separators.
   static String _grouped(int value) {
     final digits = value.toString();
     final buffer = StringBuffer();

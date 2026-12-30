@@ -18,10 +18,10 @@ A checkbox answers one question with yes or no.
 - `required bool? value`: Whether a receipt is requested.
 - `required String? semanticLabel`: Names the choice.
 - `ValueChanged<bool?>? onChanged`: Updates the request when the checkbox changes.
-- `bool tristate = false`: Whether activation cycles through the mixed state.
-- `bool isError = false`: Whether to display the validation-error treatment.
+- `bool tristate = false`: Whether a press can also set it to null, for partly checked.
+- `bool isError = false`: Whether it shows an error.
 
-`NeumorphicCheckbox.round(…)`: The round form: a raised button that presses in, with a text colour tick, when checked. Without `tristate`, `isError`.
+`NeumorphicCheckbox.round(…)`: A round checkbox, such as for a task that is done. Without `tristate`, `isError`.
 
 ## Request a receipt
 

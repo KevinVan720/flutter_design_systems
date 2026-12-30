@@ -1,5 +1,4 @@
-/// Lacquer's feedback: a spinner of brass ticks lighting in turn round a
-/// ring, or a brass arc filling it.
+/// The spinner.
 library;
 
 import 'dart:math' as math;
@@ -11,10 +10,10 @@ import 'package:ui_core/ui_core.dart';
 import 'corners.dart';
 import 'theme.dart';
 
-/// A spinner: twelve brass ticks round a ring, lighting in turn while
-/// [value] is null, or a brass arc filling the ring to [value].
+/// A spinner.
 ///
-/// Under reduced motion the ticks stand still, half lit.
+/// With a [value] it shows how far something is. With Reduce Motion on, it
+/// stands still.
 ///
 /// ```dart
 /// const LacquerSpinner(semanticLabel: 'Loading your shelf')
@@ -30,24 +29,23 @@ class LacquerSpinner extends StatefulWidget {
     this.style,
   }) : assert(value == null || (value >= 0 && value <= 1));
 
-  /// How far done, 0 to 1; null while it cannot say.
+  /// How far it is, from 0 to 1; null lets it turn.
   final double? value;
 
-  /// Its side.
+  /// The width and height.
   final double size;
 
-  /// The ticks' or the arc's colour; null: the theme's brass.
+  /// Its colour; when null, the style's `sideColor`, or else
+  /// [LacquerColors.accent].
   final Color? color;
 
-  /// What a screen reader hears; null: "Loading".
+  /// The name for a screen reader; "Loading" in the app's language when null.
   final String? semanticLabel;
 
-  /// Overrides: `edge` the ticks or the arc (under [color]) and `fill` the ring
-  /// a [value] runs round.
+  /// Its style. The theme has none for it.
   ///
-  /// Also `fixedSize`, `minimumSize` or `maximumSize` its size.
-  ///
-  /// Uses only `fill`, `edge`, `minimumSize`, `maximumSize` and `fixedSize`.
+  /// Uses only `backgroundColor`, `sideColor`, `minimumSize`, `maximumSize` and
+  /// `fixedSize`.
   final LacquerStyle? style;
 
   @override

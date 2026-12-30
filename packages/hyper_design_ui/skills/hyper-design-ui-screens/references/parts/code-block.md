@@ -20,10 +20,10 @@ A code block sets lines of code, or any other text whose lines matter, with numb
 - `TextDirection? textDirection`: The direction of the lines. By default from left to right, as code runs.
 - `bool copyable = true`: Whether to show the copy button.
 - `VoidCallback? onCopy`: Called after the code was copied.
-- `String? copyLabel`: The copy button's word; null: `RawWidgetsLocalizations.copyButtonLabel`, in the reader's language.
-- `String? copiedLabel`: The copy button's word for a moment after a copy; null: `RawWidgetsLocalizations.copiedLabel`.
+- `String? copyLabel`: The label of the copy button; null takes `RawWidgetsLocalizations.copyButtonLabel`, in the app's language.
+- `String? copiedLabel`: The label of the copy button for a moment after copying; null takes `RawWidgetsLocalizations.copiedLabel`.
 
-`HyperCodeBlock.lines(…)`: `lines` one by one: a change, or lines in their colours. Also takes `List<RawCodeLine> lines`. Without `code`.
+`HyperCodeBlock.lines(…)`: A block with `lines`, for a change to a file or for coloured code. Also takes `List<RawCodeLine> lines`. Without `code`.
 
 ## Review a change
 

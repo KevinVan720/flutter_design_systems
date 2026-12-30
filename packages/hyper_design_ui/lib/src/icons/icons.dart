@@ -3,8 +3,8 @@ import 'package:ui_core/ui_core.dart';
 
 import 'weight.dart';
 
-/// An icon of Hyper: round lines, or a filled shape, in a box 24 by 24 unless it
-/// says otherwise.
+/// An icon of HyperOS: rounded lines or a filled shape, in a box of 24 by 24 unless [box] says otherwise. Make your own
+/// from the path of an SVG file.
 ///
 /// ```dart
 /// const compass = HyperIconData(
@@ -15,7 +15,7 @@ import 'weight.dart';
 /// {@category Icons}
 @immutable
 class HyperIconData {
-  /// The SVG path data [path], drawn as lines or, when [filled], as a shape.
+  /// An icon from the SVG path [path], as lines or, when [filled], as a shape.
   const HyperIconData(
     this.path, {
     this.box = const Size(24, 24),
@@ -23,17 +23,16 @@ class HyperIconData {
     this.filled = false,
   });
 
-  /// The SVG path data.
+  /// The path, as in the `d` of an SVG path.
   final String path;
 
-  /// The box the path lies in.
+  /// The box that the path is in.
   final Size box;
 
-  /// Whether it points along the reading direction, and is mirrored from
-  /// right to left.
+  /// Whether it is mirrored where the text runs from right to left.
   final bool directional;
 
-  /// Whether it is a shape and not lines.
+  /// Whether it is a filled shape and not lines.
   final bool filled;
 
   @override
@@ -48,8 +47,7 @@ class HyperIconData {
   int get hashCode => Object.hash(path, box, directional, filled);
 }
 
-/// The icons Hyper draws its parts with, and those of an app's most
-/// common actions.
+/// The icons of HyperOS's components, and those for the usual actions of an app.
 ///
 /// {@category Icons}
 abstract final class HyperIcons {
@@ -63,14 +61,14 @@ abstract final class HyperIcons {
     filled: true,
   );
 
-  /// A house in outline.
+  /// A house, as an outline.
   static const homeOutline = HyperIconData(
     'M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8M3 10'
     'a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9'
     'a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z',
   );
 
-  /// A ticked box: tasks.
+  /// A box with a check mark, for tasks.
   static const checklist = HyperIconData(
     'M208,32H48A16,16,0,0,0,32,48V208a16,16,0,0,0,16,16H208'
     'a16,16,0,0,0,16-16V48A16,16,0,0,0,208,32ZM173.66,109.66l-56,56'
@@ -80,7 +78,7 @@ abstract final class HyperIcons {
     filled: true,
   );
 
-  /// Lines with ticks, in outline.
+  /// Lines with check marks, as an outline.
   static const checklistOutline = HyperIconData(
     'M13 5h8M13 12h8M13 19h8M3 17l2 2 4-4M3 7l2 2 4-4',
   );
@@ -94,7 +92,7 @@ abstract final class HyperIcons {
     filled: true,
   );
 
-  /// A nut.
+  /// A nut, for settings.
   static const settings = HyperIconData(
     'M223.68,66.15,135.68,18a15.88,15.88,0,0,0-15.36,0l-88,48.17'
     'a16,16,0,0,0-8.32,14v95.64a16,16,0,0,0,8.32,14l88,48.17'
@@ -105,7 +103,7 @@ abstract final class HyperIcons {
     filled: true,
   );
 
-  /// A nut in outline.
+  /// A nut, as an outline.
   static const settingsOutline = HyperIconData(
     'M11 3a2 2 0 0 1 2 0l6 3.460a2 2 0 0 1 1 1.730v7.620'
     'a2 2 0 0 1-1 1.730L13 21a2 2 0 0 1-2 0l-6-3.460a2 2 0 0 1-1-1.730'
@@ -132,7 +130,7 @@ abstract final class HyperIcons {
     filled: true,
   );
 
-  /// A folder in outline.
+  /// A folder, as an outline.
   static const folderOutline = HyperIconData(
     'M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9'
     'L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z',
@@ -189,7 +187,7 @@ abstract final class HyperIcons {
     filled: true,
   );
 
-  /// A globe: the language.
+  /// A globe, for the language.
   static const globe = HyperIconData(
     'M128,24h0A104,104,0,1,0,232,128,104.12,104.12,0,0,0,128,24Z'
     'M206.36,88H170.71a135.28,135.28,0,0,0-22.3-45.6'
@@ -204,7 +202,7 @@ abstract final class HyperIcons {
     filled: true,
   );
 
-  /// A palette: the look.
+  /// A palette, for the colours.
   static const palette = HyperIconData(
     'M200.77,53.89A103.27,103.27,0,0,0,128,24h-1.07'
     'A104,104,0,0,0,24,128c0,43,26.58,79.06,69.36,94.17'
@@ -218,7 +216,7 @@ abstract final class HyperIcons {
     filled: true,
   );
 
-  /// A moon: the dark look.
+  /// A moon, for dark mode.
   static const moon = HyperIconData(
     'M235.54,150.21a104.84,104.84,0,0,1-37,52.91'
     'A104,104,0,0,1,32,120,103.09,103.09,0,0,1,52.88,57.48'
@@ -228,7 +226,7 @@ abstract final class HyperIcons {
     filled: true,
   );
 
-  /// A sun: the light look.
+  /// A sun, for light mode.
   static const sun = HyperIconData(
     'M120,40V16a8,8,0,0,1,16,0V40a8,8,0,0,1-16,0ZM128,64'
     'a64,64,0,1,0,64,64A64.07,64.07,0,0,0,128,64ZM58.34,69.66'
@@ -243,7 +241,7 @@ abstract final class HyperIcons {
     filled: true,
   );
 
-  /// Letters: the text size.
+  /// Letters, for the text size.
   static const type = HyperIconData(
     'M200,156c0,6.5-7.33,12-16,12s-16-5.5-16-12,7.33-12,16-12'
     'S200,149.5,200,156ZM232,56V200a16,16,0,0,1-16,16H40'
@@ -260,7 +258,7 @@ abstract final class HyperIcons {
     filled: true,
   );
 
-  /// A calendar page, filled.
+  /// A page of a calendar, filled.
   static const calendarFilled = HyperIconData(
     'M208,32H184V24a8,8,0,0,0-16,0v8H88V24a8,8,0,0,0-16,0v8H48'
     'A16,16,0,0,0,32,48V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V48'
@@ -278,7 +276,7 @@ abstract final class HyperIcons {
     filled: true,
   );
 
-  /// An i on a disc.
+  /// An i in a circle.
   static const infoFilled = HyperIconData(
     'M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24ZM124,72'
     'a12,12,0,1,1-12,12A12,12,0,0,1,124,72ZM136,184a16,16,0,0,1-16-16'
@@ -298,7 +296,7 @@ abstract final class HyperIcons {
     filled: true,
   );
 
-  /// A sheet with lines.
+  /// A page with lines.
   static const documentFilled = HyperIconData(
     'M213.66,82.34l-56-56A8,8,0,0,0,152,24H56A16,16,0,0,0,40,40V216'
     'a16,16,0,0,0,16,16H200a16,16,0,0,0,16-16V88A8,8,0,0,0,213.66,82.34'
@@ -337,7 +335,7 @@ abstract final class HyperIcons {
     filled: true,
   );
 
-  /// A shield with a tick.
+  /// A shield with a check mark.
   static const shieldFilled = HyperIconData(
     'M208,40H48A16,16,0,0,0,32,56v56'
     'c0,52.72,25.52,84.67,46.93,102.19,23.06,18.86,46,25.26,47,25.53'
@@ -350,7 +348,7 @@ abstract final class HyperIcons {
     filled: true,
   );
 
-  /// Waves of a wireless network.
+  /// The waves of a wireless network.
   static const wifi = HyperIconData(
     'M144,204a16,16,0,1,1-16-16A16,16,0,0,1,144,204ZM239.61,83.91'
     'a176,176,0,0,0-223.22,0,12,12,0,1,0,15.23,18.55,152,152,0,0,1,'
@@ -408,7 +406,7 @@ abstract final class HyperIcons {
     filled: true,
   );
 
-  /// A tick on a disc.
+  /// A check mark in a circle.
   static const done = HyperIconData(
     'M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Z'
     'M173.66,109.66l-56,56a8,8,0,0,1-11.32,0l-24-24'
@@ -496,7 +494,7 @@ abstract final class HyperIcons {
     filled: true,
   );
 
-  /// A triangle that points on.
+  /// A triangle that points to the end.
   static const play = HyperIconData(
     'M240,128a15.74,15.74,0,0,1-7.6,13.51L88.32,229.65'
     'a16,16,0,0,1-16.2.3A15.86,15.86,0,0,1,64,216.13V39.87'
@@ -514,7 +512,7 @@ abstract final class HyperIcons {
     filled: true,
   );
 
-  /// Two bars side by side.
+  /// Two bars beside each other.
   static const pause = HyperIconData(
     'M216,48V208a16,16,0,0,1-16,16H160a16,16,0,0,1-16-16V48'
     'a16,16,0,0,1,16-16h40A16,16,0,0,1,216,48ZM96,32H56'
@@ -543,14 +541,14 @@ abstract final class HyperIcons {
     filled: true,
   );
 
-  /// A speech bubble in outline.
+  /// A speech bubble, as an outline.
   static const chatOutline = HyperIconData(
     'M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29'
     'a1 1 0 0 0 1.236 1.168l3.413-.998'
     'a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719',
   );
 
-  /// Small stars: an assistant.
+  /// Small stars, for an assistant.
   static const sparkle = HyperIconData(
     'M208,144a15.78,15.78,0,0,1-10.42,14.94L146,178l-19,51.62'
     'a15.92,15.92,0,0,1-29.88,0L78,178l-51.62-19'
@@ -583,7 +581,7 @@ abstract final class HyperIcons {
   /// A cross.
   static const close = HyperIconData('M4 4 20 20M20 4 4 20');
 
-  /// A tick.
+  /// A check mark.
   static const check = HyperIconData('M3.500 12.800 9.600 19 20.500 5.500');
 
   /// A magnifying glass.
@@ -599,7 +597,7 @@ abstract final class HyperIcons {
     'a3.1 3.1 0 1 0 -6.2 0',
   );
 
-  /// Three dots, one over the other.
+  /// Three dots above each other.
   static const more = HyperIconData(
     'M10.45 4.2a1.55 1.55 0 1 0 3.1 0a1.55 1.55 0 1 0 -3.1 0M10.45 12'
     'a1.55 1.55 0 1 0 3.1 0a1.55 1.55 0 1 0 -3.1 0M10.45 19.8'
@@ -610,7 +608,7 @@ abstract final class HyperIcons {
   /// Three lines.
   static const menu = HyperIconData('M4 5h16M4 12h16M4 19h16');
 
-  /// A window with a list at its side.
+  /// A window with a sidebar.
   static const sidebar = HyperIconData(
     'M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-14'
     'a2 2 0 0 1 2 -2zM9 3v18',
@@ -622,7 +620,7 @@ abstract final class HyperIcons {
     directional: true,
   );
 
-  /// On, toward the end of a line.
+  /// Forward, toward the end of a line.
   static const forward = HyperIconData(
     'M7.800 3.200 16.600 12l-8.800 8.800',
     directional: true,
@@ -635,7 +633,7 @@ abstract final class HyperIcons {
     directional: true,
   );
 
-  /// Two arrows at the end of a field that opens a menu.
+  /// Two arrows, for a field that opens a menu.
   static const updown = HyperIconData(
     'M1.800 6 5.500 2.200 9.200 6M1.800 11l3.700 3.800L9.200 11',
     box: Size(11, 17),
@@ -675,7 +673,7 @@ abstract final class HyperIcons {
     directional: true,
   );
 
-  /// An arrow on.
+  /// An arrow forward.
   static const arrowForward = HyperIconData(
     'M5 12h14M12 5l7 7-7 7',
     directional: true,
@@ -694,7 +692,7 @@ abstract final class HyperIcons {
     'M15 5l4 4',
   );
 
-  /// A bin.
+  /// A waste bin.
   static const trash = HyperIconData(
     'M10 11v6M14 11v6M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M3 6h18'
     'M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2',
@@ -707,25 +705,25 @@ abstract final class HyperIcons {
     'c1.1 0 2 .9 2 2',
   );
 
-  /// Three points, joined.
+  /// Three points that are joined.
   static const share = HyperIconData(
     'M15 5a3 3 0 1 0 6 0a3 3 0 1 0 -6 0M3 12a3 3 0 1 0 6 0'
     'a3 3 0 1 0 -6 0M15 19a3 3 0 1 0 6 0a3 3 0 1 0 -6 0M8.59 13.51'
     'L15.42 17.49M15.41 6.51L8.59 10.49',
   );
 
-  /// An arrow out of a tray.
+  /// An arrow up out of a tray.
   static const upload = HyperIconData(
     'M12 3v12M17 8l-5-5-5 5M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4',
   );
 
-  /// Two arrows in a round: again and again.
+  /// Two arrows in a circle, for repeating.
   static const repeat = HyperIconData(
     'M17 2l4 4-4 4M3 11v-1a4 4 0 0 1 4-4h14M7 22l-4-4 4-4M21 13v1'
     'a4 4 0 0 1-4 4H3',
   );
 
-  /// An arrow back round.
+  /// An arrow that turns back.
   static const undo = HyperIconData(
     'M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8M3 3v5h5',
   );
@@ -750,7 +748,7 @@ abstract final class HyperIcons {
     'l-3.086-3.086a2 2 0 0 0-2.828 0L6 21',
   );
 
-  /// A pipette, to take a colour from the screen.
+  /// A pipette, for taking a colour from the screen.
   static const pipette = HyperIconData(
     'M12 9l-8.414 8.414A2 2 0 0 0 3 18.828v1.344a2 2 0 0 1-.586 1.414'
     'A2 2 0 0 1 3.828 21h1.344a2 2 0 0 0 1.414-.586L15 12M18 9l.4.4'
@@ -758,13 +756,13 @@ abstract final class HyperIcons {
     'M2 22l.414-.414',
   );
 
-  /// A written sheet, in outline.
+  /// A written page, as an outline.
   static const document = HyperIconData(
     'M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7ZM14 2v4'
     'a2 2 0 0 0 2 2h4M10 9H8M16 13H8M16 17H8',
   );
 
-  /// Sheets that lie on each other.
+  /// Sheets on top of each other.
   static const layers = HyperIconData(
     'M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91'
     'a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83zM2 12a1 1 0 0 0 .58.91'
@@ -801,7 +799,7 @@ abstract final class HyperIcons {
     '10.75 10.75 0 0 1-19.876 0M9 12a3 3 0 1 0 6 0a3 3 0 1 0 -6 0',
   );
 
-  /// A struck-out eye.
+  /// An eye with a line through it.
   static const conceal = HyperIconData(
     'M10.733 5.076'
     'a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 '
@@ -810,12 +808,12 @@ abstract final class HyperIcons {
     '1 4.446-5.143M2 2l20 20',
   );
 
-  /// An i in a ring.
+  /// An i in a circle.
   static const info = HyperIconData(
     'M2 12a10 10 0 1 0 20 0a10 10 0 1 0 -20 0M12 16v-4M12 8h.01',
   );
 
-  /// A tick in a ring.
+  /// A check mark in a circle.
   static const success = HyperIconData(
     'M2 12a10 10 0 1 0 20 0a10 10 0 1 0 -20 0M9 12l2 2 4-4',
   );
@@ -826,17 +824,17 @@ abstract final class HyperIcons {
     'a2 2 0 0 0 1.73-3M12 9v4M12 17h.01',
   );
 
-  /// An exclamation mark in a ring.
+  /// An exclamation mark in a circle.
   static const error = HyperIconData(
     'M2 12a10 10 0 1 0 20 0a10 10 0 1 0 -20 0M12 8L12 12M12 16L12.01 16',
   );
 
-  /// A cross in a ring.
+  /// A cross in a circle.
   static const clear = HyperIconData(
     'M2 12a10 10 0 1 0 20 0a10 10 0 1 0 -20 0M15 9l-6 6M9 9l6 6',
   );
 
-  /// Six dots: a row that can be moved.
+  /// Six dots, for a row that can be moved.
   static const dragHandle = HyperIconData(
     'M8 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M8 5a1 1 0 1 0 2 0'
     'a1 1 0 1 0 -2 0M8 19a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M14 12'
@@ -848,7 +846,7 @@ abstract final class HyperIcons {
   static const busy = HyperIconData('M21 12a9 9 0 1 1-6.219-8.56');
 }
 
-/// The glyphs ui_core's parts draw in Hyper.
+/// The icons that ui_core's widgets show in HyperOS.
 final RawGlyphs hyperGlyphs = RawGlyphs({
   for (final MapEntry(:key, :value) in const {
     RawGlyph.back: HyperIcons.back,
@@ -888,11 +886,11 @@ final RawGlyphs hyperGlyphs = RawGlyphs({
     ),
 });
 
-/// Draws a [HyperIconData] in the [IconTheme]'s size and colour.
+/// Shows a [HyperIconData] in the size and colour of the [IconTheme].
 ///
 /// {@category Icons}
 class HyperIcon extends StatelessWidget {
-  /// Draws [icon]; [semanticLabel] null leaves it out of the semantics tree.
+  /// Shows [icon]. Without a [semanticLabel] a screen reader leaves it out.
   const HyperIcon(
     this.icon, {
     super.key,
@@ -906,21 +904,19 @@ class HyperIcon extends StatelessWidget {
   /// The icon.
   final HyperIconData icon;
 
-  /// Its size; the [IconTheme]'s when null.
+  /// Its size; null takes that of the [IconTheme].
   final double? size;
 
-  /// Its colour; the [IconTheme]'s when null.
+  /// Its colour; null takes that of the [IconTheme].
   final Color? color;
 
-  /// How thick its lines are, in the units of its box; 1.75 when null, and finer
-  /// where a part shows it large.
+  /// The width of its lines, in the units of its box; null takes 1.75, or less where a component shows it large.
   final double? weight;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Whether it grows with the reader's text size; the [IconTheme]'s when
-  /// null (in Hyper's own theme, it does).
+  /// Whether it grows with the text size; null takes the setting of the [IconTheme], which is yes in HyperOS.
   final bool? applyTextScaling;
 
   @override
@@ -955,7 +951,7 @@ class HyperIcon extends StatelessWidget {
 
 final Map<String, Path> _paths = <String, Path>{};
 
-/// The path of [icon], in its box. Not exported.
+/// The path of [icon].
 Path hyperIconPath(HyperIconData icon) =>
     _paths[icon.path] ??= hyperSvgPath(icon.path)
       ..fillType = icon.filled ? PathFillType.evenOdd : PathFillType.nonZero;
@@ -1001,7 +997,7 @@ class _IconPainter extends CustomPainter {
       old.filled != filled;
 }
 
-/// Parses SVG path data (all commands but none of the shorthands' errors).
+/// Reads an SVG path.
 @visibleForTesting
 Path hyperSvgPath(String d) {
   final path = Path();

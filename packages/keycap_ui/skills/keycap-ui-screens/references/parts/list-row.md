@@ -19,14 +19,14 @@ A list row shows one item of a list: its name, and a second line where needed.
 - `Widget? leading`: An icon at its start.
 - `Widget? trailing`: A control at its end (a switch, a checkbox).
 - `Widget? trailingText`: A value at its end, printed on the row (a time, a count, a status such as "Just now"): read, not pressed.
-- `Widget? value`: The value a row that opens a choice holds ("Inbox", "Every minute"), printed on a small alpha cap at its end (`KeycapValueCap`) that goes down as the row is pressed.
+- `Widget? value`: The chosen value, such as "Daily", on a small button at the end.
 - `VoidCallback? onTap`: Called when the row is pressed; null for a row that is only read.
 - `bool selected = false`: Whether the row is the chosen one (the note open beside the list).
 - `bool? showChevron`: Whether a chevron says the row opens something; by onTap when null.
 - `bool isDestructiveAction = false`: Whether pressing it destroys something.
 - `bool enabled = true`: Whether the row is on.
-- `int? maxTitleLines`: The most lines `title` wraps to; when null, one (cut with an ellipsis, as the subtitle is), and two once the reader has made text larger, so large words still read.
-- `int maxSubtitleLines = 1`: The most lines `subtitle` wraps to.
+- `int? maxTitleLines`: The largest number of lines of the `title`; null is one, or two in a large text size.
+- `int maxSubtitleLines = 1`: The largest number of lines of the `subtitle`.
 - `String? semanticLabel`: What a screen reader says for the row, when its text is not enough.
 
 ## Read a message

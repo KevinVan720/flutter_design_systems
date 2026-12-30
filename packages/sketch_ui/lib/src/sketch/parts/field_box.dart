@@ -151,6 +151,7 @@ class SketchPickerBox extends StatelessWidget {
     this.hintWidget,
     this.isError = false,
     this.open = false,
+    this.lines = 1,
     this.semanticLabel,
     this.focusNode,
     this.seed,
@@ -169,6 +170,9 @@ class SketchPickerBox extends StatelessWidget {
 
   /// What a screen reader reads in place of [text].
   final String? spoken;
+
+  /// The most lines [text] can take.
+  final int lines;
 
   /// Shown while it is empty.
   final String? hint;
@@ -267,7 +271,7 @@ class SketchPickerBox extends StatelessWidget {
                           )
                         : Text(
                             text ?? hint ?? '',
-                            maxLines: 1,
+                            maxLines: text == null ? 1 : lines,
                             overflow: TextOverflow.ellipsis,
                             style: words.copyWith(
                               color: !enabled || text == null

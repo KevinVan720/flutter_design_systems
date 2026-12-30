@@ -7,14 +7,13 @@ import 'package:ui_core/ui_core.dart';
 import '../theme.dart';
 import 'corner.dart';
 
-/// A part's style layers read at its states: its own `style:`, then its
-/// component theme's ([FrostedComponentThemes]), the first value of each
-/// slot winning; a slot neither sets returns null, and the part falls back
-/// to the theme's knobs and then the look's own. Plumbing of the components.
+/// The styles of a component for its [states]: [own] first, then that of its
+/// component theme. What neither sets is null, and the component uses its
+/// default. For Frosted's own components.
 @immutable
 class FrostedStyleLayers {
-  /// The layers of [own] over [theme], read at [states]; [look], the theme
-  /// a style's `corners` are drawn in (none drawn without it).
+  /// The styles [own] and [theme] for [states]. [look] is the theme for their
+  /// `corners`.
   const FrostedStyleLayers(
     this.own,
     this.theme, [
@@ -22,52 +21,50 @@ class FrostedStyleLayers {
     this.look,
   ]);
 
-  /// The widget's own style.
+  /// The style of the widget.
   final FrostedStyle? own;
 
-  /// The part's component theme.
+  /// The style from the component theme.
   final FrostedStyle theme;
 
-  /// The states the slots resolve against.
+  /// The states of the component.
   final Set<WidgetState> states;
 
-  /// The theme a style's `corners` are drawn in: its scale and Frosted's
-  /// limits.
+  /// The theme for the `corners` of a style; null uses none.
   final FrostedThemeData? look;
 
-  /// These layers read at [states].
+  /// The same styles for other [states].
   FrostedStyleLayers at(Set<WidgetState> states) =>
       FrostedStyleLayers(own, theme, states, look);
 
-  /// Whether neither layer sets a slot.
+  /// Whether both styles are empty.
   bool get isEmpty => (own?.isEmpty ?? true) && theme.isEmpty;
 
   T? _first<T>(WidgetStateProperty<T?>? Function(FrostedStyle style) slot) =>
       FrostedStyle.first([own, theme], slot, states);
 
-  /// The surface's fill.
+  /// The background colour.
   Color? get fill => _first((s) => s.backgroundColor);
 
-  /// The text's, glyphs' or mark's colour.
+  /// The colour of the text and the icons.
   Color? get foreground => _first((s) => s.foregroundColor);
 
-  /// The edge's colour.
+  /// The colour of the border.
   Color? get edge => _first((s) => s.sideColor);
 
-  /// The overlay on the surface.
+  /// The colour over the background.
   Color? get overlay => _first((s) => s.overlayColor);
 
-  /// The whole edge.
+  /// The border.
   BorderSide? get side => _first((s) => s.side);
 
-  /// The outline the style gives (its `shape`), as given.
+  /// The shape.
   OutlinedBorder? get shape => _first((s) => s.shape);
 
-  /// The corner radii the style gives (its `borderRadius`).
+  /// The corner radii.
   BorderRadiusGeometry? get borderRadius => _first((s) => s.borderRadius);
 
-  /// The outline an app draws the part to: its [shape], else a rounded
-  /// rectangle of its [borderRadius], else null.
+  /// The [shape], or a rectangle with the [borderRadius], or null.
   OutlinedBorder? get outline {
     final s = shape;
     if (s != null) return s;
@@ -75,40 +72,30 @@ class FrostedStyleLayers {
     return r == null ? null : RoundedRectangleBorder(borderRadius: r);
   }
 
-  /// The shadows the style gives, in place of the part's own.
+  /// The shadows.
   List<BoxShadow>? get shadows => _first((s) => s.shadows);
 
-  /// The relief the style asks of the look (its `depth`): 1 the design, 0
-  /// flat.
+  /// How strong the default shadows are: 1 is the default, and 0 is flat.
   double? get depth => _first((s) => s.depth);
 
-  /// The shadows a surface whose own are [look] draws: the style's [shadows]
-  /// as given, else [look] at the style's [depth] ([frostedAtDepth]), else
-  /// [look].
+  /// The [shadows] of the style, or those in [look] with its [depth].
   List<BoxShadow> lift(List<BoxShadow> look) {
     final d = depth;
     return shadows ?? (d == null ? look : frostedAtDepth(look, d));
   }
 
-  /// The corners the style gives (its `corners`), each its own step.
+  /// The corners, each with a step of the scale.
   RawCorners? get corners => _first((s) => s.corners);
 
-  /// The outline an app gives a part whose own outline is [knob] (a
-  /// [FrostedCorners] outline, or a stadium), [own] its radius where the
-  /// part's differs from [knob]'s: the style's [shape], as given; else the
-  /// style's [corners] over the part's own (each corner it leaves out keeps
-  /// the part's), drawn as given in
-  /// [look]'s scale, start and end following the reading direction; else
-  /// null.
+  /// The shape that a style gives a component whose own is [knob]: its [shape],
+  /// or else its [corners], where those that it leaves out stay as they were;
+  /// null without either.
   ///
-  /// A piece of a strip of them (a segment, the plate sliding under it)
-  /// takes only the corners on the strip's ends: the start ones where it
-  /// [starts] the strip, the end ones where it [ends] it; the joins keep the
-  /// piece's own.
+  /// For a segment, [starts] and [ends] say whether it is at an end of the row,
+  /// because only those corners change.
   ///
-  /// Where the style gives none and [knob] is a stadium, the theme's scale may
-  /// hold its round ends ([FrostedRoundEnds.heldRoundEnds]); not a part that is
-  /// [alwaysRound], a switch or a radio button.
+  /// A theme can limit round ends ([FrostedRoundEnds.heldRoundEnds]), but not
+  /// those of a component that is [alwaysRound], as a switch.
   OutlinedBorder? given(
     OutlinedBorder knob, {
     double? own,
@@ -130,18 +117,12 @@ class FrostedStyleLayers {
     return _at(scale, step, at).borderOf(_held(override, step));
   }
 
-  /// The outline of a piece standing [by] inside a part this style cuts
-  /// ([knob] the part's own outline; [own] the piece's own corner), as a
-  /// menu's row stands in its menu or a chosen plate in its strip, so the two
-  /// run concentric: the style's shape or radius ([outline]) [by] less on
-  /// every corner on the piece's sides ([tops], [bottoms], [starts], [ends],
-  /// start and end read in [direction]), never below square; else each corner
-  /// the style gives ([corners]) on those sides, [by] less. The piece keeps
-  /// its own corner ([own]) on the other sides. A stadium or circle gives a
-  /// piece [height] tall half its height. Null where the style gives none
-  /// (the piece keeps the look's own outline), unless [knob] is a stadium whose
-  /// round ends the theme's scale holds: then as with a style of that shape,
-  /// and [own] is no rounder. A part that is [alwaysRound] keeps its own.
+  /// The shape of something inside a component at a distance of [by], as a row
+  /// in a menu, so that its corners fit those round it.
+  ///
+  /// [tops], [bottoms], [starts] and [ends] say at which sides it is; its other
+  /// corners stay as [own]. [height] is its height, for round ends. Null when
+  /// the style changes nothing.
   OutlinedBorder? within(
     OutlinedBorder knob, {
     required double own,
@@ -292,28 +273,27 @@ class FrostedStyleLayers {
           bottomEnd: ends && bottoms ? c.bottomEnd : null,
         );
 
-  /// The space inside the surface.
+  /// The padding.
   EdgeInsetsGeometry? get padding => _first((s) => s.padding);
 
-  /// The surface's least size.
+  /// The smallest size.
   Size? get minimumSize => _first((s) => s.minimumSize);
 
-  /// The surface's own size.
+  /// The size.
   Size? get fixedSize => _first((s) => s.fixedSize);
 
-  /// The surface's largest size.
+  /// The largest size.
   Size? get maximumSize => _first((s) => s.maximumSize);
 
-  /// The text's style.
+  /// The text style.
   TextStyle? get textStyle => _first((s) => s.textStyle);
 
-  /// The glyphs' size.
+  /// The size of the icons.
   double? get iconSize => _first((s) => s.iconSize);
 
-  /// The outline the part is cut to: the style's, else [knob] (the look's
-  /// corner the part reads, a [FrostedCorners] outline) as the theme's scale
-  /// moves it ([moved]). Null for a stadium, which the part draws round by its
-  /// own height as the look does. For [alwaysRound] see [given].
+  /// The shape of the component: that of the style, or else [knob] in the scale
+  /// of the theme ([moved]). Null means round ends. For [alwaysRound] see
+  /// [given].
   OutlinedBorder? cut(
     OutlinedBorder knob, {
     bool corners = true,
@@ -326,8 +306,8 @@ class FrostedStyleLayers {
     return shape is StadiumBorder ? null : shape;
   }
 
-  /// [knob] (a [FrostedCorners] outline) as [t]'s shapes move it
-  /// ([FrostedThemeData.corner]): its corner at its step of [t]'s scale.
+  /// The shape [knob] with the corner radius of the theme [t]
+  /// ([FrostedThemeData.corner]).
   static OutlinedBorder moved(FrostedThemeData t, OutlinedBorder knob) {
     final r = frostedCornerOf(knob);
     if (r == null || knob is! RoundedRectangleBorder) return knob;
@@ -336,15 +316,13 @@ class FrostedStyleLayers {
     );
   }
 
-  /// [FrostedCorners.medium]'s and [FrostedCorners.large]'s radii: what a
-  /// surface's own corner is measured from.
+  /// The radii of [FrostedCorners.medium] and [FrostedCorners.large], from
+  /// which the corners of a surface are counted.
   static const double stockMedium = 18, stockLarge = 22;
 
-  /// The outline a surface the look rounds to [look] is cut to, and the
-  /// radius it draws: the style's shape; else [step]'s kind of corner (a
-  /// [FrostedCorners] outline), moved as far from [look] as the step stands
-  /// from [stock], so a surface keeps the look's own corner. A rounded step is drawn as a
-  /// radius (a null outline).
+  /// The shape and the corner radius of a surface that has the radius [look] by
+  /// default: from the style, or else with the difference between [step] and
+  /// [stock] added. A plain rounded corner gives a null shape.
   (OutlinedBorder?, double) surface(
     OutlinedBorder step,
     double stock,
@@ -373,8 +351,8 @@ class FrostedStyleLayers {
     };
   }
 
-  /// The corner radius [cut] gives a surface of [height], for what draws a
-  /// radius (a focus ring, a clip); [look] when it gives none.
+  /// The corner radius of [cut] at [height], as for a focus ring; [look] when
+  /// it has none.
   static double radiusOf(OutlinedBorder? cut, double height, double look) =>
       switch (cut) {
         null => look,
@@ -391,10 +369,8 @@ class FrostedStyleLayers {
         _ => look,
       };
 
-  /// [cut] grown by [by] all round (shrunk when [by] is negative, its
-  /// corners no less than square), for the part that holds a surface cut to it
-  /// (a strip round its segments, a knob inside its track), so the two run
-  /// concentric; null stays null.
+  /// The shape [cut] made larger by [by], or smaller by a negative one, for
+  /// what is round it, so that the corners fit each other.
   static OutlinedBorder? around(OutlinedBorder? cut, double by) {
     BorderRadiusGeometry grow(BorderRadiusGeometry radius) {
       final r = radius.resolve(TextDirection.ltr);
@@ -428,8 +404,8 @@ class FrostedStyleLayers {
     };
   }
 
-  /// The edge's colour and widths: the [side]'s when set (none when its
-  /// style is none or its width 0), else [edge] or [look] at [width].
+  /// The colour and the width of the border: from [side], or else [edge] or
+  /// [look] with [width].
   (Color?, EdgeInsets) edgeOf(Color? look, double width) {
     final side = this.side;
     if (side != null) {
@@ -440,8 +416,8 @@ class FrostedStyleLayers {
     return (edge ?? look, EdgeInsets.all(width));
   }
 
-  /// [look] in the [foreground] colour and with the [textStyle] merged over
-  /// it.
+  /// The text style [look] with the [foreground] and the [textStyle] of the
+  /// style.
   TextStyle resolveTextStyle(TextStyle look) {
     final ink = foreground;
     final own = textStyle;
@@ -449,19 +425,16 @@ class FrostedStyleLayers {
     return own == null ? coloured : coloured.merge(own);
   }
 
-  /// [child] in the space the style gives it, as Flutter's ButtonStyle
-  /// sizes a button: its [fixedSize], else at least its [minimumSize] and at
-  /// most its [maximumSize]; a dimension of [double.infinity] in [fixedSize]
-  /// leaves that one to the others. The touch target round a control keeps
-  /// its own minimum (40) whatever the space.
+  /// Gives [child] the size of the style, as Flutter's `ButtonStyle` does:
+  /// [fixedSize], or at least [minimumSize] and at most [maximumSize]. The tap
+  /// target keeps its own size.
   Widget sized(Widget child) {
     final constraints = sizeConstraints;
     if (constraints == null) return child;
     return ConstrainedBox(constraints: constraints, child: child);
   }
 
-  /// The constraints [sized] lays a part out in, or null where the style
-  /// gives no size.
+  /// The constraints for [sized]; null when the style has no size.
   BoxConstraints? get sizeConstraints {
     final fixed = fixedSize;
     final least = minimumSize;
@@ -477,9 +450,8 @@ class FrostedStyleLayers {
     );
   }
 
-  /// A control's surface height: the style's [fixedSize] height, else its
-  /// [minimumSize] height (as Flutter's ButtonStyle sizes a button), else
-  /// [look]; no taller than its [maximumSize] height.
+  /// The height of a control: that of [fixedSize] or [minimumSize], or else
+  /// [look], and at most that of [maximumSize].
   double heightOr(double look) {
     final fixed = fixedSize?.height;
     var h = fixed != null && fixed.isFinite
@@ -490,9 +462,8 @@ class FrostedStyleLayers {
     return h;
   }
 
-  /// The space a field's well stands in: the style's [fixedSize], else at
-  /// least its [minimumSize] (else [minHeight] tall) and at most its
-  /// [maximumSize]; a well grows with larger text inside it.
+  /// The constraints of a text field: [fixedSize], or at least [minimumSize] or
+  /// [minHeight] and at most [maximumSize].
   BoxConstraints constraintsOr(double minHeight) {
     double? finite(double? v) => v == null || v.isInfinite ? null : v;
     final fw = finite(fixedSize?.width), fh = finite(fixedSize?.height);
@@ -508,18 +479,15 @@ class FrostedStyleLayers {
     );
   }
 
-  /// The space inside the surface the style gives, read in [direction].
+  /// The [padding] in the reading [direction].
   EdgeInsets? paddingIn(TextDirection direction) =>
       _first((s) => s.padding)?.resolve(direction);
 }
 
-/// What a part's style asks of the text and glyphs inside it, handed down
-/// by [FrostedStyled]: words a part sets in a slot (an app's own widgets
-/// among them) take [textStyle] over their own type and text colour. Null fields ask
-/// nothing.
+/// What a style sets for the text and the icons in a component, which
+/// [FrostedStyled] hands down to them. What is null stays as it is.
 class FrostedPartContentStyle extends InheritedWidget {
-  /// Asks [textStyle], [iconColor] and [iconSize] of the text and glyphs in
-  /// [child].
+  /// Sets [textStyle], [iconColor] and [iconSize] for [child].
   const FrostedPartContentStyle({
     super.key,
     this.textStyle,
@@ -528,17 +496,16 @@ class FrostedPartContentStyle extends InheritedWidget {
     required super.child,
   });
 
-  /// The text's style over their own: its colour the style's foreground.
+  /// The text style, with the colour of the style.
   final TextStyle? textStyle;
 
-  /// The glyphs' colour.
+  /// The colour of the icons.
   final Color? iconColor;
 
-  /// The glyphs' size.
+  /// The size of the icons.
   final double? iconSize;
 
-  /// What the nearest styled part asks, or null where no style above set
-  /// any.
+  /// The nearest one; null when no style above sets anything.
   static FrostedPartContentStyle? maybeOf(BuildContext context) {
     final ink = context
         .dependOnInheritedWidgetOfExactType<FrostedPartContentStyle>();
@@ -551,7 +518,7 @@ class FrostedPartContentStyle extends InheritedWidget {
     return ink;
   }
 
-  /// [look] with what the nearest styled part asks of its text over it.
+  /// The text style [look] with that of the nearest one.
   static TextStyle textStyleOf(BuildContext context, TextStyle look) {
     final asked = maybeOf(context)?.textStyle;
     return asked == null ? look : look.merge(asked);
@@ -579,35 +546,19 @@ class FrostedPartContentStyle extends InheritedWidget {
   }
 }
 
-/// A part's `style:` and component theme where the part hands them to no
-/// surface of its own: [layers] in order (the part's style, then its component
-/// theme), read at [states], drawn round [child]. Its slots:
+/// Draws a component with its styles in [layers]: its own first, then that of
+/// its component theme, for its [states].
 ///
-/// | slot | what it sets |
-/// |---|---|
-/// | `fill` | a plate under the whole part |
-/// | `side`, `edge` | the plate's edge (`edge` a hairline) |
-/// | `shape`, `borderRadius`, `corners` | the plate's outline (square unless given; `corners` in the theme's scale) |
-/// | `shadows` | the plate's shadows |
-/// | `padding` | space between the plate and the part |
-/// | `minimumSize`, `maximumSize`, `fixedSize` | the space the whole part stands in |
-/// | `foreground`, `textStyle`, `iconColor`, `iconSize` | the part's words and glyphs that take the ambient style, and an app's own widgets in its slots |
-///
-/// A part that draws a surface of its own builds [FrostedStyled.isSurface]: the
-/// style's `fill`, `overlay`, `edge`, `side`, `shape`, `borderRadius`,
-/// `corners`, `shadows` and `padding` go to its outermost surface (each
-/// [FrostedGlass] with no surface of the part above it, surfaces side by side each
-/// taking them) in place of the surface's own, as Flutter's style replaces a
-/// button's; no plate is drawn.
-///
-/// Empty layers build [child] as it is, so an untouched part draws as it
-/// did.
+/// The background, the border, the shape and the shadows are drawn round the
+/// whole component, and the text and icons in it get the colours and sizes.
+/// [FrostedStyled.surface] is for a component that draws a surface itself,
+/// which gets them instead. Without a style nothing changes.
 ///
 /// ```dart
 /// FrostedStyled(layers: [FrostedStyle(backgroundColor: WidgetStatePropertyAll(Color(0x143A5BD9)))], child: Text('Draft'))
 /// ```
 class FrostedStyled extends StatelessWidget {
-  /// [child] in [layers].
+  /// Draws [child] with [layers].
   const FrostedStyled({
     super.key,
     required this.layers,
@@ -615,9 +566,8 @@ class FrostedStyled extends StatelessWidget {
     this.states = const <WidgetState>{},
   }) : isSurface = false;
 
-  /// [child], a part that draws a surface of its own, in [layers]: the
-  /// surface slots go to its outermost surface ([FrostedPartSurface]), the
-  /// padding, text and icons as [FrostedStyled]'s.
+  /// Draws [child] with [layers], which change the surface that it draws itself
+  /// ([FrostedPartSurface]).
   const FrostedStyled.surface({
     super.key,
     required this.layers,
@@ -625,17 +575,16 @@ class FrostedStyled extends StatelessWidget {
     this.states = const <WidgetState>{},
   }) : isSurface = true;
 
-  /// Whether the surface slots go to the part's own outermost surface rather than
-  /// a plate round it.
+  /// Whether the component draws a surface itself.
   final bool isSurface;
 
-  /// The part's style, then its component theme.
+  /// The style of the component, then that of its theme.
   final List<FrostedStyle?> layers;
 
-  /// The states the slots are read at.
+  /// The states of the component.
   final Set<WidgetState> states;
 
-  /// The part.
+  /// The component.
   final Widget child;
 
   @override
@@ -718,7 +667,7 @@ class FrostedStyled extends StatelessWidget {
     if (fill != null || side != null || shape != null || shadows != null) {
       final outline = shape ?? const RoundedRectangleBorder();
       out = DecoratedBox(
-        decoration: ShapeDecoration(
+        decoration: RawShapeDecoration(
           color: fill,
           shadows: shadows,
           shape: side == null ? outline : outline.copyWith(side: side),
@@ -753,9 +702,8 @@ class FrostedStyled extends StatelessWidget {
   }
 }
 
-/// [shadows] at [depth], Frosted's relief: 1 draws them as designed, 0
-/// draws none (flat); between the two each fades toward nothing, and past 1
-/// each falls further, its offset and blur scaled by [depth].
+/// The [shadows] at another [depth]: 1 leaves them, 0 draws none, and more than
+/// 1 makes them larger.
 List<BoxShadow> frostedAtDepth(List<BoxShadow> shadows, double depth) {
   if (depth <= 0) return const <BoxShadow>[];
   if (depth == 1) return shadows;
@@ -770,15 +718,12 @@ List<BoxShadow> frostedAtDepth(List<BoxShadow> shadows, double depth) {
   ];
 }
 
-/// A styled part's surface slots handed to its outermost surface
-/// ([FrostedStyled.isSurface]): each [FrostedGlass] under it with no surface of the
-/// part above it draws [fill], [overlay], the edge ([side], else [edge]),
-/// the outline ([shape], else [borderRadius], else [corners] in the theme's
-/// scale), [shadows] and [padding] in place of its own; a null one keeps the
-/// surface's. The surfaces inside it draw as their own. Plumbing of the
-/// components.
+/// Hands the style of a component to the surface that it draws
+/// ([FrostedStyled.isSurface]), which is the outermost [FrostedGlass]. What is
+/// null stays as it is, and the surfaces inside keep their own. For Frosted's
+/// own components.
 class FrostedPartSurface extends InheritedWidget {
-  /// Hands the surface slots to the outermost surfaces in [child].
+  /// Hands a style to the outermost surface in the child.
   const FrostedPartSurface({
     super.key,
     this.fill,
@@ -794,7 +739,7 @@ class FrostedPartSurface extends InheritedWidget {
     required super.child,
   }) : taken = false;
 
-  /// Marks the surfaces in [child] as inside a surface that took the slots.
+  /// Marks the surfaces in the child as inside one that already has the style.
   const FrostedPartSurface.taken({super.key, required super.child})
     : fill = null,
       overlay = null,
@@ -808,49 +753,48 @@ class FrostedPartSurface extends InheritedWidget {
       padding = null,
       taken = true;
 
-  /// The surface's fill.
+  /// The background colour.
   final Color? fill;
 
-  /// An overlay on the surface.
+  /// The colour over the background.
   final Color? overlay;
 
-  /// The edge's colour, at the surface's own width.
+  /// The colour of the border, with its width as it was.
   final Color? edge;
 
-  /// The whole edge.
+  /// The border.
   final BorderSide? side;
 
-  /// The outline.
+  /// The shape.
   final OutlinedBorder? shape;
 
-  /// The outline's corner radii, when no [shape].
+  /// The corner radii, without a [shape].
   final BorderRadiusGeometry? borderRadius;
 
-  /// The outline's corners in the theme's scale, when no [shape] or
+  /// The corners in the scale of the theme, without a [shape] or a
   /// [borderRadius].
   final RawCorners? corners;
 
   /// The shadows.
   final List<BoxShadow>? shadows;
 
-  /// The surface's own shadows at this relief, when no [shadows]
-  /// ([frostedAtDepth]).
+  /// How strong the default shadows are, without [shadows] ([frostedAtDepth]).
   final double? depth;
 
-  /// The space inside the surface.
+  /// The padding.
   final EdgeInsets? padding;
 
-  /// Whether a surface above has taken the slots.
+  /// Whether a surface above already has the style.
   final bool taken;
 
-  /// The slots for the surface at [context], or null where none are handed
-  /// down or a surface of the part above took them.
+  /// The style for the surface at [context]; null when there is none or a
+  /// surface above has it.
   static FrostedPartSurface? offeredTo(BuildContext context) {
     final f = context.dependOnInheritedWidgetOfExactType<FrostedPartSurface>();
     return f == null || f.taken ? null : f;
   }
 
-  /// The outline these slots give, in [t]'s scale; null keeps the surface's.
+  /// The shape in the scale of the theme [t]; null keeps that of the surface.
   OutlinedBorder? outlineIn(FrostedThemeData t) {
     if (shape case final s?) return s;
     if (borderRadius case final r?) {
@@ -904,30 +848,25 @@ class FrostedPartSurface extends InheritedWidget {
   }
 }
 
-/// How far an app's [side] stands into the surface it edges, pushing the
-/// surface's content in: its width, none for no side.
+/// The width of the border [side], 0 for none.
 double frostedSideWidth(BorderSide? side) =>
     side == null || side.style == BorderStyle.none ? 0 : side.width;
 
-/// The outline an app's style gives the fills inside a frame (a menu's or a
-/// palette's rows, a strip's chosen plate), concentric with the frame's: its
-/// outline less the space round them ([FrostedStyleLayers.within]). A frame
-/// an app styled publishes it round its content; a fill reads it with [of]
-/// and keeps its own outline where there is none. A shape set on the fill's
-/// own style wins over it.
+/// The shape for what is inside a component with a style, as the rows of a
+/// menu, so that its corners fit those round it ([FrostedStyleLayers.within]).
+/// A shape in the style of the row itself comes first.
 class FrostedNested extends InheritedWidget {
-  /// [outline] for the fills in [child].
+  /// Sets the shape in the child.
   const FrostedNested({super.key, required this.outline, required super.child});
 
-  /// The fills' outline; null keeps their own.
+  /// The shape; null leaves it as it is.
   final OutlinedBorder? outline;
 
-  /// The outline the nearest frame gives its fills, or null.
+  /// The shape from the nearest one; null without one.
   static OutlinedBorder? of(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<FrostedNested>()?.outline;
 
-  /// [child] with the nearest frame's outline [by] further in, for fills
-  /// that stand that much inside the space the frame gives.
+  /// Makes the shape for [child] smaller by [by], for what is further inside.
   static Widget inset(BuildContext context, double by, Widget child) {
     final o = of(context);
     if (o == null || by == 0) return child;

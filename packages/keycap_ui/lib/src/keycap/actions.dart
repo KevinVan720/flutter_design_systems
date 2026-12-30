@@ -1,7 +1,4 @@
-/// Keycap's other actions: [KeycapToolbar] (a cluster of keys set side by
-/// side, as a keyboard sets its keys), [KeycapToggleGroup] (keys that latch
-/// down and stay there) and [KeycapSplitButton] (a key with its own menu
-/// key moulded beside it).
+/// Keycap's toolbar, toggle group and split button.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -17,22 +14,17 @@ import 'theme.dart';
 // The ui_core types this part's API takes, through the look's barrel.
 export 'package:ui_core/ui_core.dart' show RawSplitAction;
 
-/// A cluster of keys set side by side at the keyboard's key gap: an
-/// editor's formatting keys, a list's bulk actions. It names the cluster
-/// for a screen reader. Below 600 wide the keys share the row
-/// ([expand]); from 600 each keeps its own width.
+/// A toolbar for controls that belong together, such as those for the format of
+/// a text. Put [KeycapIconButton]s or `KeycapButton`s in it.
 ///
-/// The cluster is one tab stop: Tab lands on the key used last (the first
-/// at first), the next Tab leaves. Left and Right (mirrored right to left)
-/// move between the keys and wrap, Home and End go to the ends, turned-off
-/// keys are passed over and a text field keeps its own arrows. Built on
-/// ui_core's RawToolbar.
+/// Tab goes to the button used last, and the next Tab leaves the toolbar. The
+/// arrow keys move between the buttons.
 ///
 /// ```dart
 /// KeycapToolbar(semanticLabel: 'Formatting', children: [KeycapIconButton(icon: const Icon(LucideIcons.bold), semanticLabel: 'Bold', isSelected: bold, onPressed: toggleBold)])
 /// ```
 class KeycapToolbar extends StatelessWidget {
-  /// A cluster of [children].
+  /// A toolbar of [children].
   const KeycapToolbar({
     super.key,
     required this.children,
@@ -43,32 +35,32 @@ class KeycapToolbar extends StatelessWidget {
     this.overflowBuilder,
   });
 
-  /// The keys.
+  /// The controls, in order.
   final List<Widget> children;
 
-  /// Builds a "More" key for the keys that do not fit (a [KeycapMenu]
-  /// of them, say), given the indexes of the hidden [children], while the
-  /// keys keep their own widths and there is no [trailing]; null: the row
-  /// scrolls along instead.
+  /// Builds a button for the controls that don't fit, such as a [KeycapMenu],
+  /// from the indexes of the hidden [children]. Null lets the toolbar scroll.
+  /// It has no effect if the controls share the width ([expand]) or with a
+  /// [trailing] widget.
   final RawToolbarOverflowBuilder? overflowBuilder;
 
-  /// The cluster's name, for a screen reader.
+  /// The name for a screen reader, such as "Text formatting".
   final String semanticLabel;
 
-  /// Whether the keys share the row's width; by the screen's width when
-  /// null (below 600 they do).
+  /// Whether the controls share the width of the toolbar; null does this in a
+  /// window under 600 wide.
   final bool? expand;
 
-  /// Something set at the row's far end (a word count), only when the keys
-  /// keep their own widths.
+  /// A widget at the end, such as a number of words. It doesn't show if the
+  /// controls share the width.
   final Widget? trailing;
 
-  /// Overrides, over [KeycapThemeData.toolbarStyle]: [RawStyle.backgroundColor] a
-  /// plate under the keys (none by default), [RawStyle.padding] the space
-  /// round them.
+  /// The style; it overrides [KeycapThemeData.toolbarStyle]. `backgroundColor`
+  /// gives the toolbar a surface, which it doesn't have by default, and
+  /// `padding` is the space round the buttons.
   ///
-  /// Doesn't use `foreground`, `edge`, `overlay`, `textStyle`, `depth` and
-  /// `shadows`.
+  /// Doesn't use `foregroundColor`, `sideColor`, `overlayColor`, `textStyle`,
+  /// `depth` and `shadows`.
   final KeycapStyle? style;
 
   @override
@@ -179,14 +171,14 @@ class _RowEnds extends CustomClipper<Rect> {
   bool shouldReclip(_RowEnds oldClipper) => false;
 }
 
-/// One key of a [KeycapToggleGroup]: a glyph, text, or both.
+/// An option of a [KeycapToggleGroup], with an icon, a label or both.
 ///
 /// ```dart
 /// const KeycapToggleOption(value: 'bold', icon: Icon(LucideIcons.bold), semanticLabel: 'Bold')
 /// ```
 @immutable
 class KeycapToggleOption<T> {
-  /// A key for [value].
+  /// An option for [value].
   const KeycapToggleOption({
     required this.value,
     this.icon,
@@ -195,37 +187,31 @@ class KeycapToggleOption<T> {
     this.enabled = true,
   }) : assert(icon != null || label != null);
 
-  /// What latching this key chooses.
+  /// The value it stands for.
   final T value;
 
-  /// Its glyph.
+  /// An icon before the label.
   final Widget? icon;
 
-  /// Its text.
+  /// The label.
   final Widget? label;
 
-  /// What a screen reader says; [label] when null (needed for a glyph
-  /// alone).
+  /// The name for a screen reader; null uses [label]. An option with only an
+  /// icon needs it.
   final String? semanticLabel;
 
   /// Whether it can be used.
   final bool enabled;
 }
 
-/// Keys that latch: each press sends a key part way down, in the modifier
-/// plastic, and it stays down until pressed again (as a keyboard's lock
-/// keys do). Several can be down at once ([multiSelectionEnabled], the
-/// default), or one at a time. The arrows move between keys; Space or
-/// Enter latches. One at a time, the keys are radios of one group: Tab
-/// reaches the group once, at the key that is down, and the arrows choose
-/// as they move. Built on ui_core's `RawSegmentedButton`, and on Flutter's
-/// `RadioGroup` for one at a time, with ui_core's `RawRadioGroupTraversal`.
+/// Buttons that can be switched on, several at once or, with
+/// [multiSelectionEnabled] false, only one. The arrow keys move between them.
 ///
 /// ```dart
 /// KeycapToggleGroup<String>(options: const [KeycapToggleOption(value: 'bold', icon: Icon(LucideIcons.bold), semanticLabel: 'Bold')], selected: on, onSelectionChanged: setOn)
 /// ```
 class KeycapToggleGroup<T> extends StatelessWidget {
-  /// A group of latching keys.
+  /// A group with [options], of which [selected] are on.
   const KeycapToggleGroup({
     super.key,
     required this.options,
@@ -237,25 +223,26 @@ class KeycapToggleGroup<T> extends StatelessWidget {
     this.style,
   });
 
-  /// The keys.
+  /// The options, in order.
   final List<KeycapToggleOption<T>> options;
 
-  /// The keys that are down.
+  /// The values that are on.
   final Set<T> selected;
 
-  /// Called with the keys now down; null turns the group off.
+  /// Called with the new values after a press; null disables all.
   final ValueChanged<Set<T>>? onSelectionChanged;
 
-  /// Whether several keys can be down at once.
+  /// Whether several can be on at once.
   final bool multiSelectionEnabled;
 
-  /// Whether every key can be let up.
+  /// Whether all can be off.
   final bool emptySelectionAllowed;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Overrides for the keys, over [KeycapThemeData.toggleStyle].
+  /// The style; it overrides [KeycapThemeData.toggleStyle]. It is for the
+  /// options.
   ///
   /// Also uses `iconSize`, `tapTargetSize` and `motion`.
   final KeycapStyle? style;
@@ -429,18 +416,15 @@ class KeycapToggleGroup<T> extends StatelessWidget {
   }
 }
 
-/// A key with its menu key moulded beside it: the main action on the
-/// first, the other ways to do it in a list the second lays over the
-/// keyboard ("Export" and, behind its menu key, "Export as PDF"). The menu
-/// key latches down while its list is open. [accent] moulds both in the
-/// accent, for the screen's main action. Built on ui_core's
-/// `RawSplitButton`.
+/// A button for an action, and a narrow one beside it that opens a menu with
+/// related [actions]. With [accent] both are in the accent colour, for the main
+/// action of a screen.
 ///
 /// ```dart
 /// KeycapSplitButton(label: const Text('Export'), onPressed: export, actions: [RawSplitAction(label: 'Export as PDF', onPressed: exportPdf)])
 /// ```
 class KeycapSplitButton extends StatelessWidget {
-  /// A key and its menu key.
+  /// A button with [label] and a menu with [actions].
   const KeycapSplitButton({
     super.key,
     required this.label,
@@ -452,27 +436,30 @@ class KeycapSplitButton extends StatelessWidget {
     this.style,
   });
 
-  /// The main action's text.
+  /// The label of the first button.
   final Widget label;
 
-  /// What a screen reader calls the main key: [label]'s text when it is a
-  /// [Text].
+  /// The name of the first button for a screen reader; null uses the text of
+  /// [label].
   final String? semanticLabel;
 
-  /// The main action; null turns the main key off (the menu key stays).
+  /// Called when the first button is pressed; null disables it, but not the
+  /// menu.
   final VoidCallback? onPressed;
 
   /// The menu's actions.
   final List<RawSplitAction> actions;
 
-  /// What a screen reader calls the menu key.
+  /// The name of the menu's button for a screen reader; null says "More
+  /// options" in the user's language.
   final String? menuLabel;
 
-  /// Whether both keys are moulded in the accent.
+  /// Whether both buttons are in the accent colour, for the main action of a
+  /// screen.
   final bool accent;
 
-  /// Overrides for both keys, over [KeycapThemeData.buttonStyle] (or
-  /// [KeycapThemeData.accentButtonStyle]).
+  /// The style; it overrides [KeycapThemeData.buttonStyle]. With [accent] it
+  /// overrides [KeycapThemeData.accentButtonStyle].
   ///
   /// Also uses `tapTargetSize` and `motion`.
   final KeycapStyle? style;

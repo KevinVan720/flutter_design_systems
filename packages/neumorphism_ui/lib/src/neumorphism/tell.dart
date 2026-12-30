@@ -5,6 +5,7 @@ import 'dart:ui' show SemanticsRole;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart' show RawLinearGradient;
 
 import 'chrome_metrics.dart';
 import 'controls.dart';
@@ -25,13 +26,13 @@ import 'helpers/slot.dart';
 import 'helpers/icon_slot.dart';
 import 'helpers/inner_shade.dart' show NeumorphicOutline;
 
-/// A message on a soft well, with its tone's own mark and optional next action.
+/// A message in the page, with an icon for its [tone], a [title], a [message] and an optional [action].
 ///
 /// ```dart
 /// NeumorphicBanner(message: Text('Your card expires soon.'), title: Text('Renew your card'), tone: NeumorphicTone.warning)
 /// ```
 class NeumorphicBanner extends StatelessWidget {
-  /// Creates a [NeumorphicBanner].
+  /// A banner that says [message].
   const NeumorphicBanner({
     required this.message,
     super.key,
@@ -45,31 +46,31 @@ class NeumorphicBanner extends StatelessWidget {
     this.live = false,
   });
 
-  /// Frame styling before the shared card component theme.
+  /// The style; it overrides [NeumorphicThemeData.cardStyle].
   final NeumorphicStyle? style;
 
-  /// The explanatory message.
+  /// The text.
   final Widget message;
 
-  /// The primary heading.
+  /// The title; null shows one for the [tone], such as "Warning".
   final Widget? title;
 
-  /// The accessible label for dismissal; null uses localizations.
+  /// The name of the close button for a screen reader; null uses a text in the user's language.
   final String? dismissLabel;
 
-  /// The semantic tone used for the indicator and its colours.
+  /// What the message means, which decides its icon.
   final NeumorphicTone tone;
 
-  /// Custom status mark; the message still carries its meaning.
+  /// A widget in place of the icon.
   final Widget? mark;
 
-  /// An optional action displayed with the notice.
+  /// A button to act on it.
   final Widget? action;
 
-  /// Called when the dismiss action is activated.
+  /// Called by the close button; null shows no button.
   final VoidCallback? onDismiss;
 
-  /// Whether to emphasize the active state with the pigment colour.
+  /// Whether a screen reader reads it as soon as it appears.
   final bool live;
   @override
   Widget build(BuildContext context) {
@@ -289,13 +290,13 @@ class _RepeatState extends State<_Repeat> with SingleTickerProviderStateMixin {
   );
 }
 
-/// An arc in the pigment in a pressed round groove: live work. With no value it travels until finished.
+/// A ring that shows that something is loading or, with a [value], how far it is.
 ///
 /// ```dart
 /// NeumorphicCircularProgressIndicator(value: .4, semanticLabel: 'Uploading', size: 32)
 /// ```
 class NeumorphicCircularProgressIndicator extends StatelessWidget {
-  /// Creates a [NeumorphicCircularProgressIndicator].
+  /// A ring at [value]; without one it moves without an end.
   const NeumorphicCircularProgressIndicator({
     super.key,
     this.style,
@@ -306,21 +307,20 @@ class NeumorphicCircularProgressIndicator extends StatelessWidget {
   }) : assert((value ?? 0) >= 0 && (value ?? 0) <= 1),
        assert(size > 0);
 
-  /// The fraction complete, or null for indeterminate motion.
+  /// How far it is, from 0 to 1; null if it isn't known.
   final double? value;
 
-  /// An accessible description of the operation.
+  /// The name for a screen reader; null says "Loading" in the user's language.
   final String? semanticLabel;
 
-  /// An optional colour overriding the pigment of the arc (a busy button gives its own text's colour).
+  /// The colour; null uses the style's `backgroundColor`, or else the accent colour.
   final Color? color;
 
-  /// The indicator diameter in logical pixels.
+  /// The width and height.
   final double size;
 
-  /// The part's own style, over the theme's [NeumorphicThemeData.progressIndicatorStyle].
-  ///
-  /// Uses only `fill`, `side`, `minimumSize`, `maximumSize`, `fixedSize`, `depth` and `shadows`.
+  /// The style; it overrides [NeumorphicThemeData.progressIndicatorStyle]. Uses only `backgroundColor`, `side`,
+  /// `minimumSize`, `maximumSize`, `fixedSize`, `depth` and `shadows`.
   final NeumorphicStyle? style;
   @override
   Widget build(BuildContext context) {
@@ -393,7 +393,8 @@ class _CircleProgressPainter extends CustomPainter {
   final NeumorphicColors colors;
   final Color ink;
 
-  /// The ring's width and its outline's colour; null: a width from the ring's size, outlined only in high contrast.
+  /// The width of the ring and the colour of its outline. Null takes the width from the size, and has an outline only
+  /// in high contrast.
   final BorderSide? side;
   final double? value;
   final double phase;
@@ -414,7 +415,7 @@ class _CircleProgressPainter extends CustomPainter {
       light: (const Offset(-1, -1), 2),
       dark: (const Offset(1, 1), 2),
       // A busy action supplies its own material beneath the progress ring.
-      surface: const LinearGradient(
+      surface: const RawLinearGradient(
         colors: [Color(0x00000000), Color(0x00000000)],
       ).createShader(rect),
       flat: flat,
@@ -457,13 +458,13 @@ class _CircleProgressPainter extends CustomPainter {
       old.side != side;
 }
 
-/// A task's progress: a groove that fills with the pigment, or a slug of it travelling while the end is unknown.
+/// A progress bar with a label. Without a [value] it moves without an end.
 ///
 /// ```dart
 /// NeumorphicLinearProgressIndicator(value: .4, label: Text('Uploading'), note: Text('4 of 10 files'))
 /// ```
 class NeumorphicLinearProgressIndicator extends StatelessWidget {
-  /// Creates a [NeumorphicLinearProgressIndicator].
+  /// A progress bar for [label].
   const NeumorphicLinearProgressIndicator({
     super.key,
     this.style,
@@ -473,21 +474,21 @@ class NeumorphicLinearProgressIndicator extends StatelessWidget {
     this.quiet = false,
   }) : assert((value ?? 0) >= 0 && (value ?? 0) <= 1);
 
-  /// The fraction complete, or null for indeterminate motion.
+  /// How far it is, from 0 to 1; null moves without an end.
   final double? value;
 
-  /// The text identifying this item or control.
+  /// The label.
   final Widget label;
 
-  /// Supporting text displayed with the primary content.
+  /// A second text with the label; null shows the percentage.
   final Widget? note;
 
-  /// Whether to use the quieter progress treatment.
+  /// Whether only the bar is shown; a screen reader still reads the [label].
   final bool quiet;
 
-  /// The part's own style, over the theme's [NeumorphicThemeData.progressIndicatorStyle].
+  /// The style; it overrides [NeumorphicThemeData.progressIndicatorStyle].
   ///
-  /// Doesn't use `edge`, `padding` and `iconSize`.
+  /// Doesn't use `sideColor`, `padding` and `iconSize`.
   final NeumorphicStyle? style;
   @override
   Widget build(BuildContext context) {
@@ -597,10 +598,10 @@ class _LineProgressPainter extends CustomPainter {
   );
   final OutlinedBorder border;
 
-  /// The fill's colour; null: the pigment.
+  /// The colour; null uses the accent colour.
   final Color? tone;
 
-  /// The groove's outline; null: outlined only in high contrast.
+  /// The outline; null has one only in high contrast.
   final BorderSide? side;
   final NeumorphicColors colors;
   final double? value;
@@ -676,7 +677,7 @@ class _LineProgressPainter extends CustomPainter {
     canvas.drawRect(
       fill,
       Paint()
-        ..shader = LinearGradient(
+        ..shader = RawLinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
           colors: tone == null
@@ -695,9 +696,10 @@ class _LineProgressPainter extends CustomPainter {
       colors,
       light: light,
       dark: dark,
-      surface: const LinearGradient(
+      // Of the bar's size, not the moving fill's: a browser keeps each gradient.
+      surface: const RawLinearGradient(
         colors: [Color(0x00000000), Color(0x00000000)],
-      ).createShader(fill),
+      ).createShader(Offset.zero & size),
       tone: tone ?? colors.mark,
       flat: flat,
       elevation: elevation,
@@ -719,14 +721,13 @@ class _LineProgressPainter extends CustomPainter {
       old.side != side;
 }
 
-/// The shape of content being loaded, pressed into the wall as wells that slowly breathe (deeper, shallower); still
-/// under Reduce Motion.
+/// A placeholder in the shape of content that is still loading. It moves slowly, but not with Reduce Motion.
 ///
 /// ```dart
 /// NeumorphicSkeleton.lines(3)
 /// ```
 class NeumorphicSkeleton extends StatelessWidget {
-  /// Creates the shape of [lines] lines of text.
+  /// A placeholder for [lines] lines of text.
   const NeumorphicSkeleton.lines(
     this.lines, {
     super.key,
@@ -736,7 +737,7 @@ class NeumorphicSkeleton extends StatelessWidget {
        row = false,
        assert(lines > 0);
 
-  /// Creates the shape of a picture, [aspect] times as wide as it is high.
+  /// A placeholder for a picture, [aspect] times as wide as it is high.
   const NeumorphicSkeleton.box({
     super.key,
     this.style,
@@ -746,27 +747,27 @@ class NeumorphicSkeleton extends StatelessWidget {
        row = false,
        assert(aspect != null && aspect > 0);
 
-  /// Creates the shape of a list row: a picture and two lines of text beside it.
+  /// A placeholder for a row of a list, with a picture and two lines of text.
   const NeumorphicSkeleton.row({super.key, this.style, this.semanticLabel})
     : lines = 2,
       aspect = null,
       row = true;
 
-  /// The number of placeholder text lines.
+  /// The number of lines.
   final int lines;
 
-  /// The width divided by the height of the media or placeholder.
+  /// The width divided by the height, for a picture.
   final double? aspect;
 
-  /// Whether to include a leading avatar placeholder.
+  /// Whether it is for a row of a list.
   final bool row;
 
-  /// The name for a screen reader.
+  /// The name for a screen reader; null says "Loading" in the user's language.
   final String? semanticLabel;
 
-  /// The part's own style, over the theme's [NeumorphicThemeData.skeletonStyle].
+  /// The style; it overrides [NeumorphicThemeData.skeletonStyle].
   ///
-  /// Doesn't use `foreground`, `edge`, `side`, `padding`, `textStyle` and `iconSize`.
+  /// Doesn't use `foregroundColor`, `sideColor`, `side`, `padding`, `textStyle` and `iconSize`.
   final NeumorphicStyle? style;
   @override
   Widget build(BuildContext context) {
@@ -856,18 +857,17 @@ class _SkeletonPainter extends CustomPainter {
   );
   final NeumorphicShapes shapes;
 
-  /// The wells' floor; null: the wall's well tones.
+  /// The colour; null uses that of a recessed surface.
   final Color? floor;
 
-  /// Every well's outline; null: the look's corners, a control's for a block and a small one for a line.
+  /// The outline of each shape; null uses the theme's corners.
   final OutlinedBorder? cut;
   final NeumorphicColors colors;
   final double phase;
   final int lines;
   final bool row, flat;
 
-  /// The shape of the content mirrors as the content would (its avatar at the start, a short last line ending
-  /// early), and so does the light, from the top start.
+  /// Whether it is mirrored, as in a right-to-left language.
   final bool rtl;
   final NeumorphicReliefDepth elevation;
   @override
@@ -875,7 +875,7 @@ class _SkeletonPainter extends CustomPainter {
     // One breath per turn: the wells deepen and ease back, never quite flat.
     final breath = .5 - .5 * math.cos(phase * math.pi * 2);
     final k = .55 + .45 * breath;
-    final well = LinearGradient(
+    final well = RawLinearGradient(
       begin: colors.light,
       end: -colors.light,
       colors: floor == null
@@ -933,13 +933,13 @@ class _SkeletonPainter extends CustomPainter {
       old.cut != cut;
 }
 
-/// A completed task, with a pressed check and the next action below its explanation.
+/// What is shown when something is done, such as an order.
 ///
 /// ```dart
 /// NeumorphicSuccessState(title: Text('All set'), message: Text('Your changes are saved.'), action: nextButton)
 /// ```
 class NeumorphicSuccessState extends StatelessWidget {
-  /// Creates a [NeumorphicSuccessState].
+  /// A view that says [title].
   const NeumorphicSuccessState({
     super.key,
     this.style,
@@ -948,16 +948,16 @@ class NeumorphicSuccessState extends StatelessWidget {
     this.action,
   });
 
-  /// The primary heading.
+  /// The title.
   final Widget title;
 
-  /// The explanatory message.
+  /// The text below the title.
   final Widget? message;
 
-  /// An optional action beneath the success message.
+  /// A button below the text.
   final Widget? action;
 
-  /// The part's own style, over the theme's [NeumorphicThemeData.stateViewStyle].
+  /// The style; it overrides [NeumorphicThemeData.stateViewStyle].
   final NeumorphicStyle? style;
   @override
   Widget build(BuildContext context) {
@@ -1038,18 +1038,17 @@ class NeumorphicSuccessState extends StatelessWidget {
   }
 }
 
-/// How far a badge's bead reaches in over its child's end edge: none. The bead is a bump of the wall, and so is a
-/// portrait or a key: two bumps of one surface stand side by side and never stack.
+/// How far a badge is over the edge of its child: not at all.
 const double _badgeOverlap = 0;
 
-/// A count on a small raised bead, its figure in the text colour. A count that goes up warms the bead with the pigment for a
-/// moment, the look's sign of something new. Zero disappears, and large counts use a plus sign.
+/// A badge: a small number beside [child]. Above [max] it shows that number with a plus sign, such as "99+", and at 0
+/// it doesn't show.
 ///
 /// ```dart
 /// NeumorphicBadge(3, semanticLabel: '3 unread', child: Icon(NeumorphicGlyphs.bell))
 /// ```
 class NeumorphicBadge extends StatelessWidget {
-  /// Creates a [NeumorphicBadge].
+  /// A badge with [count].
   const NeumorphicBadge(
     this.count, {
     super.key,
@@ -1060,26 +1059,24 @@ class NeumorphicBadge extends StatelessWidget {
   }) : assert(count >= 0),
        assert(max > 0);
 
-  /// Count plate and type before the badge theme.
+  /// The style; it overrides [NeumorphicThemeData.badgeStyle].
   ///
   /// Doesn't use `iconSize`.
   final NeumorphicStyle? style;
 
-  /// The number represented by the badge.
+  /// The number.
   final int count;
 
-  /// The highest count shown exactly; larger counts gain a plus sign.
+  /// The largest number that it shows; a larger one becomes this number with a plus sign.
   final int max;
 
-  /// An optional accessible description of the count.
+  /// What a screen reader reads for it, such as "3 new"; null reads what the badge shows.
   final String? semanticLabel;
 
-  /// Optional content carrying the badge.
+  /// What it marks; null shows the badge on its own.
   final Widget? child;
 
-  /// The count's plate in [context]: how wide and tall it stands. A part
-  /// that sets the badge beside words, a tab's name say, keeps this much
-  /// room for it. Nothing while [count] is 0, which shows no plate.
+  /// The size of the badge at [context], such as to keep space for it beside a label; zero if [count] is 0.
   Size plateSize(BuildContext context) =>
       count <= 0 ? Size.zero : _plate(context).plate;
 
@@ -1281,7 +1278,7 @@ class NeumorphicBadge extends StatelessWidget {
   }
 }
 
-/// How new a badge's count is: 1 the moment it goes up, easing to 0. Still under Reduce Motion.
+/// Marks a number that has just gone up, for a moment. With Reduce Motion nothing moves.
 class _Fresh extends StatefulWidget {
   const _Fresh({required this.count, required this.builder});
   final int count;

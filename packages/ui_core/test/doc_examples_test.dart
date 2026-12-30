@@ -54,6 +54,13 @@ final Map<String, DocExample> _examples = {
     );
     return SizedBox(width: step + size, height: size);
   },
+  'RawClipRRect': (context) {
+    const photo = SizedBox(width: 44, height: 44);
+    return const RawClipRRect(
+      borderRadius: BorderRadius.all(Radius.circular(22)),
+      child: photo,
+    );
+  },
   'RawArrivingText': (context) {
     final fadeIn = _FadeIn();
     return RawArrivingText(
@@ -1232,6 +1239,17 @@ final Map<String, DocExample> _examples = {
     typefaces: const [RawTypeface(family: 'Mine', capHeight: 0.7)],
     child: const Text('Save'),
   ),
+  'rangeWords': (context) {
+    final range = RawDateRange(DateTime(2026, 11, 23), DateTime(2026, 12, 18));
+    final words = RawWidgetsLocalizations.of(context);
+    return Text(
+      rangeWords(
+        context,
+        words.formatMediumDate(range.start),
+        words.formatMediumDate(range.end!),
+      ),
+    );
+  },
   'upperCaseFor': (context) {
     const label = 'Bilgi';
     return Text(
@@ -1965,6 +1983,50 @@ final Map<String, DocExample> _examples = {
       child: Text('Save', style: TextStyle(color: label)),
     );
   },
+  'RawGradient': (context) => CustomPaint(
+    painter: _Paints((canvas, size) {
+      final box = Offset.zero & size;
+      canvas.drawRect(
+        box,
+        Paint()
+          ..shader = RawGradient.linear(box.topCenter, box.bottomCenter, const [
+            Color(0xFFF7F2E8),
+            Color(0xFFE2D8C4),
+          ]),
+      );
+    }),
+    size: const Size(80, 40),
+  ),
+  'RawLinearGradient': (context) => const DecoratedBox(
+    decoration: BoxDecoration(
+      gradient: RawLinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: [Color(0xFFF7F2E8), Color(0xFFE2D8C4)],
+      ),
+    ),
+    child: SizedBox(width: 120, height: 48),
+  ),
+  'RawRadialGradient': (context) => const DecoratedBox(
+    decoration: BoxDecoration(
+      shape: BoxShape.circle,
+      gradient: RawRadialGradient(
+        center: Alignment(-0.3, -0.4),
+        colors: [Color(0xFFFFB4A8), Color(0xFFFF4A33)],
+      ),
+    ),
+    child: SizedBox.square(dimension: 16),
+  ),
+  'RawSweepGradient': (context) => const DecoratedBox(
+    decoration: BoxDecoration(
+      shape: BoxShape.circle,
+      gradient: RawSweepGradient(
+        colors: [Color(0xFFE8ECF0), Color(0xFF8A94A0), Color(0xFFE8ECF0)],
+      ),
+    ),
+    child: SizedBox.square(dimension: 40),
+  ),
+  'RawGradientHost': (context) => const RawGradientHost(child: Text('Today')),
   'paintSoftShadow': (context) => CustomPaint(
     painter: _Paints((canvas, size) {
       paintSoftShadow(

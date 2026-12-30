@@ -10,10 +10,10 @@ import 'theme.dart';
 import 'border.dart';
 import 'paint.dart';
 
-/// How a plate paints at one moment.
+/// What to draw for the surface of a small component.
 @immutable
 class LacquerPlate {
-  /// Every layer given.
+  /// A surface of [shape].
   const LacquerPlate({
     required this.shape,
     required this.colors,
@@ -37,65 +37,63 @@ class LacquerPlate {
   /// The outline.
   final ShapeBorder shape;
 
-  /// The lacquer, for the brass's colours.
+  /// The colours of the theme, for the metal.
   final LacquerColors colors;
 
-  /// The plain fill; null, none.
+  /// The background colour; null has none.
   final Color? fill;
 
-  /// How far the fill has turned to brass, 0 to 1.
+  /// How much of the metal background shows, from 0 to 1.
   final double brass;
 
-  /// Whether the brass is inlaid flush: a flat polished field level with the
-  /// lacquer, inside the border's hairline, with no lit top or shaded foot.
+  /// Whether the metal is flat, without a light top and a dark bottom.
   final bool flush;
 
-  /// The border, inside the outline.
+  /// The colour of the border.
   final Color edge;
 
-  /// The border as a style gives it, over [edge] and [stroke]: its colour and
-  /// its width (the inlay keeps [stroke]). A side of no width or
-  /// [BorderStyle.none] leaves no border; the inlay still draws. Null: [edge].
+  /// The border from a style, in place of [edge] and [stroke]. One without a
+  /// width draws none; null uses [edge].
   final BorderSide? side;
 
-  /// The border's and the inlay's width.
+  /// The width of the border and of the line inside it.
   final double stroke;
 
-  /// The inlaid line.
+  /// The colour of the line inside the border.
   final Color inlay;
 
-  /// How far inside the border [inlay] runs (the theme's
-  /// [LacquerMetrics.inlayInset]).
+  /// The distance from the edge to that line, as in
+  /// [LacquerMetrics.inlayInset].
   final double inlayInset;
 
-  /// The hover and press layer over the fill.
+  /// The colour over the background, for the pointer and a press.
   final Color overlay;
 
-  /// The focus lines' colour.
+  /// The colour of the focus lines.
   final Color lines;
 
-  /// How far the focus lines have risen.
+  /// How much of the focus lines shows, from 0 to 1.
   final double linesT;
 
-  /// How far in from each end the focus lines stand.
+  /// How far the focus lines are from the two ends.
   final double linesInset;
 
-  /// The line work on its border; null, none.
+  /// The details on the border; null has none.
   final LacquerTrim? trim;
 
-  /// The trim's brass.
+  /// The colour of the trim.
   final Color trimColor;
 
-  /// The outline the trim follows.
+  /// The shape of the trim.
   final LacquerTrimShape trimShape;
 }
 
-/// Paints [plate] behind its child.
+/// Draws a [LacquerPlate] behind its child.
 class LacquerPlatePainter extends CustomPainter {
-  /// Paints [plate] in [direction].
+  /// A painter for [plate].
   const LacquerPlatePainter(this.plate, this.direction);
 
-  /// What to paint.
+  /// What to draw.
   final LacquerPlate plate;
 
   /// The reading direction.
@@ -141,7 +139,7 @@ class LacquerPlatePainter extends CustomPainter {
       canvas.drawPath(
         field,
         Paint()
-          ..shader = LinearGradient(
+          ..shader = RawLinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
             colors: [
@@ -241,16 +239,12 @@ class LacquerPlatePainter extends CustomPainter {
       old.plate.trimShape != plate.trimShape;
 }
 
-/// The hover lift and the press shade over a fill, [foreground] the part's text.
+/// The colour over a background for the pointer and a press, on a component
+/// whose text has the colour [foreground].
 ///
-/// Given [metal], a press on lacquer polishes toward brass (black on black
-/// would not show in dark mode), and a press on brass ([brass] 1) shades it;
-/// [polish] is how far a full press goes (0.22 toward brass, 0.2 toward
-/// black when null). [sheen] is the theme's [LacquerOrnament.polish]: below
-/// 1 the press leans from brass toward a plain shade (toward black, or
-/// toward light text on a near-black [fill]), so it shows at every
-/// strength; above 1 a press on lacquer polishes further toward brass, a
-/// brighter sheen.
+/// With [metal], a press shines in that colour, or gets darker where [brass] is
+/// 1. [polish] is the strength of a full press, and [sheen] is
+/// [LacquerOrnament.polish].
 Color lacquerPlateOverlay(
   LacquerStateLike v,
   Color foreground, {
@@ -281,19 +275,20 @@ Color lacquerPlateOverlay(
   return Color.alphaBlend(sink, lift);
 }
 
-/// The hover and press values a plate reads.
+/// How far the pointer and a press show.
 abstract interface class LacquerStateLike {
-  /// The pointer over it.
+  /// For the pointer over the component, from 0 to 1.
   double get hover;
 
-  /// Pressed down.
+  /// For a press, from 0 to 1.
   double get press;
 }
 
-/// [child]'s text in tracked capitals, its own text kept for a screen
-/// reader; any other child as it is, a word that changes in it
-/// (`LacquerSwap`) in capitals too. The capitals are those of the language
-/// in force there, the text's own locale or else the app's ([upperCaseFor]).
+/// [child] in capitals when it is a [Text] of a string; a screen reader still
+/// gets the original text. Another widget stays as it is, but a `LacquerSwap`
+/// in it writes capitals too.
+///
+/// The capitals are those of the language of the text or the app.
 Widget lacquerCaps(Widget child) {
   if (child is Text && child.data != null) {
     final words = child.data!;
@@ -316,13 +311,12 @@ Widget lacquerCaps(Widget child) {
   return LacquerCapsScope(child: child);
 }
 
-/// Where words are set in tracked capitals, for a part inside that changes its
-/// words.
+/// Tells a component in it that its text is written in capitals.
 class LacquerCapsScope extends InheritedWidget {
-  /// The words in [child] are set in capitals.
+  /// [child], with its text in capitals.
   const LacquerCapsScope({super.key, required super.child});
 
-  /// [piece] in capitals ([lacquerCaps]) where the words round it are.
+  /// [piece] in capitals when [context] is in a [LacquerCapsScope].
   static Widget piece(BuildContext context, Widget piece) =>
       context.dependOnInheritedWidgetOfExactType<LacquerCapsScope>() == null
       ? piece
@@ -332,10 +326,10 @@ class LacquerCapsScope extends InheritedWidget {
   bool updateShouldNotify(LacquerCapsScope old) => false;
 }
 
-/// [child] set in [style]: a [Text] of a string in tracked capitals when
-/// [caps] ([lacquerCaps]); any other widget laid out as given, [style] the
-/// default for any [Text] inside it. The other values are the text's
-/// defaults, as a [DefaultTextStyle.merge]'s.
+/// [child] in [style], and in capitals when [caps] and it is a [Text].
+///
+/// The other settings are for a [Text] that has none of its own, as in
+/// [DefaultTextStyle.merge].
 Widget lacquerText(
   Widget child, {
   required TextStyle style,
@@ -353,8 +347,7 @@ Widget lacquerText(
   child: caps ? lacquerCaps(child) : child,
 );
 
-/// The text of [slot] when it is a [Text] (of a string or a span), for a
-/// screen reader's label or a measure; null for any other widget.
+/// The text of [slot] when it is a [Text], or null.
 String? lacquerTextOf(Widget? slot) => slot is Text
     ? (slot.data ?? slot.textSpan?.toPlainText(includeSemanticsLabels: false))
     : null;

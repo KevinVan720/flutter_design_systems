@@ -32,9 +32,9 @@ double? _minutes(String hhmm) {
   return int.parse(m[1]!) * 60.0 + int.parse(m[2]!);
 }
 
-/// One event of a [NeumorphicDayTray].
+/// An event in a [NeumorphicDayTray].
 class NeumorphicTrayEvent {
-  /// Creates a [NeumorphicTrayEvent].
+  /// An event called [title].
   const NeumorphicTrayEvent({
     required this.start,
     required this.end,
@@ -47,31 +47,31 @@ class NeumorphicTrayEvent {
     this.onPressed,
   });
 
-  /// '09:00'.
+  /// The start and the end, such as "09:00".
   final String start, end;
 
-  /// The primary heading.
+  /// The title.
   final String title;
 
-  /// A line under the title: for a short event, beside it.
+  /// Texts below the title. For an event shorter than an hour, the [detail] doesn't show.
   final String? subtitle, detail;
 
-  /// The kind it belongs to, told by shape.
+  /// A mark for its category.
   final NeumorphicMarkShape? mark;
 
-  /// It's over: quieter text.
+  /// Whether it is over. Its text is then quieter.
   final bool isPast;
 
-  /// It's on now: a tint of the pigment over the time gone, a bar of it at its edge.
+  /// Whether it is going on. It then has a tint of the accent colour, up to the current time.
   final bool isCurrent;
 
-  /// Called when the item is activated.
+  /// Called when it is pressed; null for one that can't be pressed.
   final VoidCallback? onPressed;
 }
 
-/// A gap to show as free, as text, between two times.
+/// A free time between two events, shown as a text.
 class NeumorphicTrayFree {
-  /// Creates a [NeumorphicTrayFree].
+  /// A free time from [start] to [end].
   const NeumorphicTrayFree(
     this.start,
     this.end,
@@ -79,16 +79,16 @@ class NeumorphicTrayFree {
     this.isLimited = false,
   });
 
-  /// The start time in HH:mm form.
+  /// The start, such as "09:00".
   final String start;
 
-  /// The end time in HH:mm form.
+  /// The end, such as "10:30".
   final String end;
 
-  /// The text identifying the free interval.
+  /// The text.
   final String label;
 
-  /// Stand at the foot of the gap: for one an hour's line would strike through.
+  /// Whether the text is at the bottom of the free time. Use it if the line of an hour would go through the text.
   final bool isLimited;
 }
 
@@ -329,7 +329,7 @@ class _Tile extends StatelessWidget {
   }
 }
 
-/// How wide a short overlapping tile's text stands.
+/// The width of the text of a short event that overlaps another one.
 double _tinyWidth(NeumorphicTrayEvent e, NeumorphicThemeData t) {
   double words(String text, TextStyle style) {
     final p = TextPainter(
@@ -361,14 +361,16 @@ double _tinyWidth(NeumorphicTrayEvent e, NeumorphicThemeData t) {
       1;
 }
 
-/// A day as a pressed tray: an hour moulding down its side, events as raised tiles at their real height, an hour at 90. A short event is one line; an
-/// overlapping one takes the right half. A line in the pigment is now. Mark events by shape, never by hue: the pigment means now.
+/// The plan of a day, with its hours at the side and its [events] as boxes. Events at the same time are beside each
+/// other, and a line shows the current time, [now].
+///
+/// An hour is 90 high. Give events different marks, not colours: the accent colour is for the current time.
 ///
 /// ```dart
 /// NeumorphicDayTray(from: 8, to: 18, now: '13:05', events: const [NeumorphicTrayEvent(start: '09:00', end: '10:00', title: 'A thing', detail: '09:00 to 10:00', mark: NeumorphicMarkShape.solid)])
 /// ```
 class NeumorphicDayTray extends StatelessWidget {
-  /// Creates a [NeumorphicDayTray].
+  /// A plan from the hour [from] to the hour [to].
   const NeumorphicDayTray({
     super.key,
     this.style,
@@ -379,23 +381,22 @@ class NeumorphicDayTray extends StatelessWidget {
     this.free = const [],
   }) : assert(from >= 0 && from <= to && to <= 24);
 
-  /// The first and last hour.
-  /// Frame styling before the shared card component theme.
+  /// The style; it overrides [NeumorphicThemeData.cardStyle].
   final NeumorphicStyle? style;
 
-  /// The first hour displayed on the time rail.
+  /// The first hour.
   final int from;
 
-  /// The final hour displayed on the time rail.
+  /// The last hour.
   final int to;
 
-  /// '13:05'; none, if today isn't this day.
+  /// The current time, such as "13:05"; null for another day than today.
   final String? now;
 
-  /// The scheduled events placed on the time rail.
+  /// The events.
   final List<NeumorphicTrayEvent> events;
 
-  /// The labelled free intervals between events.
+  /// The free times.
   final List<NeumorphicTrayFree> free;
   static const double _hour = 90;
 
@@ -728,14 +729,13 @@ class _ReadableDayTray extends StatelessWidget {
   }
 }
 
-/// A month in a well: today pressed in under the pigment's tint, small ticks under the days that hold something. [dense] for a pilaster.
-/// Its weeks start on the locale's first day, as the pickers' do.
+/// A small calendar of one month that marks [today] and other days. To choose a date, use a `NeumorphicDatePicker`.
 ///
 /// ```dart
 /// NeumorphicMonth(year: 2026, month: 11, today: 11, marked: const {2, 3, 4, 9})
 /// ```
 class NeumorphicMonth extends StatelessWidget {
-  /// Creates a [NeumorphicMonth].
+  /// The [month] of a [year].
   const NeumorphicMonth({
     super.key,
     this.style,
@@ -749,28 +749,29 @@ class NeumorphicMonth extends StatelessWidget {
   }) : assert(month >= 1 && month <= 12),
        assert((today ?? 1) >= 1 && (today ?? 1) <= 31);
 
-  /// Frame styling before the shared card component theme.
+  /// The style; it overrides [NeumorphicThemeData.cardStyle].
   final NeumorphicStyle? style;
 
-  /// The calendar year.
+  /// The year.
   final int year;
 
-  /// The month number, from 1 through 12.
+  /// The month, from 1 to 12.
   final int month;
 
-  /// The day number emphasized as today.
+  /// The day of the month that is today; null for none.
   final int? today;
 
-  /// Day numbers carrying a small activity marker.
+  /// The days of the month with a mark below them.
   final Set<int> marked;
 
-  /// Whether to use the compact calendar spacing.
+  /// Whether it takes less space, such as for a sidebar.
   final bool dense;
 
-  /// Optional weekday headings starting with Monday; they stand in the locale's order.
+  /// The names of the days of the week, Monday first; the calendar begins with the first day in the user's language.
+  /// Null uses the names in that language.
   final List<String>? weekdays;
 
-  /// Reports the selected day number.
+  /// Called with the day of the month that is pressed; null for a calendar that can't be pressed.
   final ValueChanged<int>? onDay;
   // A month's figures grow with the text only so far (1.3), as Material's date picker's do: at twice the text on a
   // phone its figures would run together and into the well's walls.
@@ -997,9 +998,9 @@ class NeumorphicMonth extends StatelessWidget {
   }
 }
 
-/// One button of a [NeumorphicPushGroup].
+/// An option of a [NeumorphicPushGroup].
 class NeumorphicPush {
-  /// Creates a [NeumorphicPush].
+  /// An option called [label].
   const NeumorphicPush({
     required this.icon,
     required this.label,
@@ -1008,36 +1009,36 @@ class NeumorphicPush {
     this.onPressed,
   });
 
-  /// The glyph displayed with the content.
+  /// The icon.
   final Widget icon;
 
-  /// The text identifying this item or control.
+  /// The label.
   final String label;
 
-  /// Supporting text displayed with the primary content.
+  /// A second text, such as the state.
   final String? note;
 
-  /// Latched in: pressed AND the pigment in its glyph AND an LED AND its note in the pigment.
+  /// Whether it is chosen. It is then pressed in, with the accent colour.
   final bool selected;
 
-  /// Called when the item is activated.
+  /// Called when it is pressed; null disables it.
   final VoidCallback? onPressed;
 }
 
-/// A bank of latching round push buttons in a well: modes, a few states you switch between. Pick up to about four a row.
-/// One is in at a time: a screen reader meets the bank as a radio group and each key as a radio of it, checked when in.
+/// A choice of one from a few modes, as round buttons with an icon, up to about four in a row.
+/// [NeumorphicPush.selected] marks the chosen one.
 ///
 /// ```dart
 /// NeumorphicPushGroup(items: [NeumorphicPush(icon: Icon(NeumorphicGlyphs.sun), label: 'Day', note: 'Ran 06:45'), NeumorphicPush(icon: Icon(NeumorphicGlyphs.moon), label: 'Night', note: 'Since 22:30', selected: true)])
 /// ```
 class NeumorphicPushGroup extends StatelessWidget {
-  /// Creates a [NeumorphicPushGroup].
+  /// A group with [items].
   const NeumorphicPushGroup({super.key, this.style, required this.items});
 
-  /// Frame styling before the shared card component theme.
+  /// The style; it overrides [NeumorphicThemeData.cardStyle].
   final NeumorphicStyle? style;
 
-  /// The push-button options, in display order.
+  /// The options, in order.
   final List<NeumorphicPush> items;
   @override
   Widget build(BuildContext context) {
@@ -1186,13 +1187,13 @@ class NeumorphicPushGroup extends StatelessWidget {
   }
 }
 
-/// A small note in a well: an aside, or what's next. The text stays short, and a well this small stays on the control radius.
+/// A short note in a small recessed box, such as what comes next.
 ///
 /// ```dart
 /// NeumorphicNote(icon: Icon(NeumorphicGlyphs.zap), title: 'A short note about the page.')
 /// ```
 class NeumorphicNote extends StatelessWidget {
-  /// Creates a [NeumorphicNote].
+  /// A note that says [title].
   const NeumorphicNote({
     super.key,
     this.style,
@@ -1203,22 +1204,22 @@ class NeumorphicNote extends StatelessWidget {
     this.well = false,
   });
 
-  /// Frame styling before the shared card component theme.
+  /// The style; it overrides [NeumorphicThemeData.cardStyle].
   final NeumorphicStyle? style;
 
-  /// The glyph displayed with the content.
+  /// An icon before the text.
   final Widget? icon;
 
-  /// A small line over the text.
+  /// A small text above the title.
   final String? overline;
 
-  /// The primary heading.
+  /// The text. With an [overline] or a [subtitle] it is bold.
   final String title;
 
-  /// A small line under: makes [title] bold.
+  /// A small text below the title.
   final String? subtitle;
 
-  /// The glyph stands in a round well, for a note that names a thing.
+  /// Whether the icon is in a recessed circle.
   final bool well;
   @override
   Widget build(BuildContext context) {

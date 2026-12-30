@@ -5,9 +5,10 @@ import 'border.dart';
 import 'corners.dart';
 import 'theme.dart';
 
-/// The panel a menu, a popover or the command palette stands on, round what
-/// [inside] makes of the room its style leaves. [menu]: over the theme's
-/// menu style.
+/// The panel of a menu, a popover or the command palette.
+///
+/// [inside] builds the content and gets the padding for it. With [menu] false,
+/// it doesn't use the theme's style for menus.
 Widget lacquerMenuFrame(
   BuildContext context, {
   required LacquerStyle? style,

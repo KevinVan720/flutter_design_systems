@@ -4,23 +4,22 @@
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 
-/// How far a field's open list stands from the field, on whichever side it opens: clear of the field's surface, so the
-/// panel's own relief never meets the field's.
+/// The space between a field and its open list.
 const double neumorphicFieldListGap = 8;
 
-/// Over a field whose own list is open ([open]): its focus leaves its well at rest depth.
+/// Tells a field whether its list is open.
 class NeumorphicFieldListOpen extends InheritedWidget {
-  /// Marks [child]'s field as having its list open, or not.
+  /// Tells the field in [child] whether its list is open.
   const NeumorphicFieldListOpen({
     super.key,
     required this.open,
     required super.child,
   });
 
-  /// Whether the field's own list is up.
+  /// Whether the list is open.
   final bool open;
 
-  /// Whether the field at [context] has its own list up.
+  /// Whether the list of the field at [context] is open.
   static bool of(BuildContext context) =>
       context
           .dependOnInheritedWidgetOfExactType<NeumorphicFieldListOpen>()
@@ -32,14 +31,13 @@ class NeumorphicFieldListOpen extends InheritedWidget {
       open != oldWidget.open;
 }
 
-/// A field that opens a list of its own: [builder] builds it with its `list` wrap, through which the list's surface
-/// goes. The surface then stands [neumorphicFieldListGap] clear of the field, and the field under this reads
-/// [NeumorphicFieldListOpen] while a surface is up (counted, so a list replacing its loading row stays open).
+/// A field that opens a list. It puts the list [neumorphicFieldListGap] away from the field, and tells the field that
+/// the list is open.
 class NeumorphicFieldListOwner extends StatefulWidget {
   /// A field built by [builder].
   const NeumorphicFieldListOwner({super.key, required this.builder});
 
-  /// The field, given whether its list is up and the wrap for its list's surface.
+  /// Builds the field, with whether the list is open and a function to put round the list.
   final Widget Function(
     BuildContext context,
     bool open,

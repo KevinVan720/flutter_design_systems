@@ -1,6 +1,6 @@
 name: liquid_glass_design_ui
 description: >-
-  A design system for Flutter in the manner of Apple's Liquid Glass: controls of glass that bend and blur the page
+  A design system for Flutter in the style of Apple's Liquid Glass: controls of glass that bend and blur the page
   under them. Not affiliated with or endorsed by Apple.
 version: 1.1.0
 homepage: https://wenkaifan0720.github.io/flutter_design_systems/liquid_glass/

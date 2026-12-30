@@ -21,11 +21,11 @@ Swipe actions are commands that appear when a row is pulled aside.
 
 `ExpressiveSwipeAction(…)`
 
-- `required Widget label`: What the action is called: its tooltip and screen-reader label.
-- `required Widget icon`: Its glyph (one of `ExpressiveSymbols`).
-- `required VoidCallback onPressed`: What it does; the row closes after.
-- `bool emphasized = false`: The row's main action: `primary` on a 16dp-cornered container (`ExpressiveRevealListTokens` action button), not the round `secondaryContainer` one.
-- `bool isDestructiveAction = false`: A destructive action: `error` colours on the emphasized shape.
+- `required Widget label`: The name, for a tooltip and a screen reader.
+- `required Widget icon`: The icon.
+- `required VoidCallback onPressed`: Called on a tap.
+- `bool emphasized = false`: Whether it is the most important action, which has the main colour.
+- `bool isDestructiveAction = false`: Whether the action destroys something, such as deleting.
 
 Used with it: [`ExpressiveListTile`](list-row.md), [`ExpressiveOutlinedButton`](buttons.md).
 

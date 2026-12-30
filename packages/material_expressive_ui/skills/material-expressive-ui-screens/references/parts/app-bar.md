@@ -15,44 +15,44 @@ An app bar names the current page and holds its main actions.
 `ExpressiveAppBar(…)`
 
 - `Widget? title`: Identifies the current screen.
-- `Widget? subtitle`: One secondary line under the title.
-- `Widget? leading`: The navigation icon; the route's exit (`autoLeading`) when null.
+- `Widget? subtitle`: A second line below the title.
+- `Widget? leading`: Something before the title; when null, the back or close button.
 - `List<Widget> actions = const <Widget>[]`: Widgets at the action end of the bar.
-- `List<ExpressiveMenuEntry> overflow = const <ExpressiveMenuEntry>[]`: Entries the overflow menu ends with.
+- `List<ExpressiveMenuEntry> overflow = const <ExpressiveMenuEntry>[]`: More entries for the menu.
 - `bool large = false`
-- `ExpressiveAppBarSize? size`: Small, medium flexible or large flexible.
-- `bool centered = false`: Whether the title and subtitle are centred.
-- `bool collapsing = false`: Whether a flexible bar collapses as its screen's content scrolls.
-- `ExpressiveAppBarScroll? scroll`: Where the bar stands against its content; the scope's (`ExpressiveAppBarScrollScope`) when null, else at rest.
+- `ExpressiveAppBarSize? size`: The size.
+- `bool centered = false`: Whether the title is in the middle.
+- `bool collapsing = false`: Whether a medium or large bar gets small when the page scrolls.
+- `ExpressiveAppBarScroll? scroll`: How far the page has scrolled; when null, it comes from the `ExpressiveScaffold`.
 
-`ExpressiveAppBar.search(…)`: The search app bar (Compose's `AppBarWithSearch`): `search` between the navigation icon and the actions. Also takes `required ExpressiveSearchBar search`. Without `title`, `subtitle`, `large`, `size`, `centered`, `collapsing`.
+`ExpressiveAppBar.search(…)`: A bar with a search bar in place of the title. Also takes `required ExpressiveSearchBar search`. Without `title`, `subtitle`, `large`, `size`, `centered`, `collapsing`.
 
 ## Its pieces
 
 `ExpressiveAppBarScroll(…)`
 
-- `double heightOffset = 0`: How far the bar has collapsed, in dp: 0 expanded, negative collapsing.
-- `double contentOffset = 0`: How far content has scrolled under the bar, in dp: 0 at rest, negative scrolled.
-- `bool overlay = false`: Whether the bar stands over a full-bleed body (a hero under the status bar): transparent at rest, it fills once content passes under it.
+- `double heightOffset = 0`: How much smaller the bar is: 0, or a negative number.
+- `double contentOffset = 0`: How far the page has scrolled: 0, or a negative number.
+- `bool overlay = false`: Whether the page begins behind the bar, which then has no background until the page scrolls.
 
 `ExpressiveAppBarSize`: `small`, `medium`, `large`
 
 `ExpressiveSearchBar(…)`
 
-- `TextEditingController? controller`: The text; null creates a controller.
-- `String? hintText`: What the empty field says (the strings' `search` when null).
-- `Widget? leading`: The leading icon; the search glyph when null.
-- `List<Widget> trailing = const <Widget>[]`: Trailing icon buttons (a microphone, a filter).
-- `Widget? avatar`: The account avatar at the end (a 30dp circle).
-- `VoidCallback? onAvatarTap`: What a tap on the avatar does.
-- `String? avatarLabel`: What the avatar is called to assistive technology.
-- `List<Widget> filters = const <Widget>[]`: Filter chips under the view's field.
-- `ExpressiveSearchResultsBuilder? results`: The view's content for the live query.
-- `bool contained = false`: Whether the view keeps the field's pill on a `surfaceContainerLow` page (contained), rather than growing the bar into a full-screen `surfaceContainerHigh` field over a divider.
-- `ValueChanged<String>? onChanged`: Told as the query changes.
-- `ValueChanged<String>? onSubmitted`: Told when the keyboard's search action submits the query.
-- `VoidCallback? onOpen`: Told when the view opens.
-- `VoidCallback? onClose`: Told when the view has closed.
+- `TextEditingController? controller`: The controller of the text; null creates one.
+- `String? hintText`: Shown while it is empty; "Search" when null.
+- `Widget? leading`: An icon at the start; a magnifying glass when null.
+- `List<Widget> trailing = const <Widget>[]`: Icon buttons at the end.
+- `Widget? avatar`: A round picture of the user at the end.
+- `VoidCallback? onAvatarTap`: Called when `avatar` is pressed.
+- `String? avatarLabel`: The name of `avatar` for a screen reader.
+- `List<Widget> filters = const <Widget>[]`: Chips below the field on the search page.
+- `ExpressiveSearchResultsBuilder? results`: Builds the results for the text.
+- `bool contained = false`: Whether the field on the search page keeps its round shape.
+- `ValueChanged<String>? onChanged`: Called when the text changes.
+- `ValueChanged<String>? onSubmitted`: Called with the text when the user presses Enter, or the button for search on an on-screen keyboard.
+- `VoidCallback? onOpen`: Called when the search page opens.
+- `VoidCallback? onClose`: Called when the search page has closed.
 
 Used with it: [`ExpressiveOutlinedButton`](buttons.md).
 

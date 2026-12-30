@@ -12,7 +12,7 @@ An action sheet lists a few commands for one item, with a way to cancel.
 
 ## How it is made
 
-`showPolariscopeActionSheet(…)` gives `Future<void>`: Shows a `PolariscopeActionSheet` of `actions` at the screen's foot, and in the middle of a window `dialogFrom` wide; the chosen action runs once the sheet has closed.
+`showPolariscopeActionSheet(…)` gives `Future<void>`: Opens a `PolariscopeActionSheet` with `actions`.
 
 - `required BuildContext context`: A context under the app's navigator.
 - `required List<PolariscopeSheetAction> actions`: The choices: each a `PolariscopeSheetAction` with a label, `onPressed`, an optional icon and `isDestructiveAction`.
@@ -26,10 +26,10 @@ An action sheet lists a few commands for one item, with a way to cancel.
 
 `PolariscopeSheetAction(label, …)`
 
-- `String label`: Its words.
-- `required VoidCallback onPressed`: What it does, once the sheet has closed.
-- `Widget? icon`: An icon before the words.
-- `bool isDestructiveAction = false`: Whether it destroys something: its words in the danger ink.
+- `String label`: The label.
+- `required VoidCallback onPressed`: Called when it is pressed.
+- `Widget? icon`: An icon before the label; null for none.
+- `bool isDestructiveAction = false`: Whether the action destroys something, such as deleting.
 
 Used with it: [`PolariscopeButton`](button.md).
 

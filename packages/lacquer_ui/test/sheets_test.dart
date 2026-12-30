@@ -1,5 +1,5 @@
 // The sheets and the places on their own: a bottom sheet stands on a
-// phone's bar of places, covers a screen's footer and is the dialog on a
+// phone's navigation bar, covers a screen's footer and is the dialog on a
 // desk, whatever the width of the pane it is opened from; the side sheet; the
 // action sheet; the bar, rail and side column of places. Buttons are found
 // by what a screen reader hears, not by their painted capitals.
@@ -48,7 +48,7 @@ Future<void> _shell(WidgetTester tester, double width) async {
 }
 
 void main() {
-  testWidgets('a bottom sheet stands on the bottom bar on a phone', (
+  testWidgets('a bottom sheet covers the bottom bar on a phone', (
     tester,
   ) async {
     await _shell(tester, 390);
@@ -56,12 +56,11 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(LacquerSheet), findsOneWidget);
     expect(find.byType(LacquerDialog), findsNothing);
-    // It stands on the bar: its foot meets the bar's top and the places
-    // stay in view under it.
+    // It ends with the screen, and the places are under it.
     final sheet = tester.getRect(find.byType(LacquerSheet));
     final place = tester.getRect(find.text('Shelves').last);
-    expect(sheet.bottom, lessThan(844));
-    expect(sheet.bottom, lessThanOrEqualTo(place.top));
+    expect(sheet.bottom, 844);
+    expect(sheet.top, lessThan(place.top));
   });
 
   testWidgets("with no bar a bottom sheet stands on the screen's foot", (

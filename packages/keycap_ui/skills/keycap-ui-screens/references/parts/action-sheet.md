@@ -12,7 +12,7 @@ An action sheet lists a few commands for one item, with a way to cancel.
 
 ## How it is made
 
-`showKeycapActionSheet(…)` gives `Future<void>`: Slides a `KeycapActionSheet` up from the keyboard's front edge, or sets it in the middle of a window `dialogFrom` wide; an action closes it before it runs.
+`showKeycapActionSheet(…)` gives `Future<void>`: Shows a `KeycapActionSheet` with `actions` at the bottom of the screen.
 
 - `required BuildContext context`
 - `required List<KeycapSheetAction> actions`: Lists the choices in reading order.
@@ -26,11 +26,11 @@ An action sheet lists a few commands for one item, with a way to cancel.
 
 `KeycapSheetAction(label, …)`
 
-- `Widget label`: Its text.
-- `required VoidCallback onPressed`: What it does; the sheet closes first.
-- `bool isDestructiveAction = false`: Whether it destroys something (printed in the danger text colour).
-- `Widget? icon`: A glyph before the text.
-- `String? semanticLabel`: What a screen reader calls it: `label`'s text when it is a `Text`.
+- `Widget label`: The label.
+- `required VoidCallback onPressed`: Called when it is pressed; `showKeycapActionSheet` closes the sheet first.
+- `bool isDestructiveAction = false`: Whether it destroys something.
+- `Widget? icon`: An icon before the label.
+- `String? semanticLabel`: The name for a screen reader; null uses the text of `label`.
 
 Used with it: [`KeycapButton`](button.md).
 

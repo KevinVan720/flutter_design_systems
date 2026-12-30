@@ -18,14 +18,14 @@ A select holds one answer from a fixed list that opens when it is pressed.
 - `required T? value`: The chosen value; null shows hint.
 - `required ValueChanged<T>? onChanged`: Called with a new choice; null turns the select off.
 - `String? labelText`: The text over the select.
-- `Widget? label`: The label as a widget, in place of `labelText`'s text.
-- `Widget? helper`: Help as a widget, in place of `helperText`'s.
-- `Widget? error`: What is wrong as a widget, in place of `errorText`'s.
-- `String? semanticLabel`: The select's name for a screen reader, when there is no `labelText`.
+- `Widget? label`: A widget in place of `labelText`.
+- `Widget? helper`: A widget in place of `helperText`.
+- `Widget? error`: A widget in place of `errorText`.
+- `String? semanticLabel`: The name for a screen reader, if there is no `labelText`.
 - `String? hintText`: Shown while nothing is chosen.
-- `Widget? hint`: The hint as a widget, in place of `hintText`'s text.
-- `String? helperText`: Help under the select.
-- `String? errorText`: What is wrong, under the select.
+- `Widget? hint`: A widget in place of `hintText`.
+- `String? helperText`: The help text under it.
+- `String? errorText`: The error text under it.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `bool well = false`: Whether it lies in a well, as a form's text fields do, not on a key.
 
@@ -33,10 +33,10 @@ A select holds one answer from a fixed list that opens when it is pressed.
 
 `KeycapSelectItem<T>(…)`
 
-- `required T value`: What choosing it gives.
-- `required Widget label`: Its text.
+- `required T value`: The value that choosing it gives.
+- `required Widget label`: The label.
 - `bool enabled = true`: Whether it can be chosen.
-- `String? semanticLabel`: What a screen reader and typing ahead read it as: `label`'s text when it is a `Text`.
+- `String? semanticLabel`: The name for a screen reader, which is also what typing in the open list looks for; null uses the text of `label`.
 
 ## Choose a paper size
 

@@ -555,14 +555,35 @@ class _StudioInputGroupState extends State<StudioInputGroup> {
     super.dispose();
   }
 
-  Widget _plate(BuildContext context, Widget child) {
+  Widget _plate(BuildContext context, Widget child, {required bool start}) {
     final theme = StudioTheme.of(context);
     final layered = RawStyleOf([
       widget.style,
       theme.components.textField,
     ], const {});
+    final height = layered.grownHeightOf(context, theme.controlHeight);
+    final faced = studioHasFace(child);
+    // The same space beside a button with a surface as above it, however large
+    // the area is that can be pressed.
+    final outer = faced
+        ? StudioInField.endOf(height, theme.controlHeight)
+        : StudioSpacing.medium;
+    final inner = child is StudioIconButton && faced
+        ? math.max(
+            0.0,
+            outer -
+                math.max(
+                  0,
+                  RawTapTargets.of(context).sizeOn().width -
+                      (height - 2 * outer),
+                ),
+          )
+        : outer;
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: StudioSpacing.medium),
+      padding: EdgeInsetsDirectional.only(
+        start: start ? outer : inner,
+        end: start ? inner : outer,
+      ),
       child: DefaultTextStyle(
         style: theme.textTheme.secondary.copyWith(
           color: widget.enabled
@@ -575,8 +596,18 @@ class _StudioInputGroupState extends State<StudioInputGroup> {
             color: theme.colors.onDisplayMuted,
           ),
           child: StudioInField(
-            most: layered.grownHeightOf(context, theme.controlHeight) - 8,
-            child: Center(widthFactor: 1, child: child),
+            most: height - 8,
+            place: !faced
+                ? AlignmentDirectional.center
+                : start
+                ? AlignmentDirectional.centerStart
+                : AlignmentDirectional.centerEnd,
+            child: ConstrainedBox(
+              constraints: BoxConstraints(
+                maxHeight: faced ? height : double.infinity,
+              ),
+              child: Center(widthFactor: 1, child: child),
+            ),
           ),
         ),
       ),
@@ -631,7 +662,9 @@ class _StudioInputGroupState extends State<StudioInputGroup> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 if (widget.leading != null) ...[
-                  ExcludeSemantics(child: _plate(context, widget.leading!)),
+                  ExcludeSemantics(
+                    child: _plate(context, widget.leading!, start: true),
+                  ),
                   _groove(c),
                 ],
                 Expanded(
@@ -667,7 +700,9 @@ class _StudioInputGroupState extends State<StudioInputGroup> {
                 ),
                 if (widget.trailing != null) ...[
                   _groove(c),
-                  ExcludeSemantics(child: _plate(context, widget.trailing!)),
+                  ExcludeSemantics(
+                    child: _plate(context, widget.trailing!, start: false),
+                  ),
                 ],
               ],
             ),

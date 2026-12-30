@@ -19,7 +19,7 @@ A popover is a small panel beside the thing that opened it.
 - `RawPopoverSide side = RawPopoverSide.below`: Which side of the key it floats on.
 - `double width = 280`: Its width.
 - `String? semanticLabel`: What a screen reader calls it.
-- `bool alignEnd = false`: Whether it lines up with the key's end rather than its start: for a key at the end of a page.
+- `bool alignEnd = false`: Whether it lines up with the button's end, as for one at the end of a page.
 
 Used with it: [`LacquerButton`](button.md).
 

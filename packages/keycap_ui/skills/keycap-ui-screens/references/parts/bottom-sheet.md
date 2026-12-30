@@ -12,7 +12,7 @@ A bottom sheet slides up from the bottom of the screen and keeps the page in pla
 
 ## How it is made
 
-`showKeycapBottomSheet<T>(…)` gives `Future<T?>`: `showKeycapSheet` with a `KeycapSheet` round `builder`'s content, named `title`, with a close key and `footer` keys.
+`showKeycapBottomSheet<T>(…)` gives `Future<T?>`: Shows a `KeycapSheet` with a `title`, a close button, the content from `builder` and the buttons in `footer`.
 
 - `required BuildContext context`
 - `required WidgetBuilder builder`: Builds the content inside the sheet.

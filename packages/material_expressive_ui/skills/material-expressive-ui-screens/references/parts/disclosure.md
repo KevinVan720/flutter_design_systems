@@ -25,8 +25,8 @@ A disclosure hides a detail under a line that opens it.
 - `EdgeInsetsGeometry? contentPadding`: Overrides the space around the row’s contents.
 - `FocusNode? focusNode`: Supplies a focus node owned and disposed by the caller.
 - `bool autofocus = false`: Whether the header takes focus when first built.
-- `Object? value`: Which section of an `ExpressiveAccordion` it is: the accordion keeps its open state by this value.
-- `int? headingLevel`: The header's level as a heading (1 to 6), as the page's outline places it; an `ExpressiveAccordion`'s sections take the accordion's.
+- `Object? value`: What identifies it in an `ExpressiveAccordion`, which then keeps whether it is open.
+- `int? headingLevel`: The level of the title as a heading for a screen reader, from 1 to 6.
 
 ## Read pickup instructions
 

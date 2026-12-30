@@ -8,14 +8,12 @@ import 'cap.dart';
 import 'parts/backlight.dart';
 import 'theme.dart';
 
-/// Sound as bars: a voice message to play and move through, or one being
-/// recorded ([KeycapSoundBars.recording]). Narrow keys stand in a well, each as
-/// tall as the sound, in the accent's plastic as far as it has played; while it
-/// records, the newest is a danger key. It plays and records nothing itself:
-/// give it the [levels] and where the player stands, and put the play button
-/// and the time beside it. A press, a drag, the arrow keys (a second) and the
-/// page keys (five) move through it when [onSeek] is given; a screen reader
-/// hears the time and the length.
+/// The sound of a voice message as bars, to play it and move through it, or one
+/// that is being recorded ([KeycapSoundBars.recording]).
+///
+/// It doesn't play or record: give it the [levels] and the [position], and put
+/// the play button and the time beside it. With [onSeek], a press, a drag and
+/// the arrow keys move through it.
 ///
 /// ```dart
 /// KeycapSoundBars(
@@ -25,7 +23,7 @@ import 'theme.dart';
 /// )
 /// ```
 class KeycapSoundBars extends StatelessWidget {
-  /// Sound of [levels], heard as far as [position].
+  /// A sound with [levels], played up to [position].
   const KeycapSoundBars({
     super.key,
     required this.levels,
@@ -36,8 +34,8 @@ class KeycapSoundBars extends StatelessWidget {
     this.style,
   }) : level = null;
 
-  /// Sound coming in now, at [level], 0 to 1: a bar comes in at the end ten
-  /// times a second and the others move over.
+  /// A sound that is being recorded, at [level] now, from 0 to 1. Ten times a
+  /// second a new bar comes in at the end.
   const KeycapSoundBars.recording(
     double this.level, {
     super.key,
@@ -48,31 +46,31 @@ class KeycapSoundBars extends StatelessWidget {
        duration = Duration.zero,
        onSeek = null;
 
-  /// How loud it is through its length, 0 to 1, as many as there are.
+  /// How loud it is over its length, from 0 to 1, in as many steps as you have.
   final List<double> levels;
 
-  /// Where the player stands.
+  /// The current position.
   final Duration position;
 
-  /// The whole length.
+  /// The length of the sound.
   final Duration duration;
 
-  /// Told where to play from; null: it can't be moved through.
+  /// Called with the position to play from; null doesn't let the user move
+  /// through it.
   final ValueChanged<Duration>? onSeek;
 
-  /// How loud it is now, while recording.
+  /// How loud it is now, from 0 to 1, while recording.
   final double? level;
 
-  /// What a screen reader calls it; null: a voice message or a recording, in
-  /// the reader's language.
+  /// The name for a screen reader; null says "Voice message" or "Recording" in
+  /// the user's language.
   final String? semanticLabel;
 
-  /// This part's style, over [KeycapThemeData.soundBarsStyle]: `fill` and the
-  /// corners the well, `foreground` the keys that were heard, `edge` the ones
-  /// still to come, `iconColor` the newest of a recording.
-  ///
-  /// Uses only `fill`, `foreground`, `edge`, `shape`, `borderRadius`, `corners`
-  /// and `iconColor`.
+  /// The style; it overrides [KeycapThemeData.soundBarsStyle].
+  /// `backgroundColor` is for the area behind the bars, `foregroundColor` for
+  /// what was played, `sideColor` for the rest, and `iconColor` for the newest
+  /// bar of a recording. Uses only `backgroundColor`, `foregroundColor`,
+  /// `sideColor`, `shape`, `borderRadius`, `corners` and `iconColor`.
   final KeycapStyle? style;
 
   @override
@@ -155,11 +153,12 @@ class _KeysPainter extends CustomPainter {
 
   final RawSoundBarsDetails details;
 
-  /// A key's face and its front.
+  /// The two colours of the bars that were played: of the top and of the front.
   final (Color, Color) heard;
   final (Color, Color) ahead;
 
-  /// The newest key of a recording; null: it is played.
+  /// The colours of the newest bar of a recording; null when nothing is being
+  /// recorded.
   final (Color, Color)? newest;
   final bool rtl;
 

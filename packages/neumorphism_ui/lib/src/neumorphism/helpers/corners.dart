@@ -6,14 +6,12 @@ import '../component_themes.dart';
 import '../shapes.dart';
 import '../theme.dart';
 
-/// A style layer that keeps a part's own corners whatever its style and its theme give: set over an object's style,
-/// whose geometry is the part (a switch's slot, a slider's track).
+/// A style that keeps a component's own corners, such as those of the track of a slider.
 const NeumorphicStyle neumorphicOwnCorners = NeumorphicStyle(
   corners: WidgetStatePropertyAll(RawCorners()),
 );
 
-/// The outline a part draws: [look]'s shape when it gives one; else [own], the part's own, with the radii or the
-/// corners [look] gives (see [neumorphicCornered]).
+/// The outline of a component: the shape of [look] or else [own], with the corners of [look].
 OutlinedBorder neumorphicCut(
   BuildContext context,
   RawStyleOf look,
@@ -23,15 +21,13 @@ OutlinedBorder neumorphicCut(
     neumorphicRadii(own, look.borderRadius) ??
     neumorphicCornered(context, own, look.corners);
 
-/// The outline of a round key, one that holds a glyph, once [t] holds a round end under half of a control's height: as
-/// round as the pills beside it. Null until then, when it is a circle.
+/// The outline of a round button in a theme whose round ends have a small radius; null for a circle.
 OutlinedBorder? neumorphicHeldKey(NeumorphicThemeData t) =>
     (t.shapeScheme.corners.fullMaxRadius ?? _end) < _end
     ? t.shapes.capsule
     : null;
 
-/// The groove a thumb, a value or a knob runs in: round at its ends whatever corners [t] has, and square where a round
-/// end is 0.
+/// The outline of a track in which a knob moves: with round ends, unless the theme has square ones.
 OutlinedBorder neumorphicTrack(NeumorphicThemeData t) {
   final most = t.shapeScheme.corners.fullMaxRadius ?? _end;
   return most > 0 && most < _end
@@ -42,8 +38,7 @@ OutlinedBorder neumorphicTrack(NeumorphicThemeData t) {
 // Half of a control's height: what a round end reaches in the look's own scale.
 const double _end = 24;
 
-/// [own] with each corner at [radii]: a rounded outline whose corners are the radii given, square ones too. Null when
-/// no radii are given.
+/// The outline [own] with the corners [radii]; null without them.
 OutlinedBorder? neumorphicRadii(
   OutlinedBorder own,
   BorderRadiusGeometry? radii,
@@ -54,10 +49,8 @@ OutlinedBorder? neumorphicRadii(
         _ => NeumorphicRoundedBorder(side: own.side, borderRadius: radii),
       };
 
-/// [own] with the corners in [corners], each corner at its own step of the theme's scale; a corner left null keeps the
-/// part's own. One step on every corner keeps one radius (a piece of a part, a menu's row, takes the part's step all
-/// round and stays concentric with it); corners that differ are drawn each its own, and a square corner is square. A
-/// circle keeps its round, and a bank's cell follows its bank; a style's `shape` changes either.
+/// The outline [own] with [corners], each with its radius from the theme. A corner that is null stays as it is, and so
+/// do a circle and a cell of a group.
 OutlinedBorder neumorphicCornered(
   BuildContext context,
   OutlinedBorder own,

@@ -18,10 +18,10 @@ A wheel picker turns through a list of values, one step at a time.
 - `required T value`: Currently selected day.
 - `required ValueChanged<T>? onChanged`: Receives the day at the selected stop.
 - `required String semanticLabel`: The name for a screen reader.
-- `String Function(T)? displayStringForOption`: A value's text; null: its `toString()`.
-- `int rows = 5`: How many rows show: odd, so one stands in the middle.
-- `bool looping = false`: Whether the last row leads round to the first.
-- `double? width`: Its width; null fills the width it is given.
+- `String Function(T)? displayStringForOption`: The text of a value; null uses its `toString`.
+- `int rows = 5`: How many rows show.
+- `bool looping = false`: Whether the first row follows the last one again.
+- `double? width`: The width; null fills the available width.
 
 ## Choose a day with a wheel
 

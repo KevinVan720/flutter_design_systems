@@ -11,7 +11,7 @@ A bottom sheet slides up from the bottom of the screen and keeps the page in pla
 
 ## How it is made
 
-`showExpressiveBottomSheet<T>(context, …)` gives `Future<T?>`: Shows `builder`'s content in a modal bottom sheet (Material's `showModalBottomSheet`, Compose's `ModalBottomSheet`), raised from code without a route of the app's router: the same scrim, sheet and back as `ExpressiveSheetPage`, on the root navigator by default.
+`showExpressiveBottomSheet<T>(context, …)` gives `Future<T?>`: Shows what `builder` builds in a sheet from the bottom, and returns what it closes with.
 
 - `BuildContext context`
 - `required WidgetBuilder builder`: Builds the contents of the modal sheet.

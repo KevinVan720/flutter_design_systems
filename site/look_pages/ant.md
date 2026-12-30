@@ -1,4 +1,4 @@
-The blue is for what is chosen and for the next thing to do. It suits a tool that people work with all day, such as an admin panel or a back office.
+On a phone it follows Ant Design Mobile. It suits a tool that people work with all day, such as an admin panel or a back office.
 
 ## A computer and a phone
 

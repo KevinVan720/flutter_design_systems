@@ -1,4 +1,4 @@
-# Color picker: `Fluent2ColorPicker`
+# Colour picker: `Fluent2ColorPicker`
 
 A colour picker takes a colour and shows its hex code.
 

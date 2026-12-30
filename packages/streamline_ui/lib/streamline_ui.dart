@@ -35,7 +35,7 @@ export 'src/material/canvas.dart';
 export 'src/material/ink.dart' show StreamlinePaint;
 export 'src/parts/actions.dart';
 export 'src/parts/board.dart';
-export 'src/parts/button.dart';
+export 'src/parts/button.dart' hide streamlineHasFace;
 export 'src/parts/card.dart';
 export 'src/parts/charts.dart';
 export 'src/parts/chat.dart';

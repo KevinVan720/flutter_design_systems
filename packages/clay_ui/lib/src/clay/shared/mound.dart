@@ -5,18 +5,10 @@ import 'package:flutter/widgets.dart';
 import '../surface.dart';
 import '../theme.dart';
 
-/// The face of a flat part (a row, a tab, a place, a day, a key of a slab)
-/// in [states]: bare at rest; under the pointer or the keys its clay comes
-/// up as a low mound, as a raised part lifts; a press sinks it into a soft well, as
-/// every pressed part. The mound is [color], or clay half way to a well's:
-/// white clay alone is lost on a white slab. A part lying in a groove gives
-/// the groove's clay as [ground]: in light mode its well is a shade deeper than
-/// that; in dark mode, where a groove is as dark as clay gets, the well's floor
-/// catches a little light instead, so its shaded lip shows.
-///
-/// A theme's line ([ClayThemeData.edge]) comes and goes with the clay: what is
-/// bare at rest has none. A part with a line of its own gives it as [edge], and
-/// it does the same.
+/// The surface of a flat component, such as a row, a tab or a day, in its
+/// [states]: none usually, a low one under the mouse or with the keyboard
+/// focus, and a recessed one while it is pressed. On a recessed surface, give
+/// the colour of that surface as [ground].
 ClaySurfaceDecoration clayMound(
   ClayColors c,
   Set<WidgetState> states, {
@@ -69,7 +61,7 @@ ClaySurfaceDecoration clayMound(
   return up.copyWith(elevation: 0.5, lift: 1, side: edge);
 }
 
-/// [states] without the mouse. Names one picks between (tabs, segments, the
-/// places of a bar or a rail) lie still under it, and go in under a press.
+/// [states] without the mouse, for options side by side, such as tabs, which
+/// don't change under it.
 Set<WidgetState> clayStill(Set<WidgetState> states) =>
     states.difference(const {WidgetState.hovered});

@@ -20,11 +20,11 @@ A timeline lists events in the order they happened.
 `KeycapTimelineEntry(…)`
 
 - `required Widget title`: What happened.
-- `Widget? detail`: More about it.
-- `Widget? time`: When.
-- `KeycapTimelineState state = KeycapTimelineState.done`: Where it stands.
-- `String? semanticLabel`: What a screen reader hears of it before its state: its `Text`s' text when null.
-- `Widget? mark`: A small mark on the rail in the tab's place, 20 across at the reader's normal text size: a `KeycapWorkMark`.
+- `Widget? detail`: A second text below the title.
+- `Widget? time`: The time, as text.
+- `KeycapTimelineState state = KeycapTimelineState.done`: Whether it is done, current or still to come.
+- `String? semanticLabel`: The name for a screen reader, which reads the `state` after it; null reads the texts.
+- `Widget? mark`: A small widget in place of the dot, such as a `KeycapWorkMark`, 20 wide at the normal text size.
 
 Used with it: [`KeycapButton`](button.md).
 

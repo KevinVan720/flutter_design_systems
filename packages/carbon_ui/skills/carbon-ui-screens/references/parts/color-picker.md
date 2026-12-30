@@ -1,4 +1,4 @@
-# Color picker: `CarbonColorPicker`
+# Colour picker: `CarbonColorPicker`
 
 A colour picker takes a colour and shows its hex code.
 

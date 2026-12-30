@@ -17,7 +17,7 @@ Slide to confirm is a control that acts only once its knob is pushed all the way
 - `required RawConfirmCallback? onConfirm`: The action. It shows that it is working while the Future runs, and goes back if that throws.
 - `String? workingLabel`: The words while the action runs.
 - `String? doneLabel`: The words once it is done.
-- `Widget? icon`: The glyph on the lump; null: an arrow.
+- `Widget? icon`: The icon on the knob; null shows an arrow.
 - `bool isDestructiveAction = false`: Draws it in the colour of danger.
 - `RawConfirmErrorCallback? onError`: Hears what the action failed with.
 - `FocusNode? focusNode`
@@ -27,14 +27,14 @@ Slide to confirm is a control that acts only once its knob is pushed all the way
 
 `ClayHoldToConfirm(…)`
 
-- `required String label`: The words on the key: what holding does.
-- `required RawConfirmCallback? onConfirm`: Called once it is full; null turns it off.
-- `Duration duration = const Duration(milliseconds: 1100)`: How long it is held.
-- `String? workingLabel`: The words while `onConfirm`'s Future runs; null: "Working".
-- `String? doneLabel`: The words once it is done; null: "Done".
-- `Widget? icon`: The glyph before the words; null: none.
-- `bool isDestructiveAction = false`: Whether it deletes something: its words and the clay that fills it are danger red.
-- `RawConfirmErrorCallback? onError`: Hears what `onConfirm` failed with; null: Flutter's error report does.
+- `required String label`: The text on the button, which says what it does.
+- `required RawConfirmCallback? onConfirm`: Called when it has been held long enough; null disables it.
+- `Duration duration = const Duration(milliseconds: 1100)`: How long it has to be held.
+- `String? workingLabel`: The text while the Future of `onConfirm` runs; null says "Working" in the user's language.
+- `String? doneLabel`: The text when it is done; null says "Done" in the user's language.
+- `Widget? icon`: An icon before the text; null shows none.
+- `bool isDestructiveAction = false`: Whether it destroys something.
+- `RawConfirmErrorCallback? onError`: Called with the error when `onConfirm` fails; null reports it to Flutter.
 - `FocusNode? focusNode`
 - `bool autofocus = false`
 

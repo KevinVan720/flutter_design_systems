@@ -179,6 +179,57 @@ void main() {
     expect(find.text('Body two'), findsOneWidget);
   });
 
+  testWidgets('PixelAccordion: one edge at each side in every density', (
+    tester,
+  ) async {
+    setView(tester, 2);
+    for (final (density, side) in const [
+      (PixelDensity.standard, 3),
+      (PixelDensity.comfortable, 2),
+      (PixelDensity.compact, 1),
+      (PixelDensity(horizontal: 3), 6),
+    ]) {
+      late double u;
+      await tester.pumpWidget(
+        host(
+          Builder(
+            builder: (context) => PixelTheme(
+              data: PixelTheme.of(context).copyWith(density: density),
+              child: Builder(
+                builder: (context) {
+                  u = PixelGrid.of(context).unit;
+                  return _wide(
+                    const PixelAccordion<String>(
+                      initiallyExpanded: {'a'},
+                      framed: false,
+                      children: [
+                        PixelDisclosure(
+                          value: 'a',
+                          title: Text('First'),
+                          child: SizedBox(
+                            key: ValueKey('body'),
+                            width: double.infinity,
+                            height: 20,
+                          ),
+                        ),
+                      ],
+                    ),
+                  );
+                },
+              ),
+            ),
+          ),
+        ),
+      );
+      final box = tester.getRect(find.byType(PixelAccordion<String>));
+      final body = tester.getRect(find.byKey(const ValueKey('body')));
+      final arrow = tester.getRect(find.byType(PixelIcon));
+      expect(arrow.left - box.left, side * u, reason: '$density');
+      expect(body.left, tester.getTopLeft(find.text('First')).dx);
+      expect(box.right - body.right, side * u, reason: '$density');
+    }
+  });
+
   group('PixelTable', () {
     Widget table() => _wide(
       PixelTable(

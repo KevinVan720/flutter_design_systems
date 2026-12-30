@@ -384,10 +384,19 @@ class GlossSurfaceDecoration with Diagnosticable {
 /// ```
 class GlossSurface extends StatelessWidget {
   /// [child] on [decoration].
-  const GlossSurface({super.key, required this.decoration, this.child});
+  const GlossSurface({
+    super.key,
+    required this.decoration,
+    this.extendBelow = 0,
+    this.child,
+  }) : assert(extendBelow >= 0);
 
   /// How it looks.
   final GlossSurfaceDecoration decoration;
+
+  /// How far it is drawn on below its box. A panel at the bottom of the screen
+  /// runs off it, and shows no edge there. Defaults to 0.
+  final double extendBelow;
 
   /// The content.
   final Widget? child;
@@ -404,6 +413,7 @@ class GlossSurface extends StatelessWidget {
         GlossTheme.of(context),
         highContrast: highContrast,
         rtl: Directionality.maybeOf(context) == TextDirection.rtl,
+        extendBelow: extendBelow,
       ),
       child: Transform.translate(
         offset: Offset(0, travel),
@@ -426,6 +436,7 @@ class GlossSurface extends StatelessWidget {
     properties.add(
       DiagnosticsProperty<GlossSurfaceDecoration>('decoration', decoration),
     );
+    properties.add(DoubleProperty('extendBelow', extendBelow, defaultValue: 0));
   }
 }
 
@@ -496,6 +507,7 @@ class _FacePainter extends CustomPainter {
     this.theme, {
     required this.highContrast,
     required this.rtl,
+    this.extendBelow = 0,
   });
 
   final GlossThemeData theme;
@@ -503,9 +515,11 @@ class _FacePainter extends CustomPainter {
   final GlossSurfaceDecoration face;
   final bool highContrast;
   final bool rtl;
+  final double extendBelow;
 
   @override
   void paint(Canvas canvas, Size size) {
+    size = Size(size.width, size.height + extendBelow);
     final scheme = theme.shapeScheme.corners;
     final mould =
         face.shape ??
@@ -551,7 +565,8 @@ class _FacePainter extends CustomPainter {
       old.face != face ||
       old.theme != theme ||
       old.highContrast != highContrast ||
-      old.rtl != rtl;
+      old.rtl != rtl ||
+      old.extendBelow != extendBelow;
 }
 
 void _paintMould(
@@ -801,7 +816,7 @@ void paintGlossSurface(
   canvas.drawRRect(
     inner,
     Paint()
-      ..shader = ui.Gradient.linear(
+      ..shader = RawGradient.linear(
         inner.outerRect.topCenter,
         inner.outerRect.bottomCenter,
         [
@@ -818,7 +833,7 @@ void paintGlossSurface(
     canvas.drawRRect(
       inner,
       Paint()
-        ..shader = ui.Gradient.linear(
+        ..shader = RawGradient.linear(
           inner.outerRect.topCenter,
           inner.outerRect.bottomCenter,
           [
@@ -916,7 +931,7 @@ void paintGlossSurface(
       ..drawRect(
         band,
         Paint()
-          ..shader = ui.Gradient.linear(
+          ..shader = RawGradient.linear(
             band.topCenter,
             band.bottomCenter,
             [
@@ -933,7 +948,7 @@ void paintGlossSurface(
         Paint()
           ..style = PaintingStyle.stroke
           ..strokeWidth = 1.5
-          ..shader = ui.Gradient.linear(
+          ..shader = RawGradient.linear(
             box.topCenter,
             box.bottomCenter,
             [
@@ -957,7 +972,7 @@ void paintGlossSurface(
         Paint()
           ..style = PaintingStyle.stroke
           ..strokeWidth = 1.2
-          ..shader = ui.Gradient.linear(
+          ..shader = RawGradient.linear(
             inner.outerRect.topCenter,
             inner.outerRect.topCenter + const Offset(0, 6),
             [decoration.lip, decoration.lip.withValues(alpha: 0)],
@@ -1015,7 +1030,7 @@ void paintGlossSurface(
         bottomRight: foot,
       ),
       Paint()
-        ..shader = ui.Gradient.linear(
+        ..shader = RawGradient.linear(
           lensRect.topCenter,
           lensRect.bottomCenter,
           [
@@ -1112,7 +1127,7 @@ void _paintLamp(
   canvas.drawRRect(
     face,
     Paint()
-      ..shader = ui.Gradient.linear(
+      ..shader = RawGradient.linear(
         face.outerRect.topCenter,
         face.outerRect.bottomCenter,
         [lamp.withValues(alpha: 0), lamp.withValues(alpha: 0), lamp],
@@ -1174,7 +1189,7 @@ void _paintReflection(
     canvas.drawPath(
       highlight.shift(Offset(0, inset ? -0.9 : 0.9)),
       Paint()
-        ..shader = ui.Gradient.linear(
+        ..shader = RawGradient.linear(
           band.centerLeft,
           band.centerRight,
           [
@@ -1190,7 +1205,7 @@ void _paintReflection(
     ..drawPath(
       highlight,
       Paint()
-        ..shader = ui.Gradient.linear(
+        ..shader = RawGradient.linear(
           band.centerLeft,
           band.centerRight,
           [
@@ -1655,7 +1670,7 @@ class _BarPainter extends CustomPainter {
     canvas.drawRect(
       rect,
       Paint()
-        ..shader = ui.Gradient.linear(
+        ..shader = RawGradient.linear(
           rect.topCenter,
           vertical ? rect.bottomCenter : rect.topCenter + const Offset(0, 220),
           vertical

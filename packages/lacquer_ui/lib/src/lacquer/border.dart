@@ -6,7 +6,6 @@
 import 'dart:collection';
 import 'dart:math' as math;
 import 'dart:typed_data';
-import 'dart:ui' as ui;
 
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
@@ -137,7 +136,7 @@ class _Ops {
     _add(
       local,
       Paint()
-        ..shader = ui.Gradient.linear(
+        ..shader = RawGradient.linear(
           from,
           to,
           colors,
@@ -175,7 +174,7 @@ class _Ops {
 Float64List _m4(double a, double b, double cc, double d, double x, double y) =>
     Float64List.fromList([a, b, 0, 0, cc, d, 0, 0, 0, 0, 1, 0, x, y, 0, 1]);
 
-/// Patterns kept by what they draw, the least recently used let go.
+/// Keeps the patterns that were drawn last, up to [capacity].
 class _Kept {
   _Kept(this.capacity);
 
@@ -211,10 +210,11 @@ void _place(Canvas canvas, Offset at, _Laid laid) {
   canvas.restore();
 }
 
-/// The frame's own geometry, for a part that keeps text clear of it.
+/// How much space a frame takes, for a component that keeps its text clear of
+/// it.
 abstract final class LacquerFrameMetrics {
-  /// How far in from the edge a frame's pattern reaches along its sides:
-  /// text stands further in than this.
+  /// How far [frame] reaches in from the edge. Text needs to start further in
+  /// than this.
   static double reach(
     LacquerFrame frame, {
     LacquerMount mount = LacquerMount.none,
@@ -231,9 +231,7 @@ abstract final class LacquerFrameMetrics {
     return simple ? lacquerStringingInset + 0.5 : _chevronInner + 0.5;
   }
 
-  /// The space a part leaves round its content for [mount] at corners cut
-  /// [cut] deep by [step]: the mount's reach in from the corner and 6
-  /// clear of it; 0 for none.
+  /// The extra space inside a component for [mount] at its corners; 0 for none.
   static double mountRoom(LacquerMount mount, double cut, LacquerStep step) =>
       switch (mount) {
         LacquerMount.palmette => 33,
@@ -247,12 +245,11 @@ abstract final class LacquerFrameMetrics {
           : cut / 2);
 }
 
-/// The frame a large part wears: the band, its pitch, the corner mount and
-/// the strings' structure, each from the part's style slots
-/// ([LacquerFrameSlots]) over the theme's [LacquerOrnament].
+/// The frame of a card, a dialog, a sheet or an app bar: from the component's
+/// style ([LacquerFrameSlots]), or else from the theme's [LacquerOrnament].
 @immutable
 class LacquerFrameChoice {
-  /// A choice of each.
+  /// A frame with the pattern [frame].
   const LacquerFrameChoice({
     required this.frame,
     this.pitch = LacquerPitch.open,
@@ -260,7 +257,8 @@ class LacquerFrameChoice {
     this.structure = LacquerStructure.standard,
   });
 
-  /// [layered]'s frame slots over [ornament]'s layers.
+  /// The frame from the style [layered]; what it leaves out comes from
+  /// [ornament].
   factory LacquerFrameChoice.of(LacquerOrnament ornament, RawStyleOf layered) =>
       LacquerFrameChoice(
         frame: layered.slot(LacquerFrameSlots.frame) ?? ornament.frame,
@@ -270,25 +268,24 @@ class LacquerFrameChoice {
             layered.slot(LacquerFrameSlots.structure) ?? ornament.structure,
       );
 
-  /// The band.
+  /// The pattern.
   final LacquerFrame frame;
 
-  /// Its pitch.
+  /// How close together the pattern is.
   final LacquerPitch pitch;
 
-  /// The corner mount.
+  /// The metal piece at each corner.
   final LacquerMount mount;
 
-  /// The strings' structure.
+  /// Whether the inner line is whole or open in the middle.
   final LacquerStructure structure;
 
-  /// This without its mount: where the part keeps no room for one.
+  /// The same frame without [mount].
   LacquerFrameChoice get unmounted => mount == LacquerMount.none
       ? this
       : LacquerFrameChoice(frame: frame, pitch: pitch, structure: structure);
 
-  /// The slots that set this on a part's style, for a part that hands its
-  /// frame to the panel it stands on.
+  /// The frame as style slots, to hand it on to a panel.
   Map<RawStyleSlot<Object?>, WidgetStateProperty<Object?>> get slots => {
     LacquerFrameSlots.frame: WidgetStatePropertyAll<LacquerFrame>(frame),
     LacquerFrameSlots.pitch: WidgetStatePropertyAll<LacquerPitch>(pitch),
@@ -310,8 +307,8 @@ class LacquerFrameChoice {
   int get hashCode => Object.hash(frame, pitch, mount, structure);
 }
 
-/// The deepest cut of [outline]'s corners and how it is cut: a
-/// [LacquerDecoBorder]'s, or none for any other outline.
+/// How deep the corners of [outline] are cut, and how; 0 for an outline that
+/// isn't a [LacquerDecoBorder].
 (double, LacquerStep) lacquerOutlineCut(
   OutlinedBorder outline,
   TextDirection direction,
@@ -333,11 +330,10 @@ class LacquerFrameChoice {
 const double _chevronInner = 8.5;
 const double _pearlInner = 8.5;
 
-/// Paints [frame] round [rect], its corners stepped across [cut]: the
-/// strings and the pattern set into them, on a surface of [fill]. [quiet] is a
-/// card repeated in a list (the least of the pattern); [single] is a frame
-/// set inside another frame (one string, no pattern); with [foot] false the
-/// bottom edge is left open (a sheet at the screen's foot).
+/// Draws [frame] round [rect], with its corners cut by [cut].
+///
+/// With [quiet] there is less of the pattern, and with [single] only one line.
+/// Without [foot] the bottom edge stays open, as on a sheet.
 void lacquerPaintFrame(
   Canvas canvas,
   Rect rect,
@@ -399,9 +395,10 @@ void lacquerPaintFrame(
   _place(canvas, rect.topLeft, laid);
 }
 
-/// [frame] round [outline] in [rect]: along a [LacquerDecoBorder]'s cut its
-/// strings, runs and keystones; along any other outline its two strings.
-/// [side], when it has a width, borders the outline over the frame.
+/// Draws [frame] along [outline] in [rect], and [side] over it.
+///
+/// An outline that isn't a [LacquerDecoBorder] gets the two lines without a
+/// pattern.
 void lacquerPaintOutlineFrame(
   Canvas canvas,
   Rect rect,
@@ -1157,13 +1154,11 @@ void _drawFrame(
   }
 }
 
-/// How tall [frame]'s band stands under an app bar: 14 for the wide bands,
-/// 9 for the rest.
+/// The height of [frame] below an app bar: 14 for the wide patterns, 9 for the
+/// others.
 double lacquerFrameBandHeight(LacquerFrame frame) => _wideBand(frame) ? 14 : 9;
 
-/// Paints [frame]'s band across [band] (under an app bar): its strings and
-/// its pattern at the centre, running clean to both ends (the band spans
-/// its pane, so its ends meet the pane's edges, never a fade).
+/// Draws [frame] across [band], as below an app bar.
 void lacquerPaintFrameBand(
   Canvas canvas,
   Rect band,
@@ -1288,46 +1283,41 @@ void _drawBand(
   }
 }
 
-/// The outline a small part's trim follows, and so the trim it takes: one
-/// family of brass hardware (Ruhlmann's corner mounts, a Cartier bezel's
-/// filet, pins and ticks), set on or just inside an outline that stays the
-/// part's own, never stepped.
+/// The shape of the metal details on a small component, which fits its outline.
 enum LacquerTrimShape {
-  /// A rectangle at a hair's radius (a button, a plate): a filet, its
-  /// corners bevelled, 3.5 in; rich, a stud on it at each edge's middle.
+  /// A line inside the border, for a button. The rich trim adds small diamonds
+  /// to it.
   filet,
 
-  /// A rectangle (a field, a menu, a toast): an équerre at each corner;
-  /// rich, heavier, with an open filet between them.
+  /// A bracket in each corner, for a field, a menu or a toast. The rich trim
+  /// adds lines between them.
   brackets,
 
-  /// A rectangle (a chip, a segment, a checkbox): a pin at each corner;
-  /// rich, a hairline strung between them along the top and the bottom.
+  /// A dot in each corner, for a chip, a segment or a checkbox. The rich trim
+  /// adds a line along the top and the bottom.
   pins,
 
-  /// A disc (a radio): a tick at each cardinal point inside the bezel;
-  /// rich, an inner ring.
+  /// Four short lines inside a circle, for a radio button. The rich trim adds a
+  /// ring.
   circle,
 
-  /// A capsule (a switch's track): a clasp of two ticks at 12 and at 6;
-  /// rich, an inner filet.
+  /// Two short lines at the top and at the bottom, for the track of a switch.
+  /// The rich trim adds a line inside the border.
   capsule,
 
-  /// Only a top and a bottom edge (a list row): a hairline on each, a
-  /// lozenge finial at either end; rich, a lozenge at each one's middle.
+  /// A line along the top and the bottom with a diamond at each end, for a row
+  /// of a list. The rich trim adds a diamond in the middle.
   rules,
 
-  /// A plaque open at its foot, that stands on a rule (the chosen tab): a
-  /// filet arch over it; rich, a stud at the middle of each of its three
-  /// sides.
+  /// A line inside the border, open at the bottom, for the selected tab. The
+  /// rich trim adds small diamonds to it.
   arch,
 }
 
-/// Each corner's radius of [outline] round [rect] in [direction], scaled
-/// down together where they overrun a side (as an `RRect`'s are): a rounded
-/// rectangle's, a stadium's ends, a `RawCornerBorder`'s (a full corner half
-/// the shorter side, at most its `maxRadius`). Any other outline, or none:
-/// [radius] at all four.
+/// The radius of each corner of [outline] round [rect].
+///
+/// They get smaller together where they don't fit. An outline without round
+/// corners gets [radius] at all four.
 ///
 /// ```dart
 /// lacquerCornerRadii(const StadiumBorder(), const Rect.fromLTWH(0, 0, 120, 40))
@@ -1374,9 +1364,8 @@ BorderRadius lacquerCornerRadii(
   );
 }
 
-/// Whether [outline] is a rectangle with round corners (a rounded
-/// rectangle, a stadium, a round `RawCornerBorder`): one an `RRect` draws,
-/// [lacquerCornerRadii] gives its corners.
+/// Whether [outline] is a rectangle with round corners, which can be drawn as
+/// an `RRect`.
 ///
 /// ```dart
 /// lacquerIsRound(const StadiumBorder())
@@ -1388,14 +1377,11 @@ bool lacquerIsRound(ShapeBorder? outline) => switch (outline) {
   _ => false,
 };
 
-/// Paints [level]'s trim for [shape] inside [rect] in [line] (nothing for
-/// [LacquerTrim.none]). The part's corners are [outline]'s
-/// ([lacquerCornerRadii]), else [radius] at all four; the outline stays the
-/// part's. Every line follows them, [LacquerTrim.inset] in all the way
-/// round: a corner no rounder than the filet's bevel keeps the bevel and
-/// square hardware (Lacquer's own); a rounder one bends the filet, the
-/// équerres and the pins' places round the corner's own curve, its radius
-/// the corner's less the inset.
+/// Draws the trim [level] inside [rect] in the colour [line], along the corners
+/// of [outline], or corners of [radius] without one.
+///
+/// It draws nothing for [LacquerTrim.none] or in a [rect] under 12 wide or
+/// high.
 void lacquerPaintTrim(
   Canvas canvas,
   Rect rect,
@@ -1760,10 +1746,9 @@ void _drawTrim(
   }
 }
 
-/// Paints a small part's trim over its surface (a menu, a toast): [level]'s
-/// line work in [color], following [shape].
+/// Draws the trim of a small component over its surface.
 class LacquerTrimPainter extends CustomPainter {
-  /// A trim.
+  /// A painter for the trim [level] in [color].
   const LacquerTrimPainter(
     this.level,
     this.color, {
@@ -1774,26 +1759,25 @@ class LacquerTrimPainter extends CustomPainter {
     this.stroke = 1,
   });
 
-  /// How much line work.
+  /// The trim.
   final LacquerTrim level;
 
-  /// Its brass.
+  /// Its colour.
   final Color color;
 
-  /// The outline it follows.
+  /// The shape of the trim.
   final LacquerTrimShape shape;
 
-  /// The part's corner, on all four, when [outline] is null.
+  /// The radius of all four corners when [outline] is null.
   final double radius;
 
-  /// The part's own outline, whose corners the trim follows
-  /// ([lacquerPaintTrim]).
+  /// The outline of the component. The trim follows its corners.
   final ShapeBorder? outline;
 
-  /// The reading direction [outline]'s corners resolve in.
+  /// The text direction, which decides the start and end corners of [outline].
   final TextDirection direction;
 
-  /// The line's width.
+  /// The width of the line.
   final double stroke;
 
   @override
@@ -1820,10 +1804,8 @@ class LacquerTrimPainter extends CustomPainter {
       old.stroke != stroke;
 }
 
-/// Paints the lacquer plaque of what is chosen across [rect], [t] of it (0 to
-/// 1): the palette's lacquer, its trim of [shape] in light brass. A chosen
-/// tab's is an arch, open at its foot, for it stands on its bar's rule; a
-/// place's in a bar is a whole filet.
+/// Draws the background of what is selected across [rect], as far as [t] shows
+/// it, from 0 to 1.
 void lacquerPaintPlaque(
   Canvas canvas,
   Rect rect,

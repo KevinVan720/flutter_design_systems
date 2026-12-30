@@ -7,8 +7,16 @@
 - The skill `neumorphism-ui-screens` has a page on painting a widget of your own, a chart or a dial say, that looks like
   the package's.
 
+### Changed
+
+- On a phone a sheet and an action sheet cover the navigation bar, down to the bottom of the screen. They ended above
+  the dimmed bar. What scrolls in a sheet without actions runs on to the bottom. `NeumorphicSurface.extendBelow` draws a
+  panel of your own on below the screen, so that no edge shows along it.
+
 ### Fixed
 
+- A sheet and an action sheet stay solid while a finger drags them on a phone, and as they open and close. The page's
+  text showed through them.
 - The arrows of a `NeumorphicBreadcrumb` stand as far from a short step as from a long one. A step of a few letters had
   the width of a tap target round it, which moved them away. It is as easy to press as before, beside its word too.
 - A button at the end of a `NeumorphicAppBar` or a `NeumorphicPageHead` stands on the middle of the title, where the
@@ -18,6 +26,11 @@
 - A `NeumorphicChip` with a `shape` of an app's own is as high as one without. It was up to 9 px lower.
 - A `NeumorphicIconButton` in a `NeumorphicTextField` or a `NeumorphicInputGroup` leaves the field's edge free, 4 px
   over and under it.
+- The space after a `NeumorphicIconButton` or a `NeumorphicButton` at the end of a `NeumorphicTextField` or a
+  `NeumorphicInputGroup` is the same as above it, 4 px, for a finger and for a mouse, right to left too. It was 10 to
+  18.
+- A `NeumorphicButton` in a field leaves the field's edge free, 4 px over and under it. It filled the field from edge to
+  edge.
 - At 200 % text size a `NeumorphicNumberField`, a `NeumorphicMultiSelect` and a `NeumorphicSelect` are as high as a
   `NeumorphicTextField`, 60. They were 44 to 64.
 - The count of a place in a `NeumorphicNavigationBar` or a `NeumorphicNavigationRail` lies on its icon's corner. It
@@ -28,6 +41,13 @@
   only scrolled. They are drawn without a blur (`paintSoftShadow` of ui_core 3.22.0) and look the same.
 - The lists of a `NeumorphicCombobox` and a `NeumorphicMultiSelect` are a `NeumorphicSelect`'s: rows as high, the check
   as large, and the value's row pressed no deeper as the list opens.
+- In a browser the engine compiled a program for each kind of soft shadow it met for the first time, while the page
+  stood still. The shade of the rail beside a page, the shadows a style of your own gives a part, and those of a row that
+  is dragged and of the menu over selected text are drawn without a blur now too (`paintBoxShadow` of ui_core 3.22.0) and
+  look the same.
+- An app stands still for less long on its first visit in a phone's browser: the gradients of its raised and pressed
+  surfaces are drawn with shader programs that the browser builds quickly (`RawGradient` of ui_core 3.22.0). They look
+  the same.
 
 ## 5.10.1
 

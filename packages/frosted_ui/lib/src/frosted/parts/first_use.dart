@@ -14,9 +14,8 @@ import 'face.dart';
 
 // Not exported.
 
-/// Draws each kind of glass once, too faint to be seen, after the first
-/// picture stands: on the web the first swipe, the first sheet and the first
-/// change of page don't wait for it then.
+/// Draws each kind of glass once, almost invisible, after the first frame. On
+/// the web the first scroll and the first sheet are smooth then.
 class FrostedFirstUse extends StatelessWidget {
   /// Draws them over [child].
   const FrostedFirstUse({super.key, required this.child});
@@ -24,7 +23,7 @@ class FrostedFirstUse extends StatelessWidget {
   /// The app.
   final Widget child;
 
-  /// Whether it does, as [RawDrawAhead.enabled]. A test may say so.
+  /// Whether it does so, as [RawDrawAhead.enabled]. A test can change it.
   static bool isOn = kIsWeb && !kDebugMode;
 
   // One kind in each, so that no frame has many programs. What is on a card may be
@@ -45,59 +44,43 @@ class FrostedFirstUse extends StatelessWidget {
   static final List<Widget> _layered = [
     const _Scene(over: _nothing),
     const _Scene(child: _nothing),
-    for (final oval in [false, true]) ...[
-      _Scene(oval: oval, over: _nothing, child: const _OnCard(_nothing)),
-      _Scene(oval: oval, child: const _OnCard(_nothing)),
-      _Scene(oval: oval, child: const _OnCard(_nothing, cut: true)),
+    const _Scene(over: _nothing, child: _OnCard(_nothing)),
+    const _Scene(child: _OnCard(_nothing)),
+    const _Scene(child: _OnCard(_nothing, cut: true)),
+    for (final thing in _things) ...[
+      _Scene(
+        over: _nothing,
+        child: Center(child: thing),
+      ),
+      _Scene(child: Center(child: thing)),
+      _Scene(child: _OnCard(thing)),
+      _Scene(child: _OnCard(thing, cut: true)),
     ],
-    for (final thing in _things)
-      for (final oval in [false, true]) ...[
-        _Scene(
-          oval: oval,
-          over: _nothing,
-          child: Center(child: thing),
-        ),
-        _Scene(
-          oval: oval,
-          child: Center(child: thing),
-        ),
-        _Scene(oval: oval, child: _OnCard(thing)),
-        _Scene(oval: oval, child: _OnCard(thing, cut: true)),
-      ],
     const _Scene(over: _Glass(FrostedMaterial.well, round: 14)),
-    // The wider a blur, the longer its program: a sheet's grows as it comes in.
-    for (final formed in [1.0, .6, .35, .2, .1, .05])
+    // A sheet's blur grows as it comes in: the first of it has a program of its own.
+    for (final formed in [1.0, .05])
       _Scene(over: _Glass(FrostedMaterial.slab, round: 24, formed: formed)),
     for (final dimmed in [1.0, .2]) ...[
       _Scene(dimmed: dimmed, over: _nothing),
       _Scene(dimmed: dimmed, over: const _Glass(FrostedMaterial.slab)),
     ],
     // The dearest and the rarest last.
-    for (final face in [FrostedCardVariant.rim, FrostedCardVariant.record])
-      for (final oval in [false, true]) ...[
-        _Scene(
-          oval: oval,
-          over: _nothing,
-          child: _OnCard(_nothing, face: face),
-        ),
-        _Scene(
-          oval: oval,
-          child: _OnCard(_nothing, face: face),
-        ),
-      ],
-    for (final oval in [false, true]) ...[
+    for (final face in [FrostedCardVariant.rim, FrostedCardVariant.record]) ...[
       _Scene(
-        oval: oval,
         over: _nothing,
-        child: const Center(child: _Field()),
+        child: _OnCard(_nothing, face: face),
       ),
-      for (final over in const [_nothing, _Glass(FrostedMaterial.bar)])
-        _Scene(
-          oval: oval,
-          over: over,
-          child: const _OnCard(_Field(), face: FrostedCardVariant.record),
-        ),
+      _Scene(child: _OnCard(_nothing, face: face)),
     ],
+    const _Scene(
+      over: _nothing,
+      child: Center(child: _Field()),
+    ),
+    for (final over in const [_nothing, _Glass(FrostedMaterial.bar)])
+      _Scene(
+        over: over,
+        child: const _OnCard(_Field(), face: FrostedCardVariant.record),
+      ),
   ];
 
   static const Widget _nothing = SizedBox(height: 40);
@@ -120,22 +103,16 @@ class FrostedFirstUse extends StatelessWidget {
 
 // A page of its own: the light, [child], and [over] it a pane, a bar say. [dimmed]
 // is how far a sheet has softened it.
-//
-// Wherever a scroll leaves a disc or a round corner between two pixels, the engine
-// may find it a millionth from round and draws an [oval], with programs of its own.
-// Here it is one for certain.
 class _Scene extends StatelessWidget {
   const _Scene({
     this.child,
     this.over = const _Glass(FrostedMaterial.bar),
     this.dimmed = 0,
-    this.oval = false,
   });
 
   final Widget? child;
   final Widget over;
   final double dimmed;
-  final bool oval;
 
   @override
   Widget build(BuildContext context) {
@@ -151,10 +128,7 @@ class _Scene extends StatelessWidget {
           fit: StackFit.expand,
           children: [
             const FrostedBackdropView(),
-            Transform(
-              transform: Matrix4.diagonal3Values(1, oval ? 1.0001 : 1, 1),
-              child: child ?? const Center(child: Text('08')),
-            ),
+            child ?? const Center(child: Text('08')),
             if (dimmed > 0)
               RawBackdropBlur(
                 sigma: t.materials.soften * dimmed,

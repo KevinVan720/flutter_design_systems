@@ -9,12 +9,12 @@ import '../theme/theme.dart';
 import 'common.dart';
 import 'edge_fade.dart';
 
-/// One tab of a [HyperTabBar].
+/// A tab of a [HyperTabBar].
 ///
 /// {@category Navigation}
 @immutable
 class HyperTab {
-  /// A tab shown as [label].
+  /// A tab called [label].
   const HyperTab({
     required this.label,
     this.icon,
@@ -22,24 +22,20 @@ class HyperTab {
     this.enabled = true,
   });
 
-  /// Its words.
+  /// Its label.
   final String label;
 
-  /// An icon before them.
+  /// The icon before the label.
   final Widget? icon;
 
-  /// A short count or word after them.
+  /// A short number or word after the label.
   final String? badge;
 
   /// Whether it can be chosen.
   final bool enabled;
 }
 
-/// A row of tabs: each has a fine line round it, and the one that is open is a
-/// white piece without one.
-///
-/// Where the tabs are wider than the page they scroll, and the chosen one is
-/// brought into view.
+/// A row of tabs, of which one is chosen. It scrolls when the tabs don't fit.
 ///
 /// ```dart
 /// HyperTabBar(
@@ -51,7 +47,7 @@ class HyperTab {
 ///
 /// {@category Navigation}
 class HyperTabBar extends StatelessWidget {
-  /// The [tabs], at [selectedIndex].
+  /// The [tabs], of which the one numbered [selectedIndex] is chosen.
   const HyperTabBar({
     super.key,
     required this.tabs,
@@ -62,24 +58,24 @@ class HyperTabBar extends StatelessWidget {
     this.style,
   });
 
-  /// The tabs, in order.
+  /// The tabs in their order.
   final List<HyperTab> tabs;
 
-  /// Which is chosen.
+  /// The number of the chosen tab.
   final int selectedIndex;
 
-  /// Called with the tab chosen; null turns them off.
+  /// Called with the number of the new tab; null disables all of them.
   final ValueChanged<int>? onChanged;
 
-  /// Whether they share the page's width.
+  /// Whether they fill the width.
   final bool expand;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Their look over [HyperThemeData.tabStyle]: the feel, the words, the
-  /// icons, the padding and the cursor; [HyperStyle.backgroundColor] in
-  /// [WidgetState.selected] is the chosen tab's face.
+  /// Their style, over [HyperThemeData.tabStyle]: the text, the icons, the
+  /// space inside and the mouse cursor. [HyperStyle.backgroundColor] in
+  /// [WidgetState.selected] is the background of the chosen tab.
   final HyperStyle? style;
 
   @override

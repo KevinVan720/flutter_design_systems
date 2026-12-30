@@ -16,9 +16,9 @@ A navigation drawer lists the places of an app at the side, with room for full n
 - `required List<ExpressiveNavItem> destinations`: The destinations in reading order.
 - `required int selectedIndex`: Zero-based index of the visible page.
 - `required ValueChanged<int> onDestinationSelected`: Receives the index of the chosen destination.
-- `Widget? header`: What stands above the destinations: a floating action button, a title.
+- `Widget? header`: Something above the destinations, such as a title.
 
-`ExpressiveNavigationDrawer.show(context, …)` gives `Future<int?>`: Raises the drawer modally from the leading edge (`showExpressiveNavigationDrawer`); resolves to the index chosen, or null when it is dismissed.
+`ExpressiveNavigationDrawer.show(context, …)` gives `Future<int?>`: Opens a drawer over the page, and returns the index of the chosen destination, or null when the user closes it.
 
 - `BuildContext context`
 - `required List<ExpressiveNavItem> destinations`: The destinations in reading order.

@@ -1,6 +1,4 @@
-/// Helpers for customizing components copied from `neumorphism_ui`.
-///
-/// Import this library in the copied widget to use its theme and component helpers.
+/// Helpers for changing components that you have copied from `neumorphism_ui` into your app.
 ///
 /// ```dart
 /// import 'package:neumorphism_ui/neumorphism_parts.dart';
@@ -12,7 +10,8 @@ export 'package:ui_core/ui_core.dart';
 export 'neumorphism_ui.dart';
 export 'src/neumorphism/chart.dart';
 export 'src/neumorphism/chrome.dart';
-export 'src/neumorphism/controls.dart';
+export 'src/neumorphism/controls.dart'
+    hide neumorphicFaceEnd, neumorphicFieldSize;
 export 'src/neumorphism/frames.dart';
 export 'src/neumorphism/helpers/actions.dart';
 export 'src/neumorphism/helpers/beside.dart';

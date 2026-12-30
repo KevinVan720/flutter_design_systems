@@ -18,19 +18,19 @@ A line chart shows how a value rises and falls over time.
 - `required List<KeycapChartSeries> series`: The series.
 - `required String semanticLabel`: What it shows, for a screen reader.
 - `double height = 200`: Its height, the labels included.
-- `String Function(double)? valueText`: How a value reads, with its unit ("4 h", "€12"); plain figures in the reader's digits when null.
-- `bool loading = false`: Whether its values are on their way (a spinner in the well).
-- `Widget? empty`: What the well says with nothing to show; Keycap's "No results" when null.
-- `bool showTableToggle = false`: Whether a "Show data table" disclosure under the chart opens its values as a table for anyone.
-- `String? labelHeader`: The table's first column heading (what the rows are: "Month"); none when null.
+- `String Function(double)? valueText`: Writes a value with its unit; null writes the number in the user's language.
+- `bool loading = false`: Whether the values are still loading.
+- `Widget? empty`: Shown if there are no values; null says "No results" in the user's language.
+- `bool showTableToggle = false`: Whether a section below the chart shows its values as a table.
+- `String? labelHeader`: The heading of the first column of the table, such as "Month"; null shows none.
 
 ## Its pieces
 
 `KeycapChartSeries(label, values, …)`
 
-- `String label`: Its name, for the legend and a screen reader.
-- `List<double> values`: Its values, one per label of the chart.
-- `Color? color`: Its colour; the case's next series colour when null.
+- `String label`: Its name.
+- `List<double> values`: The values, one for each label of the chart.
+- `Color? color`: The colour; null uses the theme's, by the place in the list.
 
 Used with it: [`KeycapButton`](button.md).
 

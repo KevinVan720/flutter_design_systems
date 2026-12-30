@@ -17,22 +17,22 @@ A navigation drawer lists the places of an app at the side, with room for full n
 - `required List<FrostedNavItem> items`: The destinations in reading order.
 - `int selectedIndex = 0`: Zero-based index of the visible page.
 - `ValueChanged<int>? onDestinationSelected`: Receives the index of the chosen destination.
-- `Widget? header`: What stands at the top in place of the `brand`'s wordmark.
-- `Widget? footer`: What stands at the foot in place of the account.
-- `String? brand`: The app's wordmark.
-- `bool profileCurrent = false`: Whether the account's profile is the page shown.
-- `bool noneCurrent = false`: Whether the page shown lights no destination (the notifications).
-- `bool solid = false`: Paint the solid background (the media background).
+- `Widget? header`: What is at the top, instead of the name of the app.
+- `Widget? footer`: What is at the bottom, instead of the account.
+- `String? brand`: The name of the app.
+- `bool profileCurrent = false`: Whether the profile is open, so that the account looks selected.
+- `bool noneCurrent = false`: Whether no page looks selected, as for the notifications.
+- `bool solid = false`: Whether the background is a plain colour, as beside a video.
 
 ## Its pieces
 
 `FrostedNavItem(icon, label, …)`
 
-- `Widget icon`: The destination's glyph.
-- `Widget label`: The destination's name.
-- `Widget? selectedIcon`: The glyph while it is the current destination; null keeps `icon`.
+- `Widget icon`: Its icon.
+- `Widget label`: Its name.
+- `Widget? selectedIcon`: The icon while it is selected; null keeps `icon`.
 
-`FrostedNavItem.action(…)`: The app's main act as a tab (the text colour pill on a phone), whose text colour button in the sidebar says `actionLabel`: "Move money" where the pill is "Move". Also takes `required Widget actionLabel`. Without `selectedIcon`.
+`FrostedNavItem.action(…)`: The main button of the app: a dark button with `label` in the bar at the bottom, as "Move", and with `actionLabel` in the sidebar, as "Move money". Also takes `required Widget actionLabel`. Without `selectedIcon`.
 
 ## Choose from a sidebar
 

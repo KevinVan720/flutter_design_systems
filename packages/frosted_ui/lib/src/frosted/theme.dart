@@ -25,25 +25,18 @@ export 'component_themes.dart';
 export 'fonts.dart' show frostedFontFamily, frostedLoadFonts;
 export 'knobs.dart';
 
-/// Design tokens and theme assembly: the only styling vocabulary a Frosted
-/// page may use.
+/// The design values of Frosted, and the theme that holds them.
 ///
-/// Fixed scales (spacing, corners, icon size, motion) are compile-time
-/// consts. Theme-dependent tokens (colour, the glass, the spectrum, the
-/// glows of light, shadow, type, the shape roles) live on [FrostedThemeData],
-/// a
-/// plain value the app mounts once through `FrostedHost` as a [FrostedTheme]
-/// (an `InheritedTheme`) and every widget reads via `context.frostedTheme`.
-/// Pages never write raw numbers, hex colours or TextStyles; everything
-/// routes through this file's names.
+/// The scales for distances, corners, icons and timing are constants.
+/// Everything that depends on the theme, such as colours, shadows and text
+/// styles, is in [FrostedThemeData]. A [FrostedTheme] gives it to the widgets,
+/// and `context.frostedTheme` reads it.
 ///
-/// The look's own theme is `opal` ([FrostedThemeData.opal]), in light and dark
-/// mode (its values written in `_Source` at the end of this file, its dark
-/// tones in `_Night`); [FrostedThemeData.from] dresses the same roles from any
-/// colour, on the platinum tokens in `internal/themes/`.
+/// The default theme is [FrostedThemeData.opal], for light and dark mode.
+/// [FrostedThemeData.from] makes one from any colour.
 
-/// The spacing scale: the 4 point grid and the half steps Frosted pads its
-/// rows, chips and tiles in (6, 10, 14).
+/// The distances: multiples of 4, and 2, 6, 10 and 14 for rows, chips and
+/// cards.
 abstract final class FrostedSpacing {
   /// A step of 2.
   static const double s2 = 2;
@@ -94,14 +87,13 @@ abstract final class FrostedSpacing {
   static const double s64 = 64;
 }
 
-/// Corner radii, and the look's outlines at four of them ([extraSmall],
-/// [small], [medium], [large]) and round ([full]), in Frosted's own shapes
-/// ([FrostedThemeData.defaultShapeScheme]): a part draws them as its theme's
-/// [FrostedThemeData.shapeScheme] moves them ([FrostedThemeData.corner]). Frosted's language is the
-/// tile (18 on a phone, 20 on the desktop), the inner pane (10, 12 on the
-/// desktop), the field well (12), the squircle of a monogram (11, 17 large),
-/// the sheet (22; 20 as a dialog), the menu and the toast (16), the ticket (10)
-/// and round (chips, buttons, the tab bar's tabs).
+/// The corner radii, and the shapes of the theme's steps: [extraSmall],
+/// [small], [medium], [large] and [full].
+///
+/// A card has 18 on a phone and 20 on a desktop, a panel inside a card 10 or
+/// 12, a text field 12, a sheet 22, a menu and a toast 16. A button and a chip
+/// are round. A theme with another [FrostedThemeData.shapeScheme] changes them
+/// all.
 abstract final class FrostedCorners {
   /// A corner of 2.
   static const double r2 = 2;
@@ -139,66 +131,64 @@ abstract final class FrostedCorners {
   /// A corner of 22.
   static const double r22 = 22;
 
-  /// A corner as round as the part is short: a pill.
+  /// Round ends, whatever the height.
   static const double rFull = 999;
 
-  /// An inner pane's and a picture's outline: [r10].
+  /// The shape of a panel inside a card, and of a picture: [r10].
   static const OutlinedBorder extraSmall = RoundedRectangleBorder(
     borderRadius: BorderRadius.all(Radius.circular(r10)),
   );
 
-  /// A field's, a well's and an option's outline: [r12].
+  /// The shape of a text field and of an option: [r12].
   static const OutlinedBorder small = RoundedRectangleBorder(
     borderRadius: BorderRadius.all(Radius.circular(r12)),
   );
 
-  /// A tile's and a card's outline: [r18].
+  /// The shape of a card: [r18].
   static const OutlinedBorder medium = RoundedRectangleBorder(
     borderRadius: BorderRadius.all(Radius.circular(r18)),
   );
 
-  /// A dialog's and a sheet's outline: [r22].
+  /// The shape of a dialog and a sheet: [r22].
   static const OutlinedBorder large = RoundedRectangleBorder(
     borderRadius: BorderRadius.all(Radius.circular(r22)),
   );
 
-  /// What is round by its role (a chip, a button, a tab): a stadium.
+  /// The shape of what is always round, such as a button, a chip or a tab.
   static const OutlinedBorder full = StadiumBorder();
 }
 
-/// Glyph sizes: a pending mark's (12), a chip's and a crumb's (14), a link's
-/// and a row chevron's (16), a button's and a round button's (18), the body
-/// glyph and a tab's (20), a large token's (24) and the done check's (32).
+/// The sizes of icons: 12 in a small mark, 14 in a chip, 16 in a link or at the
+/// end of a row, 18 in a button, 20 in text and tabs, 24 for a large icon and
+/// 32 for the check mark of a finished task.
 abstract final class FrostedIconSize {
-  /// A glyph 12 across.
+  /// An icon of 12.
   static const double i12 = 12;
 
-  /// A glyph 14 across.
+  /// An icon of 14.
   static const double i14 = 14;
 
-  /// A glyph 16 across.
+  /// An icon of 16.
   static const double i16 = 16;
 
-  /// A glyph 18 across.
+  /// An icon of 18.
   static const double i18 = 18;
 
-  /// A glyph 20 across.
+  /// An icon of 20.
   static const double i20 = 20;
 
-  /// A glyph 24 across.
+  /// An icon of 24.
   static const double i24 = 24;
 
-  /// A glyph 32 across.
+  /// An icon of 32.
   static const double i32 = 32;
 }
 
-/// Frosted's timing: [fast] for a control turning to its new state (a tick,
-/// a switch, a chosen segment), [base] for what moves within the page and
-/// what rises over it (a toast, a menu, a sheet), [slow] for a figure
-/// counting to its value; every one eased out on [curve]. The look's are
-/// [look]; read them through [of], which answers [still]
-/// under Reduce Motion (ui_core's `rawReduceMotionOf`: Android's and the
-/// web's `MediaQuery.disableAnimations`, or iOS's Reduce Motion).
+/// The durations of animations, and their curve. [fast] is for a control that
+/// changes its state, [base] for what moves in a page or appears over it, and
+/// [slow] for a number that counts up.
+///
+/// Read them with [of], which returns [still] under Reduce Motion.
 ///
 /// ```dart
 /// final motion = FrostedMotion.of(context);
@@ -206,7 +196,7 @@ abstract final class FrostedIconSize {
 /// ```
 @immutable
 class FrostedMotion with Diagnosticable {
-  /// The timings; the look's unless named.
+  /// Durations and a curve; those of [look] by default.
   const FrostedMotion({
     this.fast = const Duration(milliseconds: 120),
     this.base = const Duration(milliseconds: 200),
@@ -214,45 +204,43 @@ class FrostedMotion with Diagnosticable {
     this.curve = Curves.easeOutCubic,
   });
 
-  /// The look's own: 120, 200 and 320 ms, eased out.
+  /// The default: 120, 200 and 320 ms.
   static const FrostedMotion look = FrostedMotion();
 
-  /// Every timing a cut: what [of] answers under Reduce Motion.
+  /// No animation, as under Reduce Motion.
   static const FrostedMotion still = FrostedMotion(
     fast: Duration.zero,
     base: Duration.zero,
     slow: Duration.zero,
   );
 
-  /// A control turning to its new state.
+  /// For a control that changes its state, such as a switch.
   final Duration fast;
 
-  /// What moves within the page, or rises over it.
+  /// For what moves in a page or appears over it, such as a menu or a sheet.
   final Duration base;
 
-  /// A figure counting to its value.
+  /// For a number that counts up to its value.
   final Duration slow;
 
-  /// The easing every timing runs on.
+  /// The curve of all three.
   final Curve curve;
 
-  /// Whether anything moves: false for [still].
+  /// Whether anything moves; false for [still].
   bool get moves => fast > Duration.zero || base > Duration.zero;
 
-  /// The timings in force at [context]: the look's, or [still] under
-  /// Reduce Motion, read through ui_core's `rawReduceMotionOf`
-  /// (`MediaQuery.disableAnimations`, which Flutter sets on Android and the
-  /// web, or iOS's Reduce Motion, which it reports only in the platform's
-  /// accessibility features). A change of iOS's flag builds [context] again
-  /// but calls no `didChangeDependencies`, so read it in `build` (or as the
-  /// motion happens). A test holds a spinner still with
-  /// `FakeAccessibilityFeatures(disableAnimations: true)`, or iOS's
-  /// `reduceMotion: true`.
+  /// The durations of the theme, or [still] under Reduce Motion.
+  ///
+  /// Read them in `build` or when the animation starts: a change of iOS's
+  /// setting rebuilds the widget, but doesn't call `didChangeDependencies`. In
+  /// a test, turn Reduce Motion on with
+  /// `FakeAccessibilityFeatures(disableAnimations: true)`, or `reduceMotion:
+  /// true` for iOS.
   static FrostedMotion of(BuildContext context) => rawReduceMotionOf(context)
       ? still
       : FrostedTheme.maybeOf(context)?.motion ?? look;
 
-  /// This with the named timings changed.
+  /// A copy with the given values.
   FrostedMotion copyWith({
     Duration? fast,
     Duration? base,
@@ -265,7 +253,7 @@ class FrostedMotion with Diagnosticable {
     curve: curve ?? this.curve,
   );
 
-  /// Between [a] and [b]: timings ease, the curve changes at the middle.
+  /// Between [a] and [b]. The curve changes half way.
   static FrostedMotion lerp(FrostedMotion a, FrostedMotion b, double t) {
     if (identical(a, b) || t == 0) return a;
     if (t == 1) return b;
@@ -302,7 +290,7 @@ class FrostedMotion with Diagnosticable {
   }
 }
 
-/// The paddings Frosted's parts use, on the spacing scale.
+/// The paddings that Frosted's components use.
 abstract final class FrostedInsets {
   /// 6 on every side.
   static const EdgeInsets all6 = EdgeInsets.all(FrostedSpacing.s6);
@@ -342,24 +330,24 @@ abstract final class FrostedInsets {
     horizontal: FrostedSpacing.s20,
   );
 
-  /// 6 over and under.
+  /// 6 above and below.
   static const EdgeInsets vertical6 = EdgeInsets.symmetric(
     vertical: FrostedSpacing.s6,
   );
 
-  /// 8 over and under.
+  /// 8 above and below.
   static const EdgeInsets vertical8 = EdgeInsets.symmetric(
     vertical: FrostedSpacing.s8,
   );
 
-  /// A tile's padding on a phone: 16 all round.
+  /// The padding of a card on a phone: 16.
   static const EdgeInsets tile = EdgeInsets.all(FrostedSpacing.s16);
 
-  /// A tile's padding on the desktop: 20 all round.
+  /// The padding of a card on a desktop: 20.
   static const EdgeInsets tileWide = EdgeInsets.all(FrostedSpacing.s20);
 
-  /// A page's space round its content on a phone: the 16 gutter at its
-  /// sides, 20 under its last tile (the top bar brings its own 10 above).
+  /// The space round the content of a page on a phone: 16 at the sides and 20
+  /// at the bottom. The top bar has its own space at the top.
   static const EdgeInsets screen = EdgeInsets.fromLTRB(
     FrostedSpacing.s16,
     0,
@@ -367,8 +355,8 @@ abstract final class FrostedInsets {
     FrostedSpacing.s20,
   );
 
-  /// A page's space on the desktop: the 32 gutter at its sides, 40 under
-  /// (the top band brings its 32 above).
+  /// The space round the content of a page on a desktop: 32 at the sides and 40
+  /// at the bottom. The top bar has its own space at the top.
   static const EdgeInsets screenWide = EdgeInsets.fromLTRB(
     FrostedSpacing.s32,
     0,
@@ -377,33 +365,30 @@ abstract final class FrostedInsets {
   );
 }
 
-/// Responsive layout invariants shared by Frosted apps.
+/// The widths of a window at which the layout changes, and the distances that
+/// depend on them.
 abstract final class FrostedBreakpoints {
-  /// The width from which the app is the desktop one at 1024: the sidebar
-  /// replaces the tab bar, the gutter grows to 32, the tiles to 20 corners and
-  /// 20 padding on a 16 gap, the main a 12-column grid, the hero money to 96, a
-  /// sheet becomes a centred dialog and a detail's bar a crumb over a large
-  /// title.
+  /// The width from which the layout is that of a desktop: a sidebar instead of
+  /// the bar at the bottom, wider margins, larger cards and numbers, and
+  /// dialogs instead of sheets.
   static const double wide = 1024;
 
-  /// The width from which the window is no longer a phone's: a tablet's,
-  /// where Material's medium window class starts. From here the app keeps
-  /// its tab bar, hugging its tabs in the middle of the foot, and a sheet
-  /// stands as the centred card it is on the desktop.
+  /// The width from which a window is no longer a phone's. The app keeps its
+  /// bar at the bottom, now only as wide as its tabs, and a sheet becomes a
+  /// dialog.
   static const double medium = 600;
 
-  /// The base a target answers on [context]'s platform, from the minimums in
-  /// force there (an app's own `RawTapTargetScope`, else the theme's
-  /// [FrostedThemeData.tapTargets]): the finger's on Android, iOS and
-  /// Fuchsia, the pointer's on the desktop.
+  /// The smallest tap target on this platform: that for a finger on Android,
+  /// iOS and Fuchsia, and that for a mouse on a desktop. It comes from a
+  /// `RawTapTargetScope` of your app or else from
+  /// [FrostedThemeData.tapTargets].
   static double hitTargetOf(BuildContext context) =>
       (RawTapTargets.maybeOf(context) ?? _targetsOf(context))
           .sizeOn(RawPlatformScope.of(context))
           .height;
 
-  /// The finger's minimum in force at [context] on every platform: what an
-  /// entry (a composer, a search pill) keeps under a pointer too, so it has
-  /// one size wherever it is used.
+  /// The smallest tap target for a finger, on every platform. A message field
+  /// and a search field have this height with a mouse too.
   static double touchTargetOf(BuildContext context) =>
       (RawTapTargets.maybeOf(context) ?? _targetsOf(context))
           .touch
@@ -413,13 +398,13 @@ abstract final class FrostedBreakpoints {
       FrostedTheme.maybeOf(context)?.tapTargetsAtDensity ??
       FrostedThemeData.defaultTapTargets;
 
-  /// The sidebar's width on the desktop.
+  /// The width of the sidebar on a desktop.
   static const double sidebar = 240;
 
-  /// The desktop main grid's columns.
+  /// The number of columns of a page on a desktop.
   static const int columns = 12;
 
-  /// Whether the window is the desktop one.
+  /// Whether the window has the layout of a desktop.
   static bool isWide(BuildContext context) =>
       MediaQuery.sizeOf(context).width >= wide;
 
@@ -427,28 +412,28 @@ abstract final class FrostedBreakpoints {
   static bool isCompact(BuildContext context) =>
       MediaQuery.sizeOf(context).width < medium;
 
-  /// The page gutter at [context]: 16 on a phone, 32 on the desktop.
+  /// The margin at the sides of a page: 16, or 32 on a desktop.
   static double gutter(BuildContext context) =>
       isWide(context) ? FrostedSpacing.s32 : FrostedSpacing.s16;
 
-  /// The gap between tiles: 10 on a phone, 16 on the desktop.
+  /// The distance between cards: 10, or 16 on a desktop.
   static double gap(BuildContext context) =>
       isWide(context) ? FrostedSpacing.s16 : FrostedSpacing.s10;
 
-  /// A tile's padding: 16 on a phone, 20 on the desktop.
+  /// The padding of a card: 16, or 20 on a desktop.
   static double pad(BuildContext context) =>
       isWide(context) ? FrostedSpacing.s20 : FrostedSpacing.s16;
 
-  /// A tile's corner: 18 on a phone, 20 on the desktop, as the theme's
-  /// large step moves them ([FrostedThemeData.corner]).
+  /// The corner radius of a card: 18, or 20 on a desktop, changed by the
+  /// theme's shapes ([FrostedThemeData.corner]).
   static double tileRadius(BuildContext context) => FrostedTheme.of(context)
       .corner(
         RawCorner.large,
         isWide(context) ? FrostedCorners.r20 : FrostedCorners.r18,
       );
 
-  /// An inner pane's corner: 10 on a phone, 12 on the desktop, as the
-  /// theme's small step moves them ([FrostedThemeData.corner]).
+  /// The corner radius of a panel inside a card: 10, or 12 on a desktop,
+  /// changed by the theme's shapes ([FrostedThemeData.corner]).
   static double innerRadius(BuildContext context) => FrostedTheme.of(context)
       .corner(
         RawCorner.small,
@@ -456,52 +441,48 @@ abstract final class FrostedBreakpoints {
       );
 }
 
-/// Which way money moved: how a figure is coloured and an amount is signed.
+/// Which way money moved. It sets the colour and the sign of an amount.
 enum FrostedMoneyFlow {
-  /// A standing figure: a balance, a net worth, a goal's savings. Text colour; an
-  /// amount carries no plus.
+  /// An amount that didn't move, such as a balance: in the text colour, without
+  /// a sign.
   balance,
 
-  /// Money spent: a purchase, a month's spending. Text colour; an amount carries
-  /// its true minus.
+  /// Money spent: in the text colour, with a minus.
   outflow,
 
-  /// Money in: pay, a refund. The green of money in, with its plus.
+  /// Money received: in green, with a plus.
   inflow,
 
-  /// A move between the owner's own accounts: the quiet text colour, no sign.
+  /// Money moved between the owner's own accounts: in the secondary text
+  /// colour, without a sign.
   transfer,
 }
 
-/// The tone a chip, a nudge, a note or a snack bar wears, each a text colour on
-/// its own tint: the quiet tint, information's cool blue, success's green,
-/// a warning's amber or danger's red.
+/// What a chip, a note or a toast is about. Each has a text colour on a pale
+/// background of the same colour.
 enum FrostedTone {
-  /// Nothing to say beyond the text: the tint and the secondary text colour.
+  /// Nothing special: grey.
   quiet,
 
-  /// Information: the cool blue.
+  /// Information: blue.
   info,
 
-  /// Something done or gained: the green.
+  /// Success: green.
   success,
 
-  /// Something to watch: the amber.
+  /// A warning: amber.
   warning,
 
-  /// Something wrong or lost: the red.
+  /// An error or a loss: red.
   danger,
 }
 
-/// One hue of the spectrum: two close
-/// stops ([a], [b]) for its marks, a dark text colour of the same hue ([foreground]) for words
-/// and figures on its tint, a deeper text colour ([foregroundDeep]) for labels set on the
-/// marks themselves, three alphas of its hue: [tint] (fills), [tintSolid]
-/// (small solids) and [edge] (hairlines), and the quieter words on its pane
-/// ([foregroundQuiet], [foregroundNote]).
+/// The colours of one hue, for a category or a series in a chart: a gradient of
+/// two colours ([a] and [b]), text colours that can be read on it, and pale
+/// backgrounds.
 @immutable
 final class FrostedHue {
-  /// A hue of its stops, text colours and alphas.
+  /// A hue from its colours.
   const FrostedHue({
     required this.a,
     required this.b,
@@ -514,10 +495,8 @@ final class FrostedHue {
     this.foregroundNote,
   });
 
-  /// A hue of the spectrum turned to [degrees] on the wheel, at Frosted's
-  /// pastel lightness, for a record that names no spectrum: its marks at 74%
-  /// and 72% lightness fifteen degrees apart, its text colour at 36% (80% when
-  /// [dark]), its deep text colour (on the marks themselves, a share's plate) at 24%.
+  /// A pastel hue at [degrees] on the colour wheel, for a palette that names no
+  /// hues of its own.
   factory FrostedHue.turned(
     double degrees,
     double saturation, {
@@ -539,9 +518,8 @@ final class FrostedHue {
     );
   }
 
-  /// This hue on a dark background: the marks and the deep text colour kept (the marks
-  /// are pastel, the deep text colour reads on them), the text colour the first mark eased
-  /// 45% of the way toward [toward] (the page's light text colour).
+  /// This hue for a dark background: its text is [a] mixed with 45% of
+  /// [toward], the text colour of the page.
   FrostedHue onDark({required Color toward}) => FrostedHue(
     a: a,
     b: b,
@@ -552,13 +530,9 @@ final class FrostedHue {
     edge: edge,
   );
 
-  /// This hue lit from within on a dark background, dark mode's own rule:
-  /// the marks and the deep text colour kept (the marks are pastel and glow on the
-  /// dark; the deep text colour reads on them), the fill, the small solid and the
-  /// hairline a step stronger ([glow], the hairline half that) so a tinted
-  /// pane holds its light, a fill of the text colour turned to white at its alpha,
-  /// and the text colour the first mark eased 35% of the way toward [toward] (the
-  /// page's light text colour).
+  /// This hue as Frosted's dark mode has it: its text is [a] mixed with 35% of
+  /// [toward], the text colour of the page, and its pale backgrounds are
+  /// stronger by [glow].
   FrostedHue lit({required Color toward, double glow = 1.35}) {
     Color up(Color c, double by) {
       final base = c.computeLuminance() < 0.1
@@ -580,56 +554,55 @@ final class FrostedHue {
     );
   }
 
-  /// The first stop of the hue's marks.
+  /// The first colour of the gradient.
   final Color a;
 
-  /// The second stop of the hue's marks.
+  /// The second colour of the gradient.
   final Color b;
 
-  /// The hue's text colour for words and figures on its tint.
+  /// The colour of text on [tint].
   final Color foreground;
 
-  /// The deeper text colour for labels set on the marks themselves.
+  /// The colour of text on the gradient itself.
   final Color foregroundDeep;
 
-  /// The hue's fill.
+  /// The pale background.
   final Color tint;
 
-  /// The hue's small solid: a monogram, a token, a legend dot.
+  /// A stronger background, for an avatar or the dot of a legend.
   final Color tintSolid;
 
-  /// The hue's hairline.
+  /// The thin line round a surface in this hue.
   final Color edge;
 
-  /// A share's figures on the hue's pane, quieter than [foreground]. Null draws
-  /// [foreground] at 72% ([quiet]).
+  /// The colour of secondary text on [tint]; null uses [foreground] at 72%.
+  /// Read [quiet].
   final Color? foregroundQuiet;
 
-  /// A note or a due day on the hue's pane. Null draws [foreground] at 80%
-  /// ([note]).
+  /// The colour of a note on [tint]; null uses [foreground] at 80%. Read
+  /// [note].
   final Color? foregroundNote;
 
-  /// A band's light, left to right (`linear-gradient(90deg, a, b)`).
-  LinearGradient get band => LinearGradient(colors: [a, b]);
+  /// The gradient from left to right, for a bar.
+  LinearGradient get band => RawLinearGradient(colors: [a, b]);
 
-  /// A dot's light, top left to bottom right (`135deg`).
-  LinearGradient get dot => LinearGradient(
+  /// The gradient from the top left to the bottom right, for a dot.
+  LinearGradient get dot => RawLinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
     colors: [a, b],
   );
 
-  /// [foregroundQuiet], or where it is null [foreground] at 72%: a share's figures on
-  /// the hue's pane.
+  /// The colour of secondary text on [tint]: [foregroundQuiet], or [foreground]
+  /// at 72%.
   Color get quiet =>
       foregroundQuiet ?? foreground.withValues(alpha: foreground.a * .72);
 
-  /// [foregroundNote], or where it is null [foreground] at 80%: a note or a due day on the
-  /// hue's pane.
+  /// The colour of a note on [tint]: [foregroundNote], or [foreground] at 80%.
   Color get note =>
       foregroundNote ?? foreground.withValues(alpha: foreground.a * .8);
 
-  /// The hue with its text colour swapped, for a tone that keeps the marks.
+  /// This hue with another text colour.
   FrostedHue inked(Color foreground) => FrostedHue(
     a: a,
     b: b,
@@ -640,7 +613,7 @@ final class FrostedHue {
     edge: edge,
   );
 
-  /// This with the named values replaced.
+  /// A copy with the given values.
   FrostedHue copyWith({
     Color? a,
     Color? b,
@@ -712,14 +685,12 @@ final class FrostedHue {
   ]);
 }
 
-/// The look's hues, each named for its colour: the eight of the spectrum
-/// ([categories], violet round to blue), six iridescent pairs ([objects]),
-/// and six more for marks of their own: [emerald], [slate], [turquoise],
-/// [lavender], [iris] and [silver]. [FrostedThemeData.hue] reaches the
-/// spectrum by index.
+/// The named hues of the theme. [categories] has eight for categories and
+/// series, [objects] six for things to tell apart, and there are six more:
+/// [emerald], [slate], [turquoise], [lavender], [iris] and [silver].
 @immutable
 final class FrostedHues {
-  /// Every hue, each named for its colour.
+  /// Hues by their names.
   const FrostedHues({
     required this.periwinkle,
     required this.orchid,
@@ -743,72 +714,69 @@ final class FrostedHues {
     required this.silver,
   });
 
-  /// Periwinkle, the spectrum's first hue.
+  /// Periwinkle, the first of the [categories].
   final FrostedHue periwinkle;
 
-  /// Orchid, the spectrum's second hue.
+  /// Orchid, the second of the [categories].
   final FrostedHue orchid;
 
-  /// Coral, the spectrum's third hue.
+  /// Coral, the third of the [categories].
   final FrostedHue coral;
 
-  /// Apricot, the spectrum's fourth hue.
+  /// Apricot, the fourth of the [categories].
   final FrostedHue apricot;
 
-  /// Lemon, the spectrum's fifth hue.
+  /// Lemon, the fifth of the [categories].
   final FrostedHue lemon;
 
-  /// Mint, the spectrum's sixth hue.
+  /// Mint, the sixth of the [categories].
   final FrostedHue mint;
 
-  /// Teal, the spectrum's seventh hue.
+  /// Teal, the seventh of the [categories].
   final FrostedHue teal;
 
-  /// Sky, the spectrum's eighth hue.
+  /// Sky, the eighth of the [categories].
   final FrostedHue sky;
 
-  /// Cyan into cornflower, the first iridescent hue.
+  /// Cyan to cornflower, the first of the [objects].
   final FrostedHue cyan;
 
-  /// Seafoam into aqua, the second iridescent hue.
+  /// Seafoam to aqua, the second of the [objects].
   final FrostedHue seafoam;
 
-  /// Amber into rose, the third iridescent hue.
+  /// Amber to rose, the third of the [objects].
   final FrostedHue sunset;
 
-  /// Teal into lavender, the fourth iridescent hue.
+  /// Teal to lavender, the fourth of the [objects].
   final FrostedHue lagoon;
 
-  /// Azure, the fifth iridescent hue: cyan into cornflower as [cyan] is in
-  /// the look's own presets; a theme made from an accent turns it further
-  /// round the wheel.
+  /// Azure, the fifth of the [objects]. In Frosted's own themes it is the same
+  /// as [cyan]; a theme made from a colour has another hue here.
   final FrostedHue azure;
 
-  /// Lime into mint, the sixth iridescent hue.
+  /// Lime to mint, the sixth of the [objects].
   final FrostedHue lime;
 
-  /// Emerald, green into jade: something coming in or gained.
+  /// Emerald: green to jade, for money received.
   final FrostedHue emerald;
 
-  /// Slate, a quiet grey-violet: something that is neither
-  /// in nor out.
+  /// Slate: a grey violet, for money that is neither received nor spent.
   final FrostedHue slate;
 
-  /// Turquoise into sky.
+  /// Turquoise to sky.
   final FrostedHue turquoise;
 
-  /// Lavender into lilac.
+  /// Lavender to lilac.
   final FrostedHue lavender;
 
-  /// Iris, lavender into rose: the look's own hue, the
-  /// credit card's surface unless a brand is given.
+  /// Iris: lavender to rose, for a credit card without a brand of its own.
   final FrostedHue iris;
 
-  /// Silver, a pale grey.
+  /// Silver: a pale grey.
   final FrostedHue silver;
 
-  /// The spectrum's eight hues, violet round to blue, for categories:
-  /// periwinkle, orchid, coral, apricot, lemon, mint, teal and sky.
+  /// Eight hues for categories, in the order of the colour wheel: periwinkle,
+  /// orchid, coral, apricot, lemon, mint, teal and sky.
   List<FrostedHue> get categories => [
     periwinkle,
     orchid,
@@ -820,11 +788,11 @@ final class FrostedHues {
     sky,
   ];
 
-  /// The six iridescent hues, for things kept apart (accounts, goals,
-  /// projects): cyan, seafoam, sunset, lagoon, azure and lime.
+  /// Six hues for things to tell apart, such as accounts or projects: cyan,
+  /// seafoam, sunset, lagoon, azure and lime.
   List<FrostedHue> get objects => [cyan, seafoam, sunset, lagoon, azure, lime];
 
-  /// Every hue lit from within on a dark background (see [FrostedHue.lit]).
+  /// Every hue for Frosted's dark mode ([FrostedHue.lit]).
   FrostedHues lit({required Color toward}) {
     FrostedHue d(FrostedHue h) => h.lit(toward: toward);
     return FrostedHues(
@@ -851,7 +819,7 @@ final class FrostedHues {
     );
   }
 
-  /// Every hue on a dark background (see [FrostedHue.onDark]).
+  /// Every hue for a dark background ([FrostedHue.onDark]).
   FrostedHues onDark({required Color toward}) {
     FrostedHue d(FrostedHue h) => h.onDark(toward: toward);
     return FrostedHues(
@@ -878,7 +846,7 @@ final class FrostedHues {
     );
   }
 
-  /// This with the named values replaced.
+  /// A copy with the given values.
   FrostedHues copyWith({
     FrostedHue? periwinkle,
     FrostedHue? orchid,
@@ -1001,11 +969,10 @@ final class FrostedHues {
   ]);
 }
 
-/// The light behind the glass: three faint glows at the top of every screen,
-/// each a blurred disc of one colour, drawn at [strength].
+/// The three soft patches of colour behind the content, at the top of a page.
 @immutable
 final class FrostedLights {
-  /// Three glows of light at [strength].
+  /// Three patches of colour at this [strength].
   const FrostedLights({
     required this.lilac,
     required this.rose,
@@ -1013,29 +980,28 @@ final class FrostedLights {
     required this.strength,
   });
 
-  /// The first glow, lilac, left of the page.
+  /// The first one, at the left.
   final Color lilac;
 
-  /// The second, rose, over the middle.
+  /// The second one, in the middle.
   final Color rose;
 
-  /// The third, peach, at the right lower down.
+  /// The third one, at the right and further down.
   final Color peach;
 
-  /// How strongly the glows are drawn, 0..1 (Frosted's opacities are
-  /// multiplied by it).
+  /// How strong they are, from 0 to 1.
   final double strength;
 
-  /// Each glow's opacity at its peak before [strength]: lilac, rose, peach.
+  /// The opacity of each at its centre, before [strength]: [lilac], [rose],
+  /// [peach].
   static const List<double> peaks = [0.85, 0.78, 0.75];
 
-  /// Each glow's share of its colour at its peak as the backdrop
-  /// ([FrostedBackdrop.dawn]) paints it, before [strength] and
-  /// [backdropBoost]: lilac, rose, peach.
+  /// The opacity of each at its centre in [FrostedBackdrop.dawn], before
+  /// [strength] and [backdropBoost]: [lilac], [rose], [peach].
   static const List<double> backdropShares = [0.95, 0.85, 0.85];
 
-  /// How much more strongly the backdrop draws its glows than [strength]
-  /// says: in light mode, and in dark mode.
+  /// How much stronger than [strength] the backdrop draws them, in light and in
+  /// dark mode.
   static double backdropBoost({
     bool? dark,
     @Deprecated('Use dark. This was deprecated after frosted_ui 5.6.0.')
@@ -1045,14 +1011,12 @@ final class FrostedLights {
     return dark ?? night! ? 1.1 : 1.35;
   }
 
-  /// How much of a glow reaches into another's peak: its tail there.
+  /// How much of one patch reaches the centre of another.
   static const double _crossing = 0.25;
 
-  /// [background] under each glow at its peak, as the page's glows and the
-  /// backdrop draw it (whichever is deeper), and under that peak with another
-  /// glow's tail crossing it: the deepest colours a word on the page can stand
-  /// on, and what the text colours are held to. [dark] is the backdrop's dark
-  /// drawing.
+  /// The colours of the page where the patches are strongest, over
+  /// [background]. Text has to be readable on these. Set [dark] for the
+  /// backdrop of dark mode.
   List<Color> peaksOver(
     Color background, {
     bool dark = false,
@@ -1083,7 +1047,7 @@ final class FrostedLights {
     ];
   }
 
-  /// This with the named values replaced.
+  /// A copy with the given values.
   FrostedLights copyWith({
     Color? lilac,
     Color? rose,
@@ -1121,12 +1085,10 @@ final class FrostedLights {
   int get hashCode => Object.hashAll([lilac, rose, peach, strength]);
 }
 
-/// The text colours the charts are drawn in (`charts.py`): the line's three stops,
-/// the gridlines, the area under a line, the annotation text colour, the pace
-/// dashes and the projection dashes.
+/// The colours of the charts.
 @immutable
 final class FrostedChartColors {
-  /// The charts' text colours.
+  /// Colours for the charts.
   const FrostedChartColors({
     required this.line,
     required this.grid,
@@ -1138,42 +1100,42 @@ final class FrostedChartColors {
     required this.endRing,
   });
 
-  /// The line's light, left to right (stops at 0, 0.55, 1).
+  /// The gradient of a line, from left to right, at 0, 0.55 and 1.
   final List<Color> line;
 
-  /// The gridlines and a chart's minimum.
+  /// The grid lines.
   final Color grid;
 
-  /// The light under a line where it meets the line, fading down to [areaTo].
+  /// The area below a line, at the line. It fades to [areaTo].
   final Color areaFrom;
 
-  /// The light under a line at its foot, where it fades to nothing.
+  /// The area below a line, at the bottom.
   final Color areaTo;
 
-  /// An annotation on a mark.
+  /// The labels in a chart.
   final Color label;
 
-  /// The pace line's dashes.
+  /// The dashed line for the expected values.
   final Color pace;
 
-  /// The dot at a line's end.
+  /// The dot at the end of a line.
   final Color endDot;
 
-  /// The ring round the dot at a line's end.
+  /// The ring round that dot.
   final Color endRing;
 
-  /// The line's light as a shader's gradient.
+  /// The gradient of a line, from [line].
   LinearGradient get lineGradient =>
-      LinearGradient(colors: line, stops: const [0, 0.55, 1]);
+      RawLinearGradient(colors: line, stops: const [0, 0.55, 1]);
 
-  /// The light under the line as a shader's gradient, top to foot.
-  LinearGradient get area => LinearGradient(
+  /// The gradient of the area below a line, from the top to the bottom.
+  LinearGradient get area => RawLinearGradient(
     begin: Alignment.topCenter,
     end: Alignment.bottomCenter,
     colors: [areaFrom, areaTo],
   );
 
-  /// This with the named values replaced.
+  /// A copy with the given values.
   FrostedChartColors copyWith({
     List<Color>? line,
     Color? grid,
@@ -1240,18 +1202,12 @@ final class FrostedChartColors {
   ]);
 }
 
-/// The light Frosted lays on its marks and its objects: the sheens and inset
-/// lights of a band and a tube, the rules and beads of a statement and a visit
-/// strip, the specular bands, hazes and rims of the cards and the mosaic's
-/// panes, the debit card's blue, the frost of a frozen card and the glass pill
-/// on a card. [light] is opal's in light mode (white at its alphas, the text
-/// colour at its alphas); [dark] is the dark appearance's, designed for light
-/// through dark glass: the sheens dimmed so a pastel mark glows instead of
-/// chalking, the text colour's hairlines turned to white at the same weight,
-/// the cards and the frost smoked.
+/// The small lights, lines and shadows on Frosted's finer drawings: charts,
+/// meters, statements and bank cards. [light] is for light mode and [dark] for
+/// dark mode.
 @immutable
 final class FrostedSheens {
-  /// The sheens, rims and tints of the glass.
+  /// Lights, lines and shadows by their names.
   const FrostedSheens({
     required this.bandSheen,
     required this.bandLight,
@@ -1295,10 +1251,9 @@ final class FrostedSheens {
     required this.pillEdge,
   });
 
-  /// These sheens on another dark page: the halo round a bead in the canvas
-  /// [background], a merchant's card in the [glass], the statement's bead the
-  /// solid [bead], a struck-out figure in the [text], each at this set's
-  /// alpha; the white lights and the smoked cards kept.
+  /// A copy for a dark page with other colours, each at the opacity it has
+  /// here: [halo] from [background], [merchantCard] from [glass], [bead] from
+  /// [bead], and [struck] from [text].
   FrostedSheens on({
     required Color background,
     required Color glass,
@@ -1349,124 +1304,125 @@ final class FrostedSheens {
     );
   }
 
-  /// A band's top sheen, fading out at 55%.
+  /// The light on the upper half of a bar in a money chart.
   final Color bandSheen;
 
-  /// A band's inset light along its top.
+  /// The light line at the top of such a bar.
   final Color bandLight;
 
-  /// A band's inset shade along its bottom.
+  /// The dark line at the bottom of such a bar.
   final Color bandShade;
 
-  /// A leaving band's fill.
+  /// The background of a bar for money that leaves.
   final Color leaveFill;
 
-  /// An arriving band's sheen, fading out at 70%.
+  /// The light on a bar for money that arrives.
   final Color arriveSheen;
 
-  /// An arriving band's ring.
+  /// The line round a bar for money that arrives.
   final Color arriveRing;
 
-  /// A glass tube's fill sheen, fading out at 60%.
+  /// The light on the filled range of a meter.
   final Color tubeSheen;
 
-  /// A glass tube's inset light.
+  /// The light line at the top of a meter.
   final Color tubeLight;
 
-  /// The ring round a glass tube's track.
+  /// The line round the track of a meter.
   final Color tubeRing;
 
-  /// The statement's rule.
+  /// The line of a statement.
   final Color rule;
 
-  /// The ring round the statement's due bead.
+  /// The ring round the due date of a statement.
   final Color beadRing;
 
-  /// The visit strip's rule.
+  /// The line of a strip of days.
   final Color stripRule;
 
-  /// The visit strip's day ticks.
+  /// The marks of the days on that strip.
   final Color stripTick;
 
-  /// A struck balance's line.
+  /// The line through a balance that no longer counts.
   final Color struck;
 
-  /// The done check's halo.
+  /// The soft ring round the check mark of a finished task.
   final Color halo;
 
-  /// A merchant card's fill on the desktop.
+  /// The background of a merchant's card on a desktop.
   final Color merchantCard;
 
-  /// A bead's surface: a closed or due statement bead, the strip's own day.
+  /// The background of a point in a statement, and of the current day on the
+  /// strip.
   final Color bead;
 
-  /// A card's inset top light.
+  /// The light line at the top of a bank card.
   final Color cardSheen;
 
-  /// The specular band across the pearl credit card.
+  /// The band of light across a credit card.
   final Color specular;
 
-  /// The specular band across the debit card.
+  /// The band of light across a debit card.
   final Color debitSpecular;
 
-  /// The specular band across a wide pane.
+  /// The band of light across a wide panel.
   final Color paneSpecular;
 
-  /// A mosaic pane's haze at its top start corner.
+  /// The light in the top start corner of a panel.
   final Color paneHaze;
 
-  /// The new-goal ghost card's fill.
+  /// The background of the empty card for a new goal.
   final Color newGoalFill;
 
-  /// The new-goal ghost card's ring.
+  /// The line round the empty card for a new goal.
   final Color newGoalRing;
 
-  /// The new-goal ghost card's edge.
+  /// The outer line round the empty card for a new goal.
   final Color ghostEdge;
 
-  /// The debit card's base at its top start corner, running to [debitTo].
+  /// The first colour of a debit card, in the top start corner.
   final Color debitFrom;
 
-  /// The debit card's base at its bottom end corner.
+  /// The last colour of a debit card, in the bottom end corner.
   final Color debitTo;
 
-  /// The debit card's shadow.
+  /// The shadow of a debit card.
   final Color debitShade;
 
-  /// A frozen card's shadow.
+  /// The shadow of a frozen card.
   final Color frozenShade;
 
-  /// The streaks of the frost over a frozen card.
+  /// The streaks on a frozen card.
   final Color frostStreak;
 
-  /// The haze of the frost over a frozen card.
+  /// The haze on a frozen card.
   final Color frostHaze;
 
-  /// The tint of the frost over a frozen card: three stops at 160deg.
+  /// The gradient on a frozen card, in three colours.
   final List<Color> frostTint;
 
-  /// The inner glow of the frost over a frozen card.
+  /// The glow inside the border of a frozen card.
   final Color frostGlow;
 
-  /// The ring of the frost over a frozen card.
+  /// The line round a frozen card.
   final Color frostRing;
 
-  /// The fill of a frozen card's mark.
+  /// The background of the snowflake on a frozen card.
   final Color frostMarkFill;
 
-  /// The ring of a frozen card's mark.
+  /// The line round the snowflake on a frozen card.
   final Color frostMarkRing;
 
-  /// The shadow of a frozen card's mark.
+  /// The shadow of the snowflake on a frozen card.
   final Color frostMarkShade;
 
-  /// The fill of the glass pill on a card.
+  /// The background of the small label on a bank card.
   final Color pillFill;
 
-  /// The ring inside the glass pill on a card.
+  /// The light line inside that label.
   final Color pillRing;
 
-  /// The hairline outside the glass pill on a card.
+  /// The thin line round that label.
   final Color pillEdge;
 
   /// The old name of [light].
@@ -1481,7 +1437,7 @@ final class FrostedSheens {
   )
   static const FrostedSheens night = dark;
 
-  /// Opal's in light mode: white at its alphas, the text colour at its alphas.
+  /// Those of light mode.
   static const FrostedSheens light = FrostedSheens(
     bandSheen: Color(0x66FFFFFF),
     bandLight: Color(0x73FFFFFF),
@@ -1525,9 +1481,7 @@ final class FrostedSheens {
     pillEdge: Color(0x0D15152D),
   );
 
-  /// The dark appearance's, designed (see [FrostedSheens]): sheens at about
-  /// half, hairlines in white at Frosted's weights, the debit card and the
-  /// frost a smoked blue glass, the pill a dark glass.
+  /// Those of dark mode.
   static const FrostedSheens dark = FrostedSheens(
     bandSheen: Color(0x38FFFFFF),
     bandLight: Color(0x4DFFFFFF),
@@ -1571,7 +1525,7 @@ final class FrostedSheens {
     pillEdge: Color(0x33000000),
   );
 
-  /// This with the named values replaced.
+  /// A copy with the given values.
   FrostedSheens copyWith({
     Color? bandSheen,
     Color? bandLight,
@@ -1794,9 +1748,8 @@ final class FrostedSheens {
   ]);
 }
 
-/// A CSS `box-shadow` as Flutter draws one: CSS blurs a shadow to a
-/// standard deviation of half its blur radius, Flutter's radius maps to
-/// `0.57735 r + 0.5`.
+/// A CSS `box-shadow` in Flutter: CSS blurs with half the blur radius as the
+/// standard deviation, and Flutter with `0.57735 r + 0.5`.
 BoxShadow _css(double y, double blur, double spread, Color color) => BoxShadow(
   offset: Offset(0, y),
   blurRadius: blur <= 0 ? 0 : math.max(0, (blur / 2 - 0.5) / 0.57735),
@@ -1804,26 +1757,15 @@ BoxShadow _css(double y, double blur, double spread, Color color) => BoxShadow(
   color: color,
 );
 
-/// Theme-dependent tokens: colour roles, the glass, the text colours, the spectrum,
-/// the glows of light, the shadows, the resolved type scale and the corner
-/// language. Built by [FrostedThemeData]'s constructors with every role materialised:
-/// components read values, they never derive them. A plain value:
-/// [FrostedTheme] carries it down the tree.
+/// The theme of Frosted: colours, glass, text styles, shadows, shapes and the
+/// styles of all components.
 ///
-/// The role and slot NAMES are the token record's where a role exists, so
-/// a page written against one system transfers to another; the roles after
-/// [FrostedColorScheme.accentText] and
-/// the slots [FrostedTextTheme.displaySmall], [FrostedTextTheme.headlineLarge],
-/// [FrostedTextTheme.stat], [FrostedTextTheme.amount],
-/// [FrostedTextTheme.amountSmall], [FrostedTextTheme.bodySmall],
-/// [FrostedTextTheme.labelSmall], [FrostedTextTheme.link],
-/// [FrostedTextTheme.tab], [FrostedTextTheme.overline],
-/// [FrostedTextTheme.monoSmall], [FrostedTextTheme.monogram] and
-/// [FrostedTextTheme.wordmark] are Frosted's own, named for what they are for.
+/// [FrostedThemeData.opal] is the default, and [FrostedThemeData.from] makes
+/// one from a colour. Change single values with [copyWith]. A [FrostedTheme]
+/// gives it to the widgets below.
 @immutable
 class FrostedThemeData with Diagnosticable {
-  /// A theme from its groups; the presets, [FrostedThemeData.from] and
-  /// [copyWith] build every theme.
+  /// A theme from its groups of values.
   const FrostedThemeData._({
     required this.id,
     required this.brightness,
@@ -1857,8 +1799,7 @@ class FrostedThemeData with Diagnosticable {
     this.controlHeights = FrostedControlHeights.look,
   });
 
-  /// A theme from every value by name, as the presets and the token rules set
-  /// them.
+  /// A theme from every single value.
   factory FrostedThemeData._raw({
     required String id,
     required Brightness brightness,
@@ -2139,91 +2080,14 @@ class FrostedThemeData with Diagnosticable {
     opaqueMaterials: opaqueMaterials,
   );
 
-  /// Builds a theme from a baked ThemeTokens v2 record: every token role by
-  /// name, and Frosted's own roles by the rules below (the same rules for
-  /// every token record, so any of them can dress the system). The record's
-  /// light and dark are both designed, so both appearances are its own; the
-  /// dark one is dressed by dark mode's rules (`_Night`), not inverted:
+  /// A theme from the tokens of a palette, for light or dark mode.
   ///
-  /// - the glass is the set's `surface` at 62% (the high glass at 78%), in
-  ///   dark mode the surface a step toward `surfaceAlt`, rimmed in white (in
-  ///   dark mode 18%, a line of light) and edged in the set's `border`; the tint
-  ///   is the page text colour at 4.5%, the rule between rows
-  /// ([FrostedColorScheme.border])
-  ///   the record's `border` at 60%; a field's
-  ///   well is the glass at 82%;
-  /// - the act (every button, chip and toggle that is on) wears the set's
-  ///   `accent`, from the accent eased 10% to white down to the accent, its
-  ///   text colour `onAccent`; its focus ring the surface then the accent; the
-  ///   accent's words are the set's `accentText`;
-  /// - the quieter text colours (`textSecondary`, `textTertiary`) are the record's;
-  /// - money in is `success`, over budget `danger`, the warning `warning`
-  ///   (turned toward amber until it stands 40 degrees of hue from the
-  ///   danger), the cold of a frozen card the accent turned to blue (212
-  ///   degrees), each with its tint (in dark mode 18%, so a chip is highlighted from
-  ///   within); the four eased apart from each other and from the quiet text colour
-  ///   until a reader tells them apart;
-  /// - the spectrum is twenty hues turned round the wheel from the accent
-  ///   ([FrostedHue.turned], on the light set): the eight categories in
-  ///   eighths, the objects in sixths from a third round, money in
-  ///   `success`, a move the quiet text colour, the allocation bands and the prism's
-  ///   own hue at the accent; in dark mode the same pastels lit from within
-  ///   ([FrostedHue.lit]) on the dark set's tile;
-  /// - the glows of light are the accent, `danger` and `warning` each eased
-  ///   60% toward white, at 60% strength; in dark mode the same three hues at
-  ///   the saturated middle of their lightness, at 50%, so they glow;
-  /// - the rim of light is the five pastel stops of the categories at 0, 2,
-  ///   3, 5 and 7; the pearl (a card) is the accent's palest tint in light mode and
-  ///   in dark mode a smoked pearl, the well deepened 18% toward the accent with
-  ///   dark mode's blush and glow; its text the page's text colours; its rim the
-  ///   same stops; an avatar's pearl the
-  ///   subtle tints of the accent, `danger` and `warning` (in dark mode the
-  ///   well lit 30% toward their glow);
-  /// - the charts' line runs from the accent through its mix with `danger`
-  ///   to `danger`; the grid is the `border` at half; the area the accent at
-  ///   16% to nothing;
-  /// - the bars, the sheet, the menu and the sidebar are the `surface`
-  ///   (the sheet eased 3% toward the background at its foot), edged in the
-  ///   `border`; the toast is `surfaceInverse` with `textInverse` words in
-  ///   light mode and a raised dark glass with the page text colour in dark mode, so the act
-  ///   stays the one light surface; their shadows are the set's `shadowLg` (a
-  ///   tile's and the bar's `shadowMd`); the cards' own shadows are the
-  ///   text colour's shade in light mode and black in dark mode;
-  /// - the sheens ([FrostedSheens]) are opal's in light mode and dark mode's in
-  ///   dark mode, its halo, merchant card, bead and struck figure on the set's
-  ///   own canvas, glass, well and text colour ([FrostedSheens.on]);
-  /// - the corners are the record's, but the small corner rounds no
-  ///   further than the card's (a pill small corner would clip a
-  ///   picture's rank and tag in its corners);
-  /// - the figures ([FrostedTextTheme.displayLarge], [FrostedTextTheme.displayMedium], [FrostedTextTheme.displaySmall], [FrostedTextTheme.headlineLarge], [FrostedTextTheme.stat]) are
-  ///   the record's `display` slot at 96, 64, 40, 28 and 20 on Frosted's
-  ///   lines; [FrostedTextTheme.headlineMedium] its `hero` at 28,
-  /// [FrostedTextTheme.headlineSmall] its `h1` at 20,
-  /// [FrostedTextTheme.titleLarge] its `h2` at
-  ///   16, [FrostedTextTheme.titleSmall] its `h3` at 14;
-  /// [FrostedTextTheme.bodyLarge] and [FrostedTextTheme.titleMedium] its
-  /// `bodyLarge` and
-  ///   `body` at 16; [FrostedTextTheme.bodyMedium] its `bodySmall` at 14;
-  /// [FrostedTextTheme.amount] its `body` in
-  ///   the display style, tabular; [FrostedTextTheme.labelMedium] and
-  /// [FrostedTextTheme.bodySmall] its `caption` at 12;
-  ///   [FrostedTextTheme.labelLarge] and [FrostedTextTheme.labelSmall] its
-  /// `label` at 14 and 12; [FrostedTextTheme.link] and [FrostedTextTheme.tab]
-  /// its
-  ///   `label` and `caption` at 14 and 12 in 500; [FrostedTextTheme.overline]
-  /// its `caption`
-  ///   tracked; [FrostedTextTheme.mono] and [FrostedTextTheme.monoSmall] its
-  /// `mono` at 14 and 12, tabular and
-  ///   tracked; [FrostedTextTheme.monogram] its `h3` at 14 in 600;
-  /// [FrostedTextTheme.wordmark] its `h2` at 24 in
-  ///   600.
+  /// Buttons have the palette's accent, the glass its `surface` at 62%, and the
+  /// text its text colours. The hues are turned round the colour wheel from the
+  /// accent, and the charts run from the accent to `danger`. In dark mode the
+  /// hues, the patches of colour and the lights are those for a dark page.
   ///
-  /// The surfaces a record names stand in as the bundled Bricolage Grotesque
-  /// (the display slots) and DM Sans (the text slots); a record's mono is
-  /// Bricolage with tabular figures. Opal's strengths for its lines in light
-  /// mode (`_Source`), as alphas of the ink, the darkest a token preset's day
-  /// line may be: the strong hairline and the grabber, a divider, a sheet's, a
-  /// menu's and a track's edge.
+  /// The fonts are Frosted's own, whatever the palette names.
   static const double _dayStrong = 0x24 / 0xFF;
   static const double _dayLine = 0x12 / 0xFF;
   static const double _daySheetEdge = 0x0D / 0xFF;
@@ -2735,9 +2599,7 @@ class FrostedThemeData with Diagnosticable {
     );
   }
 
-  /// Opal, the look's own theme, in [brightness], with any value set: what
-  /// `FrostedThemeData()` gives, as Material's `ThemeData()` does. Every
-  /// field [copyWith] takes is here; each one left out is Opal's.
+  /// [FrostedThemeData.opal] in this [brightness], with the values you give.
   ///
   /// ```dart
   /// FrostedTheme(data: FrostedThemeData(density: FrostedDensity.compact), child: app)
@@ -2803,22 +2665,20 @@ class FrostedThemeData with Diagnosticable {
     controlHeights: controlHeights,
   );
 
-  /// Opal, the default: the look as it was drawn, a pale canvas under
-  /// three glows of light, glass tiles and one ink act.
+  /// The default theme: a pale page with three soft patches of colour behind
+  /// it, surfaces of glass, and dark buttons.
   factory FrostedThemeData.opal([Brightness brightness = Brightness.light]) =>
       _preset('opal', brightness);
 
-  /// A theme dressed from a few colours, as Material's `ColorScheme.fromSeed`
-  /// is: [accent] wears the act (every button, chip and toggle that is on), and
-  /// [success], [danger] and [warning] money in, over and a warning, each the
-  /// quartz palette's when null. Every role is then dressed the way the presets
-  /// are (`FrostedThemeData._fromTokens`): the spectrum turned round the wheel
-  /// from [accent], the glows of light its tints. The colours are used as
-  /// given; the act's words, as Material pairs a primary and its on-primary,
-  /// are white or light mode's text colour, whichever reads better on [accent].
-  /// Only colour changes: the type is Opal's, the look's own (its surfaces,
-  /// sizes, weights and tracking), each style in this theme's text colours, so
-  /// a seeded theme sets every word as the default does.
+  /// A theme from one colour, as Material's `ColorScheme.fromSeed`.
+  ///
+  /// [accent] is the colour of the buttons and of controls that are on. The
+  /// hues, the patches of colour and the charts are made from it. [success],
+  /// [danger] and [warning] have defaults. The colours are used as you give
+  /// them, and the label of a button is white or dark, whichever is easier to
+  /// read.
+  ///
+  /// The text styles are those of [FrostedThemeData.opal].
   ///
   /// ```dart
   /// final theme = FrostedThemeData.from(accent: const Color(0xFF0A7CFF));
@@ -2899,10 +2759,10 @@ class FrostedThemeData with Diagnosticable {
     );
   }
 
-  /// This theme's dark appearance, wearing this theme's knobs: itself when
-  /// it is dark, else its own theme's dark one (opal's for a theme
-  /// [FrostedThemeData.from] made). What a media background (a full-bleed photograph or video)
-  /// draws its chrome in when [FrostedTheme] names no dark theme.
+  /// This theme in dark mode: itself when it is dark, or else the dark mode of
+  /// its own theme, or of Opal for one from [FrostedThemeData.from]. A
+  /// full-screen picture or video uses it when [FrostedTheme] has no dark
+  /// theme.
   FrostedThemeData get darkTwin {
     if (isDark) return this;
     return _twins[this] ??= _preset(id, Brightness.dark).copyWith(
@@ -2929,11 +2789,10 @@ class FrostedThemeData with Diagnosticable {
     'frosted dark',
   );
 
-  /// This theme's light appearance, wearing this theme's knobs: itself when
-  /// it is light, else its own theme's light one (opal's for a theme
-  /// [FrostedThemeData.from] made). What the text straight on a light
-  /// backdrop take in dark mode ([FrostedPageForeground]) when [FrostedTheme] names no
-  /// light theme.
+  /// This theme in light mode: itself when it is light, or else the light mode
+  /// of its own theme, or of Opal for one from [FrostedThemeData.from]. Text on
+  /// a light backdrop uses it in dark mode ([FrostedPageForeground]) when
+  /// [FrostedTheme] has no light theme.
   FrostedThemeData get lightTwin {
     if (!isDark) return this;
     return _lightTwins[this] ??= _preset(id, Brightness.light).copyWith(
@@ -2959,9 +2818,8 @@ class FrostedThemeData with Diagnosticable {
   static final Expando<FrostedThemeData> _lightTwins =
       Expando<FrostedThemeData>('frosted light');
 
-  /// This theme with [other]'s text colours for its text (the text colours, the
-  /// accent's word, money in, over and cold, and every type style's text colour):
-  /// what words straight on a backdrop of [other]'s appearance take.
+  /// This theme with the text colours of [other], for text directly on a
+  /// backdrop of the other brightness.
   FrostedThemeData _pagedAs(FrostedThemeData other) {
     final hit = _paged[this];
     if (hit != null && identical(hit.$1, other)) return hit.$2;
@@ -3003,25 +2861,22 @@ class FrostedThemeData with Diagnosticable {
   static final FrostedThemeData _frostedLight = _opal(Brightness.light);
   static final FrostedThemeData _frostedDark = _opal(Brightness.dark);
 
-  /// The bundled display style every title and figure is set in: Bricolage
-  /// Grotesque, one variable file whose weight and optical-size axes every
-  /// style sets (Frosted's `--font-d`).
+  /// The font of titles and numbers: Bricolage Grotesque, which comes with the
+  /// package.
   static const String displayFontFamily = frostedFontPackage == null
       ? 'BricolageGrotesque'
       : 'packages/$frostedFontPackage/BricolageGrotesque';
 
-  /// The bundled text typeface: DM Sans, the running copy, the labels and the chips
-  /// (Frosted's `--font-t`).
+  /// The font of all other text: DM Sans, which comes with the package.
   static const String textFontFamily = frostedFontPackage == null
       ? 'DMSans'
       : 'packages/$frostedFontPackage/DMSans';
 
   static const List<FontFeature> _tabular = [FontFeature.tabularFigures()];
 
-  /// A style on one of the two typefaces: its weight set as a [FontWeight] and
-  /// as the typeface's `wght` axis, its optical size as the `opsz` axis (Chrome
-  /// sets it automatically; Flutter does not), clamped to the surface's axis
-  /// (Bricolage 12..96, DM Sans 9..40).
+  /// A text style in one of the two fonts, with the font's own axes for weight
+  /// and optical size. Chrome sets the optical size by itself, and Flutter
+  /// doesn't.
   static TextStyle _type({
     required String face,
     required double size,
@@ -3057,8 +2912,8 @@ class FrostedThemeData with Diagnosticable {
 
   // --- opal --------------------------------------------------------------------
 
-  /// Opal, the first palette: in light mode the values of `_Source`, role for role;
-  /// in dark mode `_Night`, light through dark glass.
+  /// Opal: the values of `_Source` in light mode and those of `_Night` in dark
+  /// mode.
 
   static FrostedThemeData _opal(Brightness brightness) {
     final dark = brightness == Brightness.dark;
@@ -3364,48 +3219,44 @@ class FrostedThemeData with Diagnosticable {
     );
   }
 
-  /// The theme's name: `opal` for the look's own, what
-  /// [FrostedThemeData.from] was given for an app's.
+  /// The name of the theme: `opal`, or the one given to
+  /// [FrostedThemeData.from].
   final String id;
 
-  /// Which appearance this theme is.
+  /// Whether this is the light or the dark theme.
   final Brightness brightness;
 
-  /// The theme's colours by role: the page, its text, the accent, the tones,
-  /// money's text colours and the controls' own.
+  /// The colours: the page, text, buttons, success and error, money and
+  /// controls.
   final FrostedColorScheme colorScheme;
 
-  /// The theme's text styles: Material's `TextTheme` slots, by role and size,
-  /// and the look's own (a stat, an amount, a link, a tab, figures of one
-  /// width, a monogram, the wordmark).
+  /// The text styles: those of Material's `TextTheme`, and more for numbers,
+  /// amounts, links, tabs and the name of the app.
   final FrostedTextTheme textTheme;
 
-  /// The shadows the theme's surfaces cast.
+  /// The shadows.
   final FrostedShadows shadows;
 
-  /// The glass's colours: a tile's frosted fill, its edge and rim, a field's
-  /// well, the bars, the sidebar, a sheet, a menu and the prism bar's tube.
+  /// The colours of the glass: cards, text fields, bars, the sidebar, sheets
+  /// and menus.
   final FrostedGlassColors glass;
 
-  /// The pearl's colours: the pale credit card, its text and its usage bar,
-  /// and an avatar's pearl.
+  /// The colours of a pale credit card and of an avatar.
   final FrostedPearlColors pearl;
 
-  /// The toast's colours: its slab, the text and the light on it, its mark and
-  /// its action.
+  /// The colours of a toast.
   final FrostedToastColors toast;
 
-  /// Every hue Frosted names: the spectrum's categories, the objects, money in,
-  /// a move, the allocation bands.
+  /// The hues for categories, charts and things to tell apart.
   final FrostedHues hues;
 
-  /// The glows of light behind the glass.
+  /// The three soft patches of colour behind the content.
   final FrostedLights lights;
 
-  /// The text colours the charts are drawn in.
+  /// The colours of the charts.
   final FrostedChartColors charts;
 
-  /// The light laid on the marks and the objects (see [FrostedSheens]).
+  /// The small lights and lines on charts, meters and bank cards.
   final FrostedSheens sheens;
 
   // Type scale: complete styles with family, size, weight, height and colour
@@ -3414,85 +3265,79 @@ class FrostedThemeData with Diagnosticable {
   // The knobs: each the look's own unless the app sets it, as Material's
   // ThemeData carries its shape, density and component themes.
 
-  /// The heights the controls stand at, one scale for all of them
-  /// ([FrostedControlHeights]: 32, 44 and 48 at standard density); [density]
-  /// moves every step together. Read a control's height through
-  /// `controlHeights.atDensity(density)`.
+  /// The heights of controls, 32, 44 and 48 at [FrostedDensity.standard]. Read
+  /// them with `controlHeights.atDensity(density)`, because [density] changes
+  /// all three.
   final FrostedControlHeights controlHeights;
 
-  /// How compact the controls stand; the touch target never shrinks. Unset,
-  /// it follows the platform ([FrostedDensity.adaptivePlatformDensity]:
-  /// compact on macOS, Windows and Linux, standard on touch).
+  /// How close the controls are. Tap targets for a finger keep their size. By
+  /// default it is compact on macOS, Windows and Linux, and standard elsewhere
+  /// ([FrostedDensity.adaptivePlatformDensity]).
   FrostedDensity get density =>
       _density ?? FrostedDensity.adaptivePlatformDensity;
 
   final FrostedDensity? _density;
 
-  /// The typeface everything read is set in (the look's DM Sans), with its cap
-  /// height: every label centres its capitals by it. Set through [copyWith],
-  /// which sets every text slot of [textTheme] in the new surface.
+  /// The font of all text but titles and numbers, with the height of its
+  /// capitals, by which labels are centred. Change it with [copyWith], which
+  /// changes [textTheme] too.
   ///
   /// ```dart
   /// FrostedThemeData.opal().copyWith(typeface: const RawTypeface(family: 'Inter', capHeight: 0.728))
   /// ```
   final RawTypeface typeface;
 
-  /// The surface the heads and figures are set in (the look's Bricolage
-  /// Grotesque), with its cap height. Set through [copyWith], which sets
-  /// every display slot of [textTheme] in the new surface.
+  /// The font of titles and numbers, with the height of its capitals. Change it
+  /// with [copyWith], which changes [textTheme] too.
   ///
   /// ```dart
   /// FrostedThemeData.opal().copyWith(displayTypeface: const RawTypeface(family: 'Fraunces', capHeight: 0.7))
   /// ```
   final RawTypeface displayTypeface;
 
-  /// DM Sans, bundled: the typeface of [typeface] by default.
+  /// DM Sans, the default of [typeface].
   static const RawTypeface defaultTypeface = RawTypeface(
     family: 'DMSans',
     package: frostedFontPackage,
     capHeight: frostedSansCap,
   );
 
-  /// Bricolage Grotesque, bundled: the surface of [displayTypeface] by default.
+  /// Bricolage Grotesque, the default of [displayTypeface].
   static const RawTypeface defaultDisplayTypeface = RawTypeface(
     family: 'BricolageGrotesque',
     package: frostedFontPackage,
     capHeight: frostedDisplayCap,
   );
 
-  /// The glyphs the parts draw by role: a chevron, the close cross, a
-  /// check, the search glass, a field's calendar, a password's eye, a row's
-  /// grip. Frosted's own set ([FrostedGlyphs.roles]) unless an app gives
-  /// its own; `merge` swaps a few roles.
+  /// The icons that the components draw themselves, such as an arrow, a cross
+  /// or a check mark. The default is [FrostedGlyphs.roles]; replace single ones
+  /// with its `merge`.
   ///
   /// ```dart
   /// FrostedThemeData.opal().copyWith(glyphs: FrostedGlyphs.roles.merge(const RawGlyphs.icons({RawGlyph.close: IconData(0xe5cd, fontFamily: 'MaterialIcons')})))
   /// ```
   final RawGlyphs glyphs;
 
-  /// The timings every part moves by: [FrostedMotion.look] (120, 200 and
-  /// 320 ms, eased out), or [FrostedMotion.still] for none. Reduce Motion
-  /// and a `RawMotionScope` still hold it still ([FrostedMotion.of]).
+  /// The durations of animations: [FrostedMotion.look] by default, or
+  /// [FrostedMotion.still] for none. Read them with [FrostedMotion.of], which
+  /// follows Reduce Motion.
   final FrostedMotion motion;
 
-  /// The least area a tap reaches, for a finger and for a pointer, that the
-  /// theme declares round the app (a `RawTapTargetScope`, as
-  /// [tapTargetsAtDensity] reads them); an app's own scope wins. Frosted's:
-  /// 40 for both, a pointer's the part's face at the compact density.
+  /// The smallest tap targets, for a finger and for a mouse. A
+  /// `RawTapTargetScope` of your app comes before them. By default they are 40
+  /// for both, and at a compact [density] as small as the control for a mouse
+  /// ([tapTargetsAtDensity]).
   final RawTapTargets tapTargets;
 
-  /// Frosted's minimums: 40 for a finger and for a pointer (a mouse or a
-  /// trackpad). At the compact density (a desktop's by default) a pointer's
-  /// target is the part's face, never under 24 ([tapTargetsAtDensity]).
+  /// The default tap targets: 40 for a finger and for a mouse.
   static const RawTapTargets defaultTapTargets = RawTapTargets(
     pointer: Size.square(40),
   );
 
-  /// The targets in force: [tapTargets] as given, but Frosted's own
-  /// ([defaultTapTargets]) at the compact [density] or a denser one take a
-  /// pointer's target at 24, so a part's face is its target there, as
-  /// Material's desktop shrink-wraps its targets: a 36 button and a 36 field
-  /// share a top and a foot. A finger's stays 40 at every density.
+  /// The tap targets that are used. They are [tapTargets], but with
+  /// [defaultTapTargets] and a compact [density] a mouse has 24 instead of 40,
+  /// so that a button and a field next to each other have the same height. A
+  /// finger always has 40.
   ///
   /// ```dart
   /// FrostedThemeData(density: FrostedDensity.compact).tapTargetsAtDensity.pointer // Size(24, 24)
@@ -3503,43 +3348,42 @@ class FrostedThemeData with Diagnosticable {
       ? tapTargets.copyWith(pointer: RawTapTargets.fallback.pointer)
       : tapTargets;
 
-  /// An app's own tokens on the theme, one of each type ([extension]).
+  /// Your app's own values in the theme, one of each type. Read them with
+  /// [extension].
   final RawThemeExtensions extensions;
 
-  /// The extension of type [T], or null: an app's `BrandColors` given in
-  /// [extensions] comes back as
+  /// The one of [extensions] with the type [T], or null:
   /// `FrostedTheme.of(context).extension<BrandColors>()`.
   T? extension<T>() => extensions.get<T>();
 
   final FrostedMaterials? _materials;
 
-  /// How thick every glass is ([FrostedGlassThickness]): its blur and its
-  /// tint move together. A [materials] given is drawn as given.
+  /// How strong all glass is: its blur and its tint together. With [materials]
+  /// of your own it does nothing.
   final FrostedGlassThickness thickness;
 
-  /// The grain over every glass ([FrostedGrain]); none by default.
+  /// The grain on all glass; none by default.
   final FrostedGrain grain;
 
-  /// The rim of light along every glass's edge and its sheen
-  /// ([FrostedRim]): its width, its strength and the angle the light comes
-  /// from.
+  /// The light line round all glass: its width, its strength and the direction
+  /// of the light.
   final FrostedRim rim;
 
-  /// One [FrostedStyle] per part, theme-wide; a widget's own `style:` wins.
+  /// The style of each component, for the whole app. The `style` of a widget
+  /// comes before it.
   final FrostedComponentThemes components;
 
-  /// What stands behind every page for the glass to show: the preset's
-  /// light (the default), a night sky, an image or a plain colour.
+  /// What is behind every page and shows through the glass: soft patches of
+  /// colour by default, or a night sky, a picture or a plain colour.
   final FrostedBackdrop backdrop;
 
-  /// Whether every glass draws its opaque form, for those who find
-  /// transparency hard to read; the host turns it on when the platform
-  /// reports high contrast.
+  /// Whether all glass is opaque, for people who find transparency hard to
+  /// read. [FrostedHost] turns it on when the platform asks for high contrast.
   final bool opaqueMaterials;
 
-  /// How each kind of part relates to the glass it stands on
-  /// ([FrostedMerge]): every part is raised a step on glass unless given. A
-  /// [FrostedMergeScope] and a face's own [FrostedGlass.merge] stand over it.
+  /// How a component on glass relates to that glass ([FrostedMerge]): by
+  /// default it is a surface of its own on top. A [FrostedMergeScope] and
+  /// [FrostedGlass.merge] come before this.
   ///
   /// ```dart
   /// FrostedThemeData.opal().copyWith(
@@ -3548,37 +3392,34 @@ class FrostedThemeData with Diagnosticable {
   /// ```
   final FrostedMerges merges;
 
-  /// Families every text style falls back on, after Frosted's own surfaces,
-  /// for the glyphs they lack: as Material's `ThemeData.fontFamilyFallback`
-  /// reaches every style. On the web a typeface loaded at run time (a Noto Sans
-  /// JP subset, so Japanese shows Japanese forms rather than the engine's
-  /// Chinese ones) is only drawn where a style names it. Empty by default.
+  /// The fonts for characters that Frosted's fonts lack, for all text styles;
+  /// none by default.
+  ///
+  /// On the web a font loaded while the app runs is used only when it is named
+  /// here, as a Japanese one for Japanese characters.
   ///
   /// ```dart
   /// FrostedThemeData(fontFamilyFallback: const ['NotoSansJP'])
   /// ```
   final List<String> fontFamilyFallback;
 
-  /// The corners, drawn as given in any style and radius. Each of
-  /// Frosted's corners follows the step nearest it: a swatch and a card's
-  /// small mark [RawCorner.extraSmall]; an inner pane, a picture, a menu's
-  /// row, a ticket and a monogram [RawCorner.small]; a field's well, an
-  /// option and a picker (14) [RawCorner.medium]; a tile (20 on the desktop),
-  /// a card, the menu and the toast (16) [RawCorner.large]; a sheet, the tab
-  /// bar's slab and a dialog (20) [RawCorner.extraLarge]. A corner that is
-  /// not its step's own (a picker's 14, the menu's 16) moves as far as its
-  /// step moves, so the gaps between Frosted's corners stay. Capsules (a
-  /// button, a chip, a tab, a switch) stay round by their height: the
-  /// capsule is Frosted's control. A grabber's and a beam's 2 is a hairline's
-  /// round end, not a corner. Frosted's edge is a rim of light on the glass
-  /// and its depth is blur and light, so it opens no stroke and no depth.
+  /// The corner radii of all components, in steps. Each component uses the step
+  /// nearest its own corners, and changes by as much as that step does:
+  ///
+  /// - [RawCorner.extraSmall] for small marks,
+  /// - [RawCorner.small] for panels in a card, pictures and the rows of a menu,
+  /// - [RawCorner.medium] for text fields, options and pickers,
+  /// - [RawCorner.large] for cards, menus and toasts,
+  /// - [RawCorner.extraLarge] for sheets, dialogs and the bar at the bottom.
+  ///
+  /// A button, a chip, a tab and a switch always have round ends.
   ///
   /// ```dart
   /// FrostedThemeData.opal().copyWith(shapeScheme: FrostedThemeData.defaultShapeScheme.copyWith(corners: FrostedThemeData.defaultShapeScheme.corners.scaled(1.25)))
   /// ```
   final RawShapeScheme shapeScheme;
 
-  /// Frosted's own corners: round, of 6, 10, 12, 18 and 22.
+  /// The default steps: 6, 10, 12, 18 and 22.
   static const RawShapeScheme defaultShapeScheme = RawShapeScheme(
     corners: RawCornerScale(
       extraSmall: 6,
@@ -3589,10 +3430,9 @@ class FrostedThemeData with Diagnosticable {
     ),
   );
 
-  /// [own], a corner Frosted draws at [step] in its own shapes
-  /// ([defaultShapeScheme]), moved as far as this theme's [step] stands from
-  /// Frosted's own: the corner a part of an app's own takes to follow
-  /// [shapeScheme] as Frosted's parts do. Never under 0.
+  /// The corner radius for a widget of your own that follows [shapeScheme]:
+  /// [own], changed by as much as the theme's [step] differs from the default.
+  /// Never less than 0.
   ///
   /// ```dart
   /// context.frostedTheme.corner(RawCorner.medium, 14)
@@ -3605,9 +3445,9 @@ class FrostedThemeData with Diagnosticable {
     return math.max(0, own + moved);
   }
 
-  /// The theme's glass: each material's blur, tint, rim and shadow. The
-  /// materials given are drawn as given; else they are derived from the
-  /// theme's colours ([FrostedMaterials.derive]) at its [thickness].
+  /// The glass: the blur, the tint, the light line and the shadow of each kind.
+  /// Unless you give your own, they are made from the theme's colours
+  /// ([FrostedMaterials.derive]) and its [thickness].
   FrostedMaterials get materials =>
       _materials ??
       (_derivedMaterials[this] ??= thickness.apply(
@@ -3624,39 +3464,39 @@ class FrostedThemeData with Diagnosticable {
   static final Expando<FrostedMaterials> _derivedMaterials =
       Expando<FrostedMaterials>('frosted materials');
 
-  /// The colour a control's boundary and its state are drawn in where
-  /// nothing else shows them: an off switch's track and knob, an empty check
-  /// or radio, a field's edge, the chosen segment, chip, tab or link:
-  /// [FrostedColorScheme.controlEdge], or where that is null the strong
-  /// hairline three quarters of the way to the quiet text colour.
+  /// The colour of a control's border where only that shows it: a switch that
+  /// is off, an empty checkbox, the border of a field. It is
+  /// [FrostedColorScheme.controlEdge], or a mix of the strong line and the
+  /// faintest text colour.
   Color get controlEdge => _controlEdgeOf(colorScheme);
 
-  /// The text on the plate under a chosen tab or link:
-  /// [FrostedColorScheme.onChosen], or the page's text colour where that is null.
+  /// The text colour on the background of a selected tab or link:
+  /// [FrostedColorScheme.onChosen], or that of the page.
   Color get onChosen => _onChosenOf(colorScheme);
 
-  /// [FrostedColorScheme.onUnreadDot], or where that is null whichever of
-  /// `onDanger`, white and the page's dark text colour reads best on the unread dot.
+  /// The text colour on the dot for something unread:
+  /// [FrostedColorScheme.onUnreadDot], or whichever of `onDanger`, white and
+  /// the dark text colour is easiest to read.
   Color get onUnreadDot => _onUnreadDotOf(colorScheme);
 
-  /// Whether this theme is a dark appearance.
+  /// Whether this is a dark theme.
   bool get isDark => brightness == Brightness.dark;
 
-  /// The hue of the [index]th category, round the spectrum.
+  /// The hue for the category at this [index]. After the last one it starts
+  /// again.
   FrostedHue hue(int index) {
     final categories = hues.categories;
     return categories[index % categories.length];
   }
 
-  /// The text colour of a figure of [flow]: money in's green, else the page text colour (a
-  /// move the quiet text colour).
+  /// The text colour of an amount with this [flow].
   Color flowColor(FrostedMoneyFlow flow) => switch (flow) {
     FrostedMoneyFlow.inflow => colorScheme.moneyIn,
     FrostedMoneyFlow.transfer => colorScheme.textSecondary,
     _ => colorScheme.textPrimary,
   };
 
-  /// The text colour a tone's words wear.
+  /// The text colour of this [tone].
   Color toneTextColor(FrostedTone tone) => switch (tone) {
     FrostedTone.quiet => colorScheme.textSecondary,
     FrostedTone.success => colorScheme.moneyIn,
@@ -3665,7 +3505,7 @@ class FrostedThemeData with Diagnosticable {
     FrostedTone.info => colorScheme.cold,
   };
 
-  /// The tint a tone stands on.
+  /// The background of this [tone].
   Color toneTint(FrostedTone tone) => switch (tone) {
     FrostedTone.quiet => glass.tint,
     FrostedTone.success => colorScheme.moneyInTint,
@@ -3674,12 +3514,9 @@ class FrostedThemeData with Diagnosticable {
     FrostedTone.info => colorScheme.coldTint,
   };
 
-  /// [inks] eased apart from each other and from [quiet] until every two
-  /// stand [apart] in HCT (tone, and chroma along the hue, as one line), as
-  /// little as it takes: each eases toward the most colour its hue holds at
-  /// the middle tone, a tenth of the way at a time, all together.
-  /// Then every two stand apart as a reader sees them too (CIEDE2000):
-  /// a text colour still too near eases on alone, and last turns its hue.
+  /// The colours of [inks], changed as little as possible until each can be
+  /// told from the others and from [quiet]: first in brightness and saturation,
+  /// and last in hue.
   static List<Color> _spreadTones(
     Color quiet,
     List<Color> inks, {
@@ -3838,17 +3675,15 @@ class FrostedThemeData with Diagnosticable {
     return math.min(gap, 360 - gap) >= 15;
   }
 
-  /// The WCAG contrast ratio of [foreground] on [background], 1..21, as it is seen:
-  /// a translucent text colour is laid over the background first. [background] is read as
-  /// opaque. ui_core's `RawPalette.contrastRatio`.
+  /// The contrast of [foreground] on [background], from 1 to 21, as WCAG
+  /// defines it. A translucent text colour is first mixed with the background,
+  /// which has to be opaque.
   static double contrast(Color foreground, Color background) =>
       RawPalette.contrastRatio(foreground, background);
 
-  /// This theme with the named values replaced, as Material's
-  /// `ThemeData.copyWith`. A new [typeface] or [displayTypeface] sets every
-  /// style of [textTheme] in its surface, unless a [textTheme] is given too.
-  /// Every value is drawn as given: a shadow, a glass colour, a sheen or a
-  /// material of an app's own as well as a colour.
+  /// A copy with the given values, as Material's `ThemeData.copyWith`. A new
+  /// [typeface] or [displayTypeface] changes the font of every text style,
+  /// unless you give a [textTheme] too.
   ///
   /// ```dart
   /// final theme = FrostedThemeData.opal().copyWith(
@@ -3946,7 +3781,7 @@ class FrostedThemeData with Diagnosticable {
     );
   }
 
-  /// [style] falling back on [to] after its own surfaces, in place of [was].
+  /// The [style] with [to] as its other fonts, instead of [was].
   static TextStyle _fallingBack(
     TextStyle style,
     List<String> was,
@@ -3962,9 +3797,8 @@ class FrostedThemeData with Diagnosticable {
     );
   }
 
-  /// Between this theme and [other], as Material's `ThemeData.lerp`: every
-  /// colour, shadow, type slot and knob eases; the id and the brightness
-  /// change at the middle. `AnimatedFrostedTheme` animates with it.
+  /// A theme between this one and [other], as Material's `ThemeData.lerp`, for
+  /// [AnimatedFrostedTheme]. The id and the brightness change half way.
   FrostedThemeData lerp(FrostedThemeData? other, double t) {
     if (other == null || identical(this, other) || t == 0) return this;
     if (t == 1) return other;
@@ -4156,9 +3990,8 @@ class FrostedThemeData with Diagnosticable {
       );
   }
 
-  /// [style] set in [toText] and [toDisplay], from [fromText] and
-  /// [fromDisplay]: a display style in the display style (falling back on
-  /// the text surface), the rest in the text surface.
+  /// The [style] in the new fonts: [toDisplay] when it had [fromDisplay], or
+  /// else [toText].
   static TextStyle _retyped(
     TextStyle style,
     RawTypeface fromText,
@@ -4192,15 +4025,14 @@ class FrostedThemeData with Diagnosticable {
   }
 }
 
-/// The theme's colours by role: the page, its text, the accent, the tones,
-/// money's text colours and the controls' own.
+/// The colours of a theme: the page, text, buttons, success and error, money
+/// and controls.
 ///
-/// One of [FrostedThemeData]'s groups ([FrostedThemeData.colorScheme]); every
-/// preset fills it; [FrostedThemeData.copyWith] takes a new one, and
-/// [copyWith] changes a few of its values.
+/// Change single ones with [copyWith], and give the result to
+/// [FrostedThemeData.copyWith].
 @immutable
 class FrostedColorScheme with Diagnosticable {
-  /// Creates a [FrostedColorScheme]; every value is required.
+  /// Colours by their names.
   const FrostedColorScheme({
     required this.background,
     required this.surface,
@@ -4249,157 +4081,156 @@ class FrostedColorScheme with Diagnosticable {
     this.onUnreadDot,
   });
 
-  /// The canvas the page stands on, under the glows of light.
+  /// The page, below the patches of colour.
   final Color background;
 
-  /// A glass tile's surface as it reads over the canvas, made opaque: the
-  /// stand-in for a card, a list or a field where glass cannot be drawn.
+  /// The colour of a glass card as you see it, but opaque, for places where
+  /// glass can't be drawn.
   final Color surface;
 
-  /// The quieter surface inside a tile: the tint over the surface.
+  /// A second surface, for what is inside a card.
   final Color surfaceAlt;
 
-  /// The text colour as a surface: the act's pill, the toast's slab.
+  /// A dark surface in light mode and a light one in dark mode, as for a toast.
   final Color surfaceInverse;
 
-  /// The rule between rows, settings and facts, and down the sidebar's edge.
+  /// The line between rows and along the sidebar.
   final Color border;
 
-  /// A firmer edge: the sheet's grabber, a statement's due mark.
+  /// A stronger line, as the handle of a sheet.
   final Color borderStrong;
 
-  /// The page's words: a row's title, a figure.
+  /// The most important text, as the title of a row or a number.
   final Color textPrimary;
 
-  /// Quieter words: a row's second line, a label, a link.
+  /// Secondary text, as the second line of a row, a label or a link.
   final Color textSecondary;
 
-  /// The caption text colour: a cap, a tab at rest, a note, an axis label.
+  /// The faintest text, as a caption, a note, a tab that isn't selected or the
+  /// label of an axis.
   final Color textTertiary;
 
-  /// Words on [surfaceInverse]: a button's, a toast's.
+  /// Text on [surfaceInverse].
   final Color textInverse;
 
-  /// The one accent: the text colour. Frosted has none apart from it; every act is the
-  /// text colour pill.
+  /// The accent colour, for buttons and for controls that are on. In Opal it is
+  /// the text colour.
   final Color accent;
 
-  /// The text colour on an [accent] surface.
+  /// Text and icons on [accent].
   final Color onAccent;
 
-  /// The accent's tint: the tint itself.
+  /// A pale background in the accent colour.
   final Color accentSubtle;
 
-  /// An accent-coloured WORD: the text colour.
+  /// Text in the accent colour.
   final Color accentText;
 
-  /// The good tone: money in, a goal on track, a kept budget.
+  /// The colour for success, as a goal that is reached.
   final Color success;
 
-  /// The text colour on a [success] surface.
+  /// Text and icons on [success].
   final Color onSuccess;
 
-  /// The good tint.
+  /// A pale background for success.
   final Color successSubtle;
 
-  /// The warning tone: a budget nearly spent, a nudge.
+  /// The colour for a warning.
   final Color warning;
 
-  /// The warning tint.
+  /// A pale background for a warning.
   final Color warningSubtle;
 
-  /// The bad tone: over budget, a destructive act.
+  /// The colour for an error and for actions that destroy something.
   final Color danger;
 
-  /// The text colour on a [danger] surface.
+  /// Text and icons on [danger].
   final Color onDanger;
 
-  /// The bad tint.
+  /// A pale background for an error.
   final Color dangerSubtle;
 
-  /// The scrim under a sheet, a dialog or a menu.
+  /// What covers the page behind a sheet, a dialog or a menu.
   final Color overlay;
 
-  /// The act's pill at its top; it falls to [buttonBottom].
+  /// The colour of a button at the top. It runs to [buttonBottom].
   final Color buttonTop;
 
-  /// The act's pill at its foot.
+  /// The colour of a button at the bottom.
   final Color buttonBottom;
 
-  /// The light along the act's top inside edge.
+  /// The light line at the top of a button.
   final Color buttonSheen;
 
-  /// The text colour on the act.
+  /// Text and icons on a button.
   final Color onButton;
 
-  /// The inner white of the focus ring round a highlighted act.
+  /// The inner ring of the keyboard focus, in the colour of a surface.
   final Color ringInner;
 
-  /// The outer text colour of the focus ring round a highlighted act.
+  /// The outer ring of the keyboard focus.
   final Color ringOuter;
 
-  /// Money in: an amount that came in, a positive change.
+  /// Money received, or a change for the better.
   final Color moneyIn;
 
-  /// Money in's tint.
+  /// A pale background for money received.
   final Color moneyInTint;
 
-  /// Over budget: the spill of a meter, an amount past its budget.
+  /// Text for what is wrong or over a budget.
   final Color over;
 
-  /// Over budget's tint.
+  /// A pale background for what is wrong or over a budget.
   final Color overTint;
 
-  /// The text colour of a frozen card's cold.
+  /// Text for information, and for a frozen card.
   final Color cold;
 
-  /// The tint of a frozen card's cold.
+  /// A pale background for information, and for a frozen card.
   final Color coldTint;
 
-  /// The edge of a frozen card's cold.
+  /// The line round information, and round a frozen card.
   final Color coldEdge;
 
-  /// The unread dot on the bell and the ring round it.
+  /// The dot for something unread.
   final Color unreadDot;
 
-  /// The track of a meter on a pane's minimum.
+  /// The track of a meter.
   final Color meterTrack;
 
-  /// The pace tick across a bar.
+  /// The mark for the expected value on a bar.
   final Color paceTick;
 
-  /// The ring round the pace tick across a bar.
+  /// The ring round that mark.
   final Color paceTickRing;
 
-  /// A toggle's track when it is off.
+  /// The track of a switch that is off.
   final Color toggleTrack;
 
-  /// A toggle's knob.
+  /// The knob of a switch.
   final Color toggleKnob;
 
-  /// The ring a control wears at rest where nothing else says it is there
-  /// or what state it is in: an empty check, a radio, a menu's check, an
-  /// empty star, an off switch, a field's edge in dark mode. Null draws the
-  /// strong hairline three quarters of the way to the quiet text colour
-  /// ([textTertiary]), over the [surface].
+  /// The border of a control where only that shows it, as an empty checkbox or
+  /// a switch that is off. Null uses a mix of [borderStrong] and
+  /// [textTertiary].
   final Color? controlEdge;
 
-  /// The text on the plate under a chosen tab or link. Null draws them in
+  /// The text on the background of a selected tab or link; null uses
   /// [textPrimary].
   final Color? onChosen;
 
-  /// A count's words on the unread dot (a badge); null takes whichever of
-  /// [onDanger], white and the page's dark text colour reads best on [unreadDot].
+  /// The number on the dot for something unread; null uses whichever of
+  /// [onDanger], white and the dark text colour is easiest to read.
   final Color? onUnreadDot;
 
-  /// The act's fill: [buttonTop] falling to [buttonBottom].
-  LinearGradient get buttonFill => LinearGradient(
+  /// The gradient of a button, from [buttonTop] to [buttonBottom].
+  LinearGradient get buttonFill => RawLinearGradient(
     begin: Alignment.topCenter,
     end: Alignment.bottomCenter,
     colors: [buttonTop, buttonBottom],
   );
 
-  /// This FrostedColorScheme with the named values replaced.
+  /// A copy with the given values.
   FrostedColorScheme copyWith({
     Color? background,
     Color? surface,
@@ -4494,7 +4325,7 @@ class FrostedColorScheme with Diagnosticable {
     onUnreadDot: onUnreadDot ?? this.onUnreadDot,
   );
 
-  /// Between [a] and [b]: every value eases.
+  /// Between [a] and [b].
   static FrostedColorScheme lerp(
     FrostedColorScheme a,
     FrostedColorScheme b,
@@ -4665,16 +4496,14 @@ class FrostedColorScheme with Diagnosticable {
   }
 }
 
-/// The theme's text styles: Material's `TextTheme` slots, by role and size, and
-/// the look's own (a stat, an amount, a link, a tab, figures of one width, a
-/// monogram, the wordmark).
+/// The text styles of a theme: those of Material's `TextTheme`, and more for
+/// numbers, amounts, links, tabs and the name of the app.
 ///
-/// One of [FrostedThemeData]'s groups ([FrostedThemeData.textTheme]); every
-/// preset fills it; [FrostedThemeData.copyWith] takes a new one, and
-/// [copyWith] changes a few of its values.
+/// Change single ones with [copyWith], and give the result to
+/// [FrostedThemeData.copyWith].
 @immutable
 class FrostedTextTheme with Diagnosticable {
-  /// Creates a [FrostedTextTheme]; every value is required.
+  /// Text styles by their names.
   const FrostedTextTheme({
     required this.displayLarge,
     required this.displayMedium,
@@ -4703,94 +4532,83 @@ class FrostedTextTheme with Diagnosticable {
     required this.wordmark,
   });
 
-  /// The hero money at desktop width (500 96 on an 83 line): a page's one
-  /// figure.
+  /// The one large number of a page on a desktop: 96.
   final TextStyle displayLarge;
 
-  /// The hero money on a phone (500 64/55): a net worth, a month's spend.
+  /// The one large number of a page on a phone: 64.
   final TextStyle displayMedium;
 
-  /// A figure in a tile (500 40/34): a category's spend, the amount being
-  /// typed.
+  /// A number in a card: 40.
   final TextStyle displaySmall;
 
-  /// A smaller figure (500 28/24): a rent band's, a transaction's, a goal's
-  /// saved.
+  /// A smaller number: 28.
   final TextStyle headlineLarge;
 
-  /// The desktop page title and a lead's words (500 28/31).
+  /// The title of a page on a desktop: 28.
   final TextStyle headlineMedium;
 
-  /// A phone page's title and a sheet's (600 20/22).
+  /// The title of a page on a phone, and of a sheet: 20, semibold.
   final TextStyle headlineSmall;
 
-  /// A tile's title (600 16/20).
+  /// The title of a card: 16, semibold.
   final TextStyle titleLarge;
 
-  /// The working line (500 16/20): a row's title, an option, a setting, a
-  /// fact's value.
+  /// The title of a row, an option or a setting: 16.
   final TextStyle titleMedium;
 
-  /// A small title in the display style (600 14/14): a band's figure, the
-  /// month switch, a frozen card's word.
+  /// A small title: 14, semibold.
   final TextStyle titleSmall;
 
-  /// Running copy (400 16/22).
+  /// Text to read: 16.
   final TextStyle bodyLarge;
 
-  /// A quiet line in the secondary text colour (400 14/19): a row's second line, a
-  /// fact's label, "of $2,700".
+  /// The second line of a row, or a label beside a value: 14.
   final TextStyle bodyMedium;
 
-  /// A note in the caption text colour (400 12/17): a field's help, a setting's
-  /// second line.
+  /// A note, as the help text of a field: 12.
   final TextStyle bodySmall;
 
-  /// A button's word (600 14/14).
+  /// The label of a button: 14, semibold.
   final TextStyle labelLarge;
 
-  /// A cap in the caption text colour (500 12/16): a tile's eyebrow, a field's
-  /// label.
+  /// A caption, as above a number or a field: 12.
   final TextStyle labelMedium;
 
-  /// A chip's, a tab's and a legend's word (500 12/12).
+  /// The label of a chip or a legend: 12.
   final TextStyle labelSmall;
 
-  /// A tracked cap (500 12/16, tracked 0.04em) in the caption text colour: a frozen
-  /// card's word, a card's kind.
+  /// A small heading with more space between its letters: 12.
   final TextStyle overline;
 
-  /// A stat (500 20/22, tabular): a pane's amount, a percent, a tile's
-  /// summary figure.
+  /// A number in a panel, with all digits of equal width: 20.
   final TextStyle stat;
 
-  /// An amount in a row (500 16/20, display style, tabular).
+  /// An amount in a row, with all digits of equal width: 16.
   final TextStyle amount;
 
-  /// A smaller amount (500 14/16, display style, tabular): a part's, a
-  /// menu's.
+  /// A smaller amount, with all digits of equal width: 14.
   final TextStyle amountSmall;
 
-  /// A link and a nav item's word (500 14/14) in the secondary text colour.
+  /// A link, or an item of the sidebar: 14.
   final TextStyle link;
 
-  /// A tab's word under its glyph (500 12/12) in the caption text colour.
+  /// The label of a tab, below its icon: 12.
   final TextStyle tab;
 
-  /// Figures of one width, tracked (500 14, tabular): a card number.
+  /// Numbers to compare or copy, such as that of a card: 14, with all digits of
+  /// equal width.
   final TextStyle mono;
 
-  /// Small tracked figures (500 12, tabular): a card's last four.
+  /// The same, smaller: 12.
   final TextStyle monoSmall;
 
-  /// A monogram's or an avatar's letters (600 14/14, display style).
+  /// The letters of an avatar: 14, semibold.
   final TextStyle monogram;
 
-  /// The app's wordmark in the sidebar (600 24/24).
+  /// The name of the app in the sidebar: 24, semibold.
   final TextStyle wordmark;
 
-  /// Every style passed through [f]: a new typeface set in every slot.
-  /// These styles, each in the colour [inks] gives the same slot.
+  /// These styles with the colours of [inks].
   FrostedTextTheme _inkedAs(FrostedTextTheme inks) {
     TextStyle ink(TextStyle own, TextStyle other) =>
         own.copyWith(color: other.color);
@@ -4852,7 +4670,7 @@ class FrostedTextTheme with Diagnosticable {
         wordmark: f(wordmark),
       );
 
-  /// This FrostedTextTheme with the named values replaced.
+  /// A copy with the given values.
   FrostedTextTheme copyWith({
     TextStyle? displayLarge,
     TextStyle? displayMedium,
@@ -4907,7 +4725,7 @@ class FrostedTextTheme with Diagnosticable {
     wordmark: wordmark ?? this.wordmark,
   );
 
-  /// Between [a] and [b]: every value eases.
+  /// Between [a] and [b].
   static FrostedTextTheme lerp(
     FrostedTextTheme a,
     FrostedTextTheme b,
@@ -5012,14 +4830,13 @@ class FrostedTextTheme with Diagnosticable {
   }
 }
 
-/// The shadows the theme's surfaces cast.
+/// The shadows of a theme.
 ///
-/// One of [FrostedThemeData]'s groups ([FrostedThemeData.shadows]); every
-/// preset fills it; [FrostedThemeData.copyWith] takes a new one, and
-/// [copyWith] changes a few of its values.
+/// Change single ones with [copyWith], and give the result to
+/// [FrostedThemeData.copyWith].
 @immutable
 class FrostedShadows with Diagnosticable {
-  /// Creates a [FrostedShadows]; every value is required.
+  /// Shadows by their names.
   const FrostedShadows({
     required this.tile,
     required this.bar,
@@ -5034,40 +4851,40 @@ class FrostedShadows with Diagnosticable {
     required this.toggleKnob,
   });
 
-  /// The shadow a tile casts.
+  /// The shadow of a card.
   final List<BoxShadow> tile;
 
-  /// The shadow the tab bar's slab casts.
+  /// The shadow of the bar at the bottom.
   final List<BoxShadow> bar;
 
-  /// The shadow a phone sheet casts up the page.
+  /// The shadow of a sheet on a phone.
   final List<BoxShadow> sheet;
 
-  /// The shadow a desktop dialog stands in.
+  /// The shadow of a dialog.
   final List<BoxShadow> dialog;
 
-  /// The shadow a menu stands in.
+  /// The shadow of a menu.
   final List<BoxShadow> menu;
 
-  /// The shadow the toast's slab casts.
+  /// The shadow of a toast.
   final List<BoxShadow> toast;
 
-  /// The shadow under the act's pill.
+  /// The shadow of a button.
   final List<BoxShadow> button;
 
-  /// The shadow under a raised white surface: a chosen segment, a swap button.
+  /// The shadow of a small light surface, as a selected segment.
   final List<BoxShadow> raised;
 
-  /// The shadow the pearl credit card casts.
+  /// The shadow of a credit card.
   final List<BoxShadow> pearl;
 
-  /// The shadow a ticket casts on the rent band.
+  /// The shadow of a date in a rent chart.
   final List<BoxShadow> ticket;
 
-  /// The shadow under a toggle's knob.
+  /// The shadow of a switch's knob.
   final List<BoxShadow> toggleKnob;
 
-  /// This FrostedShadows with the named values replaced.
+  /// A copy with the given values.
   FrostedShadows copyWith({
     List<BoxShadow>? tile,
     List<BoxShadow>? bar,
@@ -5094,7 +4911,7 @@ class FrostedShadows with Diagnosticable {
     toggleKnob: toggleKnob ?? this.toggleKnob,
   );
 
-  /// Between [a] and [b]: every value eases.
+  /// Between [a] and [b].
   static FrostedShadows lerp(FrostedShadows a, FrostedShadows b, double t) {
     if (identical(a, b) || t == 0) return a;
     if (t == 1) return b;
@@ -5153,15 +4970,14 @@ class FrostedShadows with Diagnosticable {
   }
 }
 
-/// The glass's colours: a tile's frosted fill, its edge and rim, a field's
-/// well, the bars, the sidebar, a sheet, a menu and the prism bar's tube.
+/// The colours of the glass: cards, text fields, bars, the sidebar, sheets and
+/// menus.
 ///
-/// One of [FrostedThemeData]'s groups ([FrostedThemeData.glass]); every
-/// preset fills it; [FrostedThemeData.copyWith] takes a new one, and
-/// [copyWith] changes a few of its values.
+/// Change single ones with [copyWith], and give the result to
+/// [FrostedThemeData.copyWith].
 @immutable
 class FrostedGlassColors with Diagnosticable {
-  /// Creates a [FrostedGlassColors]; every value is required.
+  /// Colours of the glass by their names.
   const FrostedGlassColors({
     required this.fill,
     required this.fillHigh,
@@ -5188,83 +5004,82 @@ class FrostedGlassColors with Diagnosticable {
     required this.trackEdge,
   });
 
-  /// A tile's frosted glass: white at 62%, the canvas blurred behind it.
+  /// The glass of a card, over the blurred page.
   final Color fill;
 
-  /// The high glass: a round button, the search well, a glass button.
+  /// A less transparent glass, for a round button, a search field or a glass
+  /// button.
   final Color fillHigh;
 
-  /// A tile's hairline edge.
+  /// The thin line round a card.
   final Color edge;
 
-  /// The white rim along a tile's top inside edge.
+  /// The light line at the top of a card.
   final Color rim;
 
-  /// The spectrum's rim along a hero's top edge: five pastel stops, fading
-  /// in from nothing at 4% and out to nothing at 96%.
+  /// The five colours of the line along the top of a large card. Use
+  /// [spectrumRim].
   final List<Color> spectrumStops;
 
-  /// The quiet tint a chip, a date block, a segmented control's track and a
-  /// checked option stand on.
+  /// A pale background, for a chip, a date, the track of a segmented control or
+  /// a selected option.
   final Color tint;
 
-  /// A field's well: white at 82%.
+  /// The background of a text field.
   final Color well;
 
-  /// A field well's inset edge.
+  /// The thin line round a text field.
   final Color wellEdge;
 
-  /// A plain white surface: a segmented control's chosen segment, the month
-  /// switch's arrow, a swap button, a nudge's mark.
+  /// An opaque surface on glass, as a selected segment.
   final Color plane;
 
-  /// The frost behind a phone's top bar, fading down to nothing.
+  /// The background of the top bar on a phone. It fades out at the bottom.
   final Color topFrost;
 
-  /// The tab bar's slab (white at 74%, the page blurred behind it).
+  /// The bar at the bottom, over the blurred page.
   final Color bar;
 
-  /// The canvas the page fades into under the tab bar.
+  /// The colour to which the page fades below the bar at the bottom.
   final Color barFade;
 
-  /// The wash of a side column an app draws itself, with no blur. The look's
-  /// sidebar and rail stand on the bar's glass ([FrostedMaterial.bar]), as a
-  /// `FrostedSurface` of it does.
+  /// A background for a side column of your own, without blur. Frosted's
+  /// sidebar uses [FrostedMaterial.bar] instead.
   final Color sidebar;
 
-  /// The sidebar's right edge.
+  /// The line along the sidebar.
   final Color sidebarEdge;
 
-  /// The current nav link's surface.
+  /// The background of the selected item in the sidebar.
   final Color navCurrent;
 
-  /// A sheet's surface at its top.
+  /// A sheet at the top. It runs to [sheetBottom].
   final Color sheetTop;
 
-  /// A sheet's surface at its foot.
+  /// A sheet at the bottom.
   final Color sheetBottom;
 
-  /// A sheet's edge.
+  /// The line round a sheet.
   final Color sheetEdge;
 
-  /// The grab handle at a phone sheet's top.
+  /// The handle of a sheet on a phone.
   final Color grabber;
 
-  /// A menu's surface.
+  /// The background of a menu.
   final Color menu;
 
-  /// A menu's edge.
+  /// The line round a menu.
   final Color menuEdge;
 
-  /// The track of the prism bar's glass tube.
+  /// The track of a bar with several colours.
   final Color track;
 
-  /// The hairline round the prism bar's glass tube.
+  /// The thin line round that track.
   final Color trackEdge;
 
-  /// The spectrum's rim, left to right: nothing at 4%, the five stops at 18,
-  /// 38, 56 and 76%, nothing at 96%.
-  LinearGradient get spectrumRim => LinearGradient(
+  /// The gradient of the line along the top of a large card. It fades out at
+  /// both ends.
+  LinearGradient get spectrumRim => RawLinearGradient(
     colors: [
       spectrumStops[0].withValues(alpha: 0),
       spectrumStops[0],
@@ -5276,14 +5091,14 @@ class FrostedGlassColors with Diagnosticable {
     stops: const [0.04, 0.18, 0.38, 0.56, 0.76, 0.96],
   );
 
-  /// A sheet's surface, top to foot.
-  LinearGradient get sheetGradient => LinearGradient(
+  /// The gradient of a sheet, from [sheetTop] to [sheetBottom].
+  LinearGradient get sheetGradient => RawLinearGradient(
     begin: Alignment.topCenter,
     end: Alignment.bottomCenter,
     colors: [sheetTop, sheetBottom],
   );
 
-  /// This FrostedGlassColors with the named values replaced.
+  /// A copy with the given values.
   FrostedGlassColors copyWith({
     Color? fill,
     Color? fillHigh,
@@ -5334,7 +5149,7 @@ class FrostedGlassColors with Diagnosticable {
     trackEdge: trackEdge ?? this.trackEdge,
   );
 
-  /// Between [a] and [b]: every value eases.
+  /// Between [a] and [b].
   static FrostedGlassColors lerp(
     FrostedGlassColors a,
     FrostedGlassColors b,
@@ -5433,15 +5248,13 @@ class FrostedGlassColors with Diagnosticable {
   }
 }
 
-/// The pearl's colours: the pale credit card, its text and its usage bar, and
-/// an avatar's pearl.
+/// The colours of a pale credit card and of an avatar.
 ///
-/// One of [FrostedThemeData]'s groups ([FrostedThemeData.pearl]); every
-/// preset fills it; [FrostedThemeData.copyWith] takes a new one, and
-/// [copyWith] changes a few of its values.
+/// Change single ones with [copyWith], and give the result to
+/// [FrostedThemeData.copyWith].
 @immutable
 class FrostedPearlColors with Diagnosticable {
-  /// Creates a [FrostedPearlColors]; every value is required.
+  /// Colours of the card and the avatar by their names.
   const FrostedPearlColors({
     required this.from,
     required this.to,
@@ -5456,69 +5269,67 @@ class FrostedPearlColors with Diagnosticable {
     required this.avatar,
   });
 
-  /// The pearl credit card's cool base where it starts, running to [to].
+  /// The first colour of the card. It runs to [to].
   final Color from;
 
-  /// The pearl credit card's cool base where it ends.
+  /// The last colour of the card.
   final Color to;
 
-  /// The blush inside the pearl credit card's rings.
+  /// The tint in the rings on the card.
   final Color blush;
 
-  /// The pearl credit card's rim: a neutral reflection in five stops, brightest
-  /// where the light falls.
+  /// The five colours of the line round the card.
   final List<Color> rim;
 
-  /// The glow the pearl credit card floats on.
+  /// The three colours of the glow below the card.
   final List<Color> glow;
 
-  /// The text colour of the text on the pearl credit card, a pale object in both
-  /// appearances.
+  /// The text on the card.
   final Color text;
 
-  /// The quiet text colour of the text on the pearl credit card.
+  /// Secondary text on the card.
   final Color textSecondary;
 
-  /// The card's utilisation bar at its left, running to [usageTo].
+  /// The first colour of the bar for how much of the credit is used. It runs to
+  /// [usageTo].
   final Color usageFrom;
 
-  /// The card's utilisation bar at its right.
+  /// The last colour of that bar.
   final Color usageTo;
 
-  /// The track under the card's utilisation bar.
+  /// The track of that bar.
   final Color usageTrack;
 
-  /// An avatar's pearl: three stops, top left to bottom right (0, 55%,
-  /// 100%).
+  /// The three colours of an avatar, from the top left to the bottom right.
   final List<Color> avatar;
 
-  /// The pearl's base, top left to bottom right.
-  LinearGradient get base => LinearGradient(
+  /// The gradient of the card.
+  LinearGradient get base => RawLinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
     colors: [from, to],
   );
 
-  /// The pearl's rim, top left to bottom right.
-  LinearGradient get rimGradient => LinearGradient(
+  /// The gradient of the line round the card.
+  LinearGradient get rimGradient => RawLinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
     colors: rim,
     stops: const [0, 0.35, 0.6, 0.82, 1],
   );
 
-  /// An avatar's pearl.
-  LinearGradient get avatarGradient => LinearGradient(
+  /// The gradient of an avatar.
+  LinearGradient get avatarGradient => RawLinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
     colors: avatar,
     stops: const [0, 0.55, 1],
   );
 
-  /// The card's utilisation bar.
-  LinearGradient get usage => LinearGradient(colors: [usageFrom, usageTo]);
+  /// The gradient of the bar for how much of the credit is used.
+  LinearGradient get usage => RawLinearGradient(colors: [usageFrom, usageTo]);
 
-  /// This FrostedPearlColors with the named values replaced.
+  /// A copy with the given values.
   FrostedPearlColors copyWith({
     Color? from,
     Color? to,
@@ -5545,7 +5356,7 @@ class FrostedPearlColors with Diagnosticable {
     avatar: avatar ?? this.avatar,
   );
 
-  /// Between [a] and [b]: every value eases.
+  /// Between [a] and [b].
   static FrostedPearlColors lerp(
     FrostedPearlColors a,
     FrostedPearlColors b,
@@ -5608,15 +5419,13 @@ class FrostedPearlColors with Diagnosticable {
   }
 }
 
-/// The toast's colours: its slab, the text and the light on it, its mark and
-/// its action.
+/// The colours of a toast.
 ///
-/// One of [FrostedThemeData]'s groups ([FrostedThemeData.toast]); every
-/// preset fills it; [FrostedThemeData.copyWith] takes a new one, and
-/// [copyWith] changes a few of its values.
+/// Change single ones with [copyWith], and give the result to
+/// [FrostedThemeData.copyWith].
 @immutable
 class FrostedToastColors with Diagnosticable {
-  /// Creates a [FrostedToastColors]; every value is required.
+  /// Colours of a toast by their names.
   const FrostedToastColors({
     required this.top,
     required this.bottom,
@@ -5627,35 +5436,35 @@ class FrostedToastColors with Diagnosticable {
     required this.action,
   });
 
-  /// The toast's slab at its top.
+  /// The toast at the top. It runs to [bottom].
   final Color top;
 
-  /// The toast's slab at its foot.
+  /// The toast at the bottom.
   final Color bottom;
 
-  /// The text colour on the toast's slab.
+  /// The text.
   final Color text;
 
-  /// The light along the toast's top inside edge.
+  /// The light line at the top.
   final Color sheen;
 
-  /// The disc of the toast's mark.
+  /// The background of the icon.
   final Color mark;
 
-  /// The text colour on the toast's mark.
+  /// The icon.
   final Color onMark;
 
-  /// The surface of the toast's action.
+  /// The background of the button.
   final Color action;
 
-  /// The toast's slab, top to foot.
-  LinearGradient get slab => LinearGradient(
+  /// The gradient of a toast.
+  LinearGradient get slab => RawLinearGradient(
     begin: Alignment.topCenter,
     end: Alignment.bottomCenter,
     colors: [top, bottom],
   );
 
-  /// This FrostedToastColors with the named values replaced.
+  /// A copy with the given values.
   FrostedToastColors copyWith({
     Color? top,
     Color? bottom,
@@ -5674,7 +5483,7 @@ class FrostedToastColors with Diagnosticable {
     action: action ?? this.action,
   );
 
-  /// Between [a] and [b]: every value eases.
+  /// Between [a] and [b].
   static FrostedToastColors lerp(
     FrostedToastColors a,
     FrostedToastColors b,
@@ -5717,19 +5526,14 @@ class FrostedToastColors with Diagnosticable {
   }
 }
 
-/// Frosted's theme in the tree, as Material's `Theme` is: an [InheritedTheme]
-/// that carries [data] to every Frosted widget under it
-/// (`FrostedTheme.of(context)`, or `context.frostedTheme`), and installs what
-/// the platform's own widgets under it read: the body type and the glyph text
-/// colour, Frosted's scroll bar and the caret and selection colours. It
-/// installs no Material theme and no Material words: Material widgets of the
-/// app's own under it take the app's. Put it in
-/// the app's builder, above the navigator, so every route reads it; a nested
-/// one re-themes its subtree.
+/// Gives a theme to the Frosted widgets below it, as Material's `Theme` does.
+/// Read it with [FrostedTheme.of] or `context.frostedTheme`.
 ///
-/// [darkData] is the dark theme of the same family, which a media background (a
-/// full-bleed photograph or video) draws its chrome in; null is
-/// [FrostedThemeData.darkTwin].
+/// Put it in the `builder` of your app, above the navigator, so that every page
+/// has it. Another one further down changes the theme there.
+///
+/// It also sets the text style, the icon colour, the scrollbar and the colours
+/// of the cursor and the selection. Material's own theme stays as it is.
 ///
 /// ```dart
 /// MaterialApp(
@@ -5741,7 +5545,7 @@ class FrostedToastColors with Diagnosticable {
 /// )
 /// ```
 class FrostedTheme extends StatelessWidget {
-  /// Scopes [data] over [child].
+  /// Gives [data] to [child].
   const FrostedTheme({
     super.key,
     required this.data,
@@ -5750,26 +5554,26 @@ class FrostedTheme extends StatelessWidget {
     required this.child,
   });
 
-  /// The theme in force under this widget.
+  /// The theme.
   final FrostedThemeData data;
 
-  /// The dark theme of the same family; null is [FrostedThemeData.darkTwin].
+  /// The dark theme, for the controls on a full-screen picture or video; null
+  /// uses [FrostedThemeData.darkTwin].
   final FrostedThemeData? darkData;
 
-  /// The light theme of the same family, whose text colour the text straight on a
-  /// light backdrop take in dark mode ([FrostedPageForeground]); null is
+  /// The light theme, whose text colours are for text on a light backdrop in
+  /// dark mode ([FrostedPageForeground]); null uses
   /// [FrostedThemeData.lightTwin].
   final FrostedThemeData? lightData;
 
-  /// What it styles.
+  /// The widgets that use it.
   final Widget child;
 
-  /// The theme in scope at [context]; with none, the default preset's, in
-  /// light mode or in dark mode as the platform is (as `Theme.of` gives Material's
-  /// default). `context.frostedTheme` is the same; [maybeOf] is null where
-  /// there is none.
-  /// Its text colours are the ones words on glass take; words straight on the page
-  /// read [pageOf].
+  /// The theme at [context]. Without a [FrostedTheme] it is Opal, light or dark
+  /// as the platform.
+  ///
+  /// Its text colours are for text on glass. For text directly on the page use
+  /// [pageOf].
   static FrostedThemeData of(BuildContext context) =>
       maybeOf(context) ??
       FrostedThemeData._preset(
@@ -5777,16 +5581,15 @@ class FrostedTheme extends StatelessWidget {
         MediaQuery.maybePlatformBrightnessOf(context) ?? Brightness.light,
       );
 
-  /// The theme in scope at [context], or null.
+  /// The theme at [context], or null without a [FrostedTheme].
   static FrostedThemeData? maybeOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<_FrostedScope>()?.theme.data;
 
-  /// The theme as words that stand straight on the page at [context] read
-  /// it. Over a backdrop that takes the other appearance's text colour
-  /// ([FrostedPageForeground]: the night sky in light mode, a light picture in dark mode) its
-  /// text colours are that appearance's; inside a surface with a fill, and over any
-  /// other backdrop, it is [of]. A heading of an app's own set straight on
-  /// the page takes its style from here; words in a card keep [of]'s.
+  /// The theme for text directly on the page, such as a heading of your own.
+  ///
+  /// It differs from [of] only over a backdrop that needs the text colours of
+  /// the other brightness, as a night sky in light mode. Text on a card uses
+  /// [of].
   ///
   /// ```dart
   /// Text('Recent', style: FrostedTheme.pageOf(context).textTheme.titleMedium)
@@ -5794,7 +5597,7 @@ class FrostedTheme extends StatelessWidget {
   static FrostedThemeData pageOf(BuildContext context) =>
       FrostedPageForegroundScope._over(context, of(context));
 
-  /// The dark theme of the family in scope at [context].
+  /// The dark theme at [context].
   static FrostedThemeData darkOf(BuildContext context) {
     final scope = context
         .dependOnInheritedWidgetOfExactType<_FrostedScope>()
@@ -5807,7 +5610,7 @@ class FrostedTheme extends StatelessWidget {
     };
   }
 
-  /// The light theme of the family in scope at [context].
+  /// The light theme at [context].
   static FrostedThemeData lightOf(BuildContext context) {
     final scope = context
         .dependOnInheritedWidgetOfExactType<_FrostedScope>()
@@ -5847,8 +5650,8 @@ class FrostedTheme extends StatelessWidget {
   }
 }
 
-/// The [FrostedTheme] in the tree, found by its lookups and carried over to
-/// a captured subtree (a route, an overlay) by [InheritedTheme.capture].
+/// The [FrostedTheme] for the widgets below, which [InheritedTheme.capture]
+/// takes along to a route or an overlay.
 class _FrostedScope extends InheritedTheme
     with RawRebuildWhenSystemFontsChangeMixin {
   const _FrostedScope({required this.theme, required super.child});
@@ -5870,10 +5673,9 @@ class _FrostedScope extends InheritedTheme
       theme.lightData != oldWidget.theme.lightData;
 }
 
-/// What a [FrostedPageForeground] hands the text under it: the theme as given
-/// ([base]), the same theme in the text colour that reads on the backdrop ([page]),
-/// and whether the text stands straight on the backdrop ([on]; a surface with a
-/// fill turns it off for its own words). Plumbing of the components.
+/// What [FrostedPageForeground] tells the widgets below it: the theme, the same
+/// theme in text colours for the backdrop, and whether they are directly on the
+/// backdrop. For Frosted's own components.
 class FrostedPageForegroundScope extends InheritedWidget {
   const FrostedPageForegroundScope._({
     required this.base,
@@ -5883,21 +5685,21 @@ class FrostedPageForegroundScope extends InheritedWidget {
     required super.child,
   });
 
-  /// The theme as given.
+  /// The theme.
   final FrostedThemeData base;
 
-  /// The backdrop's colour as the text see it: a plain one's own, the
-  /// night sky's middle, a grey of a picture's measured light.
+  /// The colour of the backdrop: its own, the middle of the night sky, or a
+  /// grey as light as the picture.
   final Color background;
 
-  /// [base] in the text colour of the backdrop's appearance.
+  /// [base] in text colours for the backdrop.
   final FrostedThemeData page;
 
-  /// Whether the text here stand straight on the backdrop.
+  /// Whether the widgets here are directly on the backdrop.
   final bool on;
 
-  /// [child]'s words straight on the backdrop in [other]'s text colour, [base]'s on
-  /// any typeface with a fill: the default type and glyph text colour as well.
+  /// Shows [child] with the text colours of [other] directly on the backdrop,
+  /// and with those of [base] on any surface.
   static Widget pageOf(
     BuildContext context, {
     required FrostedThemeData base,
@@ -5955,8 +5757,8 @@ class FrostedPageForegroundScope extends InheritedWidget {
     );
   }
 
-  /// [child]'s words in [base]'s own text colour, under a page whose words take
-  /// another's: a page over a backdrop of the theme's own appearance.
+  /// Shows [child] with the text colours of [base], below a page that has
+  /// others.
   static Widget own({required FrostedThemeData base, required Widget child}) =>
       FrostedPageForegroundScope._(
         base: base,
@@ -5966,7 +5768,7 @@ class FrostedPageForegroundScope extends InheritedWidget {
         child: child,
       );
 
-  /// The scope over [context], if any.
+  /// The one at [context], or null.
   static FrostedPageForegroundScope? maybeOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<FrostedPageForegroundScope>();
 
@@ -5977,10 +5779,8 @@ class FrostedPageForegroundScope extends InheritedWidget {
         : data;
   }
 
-  /// [child] as the text on a surface with a fill stand: the theme's own text colour
-  /// for [FrostedTheme.pageOf], and the default type and glyph text colour the page
-  /// set turned back to the theme's. [child] as it is where no page above
-  /// takes another text colour.
+  /// Shows [child] with the theme's own text colours, for what is on a surface.
+  /// Without a page that has others it changes nothing.
   static Widget onFill(BuildContext context, Widget child) {
     final scope = maybeOf(context);
     if (scope == null || !scope.on) return child;
@@ -6011,9 +5811,8 @@ class FrostedPageForegroundScope extends InheritedWidget {
     );
   }
 
-  /// [hue] (an app's, from the theme as given) as a mark straight on the
-  /// page at [context] wears it: the same hue of the page's appearance over
-  /// a backdrop that takes another text colour, as it is anywhere else.
+  /// The [hue] for a widget at [context]: that of the other brightness when the
+  /// widget is directly on a backdrop that needs it.
   static FrostedHue hueOf(BuildContext context, FrostedHue hue) {
     final scope = maybeOf(context);
     if (scope == null || !scope.on) return hue;
@@ -6048,10 +5847,8 @@ class FrostedPageForegroundScope extends InheritedWidget {
     h.silver,
   ];
 
-  /// Whether a paint of [fill] and [gradients] over the backdrop carries
-  /// the theme's own text colour (its text reads at least as well in it as in the
-  /// page's): a plate of white over the night sky does, a faint tint
-  /// doesn't.
+  /// Whether text on a surface of [fill] and [gradients] is easier to read in
+  /// the theme's own text colour than in the page's.
   bool carries(Color? fill, List<Gradient> gradients, {Color? tint}) {
     if (fill == null && gradients.isEmpty && tint == null) return false;
     var under = background;
@@ -6076,9 +5873,7 @@ class FrostedPageForegroundScope extends InheritedWidget {
         FrostedThemeData.contrast(page.colorScheme.textPrimary, under);
   }
 
-  /// [style] as it reads where [context] stands: the theme's text colour turned to
-  /// the page's straight on a backdrop that takes another text colour, as it is on a
-  /// fill.
+  /// The [style] with the text colour for [context].
   static TextStyle reink(BuildContext context, TextStyle style) {
     final color = style.color;
     if (color == null) return style;
@@ -6086,15 +5881,14 @@ class FrostedPageForegroundScope extends InheritedWidget {
     return to == color ? style : style.copyWith(color: to);
   }
 
-  /// [color] (a glyph's, a mark's) as it reads where [context] stands, as
-  /// [reink] turns a style's.
+  /// The [color] for an icon or a mark at [context].
   static Color reinkColor(BuildContext context, Color color) {
     final scope = maybeOf(context);
     if (scope == null || !scope.on) return color;
     return _swap(color, scope.base, scope.page);
   }
 
-  /// [color] as it is in [to] when it is one of [from]'s text colours.
+  /// The [color] of [to] for the same use as [color] has in [from].
   static Color _swap(Color color, FrostedThemeData from, FrostedThemeData to) {
     if (identical(from, to)) return color;
     final (f, t) = (from.colorScheme, to.colorScheme);
@@ -6187,9 +5981,8 @@ class _FrostedInstall extends StatelessWidget {
   }
 }
 
-/// Animates to a new [data] over [duration] (200 ms, as Material's
-/// `AnimatedTheme`): every colour, shadow, type slot and knob eases through
-/// [FrostedThemeData.lerp].
+/// Changes to a new theme with an animation of [duration], as Material's
+/// `AnimatedTheme`.
 ///
 /// ```dart
 /// AnimatedFrostedTheme(
@@ -6198,7 +5991,7 @@ class _FrostedInstall extends StatelessWidget {
 /// )
 /// ```
 class AnimatedFrostedTheme extends ImplicitlyAnimatedWidget {
-  /// Animates [child]'s theme to [data].
+  /// Changes the theme of [child] to [data] with an animation.
   const AnimatedFrostedTheme({
     super.key,
     required this.data,
@@ -6210,16 +6003,16 @@ class AnimatedFrostedTheme extends ImplicitlyAnimatedWidget {
     super.onEnd,
   });
 
-  /// The theme to arrive at.
+  /// The theme to change to.
   final FrostedThemeData data;
 
-  /// The dark theme of the same family, as [FrostedTheme.darkData].
+  /// The dark theme, as in [FrostedTheme.darkData].
   final FrostedThemeData? darkData;
 
-  /// The light theme of the same family, as [FrostedTheme.lightData].
+  /// The light theme, as in [FrostedTheme.lightData].
   final FrostedThemeData? lightData;
 
-  /// What it styles.
+  /// The widgets that use it.
   final Widget child;
 
   @override
@@ -6255,30 +6048,29 @@ class _AnimatedFrostedThemeState
   );
 }
 
-/// A tween between two Frosted themes, through [FrostedThemeData.lerp].
+/// A tween between two themes, with [FrostedThemeData.lerp].
 class FrostedThemeDataTween extends Tween<FrostedThemeData> {
-  /// From [begin] to [end].
+  /// A tween from [begin] to [end].
   FrostedThemeDataTween({super.begin, super.end});
 
   @override
   FrostedThemeData lerp(double t) => begin!.lerp(end, t);
 }
 
-/// How a scroll looks under Frosted: a thin bar of quiet text colour on a desktop,
-/// the stretch on Android, nothing of Material's; everything else (the
-/// physics, the drag devices, the platform) the [parent]'s, the behaviour
-/// in force above the theme. [FrostedTheme] installs it.
+/// How lists scroll in Frosted: with a thin scrollbar on a desktop and the
+/// stretch effect on Android. All else comes from [parent]. [FrostedTheme] sets
+/// it.
 class FrostedScrollBehavior extends ScrollBehavior {
-  /// A behaviour whose bar is drawn in [thumb].
+  /// A scroll behaviour with a scrollbar in the colour [thumb].
   const FrostedScrollBehavior({
     required this.thumb,
     this.parent = const ScrollBehavior(),
   });
 
-  /// The bar's colour.
+  /// The colour of the scrollbar.
   final Color thumb;
 
-  /// The behaviour every other choice is delegated to.
+  /// The behaviour for all that this one doesn't change.
   final ScrollBehavior parent;
 
   @override
@@ -6343,44 +6135,44 @@ class FrostedScrollBehavior extends ScrollBehavior {
       parent.shouldNotify(oldDelegate.parent);
 }
 
-/// The accessor every Frosted widget reads its tokens through.
+/// Reads the theme from a `BuildContext`.
 extension FrostedThemeContext on BuildContext {
-  /// The app's design tokens: `context.frostedTheme.glass`,...
+  /// The theme at this context, as [FrostedTheme.of].
   FrostedThemeData get frostedTheme => FrostedTheme.of(this);
 }
 
-/// Scale-step adjustments that stay on the scale.
+/// Changes to a text style of the theme.
 extension FrostedTextStyle on TextStyle {
-  /// Recolour a scale step: `t.body.c(t.textSecondary)`.
+  /// This style in another [color].
   TextStyle c(Color color) => copyWith(color: color);
 
-  /// The regular cut (400): `t.body.regular`.
+  /// This style in the weight 400.
   TextStyle get regular => _weighed(400);
 
-  /// The medium cut (500).
+  /// This style in the weight 500.
   TextStyle get medium => _weighed(500);
 
-  /// The strongest emphasis Frosted uses: the semibold cut (600).
+  /// This style in the weight 600, the strongest that Frosted uses.
   TextStyle get semibold => _weighed(600);
 
-  /// Figures of one width, so amounts line up: `t.body.tabular`.
+  /// This style with all digits of equal width, so that numbers line up.
   TextStyle get tabular =>
       copyWith(fontFeatures: const [FontFeature.tabularFigures()]);
 
-  /// The same style in the display style (Bricolage Grotesque): a strong
-  /// figure inside running copy.
+  /// This style in the font of titles and numbers.
   TextStyle get display => _faced(FrostedThemeData.displayFontFamily);
 
-  /// The same style in the text typeface (DM Sans).
+  /// This style in the font of all other text.
   TextStyle get text => _faced(FrostedThemeData.textFontFamily);
 
-  /// Set on a line [px] tall: `t.textTheme.bodySmall.line(20)`.
+  /// This style with lines [px] high.
   TextStyle line(double px) => copyWith(height: px / fontSize!);
 
-  /// Tracked [em] of its size: `t.textTheme.overline.tracked(0.1)`.
+  /// This style with [em] times its size between the letters.
   TextStyle tracked(double em) => copyWith(letterSpacing: em * fontSize!);
 
-  /// At [px], its optical size following: `t.monogram.at(20)`.
+  /// This style in the size [px], with the line height as before and the
+  /// optical size that fits.
   TextStyle at(double px) => copyWith(
     fontSize: px,
     height: height == null ? null : height! * fontSize! / px,
@@ -6408,7 +6200,7 @@ extension FrostedTextStyle on TextStyle {
     fontVariations: _variations(fontVariations, size: fontSize, face: face),
   );
 
-  /// [variations] with its `wght` and `opsz` axes rewritten.
+  /// The [variations] of the font with this weight and optical size.
   List<FontVariation>? _variations(
     List<FontVariation>? variations, {
     double? weight,
@@ -6430,44 +6222,11 @@ extension FrostedTextStyle on TextStyle {
   }
 }
 
-/// The day values the opal preset is written in, each under its own name
-/// (`_Source.ink2` is the secondary text colour), and the colours the parts set
-/// directly.
+/// The colours of Opal in light mode, by the names they have in the drawing.
 ///
-/// How the roles take them:
-///
-/// - `background` is the canvas. `surface` is the glass tile as it reads
-///   over the canvas, made opaque (`#FAFAFC`): the tile itself is drawn from
-///   the glass roles, and `surface` stands in where glass cannot be drawn,
-///   so a part that needs a surface (and the contrast tests) reads a real
-///   colour. `surfaceAlt` is the tint over that (`#F0F0F3`).
-/// - `border` is the rule between rows (7%); `borderStrong` the grabber's
-///   14%. The glass's `edge` (5.5%) and `tint` (4.5%) stay translucent.
-/// - `textPrimary`, `textSecondary` and `textTertiary` are the page's three
-///   text colours, opaque, with a quieter one for a figure's cents: the secondary and
-///   the third a step deeper, so they read where a tint is strongest.
-/// - `accent`, `accentText` and `surfaceInverse` are the text colour: every act is
-///   the text colour pill (a primary button, a chosen filter chip, a pressed option,
-///   a move button), its fill running `buttonTop` to `buttonBottom`.
-///   `onAccent` and `textInverse` are white.
-/// - `success` and `moneyIn`, `danger` and `over`, `warning` and `warn`
-///   each come with a tint for their tint. `cold` is the frozen card's blue
-///   with its tint and edge.
-/// - `overlay` is the scrim, rgba(30, 28, 50, .3).
-/// - The hues each have seven values.
-/// - The three glows of light, the glass rim's hairline gradient, the pearl
-///   card's layers and glow, the avatar's gradient and the charts' text colours are
-///   written here as they are drawn.
-/// - The chrome's surfaces (the top bar, the tab bar, the sidebar, a chosen
-///   place, a sheet and its grabber, a menu, a toast, the unread dot, the
-///   prism track, the meter, the pace tick, the switch) take their shadows
-///   from here; the parts draw their inset rims.
-///
-/// Type: the display style is Bricolage Grotesque, the text typeface DM Sans.
-/// Amounts in rows, stats and card numbers are tabular; the hero money keeps
-/// proportional numerals.
-///
-/// Dark mode is written in `_Night` on the same idea, light through dark glass.
+/// [surface] is a glass card as it looks on the page, but opaque, for places
+/// where glass can't be drawn. The accent colour is the text colour: a button,
+/// a selected chip and a pressed option are dark with white text.
 abstract final class _Source {
   static const Color canvas = Color(0xFFF3F3F7);
   static const Color surface = Color(0xFFFAFAFC);
@@ -6482,8 +6241,7 @@ abstract final class _Source {
   static const Color line = Color(0x1215152D);
   static const Color wash = Color(0x0B15152D);
 
-  /// The highlighted hairline round a pane of light glass (white at 85%), where
-  /// Frosted's `--edge` drew a dark one.
+  /// The light line round a card: white at 85%.
   static const Color litEdge = Color(0xD9FFFFFF);
   static const Color borderStrong = Color(0x2415152D);
   static const Color rim = Color(0xE6FFFFFF);
@@ -6786,29 +6544,12 @@ abstract final class _Source {
   );
 }
 
-/// Opal in dark mode: light through glass, written as its own appearance rather
-/// than inverted from light mode:
+/// The colours of Opal in dark mode.
 ///
-/// - a deep canvas, a blue-black with violet in it (#0E0D15), under the same
-///   three glows lit from within: lilac, rose and peach turned to the
-///   saturated middle of their hues, so in dark mode they glow rather than haze;
-/// - tiles of frosted dark glass (a violet-grey at the light glass's 62%, 78%
-///   for a control) edged in white at 7% and rimmed along the top with a
-///   line of light (white at 18%), so a tile reads by its edge and the light
-///   it holds, as light mode's does;
-/// - the text colours pale and cool on the same ladder as light mode's, the quietest
-///   for a glyph and the hung cents only;
-/// - the spectrum's marks light mode's own pastels, which glow on the dark;
-///   their tints a step stronger so a pane is highlighted from within, their text colours
-///   lifted toward the page's light text colour;
-/// - the one act a pale pearl pill with the text colour's words, the only light
-///   surface on the page; the toast a raised dark glass, so nothing competes
-///   with it;
-/// - the pearl credit card and the avatars a smoked pearl (a deep lavender with its
-///   blush and its spectrum rim), so the page's pale words read on them as
-///   they do on the glass.
-///
-/// Held by the theme test to every pair the day is held to.
+/// They aren't those of light mode turned round: the page is almost black with
+/// patches of deep colour, the glass is dark with a light line at the top, the
+/// hues are the same pastels on stronger backgrounds, and a button is the only
+/// light surface. The theme's test checks them as it does those of light mode.
 abstract final class _Night {
   static const Color canvas = Color(0xFF0E0D15);
   static const Color surface = Color(0xFF1D1C27);
@@ -6935,8 +6676,8 @@ abstract final class _Night {
   );
 }
 
-/// Two colour lists, stop by stop; lists of different lengths change at the
-/// middle.
+/// Two lists of colours, mixed one by one. Lists of different lengths change
+/// half way.
 List<Color> _lerpColors(List<Color> a, List<Color> b, double t) =>
     a.length == b.length
     ? [for (var i = 0; i < a.length; i++) Color.lerp(a[i], b[i], t)!]
@@ -6987,8 +6728,7 @@ Color _onUnreadDotOf(FrostedColorScheme c) {
   return best;
 }
 
-/// [h] with each hue's text colour and its pane's quieter text colours set from [inks], in
-/// the order [FrostedHues] names them in.
+/// The hues [h] with the text colours of [inks], in the order of [FrostedHues].
 FrostedHues _settledHues(FrostedHues h, List<(Color, Color?, Color?)> inks) {
   var i = 0;
   FrostedHue d(FrostedHue hue) {

@@ -16,7 +16,7 @@ A switch turns one setting on or off, at once.
 - `required bool value`: Whether reminders are on.
 - `required ValueChanged<bool>? onChanged`: Applies the new setting immediately.
 - `required String semanticLabel`: Names the setting in both states.
-- `bool readOnly = false`: Draws `value` as a live switch does but takes no tap, key or focus, and says it is read only: a setting its page shows on.
+- `bool readOnly = false`: Whether it only shows its value.
 - `FocusNode? focusNode`
 - `bool autofocus = false`
 

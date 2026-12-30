@@ -19,21 +19,21 @@ An app shell holds the main places of an app and shows the navigation that fits 
 - `int? selectedIndex`: The place on screen.
 - `ValueChanged<int>? onDestinationSelected`: Receives the place the reader chooses.
 - `Widget? header`: Names the app beside its navigation on wider windows.
-- `Widget? footer`: What stands at the sidebar's foot: the account, say.
-- `List<GlobalKey<NavigatorState>>? navigatorKeys`: The places' navigators' keys, to push in a place from outside (a notification opening a record); null: the frame's own.
-- `RawBranchBackBehavior backBehavior = RawBranchBackBehavior.firstDestination`: Where back goes from a place at its root page.
-- `bool hideBarOnPush = true`: Whether the tab bar steps away while a page is pushed over a place's root (the sidebar stays).
-- `double sidebarWidth = FrostedChromeMetrics.sideWidth`: How wide the sidebar stands, its own width whatever the page's.
+- `Widget? footer`: What is at the bottom of the sidebar, such as the account.
+- `List<GlobalKey<NavigatorState>>? navigatorKeys`: The keys of the navigators of the places, to open a page in one from outside, as for a notification; null uses its own.
+- `RawBranchBackBehavior backBehavior = RawBranchBackBehavior.firstDestination`: Where the back button goes from the first page of a place.
+- `bool hideBarOnPush = true`: Whether the bar at the bottom goes away while another page is open in the place.
+- `double sidebarWidth = FrostedChromeMetrics.sideWidth`: The width of the sidebar.
 
 ## Its pieces
 
 `FrostedNavItem(icon, label, …)`
 
-- `Widget icon`: The destination's glyph.
-- `Widget label`: The destination's name.
-- `Widget? selectedIcon`: The glyph while it is the current destination; null keeps `icon`.
+- `Widget icon`: Its icon.
+- `Widget label`: Its name.
+- `Widget? selectedIcon`: The icon while it is selected; null keeps `icon`.
 
-`FrostedNavItem.action(…)`: The app's main act as a tab (the text colour pill on a phone), whose text colour button in the sidebar says `actionLabel`: "Move money" where the pill is "Move". Also takes `required Widget actionLabel`. Without `selectedIcon`.
+`FrostedNavItem.action(…)`: The main button of the app: a dark button with `label` in the bar at the bottom, as "Move", and with `actionLabel` in the sidebar, as "Move money". Also takes `required Widget actionLabel`. Without `selectedIcon`.
 
 Used with it: [`FrostedAppBar`](app-bar.md), [`FrostedScaffold`](page.md), [`FrostedWordmark`](page.md).
 

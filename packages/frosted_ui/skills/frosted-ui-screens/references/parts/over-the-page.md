@@ -6,13 +6,13 @@ A sheet for a short form or a choice; it gives back what was chosen.
 
 `FrostedSheet(…)`
 
-- `required Widget title`: The head's title.
-- `required List<Widget> children`: The body's parts, in order, 12 apart.
-- `List<Widget> foot = const []`: The acts at the panel's foot: one takes the whole width, two share it.
-- `RawSheetEdge edge = RawSheetEdge.end`: The screen edge the panel stands at, in reading terms: the end is the right in English and the left in Arabic.
-- `VoidCallback? onClose`: What the close does; null pops the sheet's route.
+- `required Widget title`: The title.
+- `required List<Widget> children`: The content, in a column.
+- `List<Widget> foot = const []`: The buttons at the bottom: one is as wide as the sheet, and two share the width.
+- `RawSheetEdge edge = RawSheetEdge.end`: The edge of the window: at the end, or at the start.
+- `VoidCallback? onClose`: Called by the close button; null closes the sheet.
 
-`FrostedSheet.showSide<T>(context, …)` gives `Future<T?>`: Raises a side sheet at `edge` over the whole app (the root navigator, `FrostedHost.navigatorOf`): a `FrostedSheet` headed by `title`, holding `builder`'s parts and `foot`'s acts, `width` wide.
+`FrostedSheet.showSide<T>(context, …)` gives `Future<T?>`: Shows a side sheet at `edge` over the whole app and completes with its result, or null when it is dismissed.
 
 - `BuildContext context`
 - `required String title`
@@ -21,7 +21,7 @@ A sheet for a short form or a choice; it gives back what was chosen.
 - `RawSheetEdge edge = RawSheetEdge.end`
 - `double width = FrostedChromeMetrics.sideSheetWidth`
 
-`FrostedSheet.show<T>(context, …)` gives `Future<T?>`: Raises a transient sheet over the whole app (the app's root navigator, `FrostedHost.navigatorOf`): an `FrostedSheetShell` headed by `title`, holding `builder`'s parts and `foot`'s acts.
+`FrostedSheet.show<T>(context, …)` gives `Future<T?>`: Shows a sheet over the whole app and completes with its result, or null when it is dismissed.
 
 - `BuildContext context`
 - `required String title`
@@ -35,9 +35,9 @@ Commands on a right click or a long press.
 
 `FrostedContextMenu(…)`
 
-- `required List<RawMenuEntry> items`: The menu's rows, in order: commands, submenus and dividers.
-- `required Widget child`: The region that opens it.
-- `String? semanticLabel`: What a screen reader calls the menu; null: none.
+- `required List<RawMenuEntry> items`: The items: actions, submenus and dividers.
+- `required Widget child`: What opens the menu.
+- `String? semanticLabel`: The name of the menu for a screen reader; null for none.
 
 ## `FrostedNudge`
 
@@ -45,7 +45,7 @@ One line of advice inside a pane, with a small button.
 
 `FrostedNudge(text, …)`
 
-- `Widget text`: The nudge's words.
-- `Widget? icon`: The mark's glyph; null for the clock Frosted sets on its warning, or the check when `ok`.
-- `bool ok = false`: Whether it is good news (the calm text colour, not the warm one).
-- `Widget? action`: An act at its end.
+- `Widget text`: The text.
+- `Widget? icon`: The icon; null uses a clock, or a check mark with `ok`.
+- `bool ok = false`: Whether it is good news, which makes it green.
+- `Widget? action`: The button at the end.

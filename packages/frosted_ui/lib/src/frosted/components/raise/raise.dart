@@ -19,14 +19,12 @@ import '../sheet.dart';
 import '../toast.dart';
 import '../../parts/words.dart';
 
-/// Raises [builder]'s dialog (a [FrostedDialog], or any card of the
-/// page's) over the whole app, as `showDialog` does: centred over the scrim,
-/// the caller's themes riding along; a tap on the scrim (when
-/// [barrierDismissible]), the system back or Escape dismisses it, and focus
-/// returns to what opened it. Completes with the value the dialog pops
-/// with: null when dismissed. Grows in on ui_core's dialog spring (a cut
-/// under Reduce Motion) while the page under it dims and softens, as
-/// [FrostedDialog.show]'s does.
+/// Shows a [FrostedDialog] or a card of your own over the whole app, as
+/// `showDialog` does, and completes with its result, or null when it is
+/// dismissed.
+///
+/// A press outside (when [barrierDismissible]), Escape or the back button
+/// dismisses it, and the focus goes back. Under Reduce Motion it opens at once.
 ///
 /// ```dart
 /// final ok = await showFrostedDialog<bool>(context, builder: (context) => FrostedDialog(title: Text('Delete this note?'), confirmLabel: Text('Delete'), cancelLabel: Text('Cancel'), isDestructiveAction: true, onConfirm: () => Navigator.pop(context, true), onCancel: () => Navigator.pop(context, false)));
@@ -41,9 +39,8 @@ Future<T?> showFrostedDialog<T>(
   barrierDismissible: barrierDismissible,
 );
 
-/// [showFrostedDialog] with [margin] for the room round the card, asked where
-/// the window is known, the on-screen keyboard's among it; null: 24 at every
-/// side, over the keyboard. Plumbing of the pickers.
+/// As [showFrostedDialog], with [margin] as the space round the dialog; null is
+/// 24, above an on-screen keyboard. For Frosted's own pickers.
 Future<T?> frostedRaiseCard<T>(
   BuildContext context, {
   required WidgetBuilder builder,
@@ -83,10 +80,9 @@ Future<T?> frostedRaiseCard<T>(
   );
 }
 
-/// Opens a [FrostedMenu] of [items] under the control [context] belongs to
-/// ([anchor] widens the box it drops from), as `showMenu` does, and
-/// completes with the chosen value: null when dismissed (a tap outside,
-/// the system back, Escape). The same as [FrostedMenu.show].
+/// Opens a [FrostedMenu] with [items] below the control at [context], as
+/// `showMenu` does, and completes with the selected value, or null when it is
+/// dismissed. It is the same as [FrostedMenu.show].
 ///
 /// ```dart
 /// Builder(builder: (anchor) => FrostedIconButton(Icon(FrostedGlyphs.more), semanticLabel: 'More', onPressed: () async { final v = await showFrostedMenu<String>(anchor, items: const [FrostedMenuItem('rename', Text('Rename')), FrostedMenuItem('delete', Text('Delete'))]); }))
@@ -105,9 +101,9 @@ Future<T?> showFrostedMenu<T>(
   semanticLabel: label,
 );
 
-/// Shows [message] as a [FrostedSnackBar] over the page for a few seconds,
-/// replacing one still showing, as `ScaffoldMessenger.showSnackBar` does.
-/// The same as [FrostedToast.show].
+/// Shows a [message] over the page for a few seconds, as
+/// `ScaffoldMessenger.showSnackBar` does. It is the same as
+/// [FrostedToast.show].
 ///
 /// ```dart
 /// showFrostedSnackBar(context, Text('Saved to Drafts'), actionLabel: Text('Undo'), onAction: undo);
@@ -130,11 +126,9 @@ void showFrostedSnackBar(
   onAction: onAction,
 );
 
-/// One act of a [FrostedActionSheet]: its [label], what it does
-/// ([onPressed], after the sheet closes with [value]), and whether it is a
-/// loss ([isDestructiveAction], set in the over text colour).
+/// An action of a [FrostedActionSheet].
 class FrostedActionSheetAction<T> {
-  /// An act named [label].
+  /// An action with a [label].
   const FrostedActionSheetAction(
     this.label, {
     this.value,
@@ -143,34 +137,33 @@ class FrostedActionSheetAction<T> {
     this.key,
   });
 
-  /// The act's words.
+  /// The label.
   final Widget label;
 
-  /// What the sheet's route pops with when it is chosen.
+  /// The result of the sheet when it is pressed.
   final T? value;
 
-  /// What it does, once the sheet has closed.
+  /// Called when it is pressed, after the sheet has closed.
   final VoidCallback? onPressed;
 
-  /// Whether it is a loss (Delete).
+  /// Whether it loses something, as "Delete", which makes it red.
   final bool isDestructiveAction;
 
-  /// A key for its row.
+  /// The key of its row.
   final Key? key;
 }
 
-/// A short list of acts for one thing, as iOS raises one: a glass card
-/// with a quiet [title] and [message] over the acts, each a row 56 tall
-/// with its word centred, a hairline between each two, a loss in the over
-/// text colour; under it, apart, the cancel on its own card in the text colour, semibold.
-/// A press closes the sheet (popping its route with the act's value), then
-/// runs the act. [showFrostedActionSheet] raises it.
+/// A list of actions as on iOS, below a [title] and a [message], with a
+/// separate button to cancel.
+///
+/// A press closes the sheet and then runs the action. Show it with
+/// [showFrostedActionSheet].
 ///
 /// ```dart
 /// showFrostedActionSheet<void>(context, builder: (context) => FrostedActionSheet(title: Text('This photo'), actions: [FrostedActionSheetAction(Text('Share'), onPressed: share), FrostedActionSheetAction(Text('Delete'), isDestructiveAction: true, onPressed: delete)]))
 /// ```
 class FrostedActionSheet<T> extends StatelessWidget {
-  /// A sheet of [actions].
+  /// A list of [actions].
   const FrostedActionSheet({
     required this.actions,
     this.title,
@@ -180,23 +173,23 @@ class FrostedActionSheet<T> extends StatelessWidget {
     super.key,
   });
 
-  /// What the acts are for.
+  /// What the actions are for.
   final Widget? title;
 
-  /// One sentence under the title.
+  /// A sentence below the title.
   final Widget? message;
 
-  /// The acts, in order.
+  /// The actions.
   final List<FrostedActionSheetAction<T>> actions;
 
-  /// The cancel's word; null says the localized Cancel.
+  /// The label of the button to cancel; null uses "Cancel" in the reader's
+  /// language.
   final Widget? cancelLabel;
 
-  /// This part's style, over the theme's `components.actionSheet`: its own
-  /// surface's fill, edge or side, outline, shadows, depth and space
-  /// ([FrostedStyled.isSurface]), its size, and its text and glyphs.
+  /// Its style, over [FrostedComponentThemes.actionSheet], for its surface, its
+  /// size, its text and its icons.
   ///
-  /// Also uses `overlay`.
+  /// Also uses `overlayColor`.
   final FrostedStyle? style;
 
   @override
@@ -281,80 +274,77 @@ class FrostedActionSheet<T> extends StatelessWidget {
       label: frostedPlainText(title),
       child: SafeArea(
         top: false,
-        child: Padding(
-          padding: const EdgeInsets.all(FrostedSpacing.s8),
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(
-              maxWidth: FrostedChromeMetrics.sheetWideWidth,
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: FrostedSpacing.s8,
-              children: [
-                // More acts than fit scroll under the title.
-                Flexible(
-                  child: card(
-                    RawScrollingBody(
-                      minChildHeight: frostedFieldRoom(context),
-                      top: head.isEmpty
-                          ? null
-                          : DecoratedBox(
-                              decoration: BoxDecoration(
-                                border: Border(bottom: rule),
+        // Its own margin, or the home bar's room where that is more.
+        minimum: const EdgeInsets.all(FrostedSpacing.s8),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(
+            maxWidth: FrostedChromeMetrics.sheetWideWidth,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: FrostedSpacing.s8,
+            children: [
+              // More acts than fit scroll under the title.
+              Flexible(
+                child: card(
+                  RawScrollingBody(
+                    minChildHeight: frostedFieldRoom(context),
+                    top: head.isEmpty
+                        ? null
+                        : DecoratedBox(
+                            decoration: BoxDecoration(
+                              border: Border(bottom: rule),
+                            ),
+                            child: Padding(
+                              padding: const EdgeInsets.fromLTRB(
+                                FrostedSpacing.s16,
+                                FrostedSpacing.s14,
+                                FrostedSpacing.s16,
+                                FrostedSpacing.s14,
                               ),
-                              child: Padding(
-                                padding: const EdgeInsets.fromLTRB(
-                                  FrostedSpacing.s16,
-                                  FrostedSpacing.s14,
-                                  FrostedSpacing.s16,
-                                  FrostedSpacing.s14,
-                                ),
-                                child: Column(
-                                  spacing: FrostedSpacing.s4,
-                                  children: head,
-                                ),
+                              child: Column(
+                                spacing: FrostedSpacing.s4,
+                                children: head,
                               ),
                             ),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          for (final (i, act) in actions.indexed)
-                            DecoratedBox(
-                              decoration: BoxDecoration(
-                                border: i == 0 ? null : Border(top: rule),
-                              ),
-                              child: row(
-                                act.label,
-                                act.isDestructiveAction
-                                    ? t.textTheme.bodyLarge.c(
-                                        t.colorScheme.over,
-                                      )
-                                    : t.textTheme.bodyLarge.c(
-                                        t.colorScheme.textPrimary,
-                                      ),
-                                () => choose(act),
-                                key: act.key,
-                              ),
+                          ),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        for (final (i, act) in actions.indexed)
+                          DecoratedBox(
+                            decoration: BoxDecoration(
+                              border: i == 0 ? null : Border(top: rule),
                             ),
-                        ],
-                      ),
+                            child: row(
+                              act.label,
+                              act.isDestructiveAction
+                                  ? t.textTheme.bodyLarge.c(t.colorScheme.over)
+                                  : t.textTheme.bodyLarge.c(
+                                      t.colorScheme.textPrimary,
+                                    ),
+                              () => choose(act),
+                              key: act.key,
+                            ),
+                          ),
+                      ],
                     ),
                   ),
                 ),
-                card(
-                  row(
-                    cancelLabel ??
-                        Text(
-                          RawWidgetsLocalizations.of(context).cancelButtonLabel,
-                        ),
-                    t.textTheme.bodyLarge.semibold.c(t.colorScheme.textPrimary),
-                    () => Navigator.of(context).pop(),
-                  ),
+              ),
+              card(
+                row(
+                  cancelLabel ??
+                      Text(
+                        RawWidgetsLocalizations.of(context).cancelButtonLabel,
+                      ),
+                  t.textTheme.bodyLarge.semibold.c(t.colorScheme.textPrimary),
+                  () => Navigator.of(context).pop(),
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ),
@@ -381,11 +371,11 @@ class FrostedActionSheet<T> extends StatelessWidget {
   }
 }
 
-/// Raises [builder]'s [FrostedActionSheet] over the whole app, as
-/// `showCupertinoModalPopup` does: off the bottom edge over the scrim (on
-/// a phone; at desktop width it stands centred), dismissed by a tap on the
-/// scrim, the system back or Escape, focus returning to what opened it.
-/// Completes with the chosen act's value: null when dismissed or cancelled.
+/// Shows the [FrostedActionSheet] of [builder] over the whole app, as
+/// `showCupertinoModalPopup` does, and completes with the value of the pressed
+/// action, or null when it is dismissed or cancelled.
+///
+/// On a phone it is at the bottom, and on a desktop in the middle.
 ///
 /// ```dart
 /// final pick = await showFrostedActionSheet<String>(context, builder: (context) => FrostedActionSheet<String>(actions: const [FrostedActionSheetAction(Text('Camera'), value: 'camera'), FrostedActionSheetAction(Text('Library'), value: 'library')]));
@@ -433,23 +423,17 @@ Future<T?> showFrostedActionSheet<T>(
   );
 }
 
-/// A few words about [child], raised over it: the toast's text colour slab, 8
-/// round, the [message] in the inverse caption, standing 8 over the child
-/// (under it when there is no space above). Flutter's [RawTooltip] runs it,
-/// with ui_core's [RawTooltipFocusTrigger] and [RawTooltipPlacement]: it shows
-/// while a pointer rests on the child (and on the tip itself), after a long
-/// press (for a moment past the lift), and while the keyboard's focus is on
-/// it; Escape hides it; one shows at a time. A screen reader hears [message]
-/// as the child's tooltip. Where [message] says the child's own label again
-/// (an icon button's `semanticLabel`), the tooltip leaves the semantics and
-/// the label is heard once, as Material's `IconButton` says its tooltip
-/// once.
+/// A short text above its [child], or below it where there is no space.
+///
+/// It shows while the pointer is over the child, after a long press, and with
+/// the keyboard focus. Escape hides it. A screen reader reads the [message]
+/// with the child, or only once when it is the same as the child's own name.
 ///
 /// ```dart
 /// FrostedTooltip(message: 'Copy link', child: FrostedIconButton(Icon(FrostedGlyphs.share), semanticLabel: 'Copy link', onPressed: copy))
 /// ```
 class FrostedTooltip extends StatelessWidget {
-  /// [message] over [child].
+  /// A [message] for [child].
   const FrostedTooltip({
     required this.message,
     required this.child,
@@ -462,34 +446,31 @@ class FrostedTooltip extends StatelessWidget {
   /// The text.
   final String message;
 
-  /// What they are about.
+  /// What it is about.
   final Widget child;
 
-  /// How long a resting pointer waits before it shows.
+  /// How long the pointer has to be over the child.
   final Duration waitDuration;
 
-  /// How long it stays after a long press lifts.
+  /// How long it stays after a long press.
   final Duration showDuration;
 
-  /// This tooltip's own style, over `FrostedThemeData.components.tooltip`:
-  /// its fill, the text's colour and style, its shape
-  /// ([FrostedCorners.medium] by default) and its padding.
+  /// Its style, over [FrostedComponentThemes.tooltip].
   ///
   /// ```dart
   /// FrostedTooltip(
   ///   message: 'Copy the link',
   ///   style: const FrostedStyle(
-  ///     fill: WidgetStatePropertyAll(Color(0xFF26215C)),
+  ///     backgroundColor: WidgetStatePropertyAll(Color(0xFF26215C)),
   ///   ),
   ///   child: copyButton,
   /// )
   /// ```
   ///
-  /// Doesn't use `iconColor`, `edge` and `iconSize`.
+  /// Doesn't use `iconColor`, `sideColor` and `iconSize`.
   final FrostedStyle? style;
 
-  /// Above the child, centred on it, 8 from it; below it when there are 48
-  /// or fewer above.
+  /// Above the child, or below it when there is less than 48 of space.
   static const RawPopoverPlacement _placement = RawPopoverPlacement(
     side: RawPopoverSide.above,
     align: RawPopoverAlign.center,
@@ -568,7 +549,7 @@ class FrostedTooltip extends StatelessWidget {
   }
 }
 
-/// The tip's paint: the text colour slab and its text, fading with [presence].
+/// The background and the text, which fade with [presence].
 class _TooltipBubble extends StatelessWidget {
   const _TooltipBubble({
     required this.presence,
@@ -592,10 +573,10 @@ class _TooltipBubble extends StatelessWidget {
   final double radius;
   final EdgeInsetsGeometry? padding;
 
-  /// A style's size; 240 wide at most by default.
+  /// The size from a style; null is at most 240 wide.
   final BoxConstraints? constraints;
 
-  /// A style's side, drawn on the bubble's outline.
+  /// The border from a style.
   final BorderSide? side;
 
   @override
@@ -607,12 +588,12 @@ class _TooltipBubble extends StatelessWidget {
       constraints: constraints ?? const BoxConstraints(maxWidth: 240),
       child: DecoratedBox(
         decoration: switch (shape) {
-          final shape? => ShapeDecoration(
+          final shape? => RawShapeDecoration(
             shape: side == null ? shape : shape.copyWith(side: side),
             color: slab,
             shadows: shadows,
           ),
-          null => BoxDecoration(
+          null => RawBoxDecoration(
             color: slab,
             borderRadius: BorderRadius.circular(radius),
             border: side == null ? null : Border.fromBorderSide(side!),

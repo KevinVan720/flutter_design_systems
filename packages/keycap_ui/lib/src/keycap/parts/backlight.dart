@@ -1,20 +1,14 @@
 import 'dart:math' as math;
 
 import 'package:flutter/widgets.dart';
-import 'package:ui_core/ui_core.dart' show paintSoftShadow;
+import 'package:ui_core/ui_core.dart' show RawLinearGradient, paintSoftShadow;
 
 import '../foot_light.dart';
 import '../theme.dart';
 import 'spring_value.dart';
 
-/// Keyboard focus in Keycap: the keyboard's backlight. A key is lit from
-/// under its foot, a well through the cut round it, a row through the floor
-/// along its front edge and a legend with no cap of its own in its own ink.
-/// Nothing is drawn round a part.
-///
-/// The light is a light: the colourway's [KeycapColors.focus] hue at the
-/// tone of a lit lamp, in light mode as in dark. It is never darkened to
-/// stand out on a pale plate; there it shows as light does in a lit room.
+/// The colour of the light for the keyboard focus: the hue of
+/// [KeycapColors.focus], always as bright as a lamp.
 Color keycapFocusLight(KeycapColors c) {
   final hsl = HSLColor.fromColor(c.focus.withValues(alpha: 1));
   if (hsl.lightness >= 0.7) return hsl.toColor();
@@ -24,12 +18,10 @@ Color keycapFocusLight(KeycapColors c) {
       .toColor();
 }
 
-/// The backlight coming up through a well's floor under a row, a cell or a
-/// day that has no cap of its own: the floor lit, deepest along the part's
-/// front edge, fading toward its back. Painted behind the part's words,
-/// inside its box.
+/// Draws the light for the keyboard focus in a row, a day or a cell, which has
+/// no relief. It goes behind the text.
 class KeycapFloorLight extends CustomPainter {
-  /// Light in [color] in a floor of [radius] ([shape] when shaped).
+  /// Light in [color], with corners of [radius] or in [shape].
   const KeycapFloorLight(
     this.color, {
     this.radius = BorderRadius.zero,
@@ -37,16 +29,16 @@ class KeycapFloorLight extends CustomPainter {
     this.direction = TextDirection.ltr,
   });
 
-  /// The light; clear paints nothing.
+  /// The colour of the light; transparent draws nothing.
   final Color color;
 
-  /// The lit floor's corners.
+  /// The corners.
   final BorderRadius radius;
 
-  /// The lit floor's outline when the part is shaped.
+  /// The shape, if it isn't a rectangle.
   final OutlinedBorder? shape;
 
-  /// The reading direction [shape] resolves in.
+  /// The text direction for the [shape].
   final TextDirection direction;
 
   @override
@@ -71,7 +63,7 @@ class KeycapFloorLight extends CustomPainter {
       Rect.fromLTRB(0, size.height - reach, size.width, size.height),
       Paint()
         ..shader =
-            LinearGradient(
+            RawLinearGradient(
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
               colors: [
@@ -95,17 +87,16 @@ class KeycapFloorLight extends CustomPainter {
       old.direction != direction;
 }
 
-/// The backlight under a legend with no cap of its own (a link, a crumb, a
-/// text key): light spilling from under the words, along their front.
-/// Painted behind the words, which take the light's ink as well.
+/// Draws the light for the keyboard focus behind a text without a surface, such
+/// as a link.
 class KeycapLegendLight extends CustomPainter {
-  /// Light in [color] under the words in the box, [inset] inside it.
+  /// Light in [color] behind a text that is [inset] inside the box.
   const KeycapLegendLight(this.color, {this.inset = EdgeInsets.zero});
 
-  /// The light; clear paints nothing.
+  /// The colour of the light; transparent draws nothing.
   final Color color;
 
-  /// How far inside the box the words lie.
+  /// How far the text is inside the box.
   final EdgeInsets inset;
 
   @override
@@ -137,27 +128,26 @@ class KeycapLegendLight extends CustomPainter {
       old.color != color || old.inset != inset;
 }
 
-/// How a part with no cap of its own shows the backlight ([KeycapLit]).
+/// Where a [KeycapLit] shows the light.
 enum KeycapLight {
-  /// From under the part's foot, on what it stands on.
+  /// Below the component, on the surface round it.
   foot,
 
-  /// Up through the floor the part lies in ([KeycapFloorLight]).
+  /// In the component ([KeycapFloorLight]).
   floor,
 
-  /// From under the part's words ([KeycapLegendLight]).
+  /// Behind its text ([KeycapLegendLight]).
   legend,
 }
 
-/// [child] with the keyboard's backlight behind it while [lit]: Keycap's
-/// keyboard focus on a part that draws no cap. The light comes on and goes
-/// off on the theme's colour motion.
+/// Shows the light for the keyboard focus with [child] while [lit], for a
+/// component without a relief.
 ///
 /// ```dart
 /// KeycapLit(lit: states.contains(WidgetState.focused), light: KeycapLight.floor, child: row)
 /// ```
 class KeycapLit extends StatelessWidget {
-  /// [child], lit from behind while [lit].
+  /// [child] with a light while [lit].
   const KeycapLit({
     super.key,
     required this.lit,
@@ -172,23 +162,22 @@ class KeycapLit extends StatelessWidget {
   /// Whether the light is on.
   final bool lit;
 
-  /// Where the light shows.
+  /// Where the light is.
   final KeycapLight light;
 
-  /// The part's corners.
+  /// The corners.
   final BorderRadius radius;
 
-  /// The part's outline when it is shaped.
+  /// The shape, if it isn't a rectangle.
   final OutlinedBorder? shape;
 
-  /// How far inside the box the part lies.
+  /// How far the component is inside the box.
   final EdgeInsets inset;
 
-  /// The light's colour; the theme's focus light ([keycapFocusLight]) when
-  /// null.
+  /// The colour of the light; null uses [keycapFocusLight].
   final Color? color;
 
-  /// The part.
+  /// The content.
   final Widget child;
 
   @override
@@ -226,10 +215,10 @@ class KeycapLit extends StatelessWidget {
   }
 }
 
-/// A flat part's floor in [color] with the backlight coming up through it
-/// ([KeycapFloorLight]) in [light]: a row's, a cell's, a day's decoration.
+/// The background of a row, a day or a cell, with the light for the keyboard
+/// focus in it.
 class KeycapLitFloor extends Decoration {
-  /// A floor in [color], lit in [light].
+  /// A background in [color] with a light in [light].
   const KeycapLitFloor({
     required this.color,
     required this.light,
@@ -237,16 +226,16 @@ class KeycapLitFloor extends Decoration {
     this.shape,
   });
 
-  /// The floor.
+  /// The background.
   final Color color;
 
-  /// The light through it; clear paints the floor alone.
+  /// The colour of the light; transparent shows none.
   final Color light;
 
-  /// The floor's corners.
+  /// The corners.
   final BorderRadius borderRadius;
 
-  /// The floor's outline when the part is shaped; its side is drawn.
+  /// The shape, if it isn't a rectangle. Its outline is drawn too.
   final OutlinedBorder? shape;
 
   @override

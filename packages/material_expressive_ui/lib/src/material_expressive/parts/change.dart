@@ -1,5 +1,4 @@
-/// How the parts for change move: on Material's springs, each piece by its fade
-/// through.
+/// How things appear and go.
 library;
 
 import 'dart:math' as math;
@@ -10,8 +9,7 @@ import 'package:ui_core/ui_core.dart';
 import '../motion.dart';
 import '../theme.dart' show ExpressiveMotionScheme;
 
-/// The theme's spring [key], for ui_core's parts; none where the theme has
-/// turned its motion off.
+/// The theme's spring for [key], or none when the theme has no motion.
 RawMotion expressiveMotionOf(BuildContext context, ExpressiveMotionKey key) {
   final motion = ExpressiveMotion.of(context);
   return motion.scheme == ExpressiveMotionScheme.none
@@ -19,11 +17,10 @@ RawMotion expressiveMotionOf(BuildContext context, ExpressiveMotionKey key) {
       : motion.tokenOf(key);
 }
 
-/// [child] in the second half of its [presence], growing the last bit: so of
-/// two pieces changing places the old one is gone before the new one shows.
+/// [child] that appears in the second half of [presence], after what it
+/// replaces is gone.
 ///
-/// A row as wide as its list keeps its size ([grows] false): growing from the
-/// middle, its start would come in from the side.
+/// Set [grows] to false for a wide row.
 Widget expressiveFadeThrough(
   Animation<double> presence,
   Widget child, {

@@ -1,16 +1,12 @@
-/// A part's content widgets: an app's own widget where the part used to take
-/// text or a glyph. A [Text] is drawn in the part's lettering, an [Icon] or
-/// [ExpressiveIcon] in its stroke and fill, and any other widget as given,
-/// under the part's text and icon defaults. Internal: in no library.
+/// Gives a label or an icon the style of its component.
 library;
 
 import 'package:flutter/widgets.dart';
 
 import '../icons.dart';
 
-/// The text of [child]: a [Text]'s data or span, a [RichText]'s text, an
-/// [ExpressiveIcon]'s or [Icon]'s semantic label; null for any other widget.
-/// What a part reads aloud, matches typed keys against and measures by.
+/// The text of [child], for a screen reader; null when it isn't a text or an
+/// icon.
 String? expressiveChildText(Widget? child) => switch (child) {
   Text(:final data?) => data,
   Text(:final textSpan?) => textSpan.toPlainText(),
@@ -20,11 +16,8 @@ String? expressiveChildText(Widget? child) => switch (child) {
   _ => null,
 };
 
-/// [child] in a part's lettering. A [Text] keeps its text, key and every
-/// setting it gives, and takes the part's [style] under its own and the
-/// part's lines, overflow and alignment where it sets none; so a `Text` of
-/// the text the part used to take draws exactly as those text did. Any
-/// other widget is drawn as given, under a [DefaultTextStyle] of the same.
+/// [child] with the text style of its component. What a `Text` sets itself
+/// stays.
 Widget expressiveTextChild(
   Widget child, {
   TextStyle? style,
@@ -99,12 +92,8 @@ Widget expressiveTextChild(
         );
 }
 
-/// [child] in a part's stroke, as [ExpressiveIcon] draws a glyph: an [Icon]
-/// or [ExpressiveIcon] becomes the look's glyph at the part's size, colour,
-/// axes and fill ([selected] springs it), each setting the app gives
-/// winning; an [Icon] that sets its own `fill` is drawn as given. Any other
-/// widget is drawn as given, under an [IconTheme] of the part's size and
-/// colour.
+/// [child] with the size and the colour that its component gives to icons. What
+/// an [Icon] sets itself stays.
 Widget expressiveIconChild(
   Widget child, {
   bool selected = false,
@@ -140,10 +129,7 @@ Widget expressiveIconChild(
   _ => _themed(child, size, color, weight, grade, opticalSize, semanticLabel),
 };
 
-/// [child] as a plain [Icon] would draw it: an [Icon] keeps every setting it
-/// gives and takes the part's [size], [color] and [fill] where it sets none;
-/// an [ExpressiveIcon] the same; any other widget is drawn as given, under an
-/// [IconTheme] of the part's.
+/// [child] as [expressiveIconChild] does it, but an [Icon] stays a plain one.
 Widget expressivePlainIconChild(
   Widget child, {
   double? size,

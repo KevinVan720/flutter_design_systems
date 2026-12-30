@@ -156,7 +156,6 @@ void lookText(String id) {
     lookOpening(id),
     '${group.name}: ${group.line[0].toLowerCase()}${group.line.substring(1)}',
     lookNote(id),
-    lookWordsText(id),
     [
       '- Package: [`$package`](https://pub.dev/packages/$package)',
       '- Source: [packages/$package]($repository/tree/main/packages/$package)',
@@ -170,6 +169,7 @@ void lookText(String id) {
     lookSetups[id] == null
         ? 'Its [README](https://pub.dev/packages/$package) shows the first app.'
         : codeBlock(lookSetups[id]!),
+    lookWordsText(id),
     if (preset != null) ...[
       '## Style presets',
       '${styles.values.first} is the package’s own.${recipes.isEmpty ? '' : ' The others are Dart code to copy into the app: ${recipeLinks({for (final recipe in recipes.values) 'presets/${recipe.split('#').first}'})}. Each link leads to one of them.'}',

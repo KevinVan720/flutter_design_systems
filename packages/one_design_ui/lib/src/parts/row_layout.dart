@@ -5,12 +5,11 @@ import 'package:flutter/widgets.dart';
 
 enum _Slot { lead, words, end }
 
-/// A row of what leads it, its words and what stands at its end; where the
-/// words and the end have no room side by side (large text, a narrow list),
-/// the end goes under the words. Not exported.
+/// A row with something at its start, a text, and something at its end, which
+/// is below the text where it doesn't fit.
 class OneRowLayout
     extends SlottedMultiChildRenderObjectWidget<Enum, RenderBox> {
-  /// [words] between [lead] and [end].
+  /// The [words] between [lead] and [end].
   const OneRowLayout({
     super.key,
     this.lead,
@@ -21,24 +20,24 @@ class OneRowLayout
     this.leadWidth,
   });
 
-  /// What leads the row.
+  /// What is at the start.
   final Widget? lead;
 
-  /// Its words.
+  /// The text.
   final Widget words;
 
-  /// What stands at its end.
+  /// What is at the end.
   final Widget? end;
 
-  /// The room after [lead].
+  /// The space after [lead].
   final double gap;
 
-  /// The room over and under the words. A control beside them has a target
-  /// higher than what it shows and may reach into it.
+  /// The space above and below the text. A control beside it can go into that
+  /// space.
   final double room;
 
-  /// How wide [lead] counts as, in the middle of a wider one: a control's
-  /// target reaches past what it shows. As wide as it is when null.
+  /// The width of [lead] in the row, in the middle of a wider one; null takes
+  /// its own width.
   final double? leadWidth;
 
   @override

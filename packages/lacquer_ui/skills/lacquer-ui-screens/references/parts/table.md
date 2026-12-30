@@ -22,9 +22,9 @@ A table sets the same facts of several items side by side.
 
 `LacquerTableColumn(label, …)`
 
-- `Widget label`: Its heading.
-- `bool numeric = false`: Whether it holds figures: they stand at its end, in tabular figures.
-- `int flex = 1`: Its share of the table's width.
+- `Widget label`: The heading.
+- `bool numeric = false`: Whether it holds numbers, which are aligned at the end.
+- `int flex = 1`: Its share of the width.
 
 Used with it: [`LacquerButton`](button.md).
 

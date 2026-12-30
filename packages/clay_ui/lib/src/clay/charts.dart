@@ -1,11 +1,4 @@
-/// Clay's charts on ui_core's headless charts: lines rolled like coils of
-/// clay, areas laid under them as slabs of pastel clay, bars standing as
-/// raised pills, a donut of pastel clay pieces round a pressed well, and a
-/// sparkline. Every mark keeps Clay's three moves: inflated volume (light
-/// inside its top-leading edge, shade inside its bottom-trailing edge),
-/// one soft shadow straight down in its own hue, continuous corners and no
-/// stroke. ui_core picks points (pointer, finger, keys, screen reader) and
-/// says them; Clay draws every mark.
+/// Claymorphism's line, area, bar and pie charts, and its sparkline.
 library;
 
 import 'dart:async';
@@ -26,20 +19,20 @@ import 'surface.dart';
 import 'theme.dart';
 import 'shared/corners.dart';
 
-/// A named run of points, in order along x.
+/// A series of a chart: a name and its values.
 typedef ClayChartSeries = RawChartSeries;
 
-/// A point of a [ClayChartSeries]: x and y, or a gap where y is null.
+/// One point of a series: an x value and a y value, which is null where it is
+/// missing.
 typedef ClayChartPoint = RawChartPoint;
 
-/// What a chart's x values are: numbers, times or categories.
+/// What the x values of a chart are: numbers, times or categories.
 typedef ClayChartXAxis = RawChartXAxis;
 
 /// A slice of a [ClayPieChart].
 typedef ClayPieSlice = RawPieSlice;
 
-/// The pastels after the accent, in the order a chart takes them: each one
-/// a hue away from the one before it.
+/// The colours of a chart after the accent colour, in order.
 const _pastels = [
   ClayTint.sky,
   ClayTint.mint,
@@ -49,13 +42,8 @@ const _pastels = [
   ClayTint.peach,
 ];
 
-/// The colour of the [i]th piece of a donut or the [i]th series of bars:
-/// the accent first, then Clay's pastels' hues, all at one weight, so no
-/// series says it matters more than another and each is told from its
-/// neighbours by its hue. In light mode the accent as it is, then each pastel's hue
-/// at the accent's lightness and chroma (as much of it as sRGB holds at that
-/// hue); legends, labels and values carry the data, not contrast. In dark mode
-/// the accent, then the pastels chalky.
+/// The colour of slice or bar number [i] in a chart: first the accent colour,
+/// and then the pastel colours, in the same strength.
 Color claySliceColor(ClayColors c, int i) {
   if (c.brightness != Brightness.dark) return _dayColor(c, i);
   if (i == 0) return _nightAccent(c);
@@ -63,10 +51,8 @@ Color claySliceColor(ClayColors c, int i) {
   return hsl.withSaturation(0.5).withLightness(0.70).toColor();
 }
 
-/// The colour of the [i]th line. In light mode it is [claySliceColor]'s, so a line,
-/// its area and its legend's ball share one colour and every line weighs as
-/// the accent does. In dark mode the accent first, then the pastel kept matte
-/// (never saturated).
+/// The colour of line number [i] in a chart: first the accent colour, and then
+/// the pastel colours.
 Color claySeriesColor(ClayColors c, int i) {
   if (c.brightness != Brightness.dark) return _dayColor(c, i);
   if (i == 0) return _nightAccent(c);
@@ -77,9 +63,8 @@ Color claySeriesColor(ClayColors c, int i) {
 // The accent in dark mode, as given.
 Color _nightAccent(ClayColors c) => c.accent;
 
-/// In light mode, the [i]th series: the accent itself first, then each pastel's hue
-/// at the accent's OKLCH lightness and chroma, so every series weighs as the
-/// accent does.
+/// The colour of series number [i] in light mode: the accent colour, or a
+/// pastel colour with the lightness and strength of the accent colour.
 Color _dayColor(ClayColors c, int i) {
   if (i == 0) return c.accent;
   final accent = _okLch(c.accent);
@@ -97,7 +82,7 @@ double _fromLinear(double v) => v <= 0.0031308
 double _cbrt(double v) =>
     v < 0 ? -math.pow(-v, 1 / 3).toDouble() : math.pow(v, 1 / 3).toDouble();
 
-/// [color] in OKLCH: its lightness, its chroma and its hue (in radians).
+/// The colour [color] as lightness, chroma and hue in OKLCH.
 ({double lightness, double chroma, double hue}) _okLch(Color color) {
   final r = _toLinear(color.r);
   final g = _toLinear(color.g);
@@ -117,8 +102,8 @@ double _cbrt(double v) =>
   );
 }
 
-/// The colour at OKLCH [lightness], [chroma] and [hue], its chroma lowered
-/// until it lies in sRGB, to the 8 bits it is painted in.
+/// The colour with [lightness], [chroma] and [hue] in OKLCH. Its chroma gets
+/// smaller if a screen can't show it.
 Color _oklch(double lightness, double chroma, double hue) {
   for (var k = chroma; ; k = math.max(0, k - 0.002)) {
     final a = k * math.cos(hue);
@@ -138,9 +123,8 @@ Color _oklch(double lightness, double chroma, double hue) {
   }
 }
 
-/// The first colours of a chart: [layered]'s fill, then the lines' colours
-/// ([claySeriesColor]), or the pieces' and bars' pastels ([claySliceColor])
-/// when [pastel].
+/// The colours of [count] series; the first one is the `backgroundColor` of the
+/// style, if it has one. [pastel] uses the colours for bars and slices.
 List<Color> _palette(
   ClayColors c,
   RawStyleOf layered,
@@ -153,7 +137,7 @@ List<Color> _palette(
         : (pastel ? claySliceColor(c, i) : claySeriesColor(c, i)),
 ];
 
-/// A monotone curve through [p]: soft, but never overshooting a value.
+/// A smooth curve through [p] that never goes higher or lower than the values.
 Path _smooth(List<Offset> p) {
   final path = Path()..moveTo(p.first.dx, p.first.dy);
   final n = p.length;
@@ -200,7 +184,7 @@ Path _smooth(List<Offset> p) {
   return path;
 }
 
-/// The runs of [s] between its gaps, as drawn.
+/// The lines of [s], one for each run without a missing value.
 List<List<Offset>> _runs(RawChartDetails d, RawChartSeries s) {
   final runs = <List<Offset>>[];
   var run = <Offset>[];
@@ -216,8 +200,7 @@ List<List<Offset>> _runs(RawChartDetails d, RawChartSeries s) {
   return runs;
 }
 
-/// A coil of clay along [path]: its shadow straight down in its own hue,
-/// its body, a highlighted ridge along its top and a shaded one along its foot.
+/// Draws a thick, rounded line along [path], with its shadow.
 void _coil(
   Canvas canvas,
   ClayColors c,
@@ -289,27 +272,24 @@ void _coil(
     );
 }
 
-/// A small raised ball of [ring] round a pale centre, at [at].
+/// Draws a small raised dot at [at], in the colour [ring].
 void _ball(Canvas canvas, ClayColors c, Offset at, Color ring, double r) {
+  paintSoftShadow(
+    canvas,
+    RRect.fromRectXY(Rect.fromCircle(center: at, radius: r + 1), r + 1, r + 1),
+    color: c.shadeOf(ring).withValues(alpha: 0.4),
+    sigma: r * 0.5,
+    offset: Offset(0, r * 0.35),
+  );
   canvas
-    ..drawCircle(
-      at + Offset(0, r * 0.35),
-      r + 1,
-      Paint()
-        ..color = c.shadeOf(ring).withValues(alpha: 0.4)
-        ..maskFilter = MaskFilter.blur(BlurStyle.normal, r * 0.5),
-    )
     ..drawCircle(at, r, Paint()..color = ring)
     ..drawCircle(at, r * 0.55, Paint()..color = c.risen);
 }
 
-/// How much fuller the mark the keys are on puffs than a pointer's pick:
-/// the keys' focus in clay is the piece rising and swelling, nothing drawn
-/// round it.
+/// How much larger a mark gets with the keyboard focus than under the mouse.
 const double _keysPuff = 1.3;
 
-/// The point the keys are on: the pick, or before their first arrow the
-/// first point; null when neither.
+/// The picked point; when none is and the chart has the focus, the first one.
 RawChartPointRef? _keysAt(RawChartDetails d) =>
     d.active ??
     (d.states.contains(WidgetState.focused) &&
@@ -325,7 +305,7 @@ TextPainter _label(String text, TextStyle style, TextDirection direction) =>
       maxLines: 1,
     )..layout();
 
-/// The grid as soft grooves pressed across the plot, and the axes' words.
+/// Paints the grid and the labels of both axes.
 abstract class _AxesPainter extends CustomPainter {
   _AxesPainter({
     required this.details,
@@ -544,8 +524,8 @@ class _LinePainter extends _AxesPainter {
       !listEquals(old.shadows, shadows);
 }
 
-/// Where each bar of [d] stands: series side by side in their band, each
-/// at most 56 wide, from zero to its value.
+/// The place of each bar in [d]: the bars of a category side by side, each at
+/// most 56 wide.
 List<({int series, int index, Rect rect})> _bars(
   RawChartDetails d,
   TextDirection direction,
@@ -582,7 +562,8 @@ List<({int series, int index, Rect rect})> _bars(
   return bars;
 }
 
-/// The bar chart's background: the picked band's dent, the grid and the text.
+/// Paints the background of a bar chart: the picked category, the grid and the
+/// labels.
 class _BarPainter extends _AxesPainter {
   _BarPainter({
     required super.details,
@@ -623,8 +604,8 @@ class _BarPainter extends _AxesPainter {
   }
 }
 
-/// Places the readout above the point it reads (below when there is no
-/// space), clear of a finger, inside the chart.
+/// Places the value above the picked cell, or below when there is no room, and
+/// away from the finger.
 class _ReadoutLayout extends SingleChildLayoutDelegate {
   _ReadoutLayout(this.anchor, this.gap);
 
@@ -654,7 +635,8 @@ class _ReadoutLayout extends SingleChildLayoutDelegate {
       old.anchor != anchor || old.gap != gap;
 }
 
-/// The picked point in words, on a small raised slab of the inverse clay.
+/// Shows the picked values above the chart. A screen reader gets them from the
+/// chart itself.
 class _Readout extends StatelessWidget {
   const _Readout({required this.title, required this.rows});
 
@@ -729,7 +711,7 @@ class _Readout extends StatelessWidget {
   }
 }
 
-/// Small balls of each series' colour beside its name.
+/// The names of the series below a chart, each with a dot in its colour.
 class _Legend extends StatelessWidget {
   const _Legend({required this.entries});
 
@@ -768,7 +750,7 @@ class _Legend extends StatelessWidget {
   }
 }
 
-/// The x of [index] in words, as the chart's axis would say it.
+/// The x value at [index] as a text, as the axis shows it.
 String _xWords(
   RawWidgetsLocalizations l,
   ClayChartXAxis axis,
@@ -790,10 +772,8 @@ String _xWords(
   }
 }
 
-/// A chart and, on request, its readings as a table under it: a screen
-/// reader's "Show data table" opens it, and with [toggle] a disclosure
-/// under the chart opens and closes it for anyone. Once open, the disclosure
-/// stays to close it.
+/// A chart with its values as a table below. A screen reader's "Show data
+/// table" opens it, and with [toggle] so does a section below the chart.
 class _WithTable extends StatefulWidget {
   const _WithTable({
     required this.chart,
@@ -843,9 +823,7 @@ class _WithTableState extends State<_WithTable> {
   );
 }
 
-/// A cell of a chart's table, as Clay's data table sets its cells: headings
-/// in the small secondary type, rows parted by pressed grooves, figures at
-/// the end in tabular widths.
+/// A cell of a chart's table.
 Widget _tableCell(BuildContext context, RawChartTableCellDetails cell) {
   final theme = ClayTheme.of(context);
   final c = theme.colors;
@@ -878,8 +856,8 @@ Widget _tableCell(BuildContext context, RawChartTableCellDetails cell) {
   );
 }
 
-/// A cartesian chart in Clay: the plot, the readout over it, the legend
-/// under it.
+/// A chart with two axes, the values of the picked point and the names of the
+/// series.
 class _Cartesian extends StatelessWidget {
   const _Cartesian({
     required this.series,
@@ -1060,10 +1038,9 @@ class _Cartesian extends StatelessWidget {
   }
 }
 
-/// A line chart: each series a coil of clay along a soft, never
-/// overshooting curve over pressed grid grooves. Hover, a finger's scrub or
-/// the arrow keys pick a point: a ball rises on each line there and a slab
-/// reads them; a legend names the series when there are two or more.
+/// A line chart. The pointer, a finger or the arrow keys pick a point and show
+/// the values there. If there are several series, their names are below the
+/// chart.
 ///
 /// ```dart
 /// ClayLineChart(semanticLabel: 'Glasses a day', series: const [ClayChartSeries(label: 'Glasses', points: [ClayChartPoint(0, 5), ClayChartPoint(1, 7), ClayChartPoint(2, 6)])])
@@ -1087,49 +1064,50 @@ class ClayLineChart extends StatelessWidget {
     this.labelHeader,
   });
 
-  /// The data.
+  /// The series, drawn on the same scale.
   final List<ClayChartSeries> series;
 
-  /// The chart's name, said first.
+  /// The name for a screen reader.
   final String semanticLabel;
 
   /// What the x values are.
   final ClayChartXAxis xAxis;
 
-  /// A band axis's category names.
+  /// The names of the categories, for [ClayChartXAxis.band].
   final List<String>? categories;
 
-  /// The x values in words; null: the reader's numbers or dates.
+  /// Writes an x value; null writes a number or a date in the user's language.
   final String Function(double value)? formatX;
 
-  /// The y values in words; null: the reader's numbers.
+  /// Writes a value; null writes the number in the user's language.
   final String Function(double value)? formatY;
 
-  /// Whether the y scale reaches 0.
+  /// Whether the y scale starts at zero.
   final bool yIncludesZero;
 
-  /// The plot's height.
+  /// The height of the chart without its labels.
   final double height;
 
-  /// What a screen reader hears of the data; null: a sentence built from it.
+  /// A sentence on what the data shows, for a screen reader; null makes one
+  /// from the data.
   final String? semanticSummary;
 
-  /// The picked point changed.
+  /// Called with the picked point, or with null when none is picked any more.
   final ValueChanged<RawChartPointRef?>? onActivePointChanged;
 
-  /// This chart's own style, over [ClayThemeData.lineChartStyle]: `fill`
-  /// the first series, `foreground` the axes' words.
+  /// The style; it overrides [ClayThemeData.lineChartStyle]. `backgroundColor`
+  /// is the colour of the first series, and `foregroundColor` that of the
+  /// labels.
   ///
   /// Doesn't use `iconSize`.
   final ClayStyle? style;
 
-  /// Whether a "Show data table" disclosure under the chart opens its
-  /// values as a table for anyone. A screen reader's "Show data table"
-  /// opens the table either way.
+  /// Whether a section below the chart shows its values as a table. A screen
+  /// reader can always open the table.
   final bool showTableToggle;
 
-  /// The table's first column heading (what the rows are: "Month"); none
-  /// when null.
+  /// The heading of the first column of the table, such as "Month"; null shows
+  /// none.
   final String? labelHeader;
 
   @override
@@ -1196,9 +1174,8 @@ class ClayLineChart extends StatelessWidget {
   }
 }
 
-/// An area chart: a [ClayLineChart] with a tint of each series' colour
-/// under its line, down to zero. Its theme slot is
-/// [ClayThemeData.areaChartStyle].
+/// An area chart: a line chart with the area below each line filled. The y
+/// scale starts at zero.
 ///
 /// ```dart
 /// ClayAreaChart(semanticLabel: 'Minutes read', series: const [ClayChartSeries(label: 'Minutes', points: [ClayChartPoint(0, 12), ClayChartPoint(1, 20), ClayChartPoint(2, 15)])])
@@ -1229,16 +1206,14 @@ class ClayAreaChart extends ClayLineChart {
   );
 }
 
-/// A bar chart: a raised pill of clay per value, lit from above, standing
-/// on zero; series side by side in each category. Hover, a finger or the
-/// arrow keys pick a category: a soft dent forms behind its bars and a slab
-/// reads them.
+/// A bar chart, with the bars of all series side by side in each category. The
+/// pointer, a finger or the arrow keys pick a category and show its values.
 ///
 /// ```dart
 /// ClayBarChart(semanticLabel: 'Habits kept this week', categories: const ['Mon', 'Tue', 'Wed'], series: const [ClayChartSeries(label: 'Kept', points: [ClayChartPoint(0, 4), ClayChartPoint(1, 5), ClayChartPoint(2, 3)])])
 /// ```
 class ClayBarChart extends StatelessWidget {
-  /// A bar chart of [series] over [categories].
+  /// A bar chart of [series] with the names in [categories].
   const ClayBarChart({
     super.key,
     required this.series,
@@ -1253,40 +1228,41 @@ class ClayBarChart extends StatelessWidget {
     this.labelHeader,
   });
 
-  /// The data: each point's x its category's index.
+  /// The series. The x value of a point is the index of its category.
   final List<ClayChartSeries> series;
 
-  /// The categories' names, in order.
+  /// The names of the categories, in order.
   final List<String> categories;
 
-  /// The chart's name, said first.
+  /// The name for a screen reader.
   final String semanticLabel;
 
-  /// The values in words; null: the reader's numbers.
+  /// Writes a value; null writes the number in the user's language.
   final String Function(double value)? formatY;
 
-  /// The plot's height.
+  /// The height of the chart without its labels.
   final double height;
 
-  /// What a screen reader hears of the data; null: a sentence built from it.
+  /// A sentence on what the data shows, for a screen reader; null makes one
+  /// from the data.
   final String? semanticSummary;
 
-  /// The picked bar changed.
+  /// Called with the picked bar, or with null when none is picked any more.
   final ValueChanged<RawChartPointRef?>? onActivePointChanged;
 
-  /// This chart's own style, over [ClayThemeData.barChartStyle]: `fill` the
-  /// first series, `foreground` the axes' words.
+  /// The style; it overrides [ClayThemeData.barChartStyle]. `backgroundColor`
+  /// is the colour of the first series, and `foregroundColor` that of the
+  /// labels.
   ///
   /// Doesn't use `iconSize`.
   final ClayStyle? style;
 
-  /// Whether a "Show data table" disclosure under the chart opens its
-  /// values as a table for anyone. A screen reader's "Show data table"
-  /// opens the table either way.
+  /// Whether a section below the chart shows its values as a table. A screen
+  /// reader can always open the table.
   final bool showTableToggle;
 
-  /// The table's first column heading (what the rows are: "Month"); none
-  /// when null.
+  /// The heading of the first column of the table, such as "Month"; null shows
+  /// none.
   final String? labelHeader;
 
   @override
@@ -1376,13 +1352,10 @@ class ClayBarChart extends StatelessWidget {
   }
 }
 
-/// How far the picked piece eases out of the ring.
+/// How far the picked slice moves out of the ring.
 const double _donutPush = 5;
 
-/// A donut's pieces: each a piece of pastel clay ([claySliceShapes]: a gap
-/// of the background between each, round ends, each piece's area its share),
-/// casting one soft shadow straight down in its own hue, round a hole
-/// pressed into the background. The picked piece eases out and rises by [lift].
+/// Draws the slices round the hole. The picked one moves out a little.
 class _DonutPainter extends CustomPainter {
   _DonutPainter({
     required this.details,
@@ -1405,22 +1378,21 @@ class _DonutPainter extends CustomPainter {
   final ClayColors colors;
   final List<Color> palette;
 
-  /// How far each piece has risen, 0 to 1.
+  /// How far each slice is out, from 0 to 1.
   final List<double> lift;
   final bool mirrored;
 
-  /// The ring's outer edge, inside the chart's radius: space for a piece to
-  /// ease out and for its shadow.
+  /// The outer radius of the ring. It leaves space for a slice to move out, and
+  /// for the shadow.
   static double outerOf(RawPieChartDetails d) => math.max(0, d.radius - 8);
 
-  /// The ring's inner edge: the hole's, or for a pie a small hub of the
-  /// background the pieces part round.
+  /// The inner radius of the ring.
   static double innerOf(RawPieChartDetails d) => d.holeRadius > 0
       ? math.min(d.holeRadius, outerOf(d) - 1)
       : math.min(6, outerOf(d) / 8);
 
-  /// The well pressed into the hole, a ring of the background inside the
-  /// pieces; null when the hole is too small for one.
+  /// The radius of the recessed surface in the hole; null if the hole is too
+  /// small.
   static double? wellOf(RawPieChartDetails d) {
     if (d.holeRadius <= 0) return null;
     final r = innerOf(d) - 7;
@@ -1503,8 +1475,7 @@ class _DonutPainter extends CustomPainter {
       !listEquals(old.lift, lift);
 }
 
-/// A donut drawn from its details, the picked piece rising on Clay's lift
-/// spring as it is picked and settling back as it is let go.
+/// Draws the ring and moves the picked slice out and back.
 class _Donut extends StatefulWidget {
   const _Donut({
     required this.details,
@@ -1593,24 +1564,15 @@ class _DonutState extends State<_Donut> with SingleTickerProviderStateMixin {
   );
 }
 
-/// A donut of pastel clay: each slice its own piece, a small gap of the
-/// background between each, its ends rounded, lit inside its top-leading edge
-/// and shaded inside its bottom-trailing one, casting one soft shadow
-/// straight down in its own hue, round a hole pressed into the background that
-/// holds the total. The picked slice (hover, a finger, the arrow keys) eases
-/// out of the ring and rises, and its share is read in the hole. A legend
-/// of clay balls under it names each slice, its value and share.
-///
-/// The pieces stay honest: each piece's area is its share of all the clay,
-/// so the gaps and round ends never change how big a share looks. A piece
-/// too small to round keeps square ends. When a value changes the pieces
-/// spring to their new shares, never jumping.
+/// A pie chart with a hole in the middle. The hole shows the total, or the
+/// slice that is picked with the pointer, a finger or the arrow keys. The
+/// names, values and shares of all slices are below it.
 ///
 /// ```dart
 /// ClayPieChart(semanticLabel: 'Time by habit', slices: const [ClayPieSlice(label: 'Walk', value: 40), ClayPieSlice(label: 'Read', value: 25)])
 /// ```
 class ClayPieChart extends StatelessWidget {
-  /// A donut of [slices].
+  /// A pie chart of [slices].
   const ClayPieChart({
     super.key,
     required this.slices,
@@ -1627,46 +1589,48 @@ class ClayPieChart extends StatelessWidget {
     this.labelHeader,
   });
 
-  /// The slices, clockwise from twelve o'clock.
+  /// The slices, clockwise from the top.
   final List<ClayPieSlice> slices;
 
-  /// The chart's name, said first.
+  /// The name for a screen reader.
   final String semanticLabel;
 
-  /// The values in words; null: the reader's numbers.
+  /// Writes a value; null writes the number in the user's language.
   final String Function(double value)? formatValue;
 
-  /// What the hole says while nothing is picked (a total).
+  /// The text in the hole while no slice is picked, such as the total; null
+  /// shows none.
   final String? centerLabel;
 
-  /// A word under [centerLabel].
+  /// A smaller text under [centerLabel].
   final String? centerCaption;
 
-  /// The donut's side.
+  /// The width and height.
   final double size;
 
-  /// The hole, a share of the radius; 0 for a pie.
+  /// The size of the hole, from 0 for none to 1.
   final double holeRadius;
 
-  /// What a screen reader hears of the data; null: a sentence built from it.
+  /// A sentence on what the data shows, for a screen reader; null makes one
+  /// from the data.
   final String? semanticSummary;
 
-  /// The picked slice changed.
+  /// Called with the index of the slice that is picked, or with null when none
+  /// is.
   final ValueChanged<int?>? onActiveSliceChanged;
 
-  /// This chart's own style, over [ClayThemeData.pieChartStyle]: `fill`
-  /// the first slice.
+  /// The style; it overrides [ClayThemeData.pieChartStyle]. `backgroundColor`
+  /// is the colour of the first slice.
   ///
-  /// Doesn't use `foreground`, `padding` and `iconSize`.
+  /// Doesn't use `foregroundColor`, `padding` and `iconSize`.
   final ClayStyle? style;
 
-  /// Whether a "Show data table" disclosure under the chart opens its
-  /// values as a table for anyone. A screen reader's "Show data table"
-  /// opens the table either way.
+  /// Whether a section below the chart shows its values as a table. A screen
+  /// reader can always open the table.
   final bool showTableToggle;
 
-  /// The table's first column heading (what the rows are: "Month"); none
-  /// when null.
+  /// The heading of the first column of the table, such as "Month"; null shows
+  /// none.
   final String? labelHeader;
 
   @override
@@ -1878,9 +1842,8 @@ class _SparkPainter extends CustomPainter {
       old.details != details || old.colors != colors || old.color != color;
 }
 
-/// A sparkline: a thin coil of clay through [values], no axes, a ball on
-/// its last value (on the picked one while one is). Its name and values
-/// are said; it is one tab stop, as a chart is.
+/// A small line without labels, to show a trend beside a text or a number. A
+/// dot marks the last value, or the picked one.
 ///
 /// ```dart
 /// const ClaySparkline(semanticLabel: 'Water this week', values: [5, 7, 6, 8, 7, 8, 6])
@@ -1901,26 +1864,28 @@ class ClaySparkline extends StatelessWidget {
   /// The values, in order.
   final List<double> values;
 
-  /// Its name, said first.
+  /// The name for a screen reader.
   final String semanticLabel;
 
-  /// Its width; null spans its parent.
+  /// The width; null fills the width.
   final double? width;
 
-  /// Its height.
+  /// The height.
   final double height;
 
-  /// The values in words; null: the reader's numbers.
+  /// Writes a value for a screen reader; null reads the number in the user's
+  /// language.
   final String Function(double value)? formatValue;
 
-  /// This sparkline's own style, over [ClayThemeData.sparklineStyle]:
-  /// `fill` the line.
+  /// The style; it overrides [ClayThemeData.sparklineStyle]. `backgroundColor`
+  /// is the colour of the line.
   ///
-  /// Doesn't use `foreground`, `textStyle`, `depth`, `iconSize` and `shadows`.
+  /// Doesn't use `foregroundColor`, `textStyle`, `depth`, `iconSize` and
+  /// `shadows`.
   final ClayStyle? style;
 
-  /// What a touch or a click does: on a card that opens on a tap,
-  /// [RawChartInteraction.hoverOnly] leaves the tap to the card.
+  /// What a press does. On a card that can be pressed, use
+  /// [RawChartInteraction.hoverOnly], so that the card gets the press.
   final RawChartInteraction interaction;
 
   @override

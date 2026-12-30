@@ -12,7 +12,7 @@ A side sheet opens at the side of the window and keeps the page in place beside 
 
 ## How it is made
 
-`showKeycapSideSheet<T>(…)` gives `Future<T?>`: Slides a `KeycapSideSheet` in from `edge` (the end, by default), the keyboard dimmed under it; a swipe toward its edge, Escape or a tap on the dimmed keyboard closes it.
+`showKeycapSideSheet<T>(…)` gives `Future<T?>`: Shows a `KeycapSideSheet` over the page, and completes with the value it is closed with.
 
 - `required BuildContext context`
 - `required WidgetBuilder builder`: Builds the content inside the sheet.

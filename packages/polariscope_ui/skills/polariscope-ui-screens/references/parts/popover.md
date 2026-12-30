@@ -17,7 +17,7 @@ A popover is a small panel beside the thing that opened it.
 - `required Widget Function(BuildContext, RawOverlayAnchor) builder`: Builds the anchor; its `RawOverlayAnchor` opens, closes and toggles the popover.
 - `required Widget Function(BuildContext, void Function()) content`: Builds the popover's content, given a callback that closes it.
 - `String? semanticLabel`: Names the popover for a screen reader.
-- `RawPopoverAlign align = RawPopoverAlign.start`: How it lines up with what opens it: with its start, its middle or its end.
+- `RawPopoverAlign align = RawPopoverAlign.start`: Whether its start, middle or end lines up with that of the button.
 - `double width = 320`: The plate's width.
 
 Used with it: [`PolariscopeButton`](button.md).

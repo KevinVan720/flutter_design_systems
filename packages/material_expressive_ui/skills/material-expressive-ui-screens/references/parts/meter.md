@@ -18,9 +18,9 @@ A meter shows how much of a limited amount is in use.
 - `required double limit`: The maximum value.
 - `Widget? note`: Adds explanatory text below the meter.
 - `String Function(double)? format`: Writes an amount in words.
-- `bool wavy = false`: The wavy indicator (Material 3 Expressive's).
+- `bool wavy = false`: Whether the bar is a wave.
 
-`ExpressiveMeter.parts(…)`: A meter of several `parts`, one after the other in the bar, each in a chart colour, and under it each one's name and amount. Also takes `List<RawMeterPart> parts`, `double? total`, `String? freeLabel`, `bool legend = true`, `ValueChanged<int?>? onActivePartChanged`, `String? valueLabel`, `String? semanticLabel`. Without `value`, `limit`, `wavy`.
+`ExpressiveMeter.parts(…)`: A bar with several `parts`, and their names and values below it. Also takes `List<RawMeterPart> parts`, `double? total`, `String? freeLabel`, `bool legend = true`, `ValueChanged<int?>? onActivePartChanged`, `String? valueLabel`, `String? semanticLabel`. Without `value`, `limit`, `wavy`.
 
 Used with it: [`ExpressiveFilledButton`](button.md).
 

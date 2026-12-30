@@ -7,17 +7,13 @@ import 'package:ui_core/ui_core.dart';
 import 'glass.dart';
 import 'theme.dart';
 
-/// One UI's feel: the accent, the corners, the lines between rows, the empty
-/// part over a page, the soft colour behind one, how much shows through what
-/// floats, how thick a slider is, what a press does and how deep the shadows
-/// are.
+/// The accent colour, the corners, the shadows, the space above a page and
+/// other values, for the whole app, one kind of component or a single one.
 ///
-/// The same object goes in three places, and the nearest one wins, value by
-/// value:
-///
-/// 1. the app: `OneThemeData.light(feel: OneFeel(corners: 0.5))`;
-/// 2. one kind of part: that part's style on the theme;
-/// 3. one part: its own `style:`.
+/// Set them for the app with `OneThemeData.light(feel: …)`, for one kind of
+/// component in its style in the theme, and for a single one in its `style`. A
+/// value that is null comes from the next of these, and at last from
+/// [standard].
 ///
 /// ```dart
 /// OneSliverAppBar(
@@ -26,12 +22,10 @@ import 'theme.dart';
 /// )
 /// ```
 ///
-/// A value left null is the next place's, and in the end [standard]'s.
-///
 /// {@category Theme}
 @immutable
 class OneFeel with Diagnosticable {
-  /// The feel given; the rest is the next place's.
+  /// The given values; the others stay null.
   const OneFeel({
     this.accent,
     this.onAccent,
@@ -52,7 +46,7 @@ class OneFeel with Diagnosticable {
        assert(press == null || press >= 0),
        assert(lift == null || lift >= 0);
 
-  /// One UI as it was designed.
+  /// The values of One UI.
   static const OneFeel standard = OneFeel(
     corners: 1,
     smooth: 1,
@@ -65,61 +59,59 @@ class OneFeel with Diagnosticable {
     lift: 1,
   );
 
-  /// The key a part's style gives its own feel under ([RawStyle.slots]).
+  /// The key for these values in [RawStyle.slots].
   static const RawStyleSlot<OneFeel> slot = RawStyleSlot<OneFeel>(
     'one_ui.feel',
     lerp: lerp,
   );
 
-  /// What is on, what is chosen and the main action; the theme's
-  /// `OneColors.accent` when null.
+  /// The accent colour: what is on, what is chosen, and the main button. Null
+  /// takes the theme's `OneColors.accent`.
   final Color? accent;
 
-  /// Words and icons on [accent]; when null, the theme's on its own accent,
-  /// and on one given here white or black, whichever shows better.
+  /// Text and icons on [accent]. If it is null, it is the theme's, or black or
+  /// white on an [accent] from here.
   final Color? onAccent;
 
-  /// How round the corners are, as a multiple of the look's own: 0 is square.
-  /// Pills and circles stay round until it is 0.
+  /// The corners, as a multiple of One UI's own: 0 is square. Round buttons
+  /// stay round until it is 0.
   final double? corners;
 
-  /// How far the corners of groups, cards and menus run into their sides: 1 as
-  /// designed, 0 a plain quarter circle. A web build without WebAssembly draws
-  /// them plain whatever this says: that is much faster there.
+  /// How smoothly the corners of groups, cards and menus go into their sides: 1
+  /// as in One UI, 0 for quarter circles. A web build without WebAssembly
+  /// always has quarter circles, which are much faster there.
   final double? smooth;
 
-  /// Whether a line stands between two rows of a group.
+  /// Whether there are lines between the rows of a group.
   final bool? lines;
 
-  /// How high the empty part over a page at rest is, with the page's name in its
-  /// middle, as a share of the window's height; 0 for none.
+  /// The height of the empty space above a page with its large title, as a
+  /// share of the window's height; 0 for none.
   final double? headroom;
 
-  /// How strong the soft colour behind a page that has one is (`OneGlow`), as
-  /// a multiple of the look's own; 0 leaves the page plain.
+  /// How strong a `OneGlow` is, as a multiple of One UI's own; 0 for none.
   final double? glow;
 
-  /// How much shows through what floats: dialogs, menus, bars, the round buttons
-  /// over a page. [OneGlass.solid] makes them solid.
+  /// How much of what is behind them shows through dialogs, menus, bars and
+  /// round buttons above a page; nothing with [OneGlass.solid].
   final OneGlass? glass;
 
-  /// How thick a slider's bar is. The knob grows with one over 20.
+  /// The height of a slider's bar. The knob grows with one above 20.
   final double? track;
 
-  /// How much darker (in the dark look, lighter) a part gets under a finger or
-  /// a pointer, and how much smaller a button under a finger, as a multiple of
-  /// the look's own; 0 leaves it as it is.
+  /// How much a component changes its colour when it is hovered or pressed, and
+  /// how much smaller a button gets, as a multiple of One UI's own; 0 for not
+  /// at all.
   final double? press;
 
-  /// How strong the shadows of what floats are, as a multiple of the look's
-  /// own; 0 for none.
+  /// How strong the shadows are, as a multiple of One UI's own; 0 for none.
   final double? lift;
 
-  /// This as a part's style: [slot] set to this in every state.
+  /// A style with these settings.
   RawStyle asStyle() =>
       RawStyle(slots: {slot: WidgetStatePropertyAll<OneFeel>(this)});
 
-  /// This with [other]'s values over it where [other] gives them.
+  /// A copy with the values that [other] has.
   OneFeel merge(OneFeel? other) => other == null
       ? this
       : OneFeel(
@@ -138,7 +130,7 @@ class OneFeel with Diagnosticable {
           lift: other.lift ?? lift,
         );
 
-  /// This with the values given changed.
+  /// A copy with the given values replaced.
   OneFeel copyWith({
     Color? accent,
     Color? onAccent,
@@ -165,7 +157,7 @@ class OneFeel with Diagnosticable {
     lift: lift ?? this.lift,
   );
 
-  /// Between [a] and [b].
+  /// Between [a] and [b] at [t].
   static OneFeel lerp(OneFeel a, OneFeel b, double t) {
     if (identical(a, b) || t == 0) return a;
     if (t == 1) return b;
@@ -236,9 +228,8 @@ class OneFeel with Diagnosticable {
   }
 }
 
-/// The feel of a part whose style is [style], every value but the accent
-/// set: its layers' own over the theme's over [OneFeel.standard]. [own] is
-/// nearer than all of them. Not exported.
+/// The values of [OneFeel] for a component with [style]: [own] first, then the
+/// style's, then the theme's, then [OneFeel.standard].
 OneFeel oneFeelOf(BuildContext context, {RawStyleOf? style, OneFeel? own}) {
   var out = OneFeel.standard.merge(OneTheme.of(context).feel);
   if (style != null) {

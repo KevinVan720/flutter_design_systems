@@ -1,4 +1,4 @@
-/// Page scaffolds and responsive body layout.
+/// The scaffold of a page.
 library;
 
 import 'dart:math' as math;
@@ -17,10 +17,8 @@ import 'app_bar.dart';
 import '../parts/part_style.dart';
 import '../component_themes.dart';
 
-/// How a scroll treats the keyboard, by platform: on iOS and
-/// macOS a drag dismisses it, as UIKit's `keyboardDismissMode` does in
-/// scrolling screens; on Android it stays up until the field loses focus
-/// or the system back closes it (a Compose scroll leaves the IME alone).
+/// Whether scrolling closes the on-screen keyboard, which it does on iOS and
+/// macOS.
 ScrollViewKeyboardDismissBehavior _keyboardDismiss(BuildContext context) =>
     switch (RawPlatformScope.of(context)) {
       TargetPlatform.iOS ||
@@ -28,32 +26,18 @@ ScrollViewKeyboardDismissBehavior _keyboardDismiss(BuildContext context) =>
       _ => ScrollViewKeyboardDismissBehavior.manual,
     };
 
-/// Root of every page: its background, the bar its route derives, a
-/// scrolling body by default, and the bottom edge's chrome.
+/// A page: the bar at its top, its content, which scrolls by itself, and what
+/// is at its bottom.
 ///
-/// Top: when [topBar] is unset the route derives the bar from [title] (a
-/// small bar with the title and the route's way back,
-/// [ExpressiveAppBar.autoLeading]); an authored bar always wins, and
-/// `topBar: ExpressiveAppBar.none` declines any. A collapsing flexible bar
-/// (`large: true, collapsing: true`) collapses with the body; any other bar
-/// is docked above it and fills its colour on scroll.
-///
-/// Bottom: [footer] (sticky actions) or [bottomNav] (a docked bar) own the
-/// bottom edge and inset by the device's safe area. On a phone the footer
-/// takes the page's width; from 600 wide (a rail's window) its keys stand at
-/// the start of the page's column, as wide as they are, under the start of
-/// what the page holds; [floating] chrome (a
-/// FAB) stands 16dp in from the bottom end, over the body, which reserves
-/// space for it. A shell's branch root reserves the shell's allowance
-/// (`RawShellInsets`) and never owns the bottom edge itself.
-///
-/// While a phone's keyboard is up the page and its footer stand over it.
+/// Without a [topBar] it gets a small one with [title] and a back button. Give
+/// it a [footer] or a [floating] button, but not both. On a phone the page ends
+/// above the keyboard while it is open.
 ///
 /// ```dart
 /// ExpressiveScaffold(title: Text('Trips'), body: Column(children: sections))
 /// ```
 class ExpressiveScaffold extends StatefulWidget {
-  /// A screen showing [body], with an optional [title] and [topBar].
+  /// A page with [body].
   const ExpressiveScaffold({
     required this.body,
     this.title,
@@ -74,46 +58,41 @@ class ExpressiveScaffold extends StatefulWidget {
   /// The page's content.
   final Widget body;
 
-  /// The page's title: the derived bar's.
+  /// The title of the bar that the page gets without a [topBar].
   final Widget? title;
 
-  /// Usually an [ExpressiveAppBar]; unset, the route's derived bar;
-  /// [ExpressiveAppBar.none], no bar.
+  /// The bar at the top, usually an [ExpressiveAppBar]. When null, the page
+  /// gets one by itself; use [ExpressiveAppBar.none] for no bar.
   final Widget? topBar;
 
-  /// A docked bar at the bottom edge (a pushed, sheet or shell-free page's;
-  /// never a branch root's).
+  /// A bar at the bottom, on a page outside an `ExpressiveAppShell`, which has
+  /// its own.
   final Widget? bottomNav;
 
-  /// Pinned above the bottom edge (sticky actions), with the screen's
-  /// horizontal margin. From 600 wide it is as wide as its keys (an
-  /// `expand` key too), at the start of the page's column.
+  /// Something that stays at the bottom, such as buttons. From 600 wide it is
+  /// only as wide as its content.
   final Widget? footer;
 
-  /// Floating chrome at the bottom end: a FAB.
+  /// Something over the content in the bottom corner, such as an
+  /// `ExpressiveFloatingActionButton`. The content can scroll past it.
   final Widget? floating;
 
-  /// Whether the body scrolls, in [padding].
+  /// Whether [body] scrolls. Set it to false for one that scrolls by itself.
   final bool scroll;
 
-  /// The scrolling body's padding (directional insets resolve against the
-  /// ambient direction); 16dp at the sides, 8dp at the top and bottom by
-  /// default.
+  /// The space around the content when it scrolls; [defaultPadding] when null.
   final EdgeInsetsGeometry? padding;
 
-  /// Whether the body owns the top edge (a hero under the status bar); a
-  /// bar then rides over it, clear at rest and filling once content passes
-  /// under it, and the body reads its height (status bar included) as
-  /// `MediaQuery` top padding.
+  /// Whether [body] begins behind the status bar and the bar, as for a picture.
+  /// The bar gets its background when the page scrolls.
   final bool fullBleed;
 
-  /// Visual overrides: the page's background (backgroundColor).
+  /// Its style. The theme has none for it.
   ///
-  /// Reads only `backgroundColor` and `padding`. `minimumSize`, `maximumSize`
-  /// and `fixedSize` don't apply: the scaffold fills its route.
+  /// Uses only `backgroundColor` and `padding`.
   final ExpressiveComponentThemeData? style;
 
-  /// The default body padding.
+  /// The usual space around the content.
   static const EdgeInsets defaultPadding = EdgeInsets.symmetric(
     horizontal: ExpressiveChromeMetrics.margin,
     vertical: ExpressiveSpacing.s8,
@@ -153,15 +132,13 @@ class _ExpressiveScreenState extends State<ExpressiveScaffold>
     vsync: this,
   )..addListener(_snapTick);
 
-  /// The page over its docked chrome: under this key it keeps its scroll and
-  /// its focus as a footer, a bar or a floating button comes or goes.
+  /// Keeps the page when something at its bottom comes or goes.
   final GlobalKey _page = GlobalKey(debugLabel: 'ExpressiveScaffold page');
 
-  /// How far content has scrolled under a docked bar (≤ 0).
+  /// How far the page has scrolled.
   double _contentOffset = 0;
 
-  /// Whether the snap is moving the scrollable (its notifications are its
-  /// own, not the reader's).
+  /// Whether the bar is moving to its place.
   bool _settling = false;
 
   @override
@@ -175,8 +152,7 @@ class _ExpressiveScreenState extends State<ExpressiveScaffold>
     if (_scroll.hasClients) _scroll.position.jumpTo(_snap.value);
   }
 
-  /// The bar this screen mounts: the authored one, the route's derived one,
-  /// or none.
+  /// The bar of this page.
   Widget? _resolveBar(BuildContext context) {
     final authored = widget.topBar;
     if (authored != null) {
@@ -193,8 +169,7 @@ class _ExpressiveScreenState extends State<ExpressiveScaffold>
     };
   }
 
-  /// Compose's `settleAppBar`: a bar left between open and shut snaps to
-  /// the nearer on the snap spring; within 1 % of either it stays.
+  /// Opens or closes a bar that has stopped in between.
   void _settle(double range) {
     if (!_scroll.hasClients || range <= 0) return;
     final pixels = _scroll.position.pixels;
@@ -493,13 +468,10 @@ class _ExpressiveScreenState extends State<ExpressiveScaffold>
   }
 }
 
-/// Compose's `collapsedFraction < 0.01f`: a bar this near open does not
-/// settle.
+/// How near a bar is to its place when it stays there.
 const _settleThreshold = 0.01;
 
-/// The pinned header a collapsing bar rides in: as tall as the bar
-/// expanded, down to its small row; it hands the bar how far it has
-/// collapsed.
+/// A bar that gets smaller when the page scrolls.
 class _BarHeader extends SliverPersistentHeaderDelegate {
   _BarHeader({
     required this.bar,

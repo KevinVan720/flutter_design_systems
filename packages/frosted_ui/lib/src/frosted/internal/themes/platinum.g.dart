@@ -4,8 +4,7 @@ import 'package:flutter/painting.dart' show Color;
 
 import 'tokens.dart';
 
-/// The `platinum` theme, baked: both appearances, the type slots and
-/// the shape, as ThemeTokens v2 records them.
+/// The colours, text styles and corners of the palette `platinum`.
 const FrostedTokens frostedPlatinumTokens = FrostedTokens(
   light: FrostedTokenColors(
     background: Color(0xFFF4F4F6),

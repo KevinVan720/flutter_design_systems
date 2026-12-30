@@ -13,6 +13,8 @@
   it, some of it twice.
 - Drawing a page takes the graphics chip about half as long. A widget that nobody touches takes a short path through the
   shader, and the long path skips what a widget doesn't show. It looks as before.
+- On a phone a sheet and an action sheet cover the navigation bar, down to the bottom of the screen. They ended above
+  the dimmed bar.
 
 ### Fixed
 

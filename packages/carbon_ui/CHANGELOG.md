@@ -7,6 +7,11 @@
 - The skill `carbon-ui-screens` has a page on painting a widget of your own, a chart or a dial say, that looks like the
   package's.
 
+### Changed
+
+- On a phone a sheet and an action sheet cover the navigation bar, down to the bottom of the screen. They ended above
+  the dimmed bar.
+
 ### Fixed
 
 - A press on the chevron of a `CarbonCombobox` opens its list. It did nothing.
@@ -15,6 +20,11 @@
   `CarbonTagInput` in a line of 40.
 - The gap round a picked point in a line or area chart, and between the slices of a pie chart, shows the card or the
   colour the chart stands on, where it had the page's colour.
+- In a browser the first menu of a visit opens sooner: the engine compiled a program for its soft shadow, while the page
+  stood still. The shadow of a menu, a popover, a dialog or a slider's handle is drawn without a blur now
+  (`paintBoxShadow` of ui_core 3.22.0) and looks the same.
+- At a large text size a `CarbonDateRangePicker` shows its whole range, on a second line where it needs one. The last
+  date was cut off.
 
 ## 5.9.1
 

@@ -248,6 +248,94 @@ void main() {
     expect(talk.top, page.top);
   });
 
+  testWidgets('two wide initials are whole on a small face', (tester) async {
+    for (final style in siteStyles.keys) {
+      await studio.open(
+        tester,
+        'page=tasks&lang=es&preset=$style',
+        width: 1024,
+      );
+      final faces = [
+        for (final part in find.text('SO').evaluate())
+          tester.renderObject<RenderParagraph>(
+            find.descendant(
+              of: find.byWidget(part.widget),
+              matching: find.byType(RichText),
+            ),
+          ),
+      ];
+      expect(faces, isNotEmpty, reason: style);
+      for (final face in faces) {
+        expect(
+          face.size.width,
+          greaterThanOrEqualTo(face.getMaxIntrinsicWidth(double.infinity) - .1),
+          reason: style,
+        );
+        final box = face.parent!.parent! as RenderBox;
+        Offset middle(RenderBox part) =>
+            part.localToGlobal(part.size.center(Offset.zero));
+        expect(
+          (middle(face) - middle(box)).distance,
+          lessThan(1),
+          reason: 'In $style they stand off the middle.',
+        );
+      }
+    }
+  });
+
+  // Too narrow for one line of controls, the switch took the whole of its line,
+  // and the key at the end lay over it.
+  for (final language in StintLanguage.values) {
+    testWidgets('New task stands beside the views, not over them, '
+        '${language.name}', (tester) async {
+      final w = StintWords(language);
+      for (final width in [680.0, 834.0, 1024.0, 1280.0, 1440.0]) {
+        for (final letters in ['1', '1.5', '2']) {
+          for (final view in ['board', 'list']) {
+            final page =
+                'page=tasks&layout=$view&scale=$letters&lang=${language.name}';
+            await studio.open(tester, page, width: width);
+            fits(tester, '$page at ${width.round()}');
+            final key = tester.getRect(drawn(w.newTask).last);
+            for (final arrangement in Arrangement.values) {
+              final view = tester.getRect(
+                drawn(w.arrangementName(arrangement)).first,
+              );
+              // The faces reach out beyond their words.
+              expect(
+                view.inflate(8).overlaps(key.inflate(8)),
+                isFalse,
+                reason: '$page at ${width.round()}: $view, $key',
+              );
+            }
+          }
+        }
+      }
+    });
+  }
+
+  // Where the close key stands at a title's end, the grip of the title lay over it.
+  for (final (language, close) in [('en', 'Close'), ('ar', 'الإغلاق')]) {
+    testWidgets('a press on its close key closes a window, $language', (
+      tester,
+    ) async {
+      for (final style in siteStyles.keys) {
+        await studio.open(
+          tester,
+          'page=chat&id=quill&lang=$language&preset=$style',
+          width: 1024,
+        );
+        expect(window('Quill'), findsWidgets, reason: style);
+        await tester.tapAt(
+          tester.getCenter(find.bySemanticsLabel(close).last),
+          kind: PointerDeviceKind.mouse,
+        );
+        await settle(tester);
+        expect(window('Quill'), findsNothing, reason: style);
+      }
+    });
+  }
+
   for (final language in ['en', 'ar']) {
     testWidgets('a window goes where its title is pulled, $language', (
       tester,

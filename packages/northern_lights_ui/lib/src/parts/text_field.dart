@@ -13,6 +13,7 @@ import '../light/surface.dart';
 import '../light/touch.dart';
 import '../theme/style.dart';
 import '../theme/theme.dart';
+import 'button.dart';
 import 'common.dart';
 import 'field.dart';
 import 'in_field.dart';
@@ -398,8 +399,26 @@ class _AuroraTextFieldState extends State<AuroraTextField> {
                 line,
           )
         : 0.0;
+    final high = math.max(
+      least?.height ?? part.height + (part.isTouch ? 2 : 4),
+      line + more,
+    );
+    // The same space after a button with a surface as above it.
+    final after = auroraHasFace(trailing)
+        ? AuroraInField.endOf(
+            high,
+            math.min(part.height, line + more - 8),
+            target: trailing is AuroraIconButton
+                ? RawTapTargets.of(context).sizeOn().width
+                : 0,
+          )
+        : null;
+    final rtl = Directionality.of(context) == TextDirection.rtl;
     final row = Padding(
-      padding: EdgeInsets.only(left: room.left, right: room.right),
+      padding: EdgeInsets.only(
+        left: rtl ? after ?? room.left : room.left,
+        right: rtl ? room.right : after ?? room.right,
+      ),
       child: trailing != null
           ? Row(
               crossAxisAlignment: CrossAxisAlignment.end,

@@ -1,4 +1,4 @@
-# Color picker: `PolariscopeColorPicker`
+# Colour picker: `PolariscopeColorPicker`
 
 A colour picker takes a colour and shows its hex code.
 

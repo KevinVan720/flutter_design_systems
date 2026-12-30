@@ -15,16 +15,16 @@ A combobox is a field that suggests matching items from a list as people type.
 `NeumorphicCombobox<T>(…)`
 
 - `required List<T> options`: The three city suggestions.
-- `RawOptionSearch<T>? search`: Finds the options for what is typed, in place of filtering `options`: a search over the network or a database.
-- `Duration? debounceDuration`: How long typing rests before `search` runs; null runs it at every change.
+- `RawOptionSearch<T>? search`: Finds the options for what is typed, in place of `options`, such as on a server.
+- `Duration? debounceDuration`: How long to wait after typing before `search` is called; null doesn't wait.
 - `String? labelText`: Names the field.
 - `String? hintText`: Shown while it is empty.
-- `T? value`: The current choice.
+- `T? value`: The chosen option.
 - `ValueChanged<T>? onSelected`: Commits the chosen city to the destination.
-- `String Function(T)? displayStringForOption`: An option's text; `toString` by default.
-- `bool Function(T)? isOptionEnabled`: Whether an option can be taken; one that cannot is shown out of use, and the keys pass over it.
-- `bool requireSelection = false`: Whether the field must hold one of `options` when focus leaves it.
-- `String? errorText`: Validation text; non-null marks the field invalid.
+- `String Function(T)? displayStringForOption`: The text of an option; null uses its `toString`.
+- `bool Function(T)? isOptionEnabled`: Whether an option can be chosen; null allows all.
+- `bool requireSelection = false`: Whether it can only hold an option, and not other text.
+- `String? errorText`: The error text under it.
 - `String? helperText`: The help text under it.
 - `bool enabled = true`: Whether it can be used.
 

@@ -9,9 +9,8 @@ import 'common.dart';
 import 'select.dart';
 import 'text_field.dart';
 
-/// A field that is typed in and shows the choices that match under it.
-///
-/// For a few choices take a [HyperSelect].
+/// A text field with a list of the options that match what is typed. For a few
+/// options, use a [HyperSelect].
 ///
 /// ```dart
 /// HyperCombobox<City>(
@@ -25,7 +24,7 @@ import 'text_field.dart';
 ///
 /// {@category Inputs}
 class HyperCombobox<T extends Object> extends StatelessWidget {
-  /// A field that finds one of [options].
+  /// A field for one of [options].
   const HyperCombobox({
     super.key,
     required this.options,
@@ -46,16 +45,16 @@ class HyperCombobox<T extends Object> extends StatelessWidget {
     this.menuStyle,
   });
 
-  /// The choices.
+  /// The options.
   final Iterable<T> options;
 
-  /// The words of a choice; typing is matched with them.
+  /// The text of an option. What is typed is compared with it.
   final String Function(T option) displayStringForOption;
 
-  /// Called with the choice made; null turns the list off.
+  /// Called with the chosen option; null disables it.
   final ValueChanged<T>? onSelected;
 
-  /// The choice that holds.
+  /// The chosen option.
   final T? value;
 
   /// The label above it.
@@ -67,7 +66,7 @@ class HyperCombobox<T extends Object> extends StatelessWidget {
   /// The help text under it.
   final String? helperText;
 
-  /// The error text under it, shown instead of [helperText].
+  /// The error text under it, in place of [helperText].
   final String? errorText;
 
   /// Whether it has to be filled in.
@@ -76,24 +75,24 @@ class HyperCombobox<T extends Object> extends StatelessWidget {
   /// Whether it can be used.
   final bool enabled;
 
-  /// Whether text that is no choice goes back to the last one when the field
-  /// loses the focus.
+  /// Whether a text that is no option is replaced by the last chosen one when
+  /// the field loses the focus.
   final bool requireSelection;
 
-  /// Whether a choice can be made; all can when null.
+  /// Whether an option can be chosen; null allows all.
   final bool Function(T option)? isOptionEnabled;
 
-  /// The text; null creates a controller.
+  /// The text controller; null creates one.
   final TextEditingController? controller;
 
   /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Its look over [HyperThemeData.textFieldStyle]: the feel, the
-  /// face, the words, the corner and the padding.
+  /// Its style, over [HyperThemeData.textFieldStyle]: the background, the
+  /// outline, the text, the corners, the space inside and the smallest size.
   final HyperStyle? style;
 
-  /// The list's look over [HyperThemeData.menuStyle].
+  /// The style of the list, over [HyperThemeData.menuStyle].
   final HyperStyle? menuStyle;
 
   @override

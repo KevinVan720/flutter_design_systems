@@ -7,6 +7,11 @@
 - The skill `nothing-ui-screens` has a page on painting a widget of your own, a chart or a dial say, that looks like the
   package's.
 
+### Changed
+
+- On a phone a sheet and an action sheet cover the navigation bar in every shell, one of `ui_core` too. In
+  `NothingScaffold` they did already.
+
 ### Fixed
 
 - Scrolling is much less work for a phone's browser. The navigation bar blurred the page in every frame, even while
@@ -21,6 +26,8 @@
   high as a `NothingTextField`, 63. They were 56 to 80.
 - Under a phone's floating bar a soft shade lies along the window's bottom edge, as in Nothing's own apps, so that the
   page shows less round the bar.
+- An app stands still for less long on its first visit in a phone's browser: the gradients of its bars and list edges
+  are drawn with shader programs that the browser builds quickly (`RawGradient` of ui_core 3.22.0). They look the same.
 
 ## 1.0.2
 

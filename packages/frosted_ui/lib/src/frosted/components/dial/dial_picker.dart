@@ -1,8 +1,5 @@
-/// Frosted's dial picker: [FrostedDialPicker], the gauge's glass tube with
-/// the slider's knob riding it.
+/// A control to set a number on a round scale: [FrostedDialPicker].
 library;
-
-import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
@@ -18,26 +15,21 @@ import '../pressable/pressable.dart';
 
 export 'package:ui_core/ui_core.dart' show RawDialDetails;
 
-/// A number set round a dial, as a thermostat's: the gauge's glass tube bent
-/// to an open arc, filled to the value with the iris hue under the tube's
-/// sheen, and the slider's white knob riding it at the value. The value in
-/// the stat figures inside the arc, [label] under it, the scale's ends under
-/// the arc's.
+/// A control to set a number on a round scale, as for a thermostat: drag the
+/// knob, or press where the value should be. The value is in the middle, with
+/// the [label] below it.
 ///
-/// Drag round the arc, or press where the value should be. With the dial
-/// focused the arrow keys move a [step], Page Up and Page Down a [pageStep],
-/// Home and End to the ends; held by the keys, the frost round the knob
-/// clears and the knob grows, as the slider's does, and a little under a
-/// resting pointer. A screen reader hears a slider named [semanticLabel]
-/// (else [label]) with the value as [format] writes it ("21 °C"). Right to
-/// left the arc runs the other way. Inside a field in error the hue turns
-/// coral and the value takes the over text colour.
+/// The arrow keys change it by [step], Page Up and Page Down by [pageStep], and
+/// Home and End go to the ends. A screen reader reads a slider with the value
+/// as [format] writes it.
+///
+/// In a field with an error it is red.
 ///
 /// ```dart
 /// FrostedDialPicker(value: 21, min: 10, max: 30, step: 0.5, label: 'Living room', onChanged: setTarget)
 /// ```
 class FrostedDialPicker extends StatelessWidget {
-  /// A dial picker at [value].
+  /// A control with a [value].
   const FrostedDialPicker({
     super.key,
     required this.value,
@@ -59,44 +51,44 @@ class FrostedDialPicker extends StatelessWidget {
   /// The value, between [min] and [max].
   final double value;
 
-  /// Called with each new value; null turns the dial off.
+  /// Called with each new value; null disables it.
   final ValueChanged<double>? onChanged;
 
-  /// The scale's lowest value.
+  /// The lowest value.
   final double min;
 
-  /// The scale's highest value.
+  /// The highest value.
   final double max;
 
-  /// What the arrow keys and a drag move by.
+  /// How much the arrow keys and a drag change it.
   final double step;
 
-  /// What Page Up and Page Down move by; null: a tenth of the scale.
+  /// How much Page Up and Page Down change it; null for a tenth of the scale.
   final double? pageStep;
 
-  /// The value in words, written in the middle and under the arc's ends and
-  /// read to a screen reader; null writes the figure alone.
+  /// Writes the value, in the middle, at the ends of the scale and for a screen
+  /// reader; null writes only the number.
   final String Function(double value, RawWidgetsLocalizations words)? format;
 
-  /// What the value is, written under it.
+  /// What the value is, below it.
   final String? label;
 
-  /// What the value is, for a screen reader; null: [label].
+  /// Its name for a screen reader; null uses [label].
   final String? semanticLabel;
 
-  /// The dial's side.
+  /// Its width and height.
   final double size;
 
-  /// Called when a drag or a key starts to change the value.
+  /// Called when a drag or a key begins to change the value.
   final ValueChanged<double>? onChangeStart;
 
-  /// Called when the value settles.
+  /// Called when the value is set.
   final ValueChanged<double>? onChangeEnd;
 
-  /// The focus node; null creates one.
+  /// The focus node; null uses its own.
   final FocusNode? focusNode;
 
-  /// Whether it takes the focus when it first appears.
+  /// Whether it gets the focus when it first appears.
   final bool autofocus;
 
   @override
@@ -351,7 +343,7 @@ class _DialPainter extends CustomPainter {
         sweep,
         false,
         tube(thick)
-          ..shader = ui.Gradient.linear(rect.bottomLeft, rect.topRight, [
+          ..shader = RawGradient.linear(rect.bottomLeft, rect.topRight, [
             hue.b,
             hue.a,
           ]),

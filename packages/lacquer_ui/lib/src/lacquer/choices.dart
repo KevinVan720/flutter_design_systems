@@ -1,11 +1,8 @@
-/// Lacquer's choices: the checkbox (an engraved check on a brass plate),
-/// the radio (a red cabochon), the switch (a turned brass knob on ebony,
-/// shagreen when on), the chip and the cartouche tag, the segmented control
-/// and the tabs (a lacquer plaque under the chosen one).
+/// Checkboxes, radio buttons, switches, chips, tags, segmented buttons and
+/// tabs.
 library;
 
 import 'dart:math' as math;
-import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
@@ -25,15 +22,14 @@ import 'theme.dart';
 
 const Color _clear = Color(0x00000000);
 
-/// A checkbox: a sunk square with a brass border; checked, a brass plate with
-/// an engraved check. Keyboard focus inlays two lines inside its surface,
-/// never a ring round it.
+/// A checkbox without a label. For a row with one, see
+/// [LacquerCheckboxListTile].
 ///
 /// ```dart
 /// LacquerCheckbox(value: done, onChanged: (v) => setState(() => done = v!), semanticLabel: 'Finished')
 /// ```
 class LacquerCheckbox extends StatelessWidget {
-  /// A checkbox.
+  /// A checkbox that is checked when [value] is true.
   const LacquerCheckbox({
     super.key,
     required this.value,
@@ -45,13 +41,13 @@ class LacquerCheckbox extends StatelessWidget {
     this.isError = false,
   });
 
-  /// Checked, unchecked, or (with [tristate]) null: mixed.
+  /// Whether it is checked. With [tristate], null is partly checked.
   final bool? value;
 
-  /// Called with the next value; null turns it off.
+  /// Called with the new value; null disables it.
   final ValueChanged<bool?>? onChanged;
 
-  /// Whether null (mixed) is a value.
+  /// Whether it can be partly checked too, with the value null.
   final bool tristate;
 
   /// The name for a screen reader.
@@ -60,22 +56,16 @@ class LacquerCheckbox extends StatelessWidget {
   /// {@macro design.focusNode}
   final FocusNode? focusNode;
 
-  /// Overrides, over [LacquerThemeData.checkboxStyle] and then
-  /// [LacquerThemeData.toggleStyle], at its states (selected when checked):
-  /// `edge` the border, `fill` the well, `iconColor` the check and `borderRadius`
-  /// its corners (the top start's radius on all four).
+  /// Its style, over [LacquerThemeData.checkboxStyle], then
+  /// [LacquerThemeData.toggleStyle].
   ///
-  /// Also `shape` or `corners` its outline, the lines inside it concentric;
-  /// `side` its border; and `fixedSize`, `minimumSize` or `maximumSize` its size.
-  ///
-  /// Doesn't use `foreground`, `padding`, `textStyle` and `iconSize`. Also uses
-  /// `iconColor` and `edge`.
+  /// Doesn't use `foregroundColor`, `padding`, `textStyle` and `iconSize`. Also
+  /// uses `iconColor` and `sideColor`.
   final LacquerStyle? style;
 
-  /// Whether its value is wrong, as Material's `Checkbox.isError`: its bezel
-  /// turns to the danger lacquer and a screen reader hears it as invalid. A
-  /// checkbox takes no message; a [LacquerField] round it gives one, and
-  /// marks it wrong as this does.
+  /// Whether its value is wrong; it then has the colour of errors.
+  ///
+  /// For an error text, put a [LacquerField] round it.
   final bool isError;
 
   bool? get _next => switch (value) {
@@ -115,10 +105,9 @@ class LacquerCheckbox extends StatelessWidget {
   }
 }
 
-/// A checkbox's indicator for [states]: what a row that is a checkbox draws at
-/// its end.
+/// The box of a checkbox alone, for a component of your own.
 class LacquerCheckIndicator extends StatelessWidget {
-  /// An indicator.
+  /// A box that shows [value] for [states].
   const LacquerCheckIndicator({
     super.key,
     required this.states,
@@ -126,19 +115,16 @@ class LacquerCheckIndicator extends StatelessWidget {
     this.style,
   });
 
-  /// The control's states.
+  /// The states of the control.
   final Set<WidgetState> states;
 
-  /// Checked, unchecked or mixed (null).
+  /// Whether it is checked; null is partly checked.
   final bool? value;
 
-  /// Overrides, as [LacquerCheckbox.style] reads them.
+  /// Its style, as [LacquerCheckbox.style].
   ///
-  /// Also `shape` or `corners` its outline, the lines inside it concentric;
-  /// `side` its border; and `fixedSize`, `minimumSize` or `maximumSize` its size.
-  ///
-  /// Doesn't use `foreground`, `padding`, `textStyle` and `iconSize`. Also uses
-  /// `iconColor` and `edge`.
+  /// Doesn't use `foregroundColor`, `padding`, `textStyle` and `iconSize`. Also
+  /// uses `iconColor` and `sideColor`.
   final LacquerStyle? style;
 
   @override
@@ -239,10 +225,10 @@ class _CheckPainter extends CustomPainter {
   final bool mixed;
   final double radius;
 
-  /// The style's outline; null, [radius] on all four.
+  /// The outline from the style; null uses [radius] at all four corners.
   final ShapeBorder? outline;
 
-  /// The style's border, over [edge] and [stroke].
+  /// The border from the style, in place of [edge] and [stroke].
   final BorderSide? side;
   final double stroke;
   final Color? edge;
@@ -251,7 +237,7 @@ class _CheckPainter extends CustomPainter {
   final TextDirection direction;
   final LacquerTrim trim;
 
-  /// The theme's [LacquerOrnament.polish].
+  /// How much a press shines, as [LacquerOrnament.polish].
   final double sheen;
 
   @override
@@ -358,17 +344,14 @@ class _CheckPainter extends CustomPainter {
       old.mark != mark;
 }
 
-/// A radio: a sunk bezel with a brass border; chosen, a red cabochon set in
-/// it. Keyboard focus inlays two brass lines in the well either side of
-/// the stone. Put radios in a
-/// [LacquerRadioGroup] for one tab stop and the arrows; a radio alone is
-/// one of a set its page keeps.
+/// A radio button without a label. For a group with labels, see
+/// [LacquerRadioGroup].
 ///
 /// ```dart
 /// LacquerRadio<String>(value: 'a4', groupValue: paper, onChanged: setPaper, semanticLabel: 'A4')
 /// ```
 class LacquerRadio<T> extends StatelessWidget {
-  /// A radio for [value].
+  /// A radio button for [value].
   const LacquerRadio({
     super.key,
     required this.value,
@@ -380,13 +363,13 @@ class LacquerRadio<T> extends StatelessWidget {
     this.isError = false,
   });
 
-  /// What it chooses.
+  /// The value it stands for.
   final T value;
 
-  /// What the set has chosen.
+  /// The chosen value of the group.
   final T? groupValue;
 
-  /// Called with [value] when chosen; null turns it off.
+  /// Called with [value] when chosen; null disables the button.
   final ValueChanged<T>? onChanged;
 
   /// The name for a screen reader.
@@ -395,20 +378,14 @@ class LacquerRadio<T> extends StatelessWidget {
   /// {@macro design.focusNode}
   final FocusNode? focusNode;
 
-  /// Overrides, over [LacquerThemeData.radioStyle] and then
-  /// [LacquerThemeData.toggleStyle], at its states (selected when chosen):
-  /// `edge` the brass border and `fill` the well.
+  /// Its style, over [LacquerThemeData.radioStyle], then
+  /// [LacquerThemeData.toggleStyle].
   ///
-  /// Also `shape`, `borderRadius` or `corners` its outline, the lines inside it
-  /// concentric; `side` its border; and `fixedSize`, `minimumSize` or
-  /// `maximumSize` its size.
-  ///
-  /// Doesn't use `foreground`, `padding`, `textStyle` and `iconSize`. Also uses
-  /// `edge`.
+  /// Doesn't use `foregroundColor`, `padding`, `textStyle` and `iconSize`. Also
+  /// uses `sideColor`.
   final LacquerStyle? style;
 
-  /// Whether the choice is wrong, as [LacquerCheckbox.isError]: its bezel
-  /// turns to the danger lacquer and a screen reader hears it as invalid.
+  /// Whether the choice is wrong; it then has the colour of errors.
   final bool isError;
 
   @override
@@ -445,9 +422,9 @@ class LacquerRadio<T> extends StatelessWidget {
   }
 }
 
-/// A radio's indicator for [states].
+/// The circle of a radio button alone, for a component of your own.
 class LacquerRadioIndicator extends StatelessWidget {
-  /// An indicator.
+  /// A circle for [states].
   const LacquerRadioIndicator({
     super.key,
     required this.states,
@@ -455,20 +432,16 @@ class LacquerRadioIndicator extends StatelessWidget {
     this.style,
   });
 
-  /// The control's states.
+  /// The states of the control.
   final Set<WidgetState> states;
 
-  /// Whether it is the chosen one.
+  /// Whether it is chosen.
   final bool chosen;
 
-  /// Overrides, as [LacquerRadio.style] reads them.
+  /// Its style, as [LacquerRadio.style].
   ///
-  /// Also `shape`, `borderRadius` or `corners` its outline, the lines inside it
-  /// concentric; `side` its border; and `fixedSize`, `minimumSize` or
-  /// `maximumSize` its size.
-  ///
-  /// Doesn't use `foreground`, `padding`, `textStyle` and `iconSize`. Also uses
-  /// `edge`.
+  /// Doesn't use `foregroundColor`, `padding`, `textStyle` and `iconSize`. Also
+  /// uses `sideColor`.
   final LacquerStyle? style;
 
   @override
@@ -536,13 +509,13 @@ class _RadioPainter extends CustomPainter {
   final Color? edge;
   final Color? well;
 
-  /// The style's border, over [edge] and the 1.5 bezel.
+  /// The border from the style, in place of [edge].
   final BorderSide? side;
 
-  /// The style's outline; null, a disc.
+  /// The outline from the style; a circle when null.
   final ShapeBorder? outline;
 
-  /// The theme's [LacquerOrnament.polish].
+  /// How much a press shines, as [LacquerOrnament.polish].
   final double sheen;
 
   @override
@@ -636,16 +609,14 @@ class _RadioPainter extends CustomPainter {
       old.direction != direction;
 }
 
-/// A group of radios, each a cabochon with its text beside it and, with
-/// [secondaryOf], something of its own at the row's end. Tab reaches the
-/// group once, at its choice; the arrows choose. A screen reader hears each
-/// row as a radio named by its text.
+/// Radio buttons with labels, of which one can be chosen. It is one Tab stop,
+/// and the arrow keys choose.
 ///
 /// ```dart
 /// LacquerRadioGroup<String>(options: const ['Title', 'Author'], groupValue: sort, labelOf: (s) => s, onChanged: setSort)
 /// ```
 class LacquerRadioGroup<T> extends StatelessWidget {
-  /// A group over [options].
+  /// A group with a radio button for each of [options].
   const LacquerRadioGroup({
     super.key,
     required this.options,
@@ -660,21 +631,19 @@ class LacquerRadioGroup<T> extends StatelessWidget {
     this.errorText,
   });
 
-  /// The choices.
+  /// The options, in order.
   final List<T> options;
 
   /// The chosen one.
   final T? groupValue;
 
-  /// A choice's text.
+  /// The label of an option.
   final String Function(T value) labelOf;
 
-  /// What stands at a choice's end, as Material's
-  /// `RadioListTile.secondary`: a palette's swatches, a glyph. It is the
-  /// row's to press, and a screen reader hears the row by its text alone;
-  /// null for a choice, nothing.
+  /// Builds something at the end of an option, such as a
+  /// [LacquerPaletteSwatch]; null for an option without one.
   ///
-  /// A palette picker, each lacquer's label and its [LacquerPaletteSwatch]:
+  /// It can't be pressed by itself, and a screen reader skips it.
   ///
   /// ```dart
   /// LacquerRadioGroup<RawNamedPalette>(
@@ -687,34 +656,27 @@ class LacquerRadioGroup<T> extends StatelessWidget {
   /// ```
   final Widget? Function(T value)? secondaryOf;
 
-  /// Called with a new choice; null turns the group off.
+  /// Called with the option that is chosen; null disables all of them.
   final ValueChanged<T>? onChanged;
 
-  /// Whether a choice can be chosen.
+  /// Whether an option can be chosen; null means that all can.
   final bool Function(T value)? isEnabled;
 
-  /// A column of choices, or a row that wraps.
+  /// Whether the options are below each other or side by side.
   final Axis direction;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Overrides for each radio, over [LacquerThemeData.radioStyle] and then
-  /// [LacquerThemeData.toggleStyle]: `edge` and `fill` as [LacquerRadio.style]
-  /// reads them, and at each row's states `foreground` and `textStyle` its
-  /// text.
+  /// Its style, over [LacquerThemeData.radioStyle], then
+  /// [LacquerThemeData.toggleStyle].
   ///
-  /// Also `shape`, `borderRadius` or `corners` its outline, the lines inside it
-  /// concentric; `side` its border; and `fixedSize`, `minimumSize` or
-  /// `maximumSize` its size.
-  ///
-  /// Doesn't use `padding` and `iconSize`. Also uses `edge`.
+  /// Its sizes are those of a radio button, not of the group. Doesn't use
+  /// `padding` and `iconSize`. Also uses `sideColor`.
   final LacquerStyle? style;
 
-  /// What is wrong, under the choices after the seal glyph, as a
-  /// [LacquerField] writes it: every radio's bezel turns to the danger
-  /// lacquer and each choice is heard as invalid. Inside a [LacquerField],
-  /// leave it null and give the field the error.
+  /// The error text under it; null when there is no error. In a [LacquerField],
+  /// set the error of the field instead.
   final String? errorText;
 
   @override
@@ -808,11 +770,7 @@ class LacquerRadioGroup<T> extends StatelessWidget {
   }
 }
 
-/// A switch: a turned brass knob in a track rimmed with brass. Off, the
-/// track is macassar ebony and the knob stands at the start; on, the track
-/// turns to shagreen and the knob stands at the end, its rings catching
-/// the light as it travels. Keyboard focus lights the knob's slot along
-/// the track's free reach.
+/// A switch without a label. For a row with one, see [LacquerSwitchListTile].
 ///
 /// ```dart
 /// LacquerSwitch(value: remind, onChanged: (v) => setState(() => remind = v), semanticLabel: 'Remind me')
@@ -828,10 +786,10 @@ class LacquerSwitch extends StatelessWidget {
     this.style,
   });
 
-  /// On or off.
+  /// Whether it is on.
   final bool value;
 
-  /// Called with the next value; null turns it off.
+  /// Called with the new value; null disables it.
   final ValueChanged<bool>? onChanged;
 
   /// The name for a screen reader.
@@ -840,16 +798,11 @@ class LacquerSwitch extends StatelessWidget {
   /// {@macro design.focusNode}
   final FocusNode? focusNode;
 
-  /// Overrides, over [LacquerThemeData.switchStyle] and then
-  /// [LacquerThemeData.toggleStyle], at its states (selected when on): `edge`
-  /// the track's brass border.
+  /// Its style, over [LacquerThemeData.switchStyle], then
+  /// [LacquerThemeData.toggleStyle].
   ///
-  /// Also `shape`, `borderRadius` or `corners` its outline, the lines inside it
-  /// concentric; `side` its border; and `fixedSize`, `minimumSize` or
-  /// `maximumSize` its size.
-  ///
-  /// Doesn't use `fill`, `foreground`, `padding`, `textStyle` and `iconSize`.
-  /// Also uses `edge`.
+  /// Doesn't use `backgroundColor`, `foregroundColor`, `padding`, `textStyle`
+  /// and `iconSize`. Also uses `sideColor`.
   final LacquerStyle? style;
 
   @override
@@ -872,9 +825,9 @@ class LacquerSwitch extends StatelessWidget {
   }
 }
 
-/// A switch's indicator for [states].
+/// A switch alone, for a component of your own.
 class LacquerSwitchIndicator extends StatelessWidget {
-  /// An indicator.
+  /// A switch that is on when [value] is true.
   const LacquerSwitchIndicator({
     super.key,
     required this.states,
@@ -882,20 +835,16 @@ class LacquerSwitchIndicator extends StatelessWidget {
     this.style,
   });
 
-  /// The control's states.
+  /// The states of the control.
   final Set<WidgetState> states;
 
-  /// On or off.
+  /// Whether it is on.
   final bool value;
 
-  /// Overrides, as [LacquerSwitch.style] reads them.
+  /// Its style, as [LacquerSwitch.style].
   ///
-  /// Also `shape`, `borderRadius` or `corners` its outline, the lines inside it
-  /// concentric; `side` its border; and `fixedSize`, `minimumSize` or
-  /// `maximumSize` its size.
-  ///
-  /// Doesn't use `fill`, `foreground`, `padding`, `textStyle` and `iconSize`.
-  /// Also uses `edge`.
+  /// Doesn't use `backgroundColor`, `foregroundColor`, `padding`, `textStyle`
+  /// and `iconSize`. Also uses `sideColor`.
   final LacquerStyle? style;
 
   @override
@@ -967,27 +916,27 @@ class _SwitchPainter extends CustomPainter {
   final LacquerStateValues v;
   final bool off;
 
-  /// The theme's [LacquerMetrics.knob].
+  /// The size of the knob, as [LacquerMetrics.knob].
   final double knob;
 
-  /// The theme's [LacquerMetrics.knobStop].
+  /// The space at the ends, as [LacquerMetrics.knobStop].
   final double knobStop;
   final TextDirection direction;
   final LacquerTrim trim;
 
-  /// The theme's [LacquerOrnament.polish].
+  /// How much a press shines, as [LacquerOrnament.polish].
   final double sheen;
 
-  /// The theme's [LacquerOrnament.grain].
+  /// The material, as [LacquerOrnament.grain].
   final LacquerGrain grain;
 
-  /// The border's colour; the brass when null.
+  /// The colour of the border; the theme's metal colour when null.
   final Color? edge;
 
-  /// The style's border, over [edge] and the 1.5 border.
+  /// The border from the style, in place of [edge].
   final BorderSide? side;
 
-  /// The style's outline; null, a capsule.
+  /// The outline from the style; round ends when null.
   final ShapeBorder? outline;
 
   @override
@@ -1123,7 +1072,7 @@ class _SwitchPainter extends CustomPainter {
         Offset(x, cy),
         r - 1,
         Paint()
-          ..shader = ui.Gradient.radial(glint, r * 1.6, [
+          ..shader = RawGradient.radial(glint, r * 1.6, [
             const Color(0xFFFFFFFF).withValues(alpha: 0.5 * polish),
             const Color(0x00FFFFFF),
           ]),
@@ -1150,20 +1099,17 @@ class _SwitchPainter extends CustomPainter {
       old.direction != direction;
 }
 
-/// A row that is a switch: its [title] (and [subtitle]) and a switch at its
-/// end, the whole row taking the press. A screen reader hears one switch
-/// named by the row.
+/// A row with a title and a switch at its end. Pressing anywhere on the row
+/// turns it on or off.
 ///
-/// In a [LacquerListGroup] it keeps a list row's inset, 14 in from both
-/// ends. In a form, among fields whose labels stand on the form's edge, give
-/// it `contentPadding: EdgeInsets.zero`: its text then start where their
-/// labels do and its switch ends where the fields end.
+/// In a form, use a [contentPadding] of zero, so that it lines up with the
+/// fields.
 ///
 /// ```dart
 /// LacquerSwitchListTile(title: const Text('Borrowed from the library'), value: borrowed, onChanged: (v) => setState(() => borrowed = v))
 /// ```
 class LacquerSwitchListTile extends StatelessWidget {
-  /// A switch row.
+  /// A row that says [title], with a switch.
   const LacquerSwitchListTile({
     super.key,
     required this.title,
@@ -1174,34 +1120,28 @@ class LacquerSwitchListTile extends StatelessWidget {
     this.style,
   });
 
-  /// Its text, as Material's `SwitchListTile.title`: usually a [Text],
-  /// set in the body's typeface in the text colour. A screen reader hears the row by them.
+  /// The title, usually a [Text].
   final Widget title;
 
-  /// A line under them, usually a [Text], set in the secondary typeface; the
-  /// row's name goes on with it.
+  /// A second line below the title.
   final Widget? subtitle;
 
-  /// On or off.
+  /// Whether it is on.
   final bool value;
 
-  /// Called with the next value; null turns it off.
+  /// Called with the new value; null disables it.
   final ValueChanged<bool>? onChanged;
 
-  /// The space round its text and its switch, as Material's
-  /// `SwitchListTile.contentPadding`; null, a list row's: 8 above and
-  /// below, 14 at either end. `EdgeInsets.zero` sets it on a form's edge.
+  /// The space around its content; when null, that of [style], or else 8 above
+  /// and below and 14 at the sides.
   final EdgeInsetsGeometry? contentPadding;
 
-  /// Overrides, over [LacquerThemeData.switchStyle] and then
-  /// [LacquerThemeData.toggleStyle]: `edge` the switch's border, and at the row's
-  /// states `foreground` and `textStyle` its title.
+  /// Its style, over [LacquerThemeData.switchStyle], then
+  /// [LacquerThemeData.toggleStyle].
   ///
-  /// Also `shape`, `borderRadius` or `corners` its outline, the lines inside it
-  /// concentric; `side` its border; `padding` the space inside it; and `fixedSize`,
-  /// `minimumSize` or `maximumSize` its size.
-  ///
-  /// Doesn't use `fill` and `iconSize`. Also uses `edge`.
+  /// The theme's two are only for the switch: `foregroundColor`, `textStyle`
+  /// and `padding` of the row come from here alone. Doesn't use
+  /// `backgroundColor` and `iconSize`. Also uses `sideColor`.
   final LacquerStyle? style;
 
   @override
@@ -1220,17 +1160,17 @@ class LacquerSwitchListTile extends StatelessWidget {
   );
 }
 
-/// A row that is a checkbox: its [title] (and [subtitle]) and a checkbox at
-/// its end, the whole row taking the press, laid out and weighted as a
-/// [LacquerSwitchListTile] so the two stand together in one group. A
-/// screen reader hears one checkbox named by the row. In a form, give it
-/// `contentPadding: EdgeInsets.zero`, as the switch row.
+/// A row with a title and a checkbox at its end. Pressing anywhere on the row
+/// checks or unchecks it.
+///
+/// In a form, use a [contentPadding] of zero, so that it lines up with the
+/// fields.
 ///
 /// ```dart
 /// LacquerCheckboxListTile(title: const Text('Count audiobooks as read'), value: audio, onChanged: (v) => setState(() => audio = v))
 /// ```
 class LacquerCheckboxListTile extends StatelessWidget {
-  /// A checkbox row.
+  /// A row that says [title], with a checkbox.
   const LacquerCheckboxListTile({
     super.key,
     required this.title,
@@ -1243,44 +1183,37 @@ class LacquerCheckboxListTile extends StatelessWidget {
     this.isError = false,
   });
 
-  /// Whether the checkbox shows mixed (a bar) instead of [value], heard as
-  /// mixed: a "Select all" row over a set some of whose boxes are checked.
-  /// A press then hands [onChanged] `!value`.
+  /// Whether it is shown as partly checked in place of [value], such as for
+  /// "Select all" when only some are selected.
+  ///
+  /// A press still calls [onChanged] with the opposite of [value].
   final bool mixed;
 
-  /// Whether what it answers is wrong: the checkbox's edge in the danger
-  /// colour, heard as invalid. A [LacquerField] round it marks it too.
+  /// Whether its value is wrong; the checkbox then has the colour of errors.
   final bool isError;
 
-  /// Its text, as Material's `CheckboxListTile.title`: usually a [Text],
-  /// set in the body's typeface in the text colour. A screen reader hears the row by them.
+  /// The title, usually a [Text].
   final Widget title;
 
-  /// A line under them, usually a [Text], set in the secondary typeface; the
-  /// row's name goes on with it.
+  /// A second line below the title.
   final Widget? subtitle;
 
-  /// Checked or not.
+  /// Whether it is checked.
   final bool value;
 
-  /// Called with the next value; null turns it off.
+  /// Called with the new value; null disables it.
   final ValueChanged<bool>? onChanged;
 
-  /// The space round its text and its checkbox, as Material's
-  /// `CheckboxListTile.contentPadding`; null, a list row's: 8 above and
-  /// below, 14 at either end.
+  /// The space around its content; when null, that of [style], or else 8 above
+  /// and below and 14 at the sides.
   final EdgeInsetsGeometry? contentPadding;
 
-  /// Overrides, over [LacquerThemeData.checkboxStyle] and then
-  /// [LacquerThemeData.toggleStyle]: `edge`, `fill`, `iconColor` and
-  /// `borderRadius` the checkbox, as [LacquerCheckbox.style] reads them, and at
-  /// the row's states `foreground` and `textStyle` its title.
+  /// Its style, over [LacquerThemeData.checkboxStyle], then
+  /// [LacquerThemeData.toggleStyle].
   ///
-  /// Also `shape` or `corners` its outline, the lines inside it concentric;
-  /// `side` its border; `padding` the space inside it; and `fixedSize`,
-  /// `minimumSize` or `maximumSize` its size.
-  ///
-  /// Doesn't use `iconSize`. Also uses `iconColor` and `edge`.
+  /// The theme's two are only for the checkbox: `foregroundColor`, `textStyle`
+  /// and `padding` of the row come from here alone. Doesn't use `iconSize`.
+  /// Also uses `iconColor` and `sideColor`.
   final LacquerStyle? style;
 
   @override
@@ -1375,16 +1308,14 @@ class _ToggleRow extends StatelessWidget {
   }
 }
 
-/// A filter chip: a lacquer plate with a hairline border; chosen, a brass
-/// fill with dark text. Keyboard focus raises two inlaid lines at its
-/// ends. Put chips in a [LacquerChipGroup], whose run spacing their 40 px
-/// targets reach into.
+/// A chip that is on or off, such as for a filter. Put several in a
+/// [LacquerChipGroup].
 ///
 /// ```dart
 /// LacquerChip(label: const Text('Fiction'), selected: fiction, onSelected: (v) => setState(() => fiction = v))
 /// ```
 class LacquerChip extends StatelessWidget {
-  /// A chip.
+  /// A chip with [label].
   const LacquerChip({
     super.key,
     required this.label,
@@ -1395,30 +1326,24 @@ class LacquerChip extends StatelessWidget {
     this.style,
   });
 
-  /// Its text.
+  /// The label.
   final Widget label;
 
-  /// Whether it is chosen.
+  /// Whether it is on.
   final bool selected;
 
-  /// Called with the next value; null turns it off.
+  /// Called with the new value; null disables it.
   final ValueChanged<bool>? onSelected;
 
   /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// A glyph before the text.
+  /// An icon before the label.
   final Widget? icon;
 
-  /// Overrides, over [LacquerThemeData.chipStyle]: `side` its border,
-  /// `shape` (as given), `borderRadius` or `corners` (each corner's step
-  /// in the theme's scale) its outline, `padding`, `foreground` and
-  /// `textStyle` its text.
+  /// Its style, over [LacquerThemeData.chipStyle].
   ///
-  /// Also `iconSize` its glyphs; and `fixedSize`, `minimumSize` or
-  /// `maximumSize` its size.
-  ///
-  /// Doesn't use `fill`.
+  /// Doesn't use `backgroundColor`.
   final LacquerStyle? style;
 
   @override
@@ -1497,9 +1422,8 @@ class LacquerChip extends StatelessWidget {
   }
 }
 
-/// The plate a chosen-or-not part (a chip, a segment) stands on, and its
-/// text's colour: lacquer at rest; chosen, brass (a chip) or, with
-/// [lacquer], a plaque of the palette's lacquer (a segment, as a tab).
+/// The background and the text colour of something that can be selected: a
+/// chip, or a segment with [lacquer].
 ({LacquerPlate plate, Color ink}) lacquerSelectionPlate(
   LacquerThemeData theme,
   LacquerStateValues v, {
@@ -1612,14 +1536,14 @@ class LacquerChip extends StatelessWidget {
   );
 }
 
-/// Chips (or tags) that wrap onto more runs, 8 apart, their targets
-/// reaching into the space between them.
+/// Chips or tags side by side, 8 apart. Those that don't fit go on in another
+/// row.
 ///
 /// ```dart
 /// LacquerChipGroup(children: [for (final s in shelves) LacquerChip(label: s, selected: s == shelf, onSelected: (_) => pick(s))])
 /// ```
 class LacquerChipGroup extends StatelessWidget {
-  /// A group.
+  /// A group of [children].
   const LacquerChipGroup({super.key, required this.children});
 
   /// The chips.
@@ -1634,14 +1558,14 @@ class LacquerChipGroup extends StatelessWidget {
   );
 }
 
-/// A cartouche: a tag with pointed ends and a brass border, a lozenge pip and
-/// its text in the tone's colour. Not pressable.
+/// A small label for a fact about something, such as its status. It can't be
+/// pressed.
 ///
 /// ```dart
 /// const LacquerTag(Text('Reading'), tone: LacquerTone.info)
 /// ```
 class LacquerTag extends StatelessWidget {
-  /// A tag.
+  /// A tag labelled [label].
   const LacquerTag(
     this.label, {
     super.key,
@@ -1653,22 +1577,15 @@ class LacquerTag extends StatelessWidget {
   /// Its text.
   final Widget label;
 
-  /// Its tone.
+  /// What it means, which decides its colour.
   final LacquerTone tone;
 
-  /// A glyph in the pip's place, 12 across in the tone's colour; the brass
-  /// lozenge pip when null.
+  /// An icon before the label; a small diamond when null.
   final Widget? icon;
 
-  /// Overrides, over [LacquerThemeData.tagStyle]: `fill` the cartouche's
-  /// typeface, `edge` its border, `foreground` the text and the pip, `textStyle`
-  /// over the text's typeface.
+  /// Its style, over [LacquerThemeData.tagStyle].
   ///
-  /// Also `shape`, `borderRadius` or `corners` its outline, the lines inside it
-  /// concentric; `side` its border; `padding` the space inside it; `iconSize` its
-  /// glyphs; and `fixedSize`, `minimumSize` or `maximumSize` its size.
-  ///
-  /// Also uses `edge`.
+  /// Also uses `sideColor`.
   final LacquerStyle? style;
 
   @override
@@ -1781,10 +1698,10 @@ class _CartouchePainter extends CustomPainter {
   final double stroke;
   final Color pins;
 
-  /// The most its ends are cut.
+  /// The most that its ends are cut.
   final double most;
 
-  /// The style's outline in place of the cartouche; null, the cartouche.
+  /// The outline from the style; null draws pointed ends.
   final ShapeBorder? outline;
   final TextDirection direction;
 
@@ -1866,10 +1783,10 @@ class _PipPainter extends CustomPainter {
   bool shouldRepaint(_PipPainter old) => old.color != color;
 }
 
-/// One choice of a [LacquerSegmentedButton] or a [LacquerTabBar].
+/// An option of a [LacquerSegmentedButton] or a [LacquerTabBar].
 @immutable
 class LacquerSegment<T> {
-  /// A choice standing for [value], showing [label].
+  /// An option with [label] that stands for [value].
   const LacquerSegment({
     required this.value,
     required this.label,
@@ -1877,31 +1794,29 @@ class LacquerSegment<T> {
     this.semanticLabel,
   });
 
-  /// What choosing it chooses.
+  /// What it stands for.
   final T value;
 
   /// Its text.
   final Widget label;
 
-  /// A glyph before them.
+  /// An icon before the label.
   final Widget? icon;
 
-  /// Its name to a screen reader, when not [label].
+  /// The name for a screen reader; the label when null.
   final String? semanticLabel;
 }
 
-/// A segmented control: the choices side by side in one plate within a
-/// brass border, the chosen one on a plaque of the palette's lacquer, as a
-/// chosen tab is. One tab stop; the arrows choose. Where the text doesn't
-/// fit side by side (large text on a phone), the segments wrap onto as few
-/// rows as hold them, balanced (two and two, not three and one), each row
-/// the whole width.
+/// Buttons side by side, of which one is chosen.
+///
+/// They are one Tab stop, and the arrow keys choose. Those that don't fit go on
+/// in another row.
 ///
 /// ```dart
 /// LacquerSegmentedButton<ThemeMode>(segments: const [LacquerSegment(value: ThemeMode.dark, label: Text('Night')), LacquerSegment(value: ThemeMode.light, label: Text('Day'))], value: mode, onChanged: setMode)
 /// ```
 class LacquerSegmentedButton<T> extends StatelessWidget {
-  /// A segmented control.
+  /// Buttons for [segments], of which the one for [value] is chosen.
   const LacquerSegmentedButton({
     super.key,
     required this.segments,
@@ -1912,31 +1827,24 @@ class LacquerSegmentedButton<T> extends StatelessWidget {
     this.style,
   });
 
-  /// The choices.
+  /// The options, in order.
   final List<LacquerSegment<T>> segments;
 
   /// The chosen one.
   final T value;
 
-  /// Called with a new choice; null turns it off.
+  /// Called with the value the user chose; null disables it.
   final ValueChanged<T>? onChanged;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Whether the segments share the whole width.
+  /// Whether it fills the available width.
   final bool expand;
 
-  /// Overrides, over [LacquerThemeData.tabStyle], by each segment's states
-  /// (`selected` the chosen one's): `fill` the chosen plaque's lacquer,
-  /// `foreground` the text, `edge` the border, `textStyle` over the text's
-  /// typeface.
+  /// Its style, over [LacquerThemeData.tabStyle].
   ///
-  /// Also `shape`, `borderRadius` or `corners` its outline, the lines inside it
-  /// concentric; `side` its border; `padding` the space inside it; `iconSize` its
-  /// glyphs; and `fixedSize`, `minimumSize` or `maximumSize` its size.
-  ///
-  /// Also uses `edge`.
+  /// `backgroundColor` is that of the chosen button. Also uses `sideColor`.
   final LacquerStyle? style;
 
   @override
@@ -2364,17 +2272,16 @@ class _SegmentRims extends CustomPainter {
       old.direction != direction;
 }
 
-/// Tabs: text along a brass line, the chosen one on a plaque of lacquer
-/// (red in Laque noire) that slides to the next choice, its text light on
-/// it. The plaque is square, never stepped. Keyboard focus inlays the end
-/// lines inside a tab's ends, nothing behind its text (light on the
-/// plaque).
+/// Tabs, of which one is selected.
+///
+/// They are one Tab stop with the arrow keys between them. Tabs that don't fit
+/// scroll.
 ///
 /// ```dart
 /// LacquerTabBar<String>(tabs: const [LacquerSegment(value: 'all', label: Text('All')), LacquerSegment(value: 'reading', label: Text('Reading'))], value: tab, onChanged: setTab)
 /// ```
 class LacquerTabBar<T> extends StatefulWidget {
-  /// A tab bar.
+  /// A row of [tabs].
   const LacquerTabBar({
     super.key,
     required this.tabs,
@@ -2384,28 +2291,21 @@ class LacquerTabBar<T> extends StatefulWidget {
     this.style,
   }) : assert(tabs.length >= 2);
 
-  /// The tabs.
+  /// The tabs, in order.
   final List<LacquerSegment<T>> tabs;
 
-  /// The current tab's value.
+  /// The value of the selected tab.
   final T value;
 
-  /// Called with the tab chosen.
+  /// Called with the value of the tab the user chose; null disables it.
   final ValueChanged<T>? onChanged;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Overrides, over [LacquerThemeData.tabStyle], by each tab's states
-  /// (`selected` the current one's): `fill` the plaque under the current
-  /// tab, `foreground` the text, `edge` the brass rule under the bar,
-  /// `textStyle` over the text's typeface.
+  /// Its style, over [LacquerThemeData.tabStyle].
   ///
-  /// Also `shape`, `borderRadius` or `corners` its outline, the lines inside it
-  /// concentric; `side` its border; `padding` the space inside it; `iconSize` its
-  /// glyphs; and `fixedSize`, `minimumSize` or `maximumSize` its size.
-  ///
-  /// Also uses `edge`.
+  /// `backgroundColor` is that of the selected tab. Also uses `sideColor`.
   final LacquerStyle? style;
 
   @override
@@ -2745,7 +2645,7 @@ class _RenderSplitInk extends RenderProxyBox {
     final at = _fromLeft ? _covered : 1 - _covered;
     final mask = (layer as ShaderMaskLayer?) ?? ShaderMaskLayer();
     mask
-      ..shader = LinearGradient(
+      ..shader = RawLinearGradient(
         colors: _fromLeft ? [_on, _on, _off, _off] : [_off, _off, _on, _on],
         stops: [0, at, at, 1],
       ).createShader(Offset.zero & size)
@@ -2775,18 +2675,17 @@ class _TabLines extends CustomPainter {
   bool shouldRepaint(_TabLines old) => old.color != color || old.t != t;
 }
 
-/// A lacquer as a settings choice shows it: a small cut plate of the
-/// palette's text colours in dark mode or in light mode, background first, strung apart in brass and
-/// rimmed in [LacquerColors.lineStrong], the border an empty control has, so
-/// the background's own text colour shows on the background. Sized for
-/// a radio group's [LacquerRadioGroup.secondaryOf], a menu row or a segment
-/// ([size], 40 by 16). Silent to a screen reader: the row names the lacquer.
+/// The colours of a palette side by side, for a setting where people choose
+/// one.
+///
+/// It fits at the end of a row, as with [LacquerRadioGroup.secondaryOf]. A
+/// screen reader skips it, so give the row a label.
 ///
 /// ```dart
 /// LacquerRadioGroup<RawNamedPalette>(options: [LacquerThemeData.defaultPalette, ownPalette], groupValue: palette, labelOf: (p) => p.label, secondaryOf: (p) => LacquerPaletteSwatch(palette: p), onChanged: (p) => setState(() => palette = p))
 /// ```
 class LacquerPaletteSwatch extends StatelessWidget {
-  /// A swatch of [palette]'s text colours.
+  /// The squares of [palette].
   const LacquerPaletteSwatch({
     super.key,
     required this.palette,
@@ -2794,23 +2693,20 @@ class LacquerPaletteSwatch extends StatelessWidget {
     this.style,
   });
 
-  /// The lacquer shown.
+  /// The palette.
   final RawNamedPalette palette;
 
-  /// Which typeface of [palette] to show; null for the theme's (the one the app
-  /// shows now).
+  /// Whether it shows the colours of light or of dark mode; null follows the
+  /// theme.
   final Brightness? brightness;
 
-  /// Overrides: `side` the border, `shape`, `borderRadius` or `corners` the
-  /// outline and `edge` the brass between the text colours.
+  /// Its style. The theme has none for it.
   ///
-  /// Also `fixedSize`, `minimumSize` or `maximumSize` its size.
-  ///
-  /// Doesn't use `fill`, `foreground`, `padding`, `textStyle` and `iconSize`.
-  /// Also uses `edge`.
+  /// Uses only `sideColor`, `side`, `shape`, `borderRadius`, `corners`,
+  /// `minimumSize`, `maximumSize` and `fixedSize`.
   final LacquerStyle? style;
 
-  /// The swatch's size: 40 by 16.
+  /// Its size, unless the style sets another.
   static const Size size = Size(40, 16);
 
   @override

@@ -1,30 +1,30 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/painting.dart';
 
-/// How deep the shadow of a piece that floats is.
+/// How strong the shadow of a surface is.
 ///
 /// {@category Surfaces}
 enum OneLift {
-  /// It lies on the page.
+  /// No shadow, for what is on the page.
   none,
 
-  /// A card on a page with a soft colour: a thin shadow just under it.
+  /// For a card on a page with a `OneGlow`.
   slight,
 
-  /// A bar, a round button over the page.
+  /// For a bar and a round button above the page.
   low,
 
-  /// A menu, a note at the foot of the page.
+  /// For a menu and a toast.
   high,
 }
 
-/// How one piece looks at one moment: a box of one colour with round corners,
-/// and the lines round it that say something.
+/// How a [OneSurface] looks: its background, its outline, its corners and its
+/// focus ring.
 ///
 /// {@category Surfaces}
 @immutable
 class OneFace with Diagnosticable {
-  /// A face filled with [fill].
+  /// A surface with the background [fill].
   const OneFace({
     required this.fill,
     this.radius = 26,
@@ -40,60 +40,58 @@ class OneFace with Diagnosticable {
     this.shadows,
   });
 
-  /// How far past a quarter circle the corners of a group, a card or a menu run
-  /// into their sides.
+  /// The [smooth] of a group, a card or a menu.
   static const double running = 0.166;
 
-  /// How much comes [through] a dialog.
+  /// The [through] of a dialog.
   static const double dialogThrough = 0.2;
 
-  /// How much comes [through] the round buttons over a page.
+  /// The [through] of the round buttons above a page.
   static const double buttonThrough = 0.31;
 
-  /// How much comes [through] a menu and the bar with an app's places.
+  /// The [through] of a menu and of the navigation bar.
   static const double barThrough = 0.05;
 
-  /// Its colour. Its opacity is drawn too.
+  /// The background colour.
   final Color fill;
 
-  /// How deep its corners are; half the shorter side at most.
+  /// The radius of the corners, at most half of the shorter side.
   final double radius;
 
-  /// How much further than a quarter circle the corners reach along the
-  /// sides, as a share of [radius]; 0 for a circle.
+  /// How much longer than a quarter circle the corners are, as a share of
+  /// [radius]; 0 is a quarter circle.
   final double smooth;
 
-  /// The whole piece's opacity; not that of what stands on it.
+  /// The opacity of the whole surface.
   final double opacity;
 
-  /// How much of what lies behind it comes through, blurred and more vivid, 0
-  /// to 1; `OneFeel.glass` changes it.
+  /// How much of what is behind it shows through, blurred, from 0 to 1.
+  /// `OneFeel.glass` changes it.
   final double through;
 
-  /// The colour of the line on its edge; null for none.
+  /// The colour of the outline; null for none.
   final Color? edge;
 
-  /// How wide that line is, inside the edge.
+  /// The width of the outline, which is inside the box.
   final double edgeWidth;
 
-  /// The outline of keyboard focus, 0 to 1.
+  /// How much of the focus ring is shown, from 0 to 1.
   final double line;
 
-  /// How far that outline stands from the edge; inside it when negative.
+  /// The distance from the box to the focus ring; a negative one is inside.
   final double lineGap;
 
   /// Its shadow.
   final OneLift lift;
 
-  /// The line a style puts round the box, in place of [edge]. It lies over what
-  /// stands on it.
+  /// The border of a style, in place of the [edge]. It is drawn above what is
+  /// on the surface.
   final BorderSide? rim;
 
-  /// The shadows a style gives, in place of the look's own. Round a box that lets
-  /// its ground through they show round it alone.
+  /// The shadows, in place of the one from [lift].
   final List<BoxShadow>? shadows;
 
-  /// This with the values given changed.
+  /// A copy with the given values replaced.
   OneFace copyWith({
     Color? fill,
     double? radius,

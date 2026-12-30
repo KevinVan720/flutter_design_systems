@@ -17,51 +17,48 @@ import 'compact.dart';
 import 'in_field.dart';
 import 'spin.dart';
 
-/// How much an [AntButton] stands out.
+/// The type of an [AntButton], which says how important it is.
 ///
 /// {@category Actions}
 enum AntButtonType {
-  /// The usual button: white with a line.
+  /// A white button with a border.
   standard,
 
-  /// The one main action of a page or a dialog, filled with the main colour.
+  /// A button in the main colour, for the main action of a page or a dialog.
   primary,
 
-  /// One that adds something, with a line of dashes.
+  /// A button with a dashed border, to add something.
   dashed,
 
-  /// One on a grey ground without a line.
+  /// A button with a grey background and no border.
   filled,
 
-  /// Words alone, with a ground under a pointer: for the least of several.
+  /// Only a text, with a background on hover, for a less important action.
   text,
 
-  /// Words in the colour of a link, which lead somewhere.
+  /// A text in the colour of a link, for one that opens a page.
   link,
 }
 
-/// The outline of an [AntButton].
+/// The shape of an [AntButton].
 ///
 /// {@category Actions}
 enum AntButtonShape {
-  /// The corners of its size.
+  /// Round corners.
   standard,
 
   /// Round ends.
   round,
 
-  /// A circle, for an icon alone.
+  /// A circle, for a button that is only an icon.
   circle,
 }
 
-/// A button that does something.
+/// A button for an action. Its [type] says how important it is; use one
+/// [AntButtonType.primary] on a page.
 ///
-/// Its [type] says how much it stands out; one [AntButtonType.primary] is
-/// enough beside others. After a press a wave runs out from it. With [danger]
-/// it is red.
-///
-/// While it is [loading] a press does nothing and an arc turns before the
-/// words.
+/// With [danger] it is red. While it is [loading], it shows a spinner and can't
+/// be pressed.
 ///
 /// ```dart
 /// AntButton(
@@ -73,7 +70,7 @@ enum AntButtonShape {
 ///
 /// {@category Actions}
 class AntButton extends StatelessWidget {
-  /// A button with words, and an [icon] beside them if it has one.
+  /// A button with a label, and with an [icon] if you give one.
   const AntButton({
     super.key,
     required this.onPressed,
@@ -95,7 +92,7 @@ class AntButton extends StatelessWidget {
     this.style,
   });
 
-  /// A button that holds one icon, as wide as it is high.
+  /// A button that is only an icon.
   const AntButton.icon({
     super.key,
     required this.onPressed,
@@ -116,40 +113,40 @@ class AntButton extends StatelessWidget {
        iconAtEnd = false,
        block = false;
 
-  /// Called on a press; null turns the button off.
+  /// Called when pressed; null disables it.
   final VoidCallback? onPressed;
 
   /// Called on a long press.
   final VoidCallback? onLongPress;
 
-  /// The words; null for one that holds an icon alone.
+  /// The label; null for a button that is only an icon.
   final Widget? child;
 
-  /// An icon beside them.
+  /// An icon beside the label.
   final Widget? icon;
 
-  /// Whether the icon stands after the words.
+  /// Whether the icon is after the label.
   final bool iconAtEnd;
 
-  /// How much it stands out.
+  /// The type.
   final AntButtonType type;
 
-  /// Whether it destroys something.
+  /// Whether the action is destructive, such as deleting. It is then red.
   final bool danger;
 
-  /// Whether it has no ground of its own, for a picture or a coloured one.
+  /// Whether it has no background, such as on a picture or a coloured area.
   final bool ghost;
 
-  /// Its outline.
+  /// The shape.
   final AntButtonShape shape;
 
-  /// How large it is.
+  /// The size. In a field it is always small.
   final AntSize size;
 
-  /// Whether its work goes on.
+  /// Whether it shows a spinner and can't be pressed.
   final bool loading;
 
-  /// Whether it is as wide as its place.
+  /// Whether it fills the width.
   final bool block;
 
   /// The focus node; null creates one.
@@ -161,13 +158,13 @@ class AntButton extends StatelessWidget {
   /// What a screen reader reads instead of the text.
   final String? semanticLabel;
 
-  /// Its states, to read or to set.
+  /// The states it shows; null creates a controller.
   final WidgetStatesController? statesController;
 
-  /// Its look over [AntThemeData.buttonStyle]: the face, its line, the shadows,
-  /// the words, the icon, the corner, the padding, the least size and the
-  /// cursor. The theme's side and shadows leave out the types without a box,
-  /// [AntButtonType.text] and [AntButtonType.link].
+  /// Its style, over [AntThemeData.buttonStyle].
+  ///
+  /// For [AntButtonType.text] and [AntButtonType.link], `side` and `shadows`
+  /// work only here, not in the theme.
   final AntStyle? style;
 
   bool get _isBare => type == AntButtonType.text || type == AntButtonType.link;
@@ -228,6 +225,9 @@ class AntButton extends StatelessWidget {
             child: part.isMobile ? _phoneLabel(part) : _label(part),
           );
           return AntPressable(
+            alignment: AntInField.isAtEnd(context)
+                ? AlignmentDirectional.centerEnd
+                : AlignmentDirectional.center,
             child: loading && !part.isMobile
                 ? Opacity(opacity: 0.65, child: piece)
                 : _pale(
@@ -577,3 +577,11 @@ class AntButton extends StatelessWidget {
       ..add(DiagnosticsProperty<AntStyle>('style', style, defaultValue: null));
   }
 }
+
+/// Whether [child] is a button with a border or a background: at the end of a
+/// field it is then as far from the end as from the top. Not exported.
+bool antHasFace(Widget? child) => switch (child) {
+  AntButton(:final type) =>
+    type != AntButtonType.text && type != AntButtonType.link,
+  _ => false,
+};

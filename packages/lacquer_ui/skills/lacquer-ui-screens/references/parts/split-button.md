@@ -18,7 +18,7 @@ A split button joins an action with a menu of its variants.
 - `required List<RawSplitAction> actions`: The menu's actions.
 - `String? menuLabel`: The menu part's name to a screen reader.
 
-`LacquerSplitButton.primary(…)`: The primary split button: the screen's main action.
+`LacquerSplitButton.primary(…)`: The split button for the main action of a page.
 
 ## Choose how to save
 

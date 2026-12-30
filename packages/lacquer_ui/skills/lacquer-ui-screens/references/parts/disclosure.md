@@ -19,8 +19,8 @@ A disclosure hides a detail under a line that opens it.
 - `bool? expanded`: Whether it is open, when the caller keeps it; null: it keeps its own.
 - `bool initiallyExpanded = false`: Whether it starts open when it keeps its own.
 - `ValueChanged<bool>? onExpansionChanged`: It opened (true) or closed.
-- `Object? value`: Which section of a `LacquerAccordion` it is: the accordion keeps its open state by this value.
-- `int? headingLevel`: The heading's level (1 to 6), as the page's outline places it; a `LacquerAccordion`'s sections take the accordion's.
+- `Object? value`: The value that a `LacquerAccordion` knows it by; without one, it keeps for itself whether it is open.
+- `int? headingLevel`: The level of the title as a heading for a screen reader, from 1 to 6; null uses that of the `LacquerAccordion`.
 
 ## Read pickup instructions
 

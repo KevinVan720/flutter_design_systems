@@ -1,5 +1,4 @@
-/// Clay's select: a white clay key showing the choice, a chevron at its end,
-/// opening a floating list of the choices under it.
+/// A field that opens a list to choose one option from.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -14,10 +13,10 @@ import 'surface.dart';
 import 'theme.dart';
 import 'shared/slot.dart';
 
-/// One choice of a [ClaySelect].
+/// An option of a [ClaySelect].
 @immutable
 class ClaySelectItem<T> {
-  /// The choice [value], reading [label].
+  /// An option for [value] with [label].
   const ClaySelectItem({
     required this.value,
     required this.label,
@@ -25,33 +24,27 @@ class ClaySelectItem<T> {
     this.enabled = true,
   });
 
-  /// The value it stands for.
+  /// The value that choosing it gives.
   final T value;
 
-  /// Its text.
+  /// The label.
   final Widget label;
 
-  /// A glyph before its text in the list.
+  /// An icon before the label in the list.
   final Widget? leading;
 
   /// Whether it can be chosen.
   final bool enabled;
 }
 
-/// A Clay select: a white clay key showing the choice with a chevron at its
-/// end. A press sinks the key and floats the choices under it (above it
-/// when the space is there), as wide as the key; the chosen one stands in
-/// the accent's text colour with a check, in view from the first frame.
-///
-/// One row is current at a time: the pointer's while it moves, the keys'
-/// once a key is pressed; a list the pointer opened lights none. Up and
-/// Down move, Enter chooses, Escape closes and gives focus back.
+/// A field that opens a list to choose one option from. The arrow keys move
+/// through the list, Enter chooses and Escape closes it.
 ///
 /// ```dart
 /// ClaySelect<String>(labelText: 'Repeat', value: 'daily', items: const [ClaySelectItem(value: 'daily', label: Text('Every day')), ClaySelectItem(value: 'weekdays', label: Text('Weekdays'))], onChanged: (value) {})
 /// ```
 class ClaySelect<T> extends StatelessWidget {
-  /// A select over [items], [value] chosen.
+  /// A select with [items], of which [value] is chosen.
   const ClaySelect({
     super.key,
     required this.items,
@@ -69,45 +62,44 @@ class ClaySelect<T> extends StatelessWidget {
     this.style,
   });
 
-  /// The choices.
+  /// The options, in order.
   final List<ClaySelectItem<T>> items;
 
-  /// The chosen value; [hintText] shows when null.
+  /// The chosen value; null shows [hintText].
   final T? value;
 
-  /// Called with the value chosen; null turns it off.
+  /// Called with the value the user chose; null disables it.
   final ValueChanged<T>? onChanged;
 
   /// The label above it.
   final String? labelText;
 
-  /// The label above the field, as a widget: a [Text] takes Clay lettering. Used over [labelText].
+  /// A widget in place of [labelText].
   final Widget? label;
 
   /// Shown while nothing is chosen.
   final String? hintText;
 
-  /// The hint in the empty field, as a widget. Used over [hintText].
+  /// A widget in place of [hintText].
   final Widget? hint;
 
   /// The help text under it.
   final String? helperText;
 
-  /// Help under the field, as a widget. Used over [helperText].
+  /// A widget in place of [helperText].
   final Widget? helper;
 
   /// The error text under it.
   final String? errorText;
 
-  /// What is wrong, as a widget, in the danger text colour; it replaces the help. Used over [errorText].
+  /// A widget in place of [errorText].
   final Widget? error;
 
   /// {@macro design.focusNode}
   final FocusNode? focusNode;
 
-  /// This select's own style, over [ClayThemeData.selectStyle].
-  ///
-  /// Its open list takes [ClayThemeData.menuStyle].
+  /// The style; it overrides [ClayThemeData.selectStyle]. It is for the field;
+  /// the list has [ClayThemeData.menuStyle].
   final ClayStyle? style;
 
   @override
@@ -311,19 +303,17 @@ class ClaySelect<T> extends StatelessWidget {
   }
 }
 
-/// How a floating list arrives: it grows from 96% of its size toward its
-/// anchor's side, on the presence spring of [info]; no bounce. It is opaque
-/// from its first frame, as clay is: the page under it never shows through
-/// its rows while it moves.
+/// Shows the open list of a menu: it grows a little from the side of its
+/// button. For a menu of your own.
 ///
 /// ```dart
 /// ClayMenuReveal(info: info, child: const SizedBox(width: 200, height: 120))
 /// ```
 class ClayMenuReveal extends StatelessWidget {
-  /// [child] arriving on [info]'s presence.
+  /// Shows [child] as [info] says.
   const ClayMenuReveal({super.key, required this.info, required this.child});
 
-  /// The anchored surface's placement and presence.
+  /// Where the list is, and how far it is open.
   final RawPopoverInfo info;
 
   /// The list.

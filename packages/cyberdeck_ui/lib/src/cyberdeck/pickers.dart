@@ -744,12 +744,13 @@ class CyberdeckDateRangePicker extends StatelessWidget {
     final named = labelText ?? cyberdeckSemanticLabelOf(label) ?? hintWords;
     final shownLabel = label ?? (labelText == null ? null : Text(labelText!));
     final shownHint = hint ?? (hintText == null ? null : Text(hintText!));
+    final end = value?.end;
+    final date = words.formatMediumDate;
     final formatted = value == null
         ? null
-        : value!.end == null
-        ? words.formatMediumDate(value!.start)
-        : '${words.formatMediumDate(value!.start)} – '
-              '${words.formatMediumDate(value!.end!)}';
+        : end == null
+        ? date(value!.start)
+        : '${date(value!.start)} – ${date(end)}';
     final beside = namedRanges.isEmpty ? 0.0 : CyberdeckNamedRanges.room;
     final picker = RawPopover(
       semanticLabel: named,
@@ -860,8 +861,13 @@ class CyberdeckDateRangePicker extends StatelessWidget {
                                     layered.padding(
                                       Directionality.of(context),
                                     ) ??
-                                    const EdgeInsets.symmetric(
+                                    EdgeInsets.symmetric(
                                       horizontal: CyberdeckSpacing.medium,
+                                      // Two lines keep clear of its edges.
+                                      vertical: end == null
+                                          ? 0
+                                          : MediaQuery.textScalerOf(context)
+                                                .scale(4),
                                     ),
                                 child: Row(
                                   children: [
@@ -870,7 +876,17 @@ class CyberdeckDateRangePicker extends StatelessWidget {
                                         context,
                                         formatted == null
                                             ? shownHint ?? const Text('')
-                                            : Text(formatted),
+                                            : Text(
+                                                end == null
+                                                    ? formatted
+                                                    : rangeWords(
+                                                        context,
+                                                        date(value!.start),
+                                                        date(end),
+                                                      ),
+                                              ),
+                                        // A range is shown whole.
+                                        maxLines: end == null ? 1 : 4,
                                         overflow: TextOverflow.ellipsis,
                                         style: cyberdeckTextOf(
                                           theme.textTheme.body.copyWith(
@@ -1400,13 +1416,13 @@ class _CyberdeckColorPickerState extends State<CyberdeckColorPicker> {
                           return DecoratedBox(
                             decoration: BoxDecoration(
                               border: Border.all(color: c.edge),
-                              gradient: LinearGradient(
+                              gradient: RawLinearGradient(
                                 colors: [const Color(0xFFFFFFFF), pure],
                               ),
                             ),
                             child: const DecoratedBox(
                               decoration: BoxDecoration(
-                                gradient: LinearGradient(
+                                gradient: RawLinearGradient(
                                   begin: Alignment.topCenter,
                                   end: Alignment.bottomCenter,
                                   colors: [
@@ -1438,7 +1454,7 @@ class _CyberdeckColorPickerState extends State<CyberdeckColorPicker> {
                             decoration: BoxDecoration(
                               border: Border.all(color: c.edge),
                               gradient: channel == RawColorChannel.hue
-                                  ? const LinearGradient(
+                                  ? const RawLinearGradient(
                                       colors: [
                                         Color(0xFFFF0000),
                                         Color(0xFFFFFF00),
@@ -1449,7 +1465,7 @@ class _CyberdeckColorPickerState extends State<CyberdeckColorPicker> {
                                         Color(0xFFFF0000),
                                       ],
                                     )
-                                  : LinearGradient(
+                                  : RawLinearGradient(
                                       colors: [
                                         color.toColor().withValues(alpha: 0),
                                         color.toColor().withValues(alpha: 1),

@@ -15,8 +15,8 @@ import 'components/pressable/pressable.dart';
 import 'parts/styled.dart';
 import 'theme.dart';
 
-/// Whether [platform] edits by touch: handles and a menu over the selection,
-/// rather than a pointer's right-click menu.
+/// Whether text is selected with a finger on this [platform], with handles and
+/// a menu above the selection.
 bool frostedTouchEditing(TargetPlatform platform) => switch (platform) {
   TargetPlatform.android ||
   TargetPlatform.fuchsia ||
@@ -26,9 +26,8 @@ bool frostedTouchEditing(TargetPlatform platform) => switch (platform) {
   TargetPlatform.linux => false,
 };
 
-/// Frosted's selection handles: a bead of the accent on a hairline stem,
-/// under the selection's ends. On a desktop there are none, as a pointer
-/// selects by dragging.
+/// The handles of a text selection: a dot in the accent colour on a thin line.
+/// There are none on a desktop.
 ///
 /// ```dart
 /// RawTextField(selectionControls: FrostedTextSelectionControls.of(defaultTargetPlatform))
@@ -37,15 +36,15 @@ class FrostedTextSelectionControls extends TextSelectionControls
     with TextSelectionHandleControls {
   FrostedTextSelectionControls._(this._touch);
 
-  /// The handles a phone or a tablet draws.
+  /// The handles on a phone or a tablet.
   static final FrostedTextSelectionControls touch =
       FrostedTextSelectionControls._(true);
 
-  /// A desktop's: none.
+  /// No handles, for a desktop.
   static final FrostedTextSelectionControls desktop =
       FrostedTextSelectionControls._(false);
 
-  /// The controls for [platform].
+  /// The handles for this [platform].
   static FrostedTextSelectionControls of(TargetPlatform platform) =>
       frostedTouchEditing(platform) ? touch : desktop;
 
@@ -140,38 +139,39 @@ class _HandlePainter extends CustomPainter {
       o.color != color || o.rim != rim || o.stroke != stroke;
 }
 
-/// The menu over a selection: Cut, Copy, Paste, Select all and what else
-/// the platform offers, on a pane of frosted glass: a row of words over the
-/// selection on a phone, a column of rows by a desktop's pointer, in the
-/// app's language.
+/// The menu for selected text, with Cut, Copy, Paste, Select all and what else
+/// the platform offers.
+///
+/// On a phone it is a row above the selection, and on a desktop a list beside
+/// the pointer.
 ///
 /// ```dart
 /// RawTextField(contextMenuBuilder: FrostedTextContextMenu.editable)
 /// ```
 class FrostedTextContextMenu extends StatelessWidget {
-  /// A menu of [buttonItems] at [anchors].
+  /// A menu with [buttonItems] at [anchors].
   const FrostedTextContextMenu({
     super.key,
     required this.anchors,
     required this.buttonItems,
   });
 
-  /// Where the selection is: the menu stands above it, or below when there
-  /// is no space.
+  /// The place of the selection. The menu is above it, or below it when there
+  /// is no room.
   final TextSelectionToolbarAnchors anchors;
 
-  /// What the menu offers.
+  /// The items.
   final List<ContextMenuButtonItem> buttonItems;
 
-  /// The menu for [state]'s selection: `EditableText.contextMenuBuilder`.
+  /// The menu for the text selected in [state], for
+  /// `EditableText.contextMenuBuilder`.
   static Widget editable(BuildContext context, EditableTextState state) =>
       FrostedTextContextMenu(
         anchors: state.contextMenuAnchors,
         buttonItems: state.contextMenuButtonItems,
       );
 
-  /// The text for [item]: its own label, else its kind's word in the
-  /// app's language (Cut, Copy, Paste, Select all...), ui_core's
+  /// The label of an [item]: its own, or the usual one in the app's language
   /// ([RawWidgetsLocalizations]).
   static String labelOf(BuildContext context, ContextMenuButtonItem item) =>
       RawTextSelectionMenu.labelOf(context, item);
@@ -242,7 +242,7 @@ class FrostedTextContextMenu extends StatelessWidget {
       ),
     );
     final pane = DecoratedBox(
-      decoration: ShapeDecoration(
+      decoration: RawShapeDecoration(
         color: t.glass.menu,
         shadows: t.shadows.menu,
         shape: FrostedStyleLayers.moved(t, FrostedCorners.medium).copyWith(
@@ -310,23 +310,22 @@ class FrostedTextContextMenu extends StatelessWidget {
   }
 }
 
-/// Frosted's lens over the text under a drag on Android and iOS: the menu's
-/// pane of glass (its corners, hairline edge and shadow), placed and moved as
-/// the platform's own.
+/// The magnifier over the text while a finger moves the cursor, on Android and
+/// iOS.
 ///
 /// ```dart
 /// RawTextField(magnifierConfiguration: FrostedTextMagnifier.configuration)
 /// ```
 class FrostedTextMagnifier extends StatelessWidget {
-  /// A lens over the drag [magnifierInfo] tells of.
+  /// A magnifier for the place in [magnifierInfo].
   const FrostedTextMagnifier({
     super.key,
     required this.magnifierInfo,
     this.controller,
   });
 
-  /// The lens on Android and iOS, none elsewhere: a field's
-  /// `magnifierConfiguration`.
+  /// The magnifier for Android and iOS, and none elsewhere, for the
+  /// `magnifierConfiguration` of a field.
   static const TextMagnifierConfiguration configuration =
       TextMagnifierConfiguration(magnifierBuilder: _build);
 
@@ -342,10 +341,10 @@ class FrostedTextMagnifier extends StatelessWidget {
     _ => null,
   };
 
-  /// Where the drag is, from the configuration's builder.
+  /// Where the finger is.
   final ValueNotifier<MagnifierInfo> magnifierInfo;
 
-  /// Shows and hides the lens, from the configuration's builder.
+  /// Shows and hides the magnifier.
   final MagnifierController? controller;
 
   @override

@@ -15,22 +15,22 @@ A one-time code field takes a code of a known length, with a place for each char
 
 - `int length = 6`: Number of digits expected.
 - `String? labelText`: Names the single code entry.
-- `Widget? label`: `labelText` as a widget of the app's own, drawn in its place in the label's type and text colour; `labelText` (or a `Text`'s words) is the name a screen reader hears.
+- `Widget? label`: The label as a widget, instead of `labelText`.
 - `ValueChanged<String>? onChanged`: Receives the whole value after each edit.
-- `ValueChanged<String>? onCompleted`: Called with the code once every box is full.
-- `ValueChanged<String>? onSubmitted`: Called with the code when the keyboard's action key sends it.
-- `RawOtpController? controller`: The code's controller, when the caller holds it.
-- `FocusNode? focusNode`: The focus node; null creates one.
-- `String? errorText`: The error text under it.
-- `Widget? error`: `errorText` as a widget of the app's own, drawn in its place in the over text colour; the field is wrong while either is given, and `errorText` (or a `Text`'s words) is what a screen reader hears.
-- `String? helperText`: The help text under it.
-- `Widget? helper`: `helperText` as a widget of the app's own, drawn in its place in the help's type and text colour; `helperText` (or a `Text`'s words) is what a screen reader hears.
-- `bool obscureText = false`: Whether each figure shows as a dot.
-- `bool autofocus = false`: Whether it takes the focus when it first appears.
+- `ValueChanged<String>? onCompleted`: Called with the code when all boxes are full.
+- `ValueChanged<String>? onSubmitted`: Called with the code at the action button of the on-screen keyboard.
+- `RawOtpController? controller`: The controller of the code; null uses its own.
+- `FocusNode? focusNode`: The focus node; null uses its own.
+- `String? errorText`: The error message below it; null for none.
+- `Widget? error`: The error message as a widget, instead of `errorText`.
+- `String? helperText`: The help text below it.
+- `Widget? helper`: The help text as a widget, instead of `helperText`.
+- `bool obscureText = false`: Whether the characters are shown as dots.
+- `bool autofocus = false`: Whether it gets the focus when it first appears.
 - `bool enabled = true`: Whether it can be used.
-- `TextInputType keyboardType = TextInputType.number`: The keyboard to raise: figures, or `TextInputType.text` for letters too.
-- `List<TextInputFormatter> inputFormatters = const []`: Run over what is typed or pasted, before the code keeps its figures.
-- `Iterable<String> autofillHints = const [AutofillHints.oneTimeCode]`: What the platform may fill the boxes with (the code from a message).
+- `TextInputType keyboardType = TextInputType.number`: The type of the on-screen keyboard: digits, or `TextInputType.text` for letters too.
+- `List<TextInputFormatter> inputFormatters = const []`: Change or refuse what is typed or pasted, before the code gets it.
+- `Iterable<String> autofillHints = const [AutofillHints.oneTimeCode]`: What the platform can fill in, as the code from a message.
 
 ## Enter a code
 

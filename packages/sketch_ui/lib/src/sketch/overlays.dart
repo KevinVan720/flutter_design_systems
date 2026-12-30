@@ -338,6 +338,15 @@ class SketchSheet extends StatelessWidget {
         );
     const box = Size(400, 300);
     final dialog = RawBottomSheetRoute.isDialogOf(context);
+    // Risen from the screen's bottom its paper runs off it, its bottom line out
+    // of sight; one that a page keeps standing, and one with an outline of its
+    // own, is drawn whole.
+    final runsOff =
+        !dialog &&
+        _SheetScroll.of(context) != null &&
+        layered.shape == null &&
+        layered.borderRadius == null &&
+        layered.corners == null;
     final foot = dialog ? RawCorner.large : RawCorner.none;
     final corners = RawCorners(
       topStart: RawCorner.large,
@@ -362,6 +371,7 @@ class SketchSheet extends StatelessWidget {
             const {},
             SketchFrame(
               seed: sketchSeed('sheet${sketchStringOf(title) ?? ''}'),
+              extendBelow: runsOff ? 16 : 0,
               decoration: sketchDecoration(
                 theme,
                 layered,
@@ -574,8 +584,9 @@ Future<T?> _showSheet<T>({
   final dressed = sketchRouteTheme(context);
   return Navigator.of(context, rootNavigator: true).push<T>(
     RawBottomSheetRoute<T>(
-      // Clear of a phone's status bar.
+      // Clear of a phone's status bar, and over its navigation bar.
       useSafeArea: true,
+      coversNavigationBar: true,
       dialogFrom: dialogFrom,
       motion: RawMotion.spring(
         dampingRatio: spring.dampingRatio,

@@ -82,7 +82,7 @@ All in [over-the-page.md](parts/over-the-page.md).
 - [Wheel picker](parts/wheel-picker.md), `ComicWheelPicker`: A wheel picker turns through a list of values, one step at a time. Use it for a short list with an order people know, such as the days of the week. Needs `values`, `value`, `labelOf`. Takes `onChanged`, `itemExtent`, `visible`.
 - [Ruler picker](parts/ruler-picker.md), `ComicRulerPicker`: A ruler picker sets a number by sliding a scale under a fixed mark, as on a tape measure. Use it for a long range with small steps, such as a weight or a length. Needs `value`, `onChanged`. Takes `min`, `max`, `step`, `majorEvery`, `format`, `onChangeStart`, `onChangeEnd`.
 - [Dial picker](parts/dial-picker.md), `ComicDialPicker`: A dial picker sets a number by turning a knob, as on a thermostat. Use it where people know the value from a real dial, such as the temperature of a room. Needs `value`, `onChanged`. Takes `min`, `max`, `step`, `pageStep`, `format`, `label`, `size`, `onChangeStart` and 1 more.
-- No color picker: a continuous field of colour can't be printed in process inks; a swatch picker in the inks can come later
+- No colour picker: a continuous field of colour can't be printed in process inks; a swatch picker in the inks can come later
 - [Form field](parts/form-field.md), `ComicFormField`: A form field puts a label, a hint and an error message around one input. Use it around each input in a form. First `label`, without its name. Needs `child`. Takes `helperText`, `errorText`, `required`, `enabled`, `group`.
 
 ## Navigation

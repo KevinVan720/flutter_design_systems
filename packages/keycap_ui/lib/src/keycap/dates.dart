@@ -1,8 +1,5 @@
-/// Keycap's dates and times: [KeycapCalendar] (a month printed on the
-/// case, the chosen day a small accent key), [KeycapDatePicker] and
-/// [KeycapDateRangePicker] (a key that lays a month over the keyboard) and
-/// [KeycapTimePicker] (a key that lays hours and minutes over it, turning
-/// in a well).
+/// Keycap's calendar, its pickers for a date, a range of days and a time, and
+/// its date and time fields.
 library;
 
 import 'dart:math' as math;
@@ -31,8 +28,8 @@ export 'package:ui_core/ui_core.dart'
     show RawCalendarController, RawCalendarMode, RawDateRange;
 export 'package:ui_core/ui_core.dart' show RawTimeOfDay;
 
-/// A date as a picker key shows it: the short month and day with the year,
-/// in the locale's order.
+/// [date] as a picker shows it: short, with the year, and in the order of the
+/// user's language.
 String _dateLabel(RawWidgetsLocalizations words, DateTime date) {
   final monthDay = words.formatShortMonthDay(date);
   final full = words.formatFullDate(date);
@@ -54,11 +51,10 @@ String _dateLabel(RawWidgetsLocalizations words, DateTime date) {
 bool _english(BuildContext context) =>
     (Localizations.maybeLocaleOf(context)?.languageCode ?? 'en') == 'en';
 
-/// Keycap's formats: a day as its date key shows it.
+/// Writes a date as Keycap's date pickers show it.
 abstract final class KeycapFormat {
-  /// [date] with its year, as a [KeycapDatePicker]'s key shows it: the
-  /// short month and the day, then the year, in the locale's order
-  /// ('Jan 4, 2026'; '4 Jan 2026' where the day comes first).
+  /// [date] with its year, such as "Jan 4, 2026", or "4 Jan 2026" where the day
+  /// comes first.
   ///
   /// ```dart
   /// Text('Started ${KeycapFormat.date(context, book.started)}')
@@ -67,13 +63,11 @@ abstract final class KeycapFormat {
       _dateLabel(RawWidgetsLocalizations.of(context), date);
 }
 
-/// A day's least width and height: the minimum touch target, on every input (as
-/// Material's day grid keeps its cells on a desk), so a month keeps one shape.
+/// The smallest width and height of a day, which is large enough for a finger.
 double _dayExtent(BuildContext context) =>
     RawTapTargets.of(context).touch.height;
 
-/// A day's cell height: the minimum touch target (so a bordered grid closes up), or
-/// taller as the text grows.
+/// The height of a day, which grows with the text size.
 double _dayHeightOf(BuildContext context) {
   final theme = KeycapTheme.of(context);
   final painter = TextPainter(
@@ -94,8 +88,8 @@ double _dayHeightOf(BuildContext context) {
   return height;
 }
 
-/// A month's header: its name, and small keys to the month before and
-/// after.
+/// The name of a month, with the buttons for the month before and the one
+/// after. Of several months, the first and the last have one button each.
 Widget _header(
   BuildContext context,
   RawCalendarHeaderDetails header, {
@@ -152,7 +146,7 @@ Widget _header(
   );
 }
 
-/// A weekday's heading, in the legend's small capitals.
+/// The name of a weekday above its column.
 Widget _weekday(BuildContext context, int weekday, String label) {
   final theme = KeycapTheme.of(context);
   final style = theme.textTheme.legend.copyWith(color: theme.colors.textMuted);
@@ -167,10 +161,7 @@ Widget _weekday(BuildContext context, int weekday, String label) {
   );
 }
 
-/// A day: printed on the case; the chosen day (a range's ends) a small
-/// accent key, the days between them a well the keys stand in; today
-/// underlined in the accent's colour. A pointer over a day changes nothing; a
-/// press sinks a small well under its figure, which dims.
+/// A day of a calendar.
 Widget _day(
   BuildContext context,
   RawCalendarDayDetails day,
@@ -365,16 +356,14 @@ class _WellPainter extends CustomPainter {
       old.right != right;
 }
 
-/// A month of days printed on the case, with keys to the months either side:
-/// the chosen day a small accent key, a range's days a well its two ends stand
-/// in, today underlined. The arrows move by day and week, Page Up and
-/// Page Down by month. Built on ui_core's `RawCalendarDatePicker`.
+/// A calendar to choose days in, as the [controller] says. The arrow keys move
+/// between the days, and Page Up and Page Down between the months.
 ///
 /// ```dart
 /// KeycapCalendar(controller: RawCalendarController(firstDate: DateTime(2026), lastDate: DateTime(2027)))
 /// ```
 class KeycapCalendar extends StatelessWidget {
-  /// A calendar over [controller].
+  /// A calendar with [controller].
   const KeycapCalendar({
     super.key,
     required this.controller,
@@ -387,22 +376,22 @@ class KeycapCalendar extends StatelessWidget {
     this.maxTextScale = 2,
   });
 
-  /// The most the reader's text size grows the days: past it the grid would
-  /// outgrow a phone. Null lets them grow in full.
+  /// The most it grows with the user's text size, as a multiple; null has no
+  /// limit.
   final double? maxTextScale;
 
-  /// What is chosen, and which month shows.
+  /// Holds the chosen days, the month and the limits. You create it and dispose
+  /// it.
   final RawCalendarController controller;
 
-  /// Called with each day chosen.
+  /// Called with the day that the user chose.
   final ValueChanged<DateTime>? onChanged;
 
   /// How many months show side by side.
   final int months;
 
-  /// Ranges to choose by their names, such as "Last 7 days", beside the months
-  /// or in a row over them, the one with the days chosen marked. None by
-  /// default. They need a [controller] that chooses a range.
+  /// Ranges to choose by name, such as "Last 7 days", beside the months or in a
+  /// row above them. They need a [controller] that chooses a range.
   final List<RawNamedDateRange> namedRanges;
 
   /// The focus node; null creates one.
@@ -411,7 +400,7 @@ class KeycapCalendar extends StatelessWidget {
   /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// Overrides, over [KeycapThemeData.calendarStyle].
+  /// The style; it overrides [KeycapThemeData.calendarStyle].
   ///
   /// Also uses `motion`.
   final KeycapStyle? style;
@@ -480,12 +469,11 @@ class KeycapCalendar extends StatelessWidget {
   }
 }
 
-/// The key every date and time picker shows its value on: an alpha key, as
-/// a select's is, that lays its [panel] over the keyboard and stays part
-/// way down while it is open; or a [well] of a form's.
+/// The button of a date or a time picker, which opens its panel.
 class _PickerKey extends StatefulWidget {
   const _PickerKey({
     required this.text,
+    this.lines = 1,
     required this.empty,
     required this.enabled,
     required this.error,
@@ -500,6 +488,8 @@ class _PickerKey extends StatefulWidget {
   });
 
   final String text;
+  // How many lines [text] may take in a well; a key grows with its words.
+  final int lines;
   final bool empty;
   final bool enabled;
   final bool error;
@@ -520,8 +510,7 @@ class _PickerKey extends StatefulWidget {
   State<_PickerKey> createState() => _PickerKeyState();
 }
 
-/// How wide a month stands in a phone's sheet at most: about Material's
-/// phone date picker, so a wide sheet's days don't grow past a key.
+/// The largest width of a month in a sheet on a phone.
 const double _sheetMonthWidth = 400;
 
 class _PickerKeyState extends State<_PickerKey> {
@@ -563,6 +552,7 @@ class _PickerKeyState extends State<_PickerKey> {
         style: widget.style,
         icon: widget.icon,
         iconSize: 20,
+        lines: widget.empty ? 1 : widget.lines,
         child: Text(widget.text),
       );
 
@@ -774,16 +764,14 @@ class _CalendarPanelState extends State<_CalendarPanel> {
   }
 }
 
-/// A day picked from a month: a key that shows the day and, pressed, lays
-/// a [KeycapCalendar] over the keyboard; choosing a day closes it. The key
-/// (in a form's [well] if you like) takes its column's width, as a text field does, and shows the day as
-/// [KeycapFormat.date] writes it.
+/// A button that shows a date and opens a calendar to choose it. In a form with
+/// text fields, set [well], or use a [KeycapDateField].
 ///
 /// ```dart
 /// KeycapDatePicker(labelText: 'Remind me on', value: day, firstDate: DateTime(2026), lastDate: DateTime(2027), onChanged: (d) => setState(() => day = d))
 /// ```
 class KeycapDatePicker extends StatelessWidget {
-  /// A date picker.
+  /// A date picker with [value].
   const KeycapDatePicker({
     super.key,
     required this.value,
@@ -804,10 +792,10 @@ class KeycapDatePicker extends StatelessWidget {
     this.style,
   });
 
-  /// The day chosen.
+  /// The chosen day; null for none.
   final DateTime? value;
 
-  /// Called with the day chosen; null turns it off.
+  /// Called with the chosen day; null disables it.
   final ValueChanged<DateTime>? onChanged;
 
   /// The first day that can be chosen.
@@ -819,17 +807,16 @@ class KeycapDatePicker extends StatelessWidget {
   /// The label above it.
   final String? labelText;
 
-  /// The label as a widget, in place of [labelText]'s text.
+  /// A widget in place of [labelText].
   final Widget? label;
 
-  /// Help as a widget, in place of [helperText]'s.
+  /// A widget in place of [helperText].
   final Widget? helper;
 
-  /// What is wrong as a widget, in place of [errorText]'s.
+  /// A widget in place of [errorText].
   final Widget? error;
 
-  /// What the key says before a day is chosen; null says "Choose a day" in
-  /// English and ui_core's `datePickerHelpText` in another language.
+  /// Shown while no day is chosen; null uses a text in the user's language.
   final String? hintText;
 
   /// The help text under it.
@@ -838,20 +825,21 @@ class KeycapDatePicker extends StatelessWidget {
   /// The error text under it.
   final String? errorText;
 
-  /// The name for a screen reader, where there is no [labelText].
+  /// The name for a screen reader, if there is no [labelText].
   final String? semanticLabel;
 
-  /// Which days can be chosen; every day when null.
+  /// Whether a day can be chosen; null allows all.
   final bool Function(DateTime day)? selectable;
 
   /// The day marked as today; null takes the device's date.
   final DateTime? currentDate;
 
-  /// Whether it lies in a well, as a form's text fields do, not on a key: for a
-  /// form in which people type as well as choose.
+  /// Whether it looks like a text field and not like a button, for a form with
+  /// text fields.
   final bool well;
 
-  /// Overrides, over [KeycapThemeData.selectStyle].
+  /// The style; it overrides [KeycapThemeData.selectStyle]. It is for the
+  /// button.
   ///
   /// Also uses `mouseCursor`, `tapTargetSize` and `motion`.
   final KeycapStyle? style;
@@ -886,16 +874,13 @@ class KeycapDatePicker extends StatelessWidget {
   }
 }
 
-/// A day in a form's well: the [KeycapTextField]'s well, label and words'
-/// start, the day as [KeycapDatePicker] writes it with a calendar glyph at
-/// the end. A press lays the same [KeycapCalendar] over the keyboard (in a
-/// sheet on a phone); choosing a day closes it.
+/// A field that shows a date and opens a calendar to choose it.
 ///
 /// ```dart
 /// KeycapDateField(labelText: 'Due date', value: due, firstDate: DateTime(2026), lastDate: DateTime(2027), onChanged: (d) => setState(() => due = d))
 /// ```
 class KeycapDateField extends StatelessWidget {
-  /// A field for a day between [firstDate] and [lastDate].
+  /// A field with [value].
   const KeycapDateField({
     super.key,
     required this.value,
@@ -915,10 +900,10 @@ class KeycapDateField extends StatelessWidget {
     this.style,
   });
 
-  /// The day chosen, or null.
+  /// The chosen day; null shows [hintText].
   final DateTime? value;
 
-  /// Called with the day chosen; null turns the field off.
+  /// Called with the chosen day; null disables it.
   final ValueChanged<DateTime>? onChanged;
 
   /// The first day that can be chosen.
@@ -930,17 +915,16 @@ class KeycapDateField extends StatelessWidget {
   /// The label above it.
   final String? labelText;
 
-  /// The label as a widget, in place of [labelText]'s text.
+  /// A widget in place of [labelText].
   final Widget? label;
 
-  /// Help as a widget, in place of [helperText]'s.
+  /// A widget in place of [helperText].
   final Widget? helper;
 
-  /// What is wrong as a widget, in place of [errorText]'s.
+  /// A widget in place of [errorText].
   final Widget? error;
 
-  /// What the well says before a day is chosen; null says "Choose a day" in
-  /// English and ui_core's `datePickerHelpText` in another language.
+  /// Shown while no day is chosen; null uses a text in the user's language.
   final String? hintText;
 
   /// The help text under it.
@@ -949,19 +933,20 @@ class KeycapDateField extends StatelessWidget {
   /// The error text under it.
   final String? errorText;
 
-  /// The name for a screen reader, where there is no [labelText].
+  /// The name for a screen reader, if there is no [labelText].
   final String? semanticLabel;
 
-  /// Which days can be chosen; every day when null.
+  /// Whether a day can be chosen; null allows all.
   final bool Function(DateTime day)? selectable;
 
   /// The day marked as today; null takes the device's date.
   final DateTime? currentDate;
 
-  /// Overrides for the well, over [KeycapThemeData.textFieldStyle].
+  /// The style; it overrides [KeycapThemeData.textFieldStyle]. It is for the
+  /// field.
   ///
-  /// Doesn't use `overlay`, `maximumSize`, `fixedSize`, `depth` and `shadows`.
-  /// Also uses `mouseCursor` and `tapTargetSize`.
+  /// Doesn't use `overlayColor`, `maximumSize`, `fixedSize`, `depth` and
+  /// `shadows`. Also uses `mouseCursor` and `tapTargetSize`.
   final KeycapStyle? style;
 
   @override
@@ -1067,20 +1052,14 @@ Widget _dayField(
   );
 }
 
-/// A day and a time typed in one well, as a text field is, a small
-/// calendar key at its end: the date's figures, then the time's. The key
-/// lays the month and the time over the keyboard (in a sheet on a phone);
-/// OK sets both at once, Cancel or Escape leaves the value as it was.
-///
-/// [onChanged] gets the moment once every figure is set, and null when one
-/// is cleared. [initialTime] is the time the panel offers before one is set
-/// (null makes it typed).
+/// A field to type a date and a time in, with a button that opens a calendar.
+/// There OK sets both, and Cancel or Escape keeps the old value.
 ///
 /// ```dart
 /// KeycapDateTimePicker(labelText: 'Call at', value: callAt, firstDate: DateTime(2026), lastDate: DateTime(2027), onChanged: (next) => setState(() => callAt = next))
 /// ```
 class KeycapDateTimePicker extends StatefulWidget {
-  /// A date-time field at [value].
+  /// A field with [value].
   const KeycapDateTimePicker({
     super.key,
     required this.value,
@@ -1099,10 +1078,11 @@ class KeycapDateTimePicker extends StatefulWidget {
     this.style,
   });
 
-  /// The moment; null while a part is empty.
+  /// The date and time; null while something in it is missing.
   final DateTime? value;
 
-  /// Called with the moment typed or chosen; null turns it off.
+  /// Called with the new date and time, or with null when something in it is
+  /// cleared; null disables it.
   final ValueChanged<DateTime?>? onChanged;
 
   /// The first day that can be chosen.
@@ -1111,8 +1091,8 @@ class KeycapDateTimePicker extends StatefulWidget {
   /// The last day that can be chosen.
   final DateTime lastDate;
 
-  /// The time the panel offers while [value] is null; null leaves it to be
-  /// typed.
+  /// The time the calendar begins with while [value] is null; null leaves it to
+  /// be typed.
   final RawTimeOfDay? initialTime;
 
   /// The label above it.
@@ -1124,25 +1104,24 @@ class KeycapDateTimePicker extends StatefulWidget {
   /// The error text under it.
   final String? errorText;
 
-  /// The name for a screen reader, where there is no [labelText].
+  /// The name for a screen reader, if there is no [labelText].
   final String? semanticLabel;
 
   /// The day marked as today; null takes the device's date.
   final DateTime? currentDate;
 
-  /// Which days can be chosen; every day when null.
+  /// Whether a day can be chosen; null allows all.
   final bool Function(DateTime day)? selectable;
 
-  /// Whether the clock runs to 24; null follows the platform.
+  /// Whether it uses a 24-hour clock; null follows the platform.
   final bool? alwaysUse24HourFormat;
 
   /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// Overrides for the well, over [KeycapThemeData.textFieldStyle].
-  ///
-  /// Uses only `fill`, `side`, `shape`, `borderRadius`, `corners` and
-  /// `textStyle`.
+  /// The style; it overrides [KeycapThemeData.textFieldStyle]. It is for the
+  /// field. Uses only `backgroundColor`, `side`, `shape`, `borderRadius`,
+  /// `corners` and `textStyle`.
   final KeycapStyle? style;
 
   @override
@@ -1490,15 +1469,14 @@ _segmentWell(
   );
 }
 
-/// A stretch of days: a key that shows them and, pressed, lays a month over
-/// the keyboard; the first day chosen starts the range, the second ends it
-/// and closes the month.
+/// A button that shows a range of days and opens a calendar to choose it: first
+/// the first day, then the last one. In a form with text fields, set [well].
 ///
 /// ```dart
 /// KeycapDateRangePicker(labelText: 'Show notes from', value: range, firstDate: DateTime(2025), lastDate: DateTime(2027), onChanged: (r) => setState(() => range = r))
 /// ```
 class KeycapDateRangePicker extends StatelessWidget {
-  /// A date range picker.
+  /// A date range picker with [value].
   const KeycapDateRangePicker({
     super.key,
     required this.value,
@@ -1519,10 +1497,10 @@ class KeycapDateRangePicker extends StatelessWidget {
     this.style,
   });
 
-  /// The days chosen.
+  /// The chosen range; null for none.
   final RawDateRange? value;
 
-  /// Called with a whole range; null turns it off.
+  /// Called with the range when its last day is chosen; null disables it.
   final ValueChanged<RawDateRange>? onChanged;
 
   /// The first day that can be chosen.
@@ -1534,17 +1512,16 @@ class KeycapDateRangePicker extends StatelessWidget {
   /// The label above it.
   final String? labelText;
 
-  /// The label as a widget, in place of [labelText]'s text.
+  /// A widget in place of [labelText].
   final Widget? label;
 
-  /// Help as a widget, in place of [helperText]'s.
+  /// A widget in place of [helperText].
   final Widget? helper;
 
-  /// What is wrong as a widget, in place of [errorText]'s.
+  /// A widget in place of [errorText].
   final Widget? error;
 
-  /// What the key says before days are chosen; null says "Choose the days"
-  /// in English and ui_core's `dateRangePickerHelpText` in another language.
+  /// Shown while no range is chosen; null uses a text in the user's language.
   final String? hintText;
 
   /// The help text under it.
@@ -1553,22 +1530,22 @@ class KeycapDateRangePicker extends StatelessWidget {
   /// The error text under it.
   final String? errorText;
 
-  /// The name for a screen reader, where there is no [labelText].
+  /// The name for a screen reader, if there is no [labelText].
   final String? semanticLabel;
 
   /// The day marked as today; null takes the device's date.
   final DateTime? currentDate;
 
-  /// Ranges to choose by their names, such as "Last 7 days", beside the
-  /// calendar or in a row over it, the one with the days chosen marked. None
-  /// by default.
+  /// Ranges to choose by name, such as "Last 7 days", beside the calendar or in
+  /// a row above it.
   final List<RawNamedDateRange> namedRanges;
 
-  /// Whether it lies in a well, as a form's text fields do, not on a key: for a
-  /// form in which people type as well as choose.
+  /// Whether it looks like a text field and not like a button, for a form with
+  /// text fields.
   final bool well;
 
-  /// Overrides, over [KeycapThemeData.selectStyle].
+  /// The style; it overrides [KeycapThemeData.selectStyle]. It is for the
+  /// button.
   ///
   /// Also uses `mouseCursor`, `tapTargetSize` and `motion`.
   final KeycapStyle? style;
@@ -1584,7 +1561,9 @@ class KeycapDateRangePicker extends StatelessWidget {
       final start = last == null || dates.start.year == last.year
           ? words.formatShortMonthDay(dates.start)
           : _dateLabel(words, dates.start);
-      return last == null ? start : '$start – ${_dateLabel(words, last)}';
+      return last == null
+          ? start
+          : rangeWords(context, start, _dateLabel(words, last));
     }
 
     return KeycapField(
@@ -1606,6 +1585,7 @@ class KeycapDateRangePicker extends StatelessWidget {
                             )?.dateRangePickerHelpText ??
                             'Choose the days')
             : rangeText(range),
+        lines: 4,
         empty: range == null,
         enabled: enabled,
         error: errorText != null || RawInputDecorator.isErrorOf(context),
@@ -1656,15 +1636,15 @@ class KeycapDateRangePicker extends StatelessWidget {
   }
 }
 
-/// A time of day: a key that shows it and, pressed, lays its hours and
-/// minutes over the keyboard, turning in a well ([KeycapWheelPicker]), with
-/// a key that sets it. In the locale's 12 or 24 hour clock.
+/// A button that shows a time and opens wheels to choose it: the hour, the
+/// minute and, with a 12-hour clock, AM or PM. In a form with text fields, set
+/// [well].
 ///
 /// ```dart
 /// KeycapTimePicker(labelText: 'Remind me at', value: const RawTimeOfDay(hour: 9, minute: 0), onChanged: (t) => setState(() => at = t))
 /// ```
 class KeycapTimePicker extends StatelessWidget {
-  /// A time picker.
+  /// A time picker with [value].
   const KeycapTimePicker({
     super.key,
     required this.value,
@@ -1682,26 +1662,25 @@ class KeycapTimePicker extends StatelessWidget {
     this.style,
   }) : assert(60 % minuteStep == 0);
 
-  /// The time chosen.
+  /// The chosen time; null for none.
   final RawTimeOfDay? value;
 
-  /// Called with the time set; null turns it off.
+  /// Called with the new time; null disables it.
   final ValueChanged<RawTimeOfDay>? onChanged;
 
   /// The label above it.
   final String? labelText;
 
-  /// The label as a widget, in place of [labelText]'s text.
+  /// A widget in place of [labelText].
   final Widget? label;
 
-  /// Help as a widget, in place of [helperText]'s.
+  /// A widget in place of [helperText].
   final Widget? helper;
 
-  /// What is wrong as a widget, in place of [errorText]'s.
+  /// A widget in place of [errorText].
   final Widget? error;
 
-  /// What the key says before a time is chosen; null says "Choose a time" in
-  /// English and ui_core's `timePickerDialHelpText` in another language.
+  /// Shown while no time is chosen; null uses a text in the user's language.
   final String? hintText;
 
   /// The help text under it.
@@ -1710,17 +1689,18 @@ class KeycapTimePicker extends StatelessWidget {
   /// The error text under it.
   final String? errorText;
 
-  /// The name for a screen reader, where there is no [labelText].
+  /// The name for a screen reader, if there is no [labelText].
   final String? semanticLabel;
 
-  /// The minutes' step.
+  /// The minutes between two choices, such as 5.
   final int minuteStep;
 
-  /// Whether it lies in a well, as a form's text fields do, not on a key: for a
-  /// form in which people type as well as choose.
+  /// Whether it looks like a text field and not like a button, for a form with
+  /// text fields.
   final bool well;
 
-  /// Overrides, over [KeycapThemeData.selectStyle].
+  /// The style; it overrides [KeycapThemeData.selectStyle]. It is for the
+  /// button.
   ///
   /// Also uses `mouseCursor`, `tapTargetSize` and `motion`.
   final KeycapStyle? style;

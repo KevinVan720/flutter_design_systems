@@ -1,5 +1,6 @@
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart' show RawLinearGradient;
 
 // Not exported.
 
@@ -104,7 +105,7 @@ class _FadeBox extends RenderProxyBox {
     final share = reach / size.width;
     final mask = layer ??= ShaderMaskLayer();
     mask
-      ..shader = LinearGradient(
+      ..shader = RawLinearGradient(
         colors: [
           full.withValues(alpha: 1 - _left / reach),
           full,

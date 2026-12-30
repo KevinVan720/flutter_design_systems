@@ -2,8 +2,8 @@
 look: one_ui
 topic: screens
 description: >-
-  Builds, changes and checks Flutter screens with the one_design_ui package, the One UI design system: which part to use for
-  what, its exact names and parameters, how a page is put together on a phone and a desktop, in light and dark, and a
+  Builds, changes and checks Flutter screens with the one_design_ui package, the One UI design system: which component to use
+  for what, its exact names and parameters, how a page is made for a phone and a desktop, in light and dark mode, and a
   checklist to finish with. Use it whenever a Flutter app depends on one_design_ui or imports
   package:one_design_ui/one_design_ui.dart and any screen, form, list, settings page, dialog, menu, chart, dashboard, navigation
   or theme is to be made, changed or reviewed.
@@ -16,8 +16,9 @@ lists:
 
 ## Intro
 
-One UI is for one hand: a page rests with its name large in an empty upper part, so what people press lies under the
-thumb. White groups with large corners on pale grey, thick sliders, one blue, and buttons that float over the foot.
+One UI is made for one hand: a page starts with its large title in an empty space at the top, so that what people press is in
+reach of the thumb. It has white groups with large corners on pale grey, thick sliders, one blue, and buttons above the
+bottom of a page.
 
 ## Set up
 
@@ -37,7 +38,7 @@ void main() => runApp(
 );
 ```
 
-`OneApp` is the whole app: light and dark after the device, page motion, toasts, the words of every part. Put no other app
+`OneApp` is the whole app: light and dark mode, page transitions, toasts and the texts of all components. Put no other app
 widget around it; an app that has to keep its own puts `OneHost` in its `builder:`. For a brand's colour give it two
 themes: `OneThemeData.light(colors: OneColors.from(…))` as `theme:` and the dark one as `darkTheme:`.
 
@@ -167,63 +168,64 @@ class _RoomPageState extends State<RoomPage> {
 }
 ```
 
-- `OneScreen` scrolls by itself and holds the bar, the content and the foot on one column, 1200 wide. A form, settings or one
-  list takes `maxWidth: OneScreen.forms`, which is 760. For hundreds of rows put a `OneSliverListGroup`
+- `OneScreen` scrolls by itself and keeps the bar, the content and the buttons at the bottom in one column, 1200 wide. For a
+  form, settings or one list give it `maxWidth: OneScreen.forms`, which is 760. For hundreds of rows put a `OneSliverListGroup`
   among its `slivers:`.
-- Because the page scrolls, its height has no end: a `Row` in it keeps `crossAxisAlignment: CrossAxisAlignment.start`.
-- The act floats over the foot: `OneFootButtons` with one or two buttons as `foot:` of `OneScreen`. In the bar stand icon
-  buttons only.
-- Two to five main places: `OneScaffold.branches` with a first page for each, which keeps the pages opened in it. It is a
-  floating bar on a phone, icons at the side from 760 and a list with names from 1100; its `floatingAction:` is a
+- A page that scrolls has no fixed height: a `Row` in it needs `crossAxisAlignment: CrossAxisAlignment.start`.
+- The main action is above the bottom of the page: `OneFootButtons` with one or two buttons as `foot:` of `OneScreen`. The
+  bar at the top has only icon buttons.
+- Two to five main pages: `OneScaffold.branches` with the first page of each, which keeps the pages opened in it. It is a bar
+  at the bottom of a phone, a sidebar with icons from 760 wide, and one with labels from 1100; its `floatingAction:` is a
   `OneFloatingActionButton` beside the bar.
-- Another page: `Navigator.of(context).push(OnePageRoute<void>(builder: (context) => const RoomPage()))`. It begins with the
-  small name, and the bar shows its way back by itself.
-- A form is checked when it is sent: `OneTextField` takes a `validator:`, the fields stand in Flutter's `Form` with a
-  `GlobalKey<FormState>` as its key, and the button calls `form.currentState!.validate()`. What is wrong then stands at
+- Another page: `Navigator.of(context).push(OnePageRoute<void>(builder: (context) => const RoomPage()))`. It starts with the
+  small title, and the back button comes by itself.
+- A form is checked when it is sent: give `OneTextField` a `validator:`, put the fields into Flutter's `Form` with a
+  `GlobalKey<FormState>` as its key, and let the button call `form.currentState!.validate()`. Each error is then shown at
   its field.
 
 ## Choices
 
 | A page of settings | `OneListGroup` for each subject, `OneListTile` with a `OneSwitch` as `trailing:` | a `OneCard` for each setting |
-| A setting that is on or off and has a page of its own | `OneListTile(split: true)`: words open it, the switch turns it | two rows |
+| A setting that is on or off and has a page of its own | `OneListTile(split: true)`: a press on the text opens the page, and the switch works by itself | two rows |
 | The first page of settings | `OneTile` as `leading:` of `OneListTile`, a colour for each subject | `OneTile` in every list |
 | A level | `OneSlider`, as wide as its card | `OneNumberField` |
-| Search over what the page holds | `OneSearchField(isFloating: true)` as `foot:` of `OneScreen` | `OneSearchField` at the top of a phone |
+| A search in the content of the page | `OneSearchField(isFloating: true)` as `foot:` of `OneScreen` | `OneSearchField` at the top of a phone |
 | Yes or no | `OneDialog` with two `OneButton.text` | `OneButton.primary` in a dialog |
-| A page about the person who holds the phone (a day, health) | `glow:` on `OneScreen`, once in the app | `glow:` on every page |
+| A page about the person who uses the app (a day, health) | `glow:` on `OneScreen`, once in the app | `glow:` on every page |
 
 ## Rules
 
 Each rule has a way to check it.
 
-1. **The top is for looking, the foot for pressing.** The name rests in the empty part that `OneSliverAppBar` leaves; what
-   is pressed often is in the lower two thirds. *Check at 402: no button a page needs stands in the top bar.*
-2. **One blue button.** `OneButton.primary` is the page's act, in `OneFootButtons` or as the `OneFloatingActionButton`, never
-   both. The one beside it is a plain `OneButton`. *Check: at most one can be seen.*
-3. **White groups on grey.** Rows stand in a `OneListGroup`, other things in a `OneCard`; neither has an outline, and no
-   group stands in a card. *Check: no `Border`, no `BoxShadow`; follow each card down.*
-4. **Only what floats has a shadow.** That is the bar with places, the foot and a dialog; the parts bring it.
-   *Check: scroll; nothing that moves with the page has a shadow.*
-5. **Blue is for what is on.** A switch, a slider, the open place, the one button. A disc with a colour is for the first page
-   of settings only. *Check: turn everything off; only the button is blue.*
-6. **Large corners, one inside the other.** The parts keep them. *Check: no `ClipRRect` and no `BorderRadius` of yours but
-   round a picture.*
-7. **Words under words.** A row says its name, and under it in grey what is set now. *Check: no row ends in a sentence.*
-8. **Text styles by role.** `theme.textTheme.bodyStrong` for a part's name in a card, `theme.textTheme.body` to read,
-   `theme.textTheme.secondary` for a note, `theme.textTheme.display` for the one large figure. Quieter words take
+1. **The top is for looking, the bottom for pressing.** The title is in the empty space of `OneSliverAppBar`; what is pressed
+   often is in the lower two thirds. *Check at 402: no button that a page needs is in the top bar.*
+2. **One blue button.** The main action of the page is a `OneButton.primary` in `OneFootButtons`, or the
+   `OneFloatingActionButton`, never both. The button beside it is a plain `OneButton`. *Check: at most one can be seen.*
+3. **White groups on grey.** Rows are in a `OneListGroup`, other things in a `OneCard`; neither has an outline, and no
+   group is in a card. *Check: no `Border`, no `BoxShadow`, and no card in a card.*
+4. **Only what is above the page has a shadow.** That is the navigation bar, the buttons at the bottom and a dialog; they have
+   it by themselves. *Check: scroll; nothing that moves with the page has a shadow.*
+5. **Blue is for what is on.** A switch, a slider, what is chosen, the main button. A coloured circle is only for the first
+   page of settings. *Check: turn everything off; only the button is blue.*
+6. **Large corners.** The components have them. *Check: no `ClipRRect` and no `BorderRadius` of your own except around a
+   picture.*
+7. **The value is below the title.** A row has a title, and below it in grey what is set now. *Check: no row ends with a
+   sentence.*
+8. **A text style for each purpose.** `theme.textTheme.bodyStrong` for a title in a card, `theme.textTheme.body` for text,
+   `theme.textTheme.secondary` for a note, `theme.textTheme.display` for one large number. Less important text has the colour
    `theme.colors.inkSoft`. *Check: no `TextStyle(`.*
-9. **Its own distances.** 20 between groups and between two columns, 12 in a card. *Check: no other number in a `SizedBox`,
+9. **The same spaces everywhere.** 20 between groups and between two columns, 12 in a card. *Check: no other number in a `SizedBox`,
    a `Padding` or the `spacing:` of a `Row` or `Column`.*
 
 ## Never
 
-- No small name at the top of a first page, and no row of words as buttons in the bar.
-- No arrow at the end of a row that opens a page: the row itself says it.
-- No name, sign, icon or typeface of the company: this is a look after its system.
+- No small title at the top of a first page, and no buttons with text in the bar.
+- No arrow at the end of a row that opens a page: One UI has none.
+- No name, logo, icon or font of the company: this design system only follows its system.
 
 ## Check
 
-- [ ] The nine rules above, each by its own check.
+- [ ] The nine rules above, each with its check.
 
 ## Theme
 
@@ -234,26 +236,26 @@ OneTheme.of(context)
 ## More parts
 
 ### Page
-- OneApp: The app itself: the look in light and dark mode, page motion, toasts.
-- OneScreen: One page: its bar, what is on it, and what floats at its foot.
-- OneSliverAppBar: The large name in the empty upper part, which shrinks as the page goes up.
-- OneFootButtons: One or two buttons floating over the foot of a page.
+- OneApp: The whole app, with light and dark mode and toasts.
+- OneScreen: A page: its bar, its content, and what is above its bottom.
+- OneSliverAppBar: The large title in an empty space at the top, which goes away when the page scrolls.
+- OneFootButtons: One or two buttons above the bottom of a page.
 - OneSliverListGroup: A group for hundreds of rows.
-- OnePageRoute: Pushes a page.
+- OnePageRoute: Opens a page with the `Navigator`.
 - OnePage: A page in a router's list.
-- OneHost: The look in a MaterialApp or another app widget, in its builder.
-- OneDestination: One place of the app shell.
-- OneFeel: The look's settings (accent, corners, empty part, shadows), for the app or one part.
-- OneIcon: An icon with round lines.
+- OneHost: One UI in a MaterialApp or another app widget, in its builder.
+- OneDestination: A page of the app's navigation.
+- OneFeel: The accent colour, the corners, the empty space at the top and the shadows, for the app or for one component.
+- OneIcon: An icon with rounded lines.
 
 ### Rows and forms
-- OneTile: A small disc in a colour with a white icon, before a row that opens settings.
-- OneField: Any control with its name over it and its help or error under it.
-- OneDateField: A day typed in a form.
-- OneHoldToConfirm: A button that fills while it is held, for what can't be undone.
+- OneTile: A small coloured circle with a white icon, for a row that opens a page of settings.
+- OneField: A label, a help text and an error for any control.
+- OneDateField: A field for typing a day.
+- OneHoldToConfirm: A button that is held, for what can't be undone.
 
 ### Over the page
-- showOneDialog: Opens a dialog and waits for its answer.
-- OneActionSheet: A few things to do with one thing.
-- OneSideSheet: A sheet as tall as the window at its side.
-- OneContextMenu: Commands on a right click or a long press.
+- showOneDialog: Opens a dialog and returns what it was closed with.
+- OneActionSheet: A short list of actions.
+- OneSideSheet: A sheet at the side of the window.
+- OneContextMenu: A menu that opens on a right click or a long press.

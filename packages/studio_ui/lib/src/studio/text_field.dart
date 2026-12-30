@@ -13,6 +13,7 @@ import 'parts/in_field.dart';
 import 'parts/take_key.dart';
 import 'surface.dart';
 import 'theme.dart';
+import 'button.dart';
 import 'parts/message_reveal.dart';
 
 /// The label above a field, for a field of your own.
@@ -373,16 +374,25 @@ class _StudioTextFieldState extends State<StudioTextField> {
       magnifierConfiguration: StudioTextMagnifier.configuration,
       builder: (context, field) {
         final height = layered.grownHeightOf(context, theme.controlHeight);
-        // Beside several lines it has the middle of a field of one line.
-        Widget beside(Widget child) => StudioInField(
+        // Beside several lines it has the middle of a field of one line. A
+        // button with a surface is at the end of the area that can be pressed,
+        // which is not higher than the field.
+        Widget beside(Widget child, {bool faced = false}) => StudioInField(
           most: height - 8,
-          child: oneLine
-              ? child
-              : ConstrainedBox(
-                  constraints: BoxConstraints(minHeight: height),
-                  child: Center(widthFactor: 1, heightFactor: 1, child: child),
-                ),
+          place: faced
+              ? AlignmentDirectional.centerEnd
+              : AlignmentDirectional.center,
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              minHeight: oneLine ? 0 : height,
+              maxHeight: faced ? height : double.infinity,
+            ),
+            child: oneLine
+                ? child
+                : Center(widthFactor: 1, heightFactor: 1, child: child),
+          ),
         );
+        final faced = studioHasFace(widget.suffix);
         final Widget entryBox = RawTextEntryBox(
           minHeight: height,
           controller: _controller,
@@ -484,14 +494,20 @@ class _StudioTextFieldState extends State<StudioTextField> {
                       ),
                       if (widget.suffix != null)
                         Padding(
-                          padding: const EdgeInsetsDirectional.only(
-                            end: StudioSpacing.medium,
+                          padding: EdgeInsetsDirectional.only(
+                            end: faced
+                                ? StudioInField.endOf(
+                                    height,
+                                    theme.controlHeight,
+                                  )
+                                : StudioSpacing.medium,
                           ),
                           child: beside(
                             DefaultTextStyle(
                               style: theme.textTheme.secondary,
                               child: widget.suffix!,
                             ),
+                            faced: faced,
                           ),
                         ),
                     ],

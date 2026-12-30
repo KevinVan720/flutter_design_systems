@@ -6,35 +6,35 @@ Find the part, then read its file: how it is made, what each parameter does, cod
 
 All in [page.md](parts/page.md).
 
-- `OneApp`: The app itself: the look in light and dark mode, page motion, toasts. Takes `navigatorKey`, `home`, `routes`, `initialRoute`, `onGenerateRoute`, `onGenerateInitialRoutes`, `onUnknownRoute`, `onNavigationNotification` and 21 more.
-- `OneScreen`: One page: its bar, what is on it, and what floats at its foot. Needs `slivers`. Takes `appBar`, `foot`, `glow`, `maxWidth`, `padding`, `controller`.
-- `OneSliverAppBar`: The large name in the empty upper part, which shrinks as the page goes up. Needs `title`. Takes `largeTitle`, `subtitle`, `leading`, `actions`, `automaticallyImplyLeading`, `isLarge`, `maxWidth`.
-- `OneFootButtons`: One or two buttons floating over the foot of a page. Needs `children`.
+- `OneApp`: The whole app, with light and dark mode and toasts. Takes `navigatorKey`, `home`, `routes`, `initialRoute`, `onGenerateRoute`, `onGenerateInitialRoutes`, `onUnknownRoute`, `onNavigationNotification` and 21 more.
+- `OneScreen`: A page: its bar, its content, and what is above its bottom. Needs `slivers`. Takes `appBar`, `foot`, `glow`, `maxWidth`, `padding`, `controller`.
+- `OneSliverAppBar`: The large title in an empty space at the top, which goes away when the page scrolls. Needs `title`. Takes `largeTitle`, `subtitle`, `leading`, `actions`, `automaticallyImplyLeading`, `isLarge`, `maxWidth`.
+- `OneFootButtons`: One or two buttons above the bottom of a page. Needs `children`.
 - `OneSliverListGroup`: A group for hundreds of rows. Needs `itemCount`, `itemBuilder`. Takes `findChildIndexCallback`, `framed`.
-- `OnePageRoute`: Pushes a page. Needs `builder`. Takes `settings`, `fullscreenDialog`, `allowSnapshotting`, `requestFocus`, `maintainState`.
+- `OnePageRoute`: Opens a page with the `Navigator`. Needs `builder`. Takes `settings`, `fullscreenDialog`, `allowSnapshotting`, `requestFocus`, `maintainState`.
 - `OnePage`: A page in a router's list. Needs `child`. Takes `maintainState`, `fullscreenDialog`, `allowSnapshotting`, `canPop`, `onPopInvoked`, `name`, `arguments`.
-- `OneHost`: The look in a MaterialApp or another app widget, in its builder. Needs `child`. Takes `theme`, `darkTheme`, `brightness`, `feel`, `scrollBehavior`.
-- `OneDestination`: One place of the app shell. Needs `icon`, `label`. Takes `selectedIcon`, `badge`, `badgeLabel`.
-- `OneFeel`: The look's settings (accent, corners, empty part, shadows), for the app or one part. Takes `accent`, `onAccent`, `corners`, `smooth`, `lines`, `headroom`, `glow`, `glass` and 3 more.
-- `OneIcon`: An icon with round lines. First `icon`, without its name. Takes `size`, `color`, `weight`, `applyTextScaling`.
+- `OneHost`: One UI in a MaterialApp or another app widget, in its builder. Needs `child`. Takes `theme`, `darkTheme`, `brightness`, `feel`, `scrollBehavior`.
+- `OneDestination`: A page of the app's navigation. Needs `icon`, `label`. Takes `selectedIcon`, `badge`, `badgeLabel`.
+- `OneFeel`: The accent colour, the corners, the empty space at the top and the shadows, for the app or for one component. Takes `accent`, `onAccent`, `corners`, `smooth`, `lines`, `headroom`, `glow`, `glass` and 3 more.
+- `OneIcon`: An icon with rounded lines. First `icon`, without its name. Takes `size`, `color`, `weight`, `applyTextScaling`.
 
 ## Rows and forms
 
 All in [rows-and-forms.md](parts/rows-and-forms.md).
 
-- `OneTile`: A small disc in a colour with a white icon, before a row that opens settings. Needs `icon`. Takes `color`, `size`.
-- `OneField`: Any control with its name over it and its help or error under it. Needs `child`. Takes `labelText`, `helperText`, `errorText`, `required`, `enabled`, `mergeSemantics`.
-- `OneDateField`: A day typed in a form. Needs `value`, `onChanged`. Takes `firstDate`, `lastDate`, `labelText`, `helperText`, `errorText`, `required`.
-- `OneHoldToConfirm`: A button that fills while it is held, for what can't be undone. Needs `label`, `onConfirm`. Takes `duration`, `workingLabel`, `doneLabel`, `icon`, `isDestructiveAction`, `onError`.
+- `OneTile`: A small coloured circle with a white icon, for a row that opens a page of settings. Needs `icon`. Takes `color`, `size`.
+- `OneField`: A label, a help text and an error for any control. Needs `child`. Takes `labelText`, `helperText`, `errorText`, `required`, `enabled`, `mergeSemantics`.
+- `OneDateField`: A field for typing a day. Needs `value`, `onChanged`. Takes `firstDate`, `lastDate`, `labelText`, `helperText`, `errorText`, `required`.
+- `OneHoldToConfirm`: A button that is held, for what can't be undone. Needs `label`, `onConfirm`. Takes `duration`, `workingLabel`, `doneLabel`, `icon`, `isDestructiveAction`, `onError`.
 
 ## Over the page
 
 All in [over-the-page.md](parts/over-the-page.md).
 
-- `showOneDialog`: Opens a dialog and waits for its answer. Needs `context`, `builder`. Takes `barrierDismissible`, `isAlert`, `from`.
-- `OneActionSheet`: A few things to do with one thing. Needs `actions`, `onCancel`. Takes `title`, `message`, `cancelLabel`.
-- `OneSideSheet`: A sheet as tall as the window at its side. Needs `child`. Takes `title`, `actions`, `onClose`, `edge`.
-- `OneContextMenu`: Commands on a right click or a long press. Needs `entries`, `child`.
+- `showOneDialog`: Opens a dialog and returns what it was closed with. Needs `context`, `builder`. Takes `barrierDismissible`, `isAlert`, `from`.
+- `OneActionSheet`: A short list of actions. Needs `actions`, `onCancel`. Takes `title`, `message`, `cancelLabel`.
+- `OneSideSheet`: A sheet at the side of the window. Needs `child`. Takes `title`, `actions`, `onClose`, `edge`.
+- `OneContextMenu`: A menu that opens on a right click or a long press. Needs `entries`, `child`.
 
 ## Actions
 
@@ -80,7 +80,7 @@ All in [over-the-page.md](parts/over-the-page.md).
 - [Wheel picker](parts/wheel-picker.md), `OneWheelPicker`: A wheel picker turns through a list of values, one step at a time. Use it for a short list with an order people know, such as the days of the week. Needs `columns`, `selection`, `onChanged`. Takes `visibleItemCount`, `isLarge`, `separator`.
 - [Ruler picker](parts/ruler-picker.md), `OneRulerPicker`: A ruler picker sets a number by sliding a scale under a fixed mark, as on a tape measure. Use it for a long range with small steps, such as a weight or a length. Needs `value`, `onChanged`. Takes `min`, `max`, `step`, `majorEvery`, `format`, `onChangeStart`, `onChangeEnd`.
 - [Dial picker](parts/dial-picker.md), `OneDialPicker`: A dial picker sets a number by turning a knob, as on a thermostat. Use it where people know the value from a real dial, such as the temperature of a room. Needs `value`, `onChanged`. Takes `min`, `max`, `step`, `tickCount`, `size`, `format`, `onChangeStart`, `onChangeEnd`.
-- [Color picker](parts/color-picker.md), `OneColorPicker`: A colour picker takes a colour and shows its hex code. Use it for a colour people mix or match themselves, such as the colour of a label. Needs `value`, `onChanged`. Takes `showAlpha`.
+- [Colour picker](parts/color-picker.md), `OneColorPicker`: A colour picker takes a colour and shows its hex code. Use it for a colour people mix or match themselves, such as the colour of a label. Needs `value`, `onChanged`. Takes `showAlpha`.
 - [Form field](parts/form-field.md), `OneTextField`: A form field puts a label, a hint and an error message around one input. Use it around each input in a form. Takes `controller`, `labelText`, `hintText`, `helperText`, `errorText`, `leading`, `trailing`, `prefixText` and 24 more.
 
 ## Navigation

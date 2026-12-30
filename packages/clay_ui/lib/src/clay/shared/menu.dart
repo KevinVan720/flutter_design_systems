@@ -14,27 +14,24 @@ import '../theme.dart';
 import 'slot.dart';
 import 'corners.dart';
 
-/// The equal inset every row keeps from the panel's edges, all round: with
-/// a row's own inset, its text starts where a field's do.
+/// The space between the edge of a menu and its rows.
 const double clayMenuInset = ClaySpacing.tight;
 
-/// The panel's corner radius in [theme]: its large step, as far as a row can
-/// follow it. A row's is this less [clayMenuInset], so the two curves run side
-/// by side.
+/// The corner radius of a menu in [theme].
 double clayMenuRadius(ClayThemeData theme) => clayPanelRadius(
   theme.shapeScheme.corners.large,
   height: clayMenuRowHeight(theme),
   inset: clayMenuInset,
 );
 
-/// How tall a row of a menu or a palette is in [theme].
+/// The height of a row in a menu or a command palette in [theme].
 double clayMenuRowHeight(ClayThemeData theme) =>
     theme.density.height(ClayMetrics.controlHeight - 4, least: 16);
 
-/// One row of a [ClayMenuList].
+/// A row of a [ClayMenuList].
 @immutable
 class ClayMenuEntry<T> {
-  /// A row for [value], reading [label].
+  /// A row with [label] that stands for [value].
   const ClayMenuEntry({
     required this.value,
     required this.label,
@@ -44,32 +41,29 @@ class ClayMenuEntry<T> {
     this.isDestructiveAction = false,
   });
 
-  /// What choosing the row gives.
+  /// The value that choosing it gives.
   final T value;
 
-  /// Its text.
+  /// The label.
   final Widget label;
 
-  /// A glyph before the text.
+  /// An icon before the label.
   final Widget? leading;
 
   /// Whether it can be chosen.
   final bool enabled;
 
-  /// Whether it is a menu's choice in force, marked as a select's; null where
-  /// the row is no choice, or the list's own value says it.
+  /// Whether it is checked; null for a row that is no choice.
   final bool? checked;
 
-  /// Whether it destroys something: its text in the danger text colour.
+  /// Whether it destroys something. Its label is then red.
   final bool isDestructiveAction;
 }
 
-/// A floating panel of rows. [chosen] marks the current value (its text in
-/// the accent's text colour, a check at its end) and is in view when the list opens.
-/// One row is highlighted at a time: the pointer's while the pointer moves, the
-/// focused one once a key is pressed; a list a pointer opened lights none.
+/// The panel of an open menu, with its rows. When it opens, it scrolls to the
+/// row of [chosen].
 class ClayMenuList<T> extends StatefulWidget {
-  /// A panel of [entries].
+  /// A panel with [entries].
   const ClayMenuList({
     super.key,
     required this.entries,
@@ -84,26 +78,26 @@ class ClayMenuList<T> extends StatefulWidget {
   /// The rows.
   final List<ClayMenuEntry<T>> entries;
 
-  /// Called with a row's value when it is chosen.
+  /// Called with the value of the row the user chose.
   final ValueChanged<T> onChosen;
 
-  /// Each row's height.
+  /// The height of a row.
   final double rowHeight;
 
-  /// The space the panel may take; it scrolls past it.
+  /// The largest height; more rows than fit scroll.
   final double maxHeight;
 
-  /// The value now chosen, with [hasChosen].
+  /// The chosen value, if [hasChosen] is true.
   final T? chosen;
 
-  /// Whether the list marks a chosen value (a select); a menu of actions
-  /// marks none.
+  /// Whether there is a chosen value, such as in a select. A menu of actions
+  /// has none.
   final bool hasChosen;
 
-  /// The panel's own style, over [ClayThemeData.menuStyle]: `fill` the slab
-  /// its rows float on.
+  /// The style; it overrides [ClayThemeData.menuStyle]. `backgroundColor` is
+  /// for the panel.
   ///
-  /// Doesn't use `foreground`.
+  /// Doesn't use `foregroundColor`.
   final ClayStyle? style;
 
   @override
@@ -326,18 +320,19 @@ class _ClayMenuListState<T> extends State<ClayMenuList<T>> {
   }
 }
 
-/// A rounded check mark, drawn to fit its box.
+/// Draws a check mark.
 class ClayCheckPainter extends CustomPainter {
-  /// A check of [color], drawn [progress] of its way, [stroke] wide.
+  /// A check mark in [color], drawn as far as [progress], with a line of the
+  /// width [stroke].
   ClayCheckPainter(this.color, {this.progress = 1, this.stroke = 2.4});
 
-  /// Its colour.
+  /// The colour.
   final Color color;
 
-  /// How much of it is drawn, 0 to 1.
+  /// How much of it is drawn, from 0 to 1.
   final double progress;
 
-  /// Its line's width.
+  /// The width of its line.
   final double stroke;
 
   @override
@@ -367,15 +362,16 @@ class ClayCheckPainter extends CustomPainter {
       old.color != color || old.progress != progress || old.stroke != stroke;
 }
 
-/// A soft chevron that turns from down to up as [open] goes 0 to 1.
+/// Draws an arrow that points down when something is closed, and up when it is
+/// [open].
 class ClayChevronPainter extends CustomPainter {
-  /// A chevron of [color], turned [open] of the way up.
+  /// An arrow in [color], turned as far as [open] says.
   ClayChevronPainter(this.color, this.open);
 
-  /// Its colour.
+  /// The colour.
   final Color color;
 
-  /// How far it has turned, 0 (down) to 1 (up).
+  /// How far it is turned, from 0 (down) to 1 (up).
   final double open;
 
   @override
@@ -407,11 +403,9 @@ class ClayChevronPainter extends CustomPainter {
       old.color != color || old.open != open;
 }
 
-/// One row of a menu driven by ui_core (a split key's, a menu button's, a
-/// context menu's, a menu bar's): words, an optional glyph and trailing
-/// words, pressed into the panel as a soft well while it is highlighted.
+/// Draws a row of a menu. The menu handles the focus and the presses.
 class ClayMenuRow extends StatelessWidget {
-  /// A row reading [label] in [states].
+  /// A row with [label] in [states].
   const ClayMenuRow({
     super.key,
     required this.label,
@@ -425,34 +419,31 @@ class ClayMenuRow extends StatelessWidget {
     this.well,
   });
 
-  /// Its text.
+  /// The label.
   final Widget label;
 
-  /// The row's states (highlighted when focused or hovered, pressed, disabled).
+  /// Its states, such as hovered or pressed.
   final Set<WidgetState> states;
 
-  /// A glyph before the text.
+  /// An icon before the label.
   final Widget? leading;
 
-  /// Something at its end: a shortcut, a chevron.
+  /// A widget at the end, such as a shortcut.
   final Widget? trailing;
 
-  /// Whether it destroys something.
+  /// Whether it destroys something. Its label is then red.
   final bool isDestructiveAction;
 
-  /// Whether it is the chosen one (words in the accent's text colour, a check).
+  /// Whether it is the chosen row.
   final bool chosen;
 
-  /// Its height; the theme's row height when null.
+  /// The height; null uses that of the theme.
   final double? height;
 
-  /// The menu's style layers: the row keeps to the panel's corners less its
-  /// inset, its text takes their `textStyle` and its glyphs their
-  /// `iconSize`. Null: Clay's own.
+  /// The styles of the menu; null uses the default.
   final RawStyleOf? style;
 
-  /// The well it comes up on, where its panel is no menu's (a palette's);
-  /// null, the menu's ([clayMenuRowWell]).
+  /// The surface while it is highlighted; null uses that of a menu.
   final ClaySurfaceDecoration? well;
 
   @override
@@ -552,8 +543,7 @@ class ClayMenuRow extends StatelessWidget {
   }
 }
 
-/// The clay a menu or a field's options float in: in dark mode a shade
-/// lighter than the cards, so it stands off what it covers.
+/// The surface of a menu, or of the list of a field.
 ClaySurfaceDecoration clayMenuDecoration(ClayThemeData theme) {
   final c = theme.colors;
   final night = c.brightness == Brightness.dark;
@@ -564,8 +554,8 @@ ClaySurfaceDecoration clayMenuDecoration(ClayThemeData theme) {
   );
 }
 
-/// The well a menu's row comes up on: the panel's corners, in the outline
-/// [layered] gives it, less the panel's inset (family rule 8).
+/// The surface of a highlighted row in a menu. Its corners fit those of the
+/// menu.
 ClaySurfaceDecoration clayMenuRowWell(
   ClayThemeData theme,
   RawStyleOf? layered,
@@ -588,7 +578,7 @@ ClaySurfaceDecoration clayMenuRowWell(
   return clayNestedIn(ClaySurfaceDecoration.well(c), panel, pad);
 }
 
-/// The floating panel a menu's [rows] stand in, inset equally all round.
+/// The panel of a menu with its [rows].
 Widget clayMenuPanel(
   BuildContext context,
   List<Widget> rows, {

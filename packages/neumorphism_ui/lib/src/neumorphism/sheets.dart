@@ -12,10 +12,10 @@ import 'theme.dart';
 import 'helpers/slot.dart';
 import 'helpers/icon_slot.dart';
 
-/// One choice of a [NeumorphicActionSheet]: its [value], its text, a glyph, whether it destroys something.
+/// An action of a [NeumorphicActionSheet].
 @immutable
 class NeumorphicActionSheetAction<T> {
-  /// A choice returning [value], named [label].
+  /// An action called [label].
   const NeumorphicActionSheetAction(
     this.value, {
     required this.label,
@@ -24,31 +24,30 @@ class NeumorphicActionSheetAction<T> {
     this.enabled = true,
   });
 
-  /// What choosing it returns.
+  /// The value that [showNeumorphicActionSheet] returns for it.
   final T value;
 
-  /// Its text.
+  /// The label.
   final Widget label;
 
-  /// A glyph before its text.
+  /// An icon before the label.
   final Widget? icon;
 
-  /// Whether it destroys something: a warning mark after its text, and it stands last before Cancel.
+  /// Whether it destroys something, such as deleting. It then has a warning mark, and is the last one before Cancel.
   final bool destructive;
 
-  /// Whether it can be chosen now.
+  /// Whether it can be chosen.
   final bool enabled;
 }
 
-/// What can be done to one thing, as a raised panel from the foot of the screen: an optional heading and line, a
-/// row per action (pressed in where the pointer or the keyboard is, as the look's menus are), and Cancel on its own
-/// slab beneath. Show it with [showNeumorphicActionSheet].
+/// A few actions for one thing, at the bottom of a phone or in the middle of a wide window. Open it with
+/// [showNeumorphicActionSheet].
 ///
 /// ```dart
 /// NeumorphicActionSheet<String>(title: Text('This booking'), actions: const [NeumorphicActionSheetAction('move', label: Text('Move it')), NeumorphicActionSheetAction('cancel', label: Text('Cancel it'), destructive: true)], onSelected: act)
 /// ```
 class NeumorphicActionSheet<T> extends StatelessWidget {
-  /// An action sheet of [actions].
+  /// A sheet with [actions].
   const NeumorphicActionSheet({
     super.key,
     required this.actions,
@@ -60,25 +59,25 @@ class NeumorphicActionSheet<T> extends StatelessWidget {
     this.style,
   });
 
-  /// The choices, in order.
+  /// The actions, in order.
   final List<NeumorphicActionSheetAction<T>> actions;
 
-  /// Called with the chosen action's value.
+  /// Called with the value of the chosen action.
   final ValueChanged<T> onSelected;
 
-  /// A heading: what the actions act on.
+  /// The title, such as what the actions are for.
   final Widget? title;
 
-  /// A line more under the heading.
+  /// The text below the title.
   final Widget? message;
 
-  /// Called by Cancel; null: no Cancel.
+  /// Called when Cancel is pressed; null shows no such button.
   final VoidCallback? onCancel;
 
-  /// Cancel's text; null: the localized Cancel.
+  /// The label of that button; null says "Cancel" in the user's language.
   final Widget? cancelLabel;
 
-  /// The panels' own style, before the menu theme.
+  /// The style; it overrides [NeumorphicThemeData.menuStyle].
   final NeumorphicStyle? style;
 
   @override
@@ -213,8 +212,8 @@ class NeumorphicActionSheet<T> extends StatelessWidget {
   }
 }
 
-/// Raises a [NeumorphicActionSheet] from the foot of the screen and returns the chosen action's value, or null when
-/// it is cancelled or dismissed. Back, Escape and a tap on the scrim cancel it.
+/// Shows a [NeumorphicActionSheet] and completes with the value of the chosen action, or with null if the user cancels.
+/// Escape, going back and a press outside cancel it too.
 ///
 /// ```dart
 /// final choice = await showNeumorphicActionSheet<String>(context, title: 'This booking', actions: actions);
@@ -229,8 +228,10 @@ Future<T?> showNeumorphicActionSheet<T>(
 }) => showNeumorphicBottomSheet<T>(
   context,
   useRootNavigator: useRootNavigator,
-  builder: (context) => Padding(
-    padding: const EdgeInsets.fromLTRB(8, 0, 8, 8),
+  builder: (context) => SafeArea(
+    top: false,
+    // Its own margin, or the home bar's room where that is more.
+    minimum: const EdgeInsets.fromLTRB(8, 0, 8, 8),
     child: NeumorphicActionSheet<T>(
       actions: actions,
       title: neumorphicTextOf(title),

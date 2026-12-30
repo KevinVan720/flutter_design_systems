@@ -1,17 +1,18 @@
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart' show RawLinearGradient;
 
 // Not exported.
 
-/// What scrolls sideways in [child] fades out at an edge it goes on past.
+/// Fades out the edges of [child] where it can scroll further sideways.
 class OneEdgeFade extends StatefulWidget {
-  /// Fades [child]'s edges.
+  /// Fades the edges of [child].
   const OneEdgeFade({super.key, this.enabled = true, required this.child});
 
-  /// Whether [child] scrolls at all now.
+  /// Whether [child] can scroll.
   final bool enabled;
 
-  /// What holds the scroll view.
+  /// What has the scroll view in it.
   final Widget child;
 
   @override
@@ -102,7 +103,7 @@ class _FadeBox extends RenderProxyBox {
     final share = reach / size.width;
     final mask = layer ??= ShaderMaskLayer();
     mask
-      ..shader = LinearGradient(
+      ..shader = RawLinearGradient(
         colors: [
           full.withValues(alpha: 1 - _left / reach),
           full,

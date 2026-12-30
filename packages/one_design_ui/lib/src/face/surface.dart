@@ -18,11 +18,10 @@ import 'fading.dart';
 import 'outline.dart';
 import 'shadow.dart';
 
-/// One piece of One UI: a box of one colour with round corners behind [child].
+/// A box with rounded corners behind [child], in one colour: what all components are drawn on, for one of your own.
 ///
-/// Every part stands on one or more. It moves from wherever it is to each new
-/// [face], and gets a little darker (in the dark look, lighter) under a pointer
-/// and a press. One whose face lets something through blurs what lies behind it.
+/// It fades to a new [face] and changes its colour a little when it is hovered or pressed. If its [face] lets something
+/// through, that is blurred.
 ///
 /// ```dart
 /// OneSurface(
@@ -33,7 +32,7 @@ import 'shadow.dart';
 ///
 /// {@category Surfaces}
 class OneSurface extends StatefulWidget {
-  /// A piece with [face].
+  /// A surface that looks like [face].
   const OneSurface({
     super.key,
     required this.face,
@@ -55,46 +54,44 @@ class OneSurface extends StatefulWidget {
          'builder is given the foreground',
        );
 
-  /// How it looks in its [states].
+  /// How it looks.
   final OneFace face;
 
-  /// Its states: what a pointer, a press and the keyboard do to it.
+  /// Its states: hovered, pressed and focused change how it looks.
   final Set<WidgetState> states;
 
-  /// Its feel; the theme's when null.
+  /// The values of [OneFeel] for it; null takes those of the theme.
   final OneFeel? feel;
 
-  /// Whether a pointer and a press darken it.
+  /// Whether it changes its colour when it is hovered or pressed.
   final bool washes;
 
-  /// Whether it gets a little smaller under a press, as a button does.
+  /// Whether it gets a little smaller when it is pressed, as a button does.
   final bool sinks;
 
-  /// What is laid over it then; the theme's `OneColors.wash` when null.
+  /// The colour that is laid over it then; null takes `OneColors.wash`.
   final Color? wash;
 
-  /// Whether it stands on the page beside a piece that is chosen: under the pointer
-  /// it is paler than that one.
+  /// Whether it is beside a chosen one, so that it changes less when it is hovered.
   final bool isQuiet;
 
   /// Which of its corners are round.
   final OneRoundedCorners corners;
 
-  /// How far the box is drawn past [child]: a sheet's foot under the screen's.
+  /// How far the box is drawn beyond [child], such as past the edge of the screen.
   final EdgeInsets overhang;
 
-  /// The opacity of the box as a route opens; the child's is its own.
+  /// The opacity of the box, but not of [child].
   final Animation<double>? opacity;
 
-  /// What stands on it.
+  /// What is on it.
   final Widget? child;
 
-  /// The colour of the words that [builder] builds.
+  /// The colour of the text that [builder] builds.
   final Color? foreground;
 
-  /// Builds what stands on it, in place of [child], with the [foreground] of
-  /// the moment: where the box goes from light to dark it changes on the way,
-  /// when both colours can be read, not before.
+  /// Builds what is on it, in place of [child], with the colour that can be read at this moment while the box fades
+  /// from one colour to another.
   final Widget Function(BuildContext context, Color foreground)? builder;
 
   @override
@@ -402,7 +399,7 @@ class _Piece extends SingleChildRenderObjectWidget {
       box._set(this);
 }
 
-/// Paints a [OneSurface].
+/// The render object of a [OneSurface].
 ///
 /// {@category Surfaces}
 class RenderOneSurface extends RenderProxyBox {

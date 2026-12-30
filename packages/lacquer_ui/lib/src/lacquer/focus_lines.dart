@@ -6,9 +6,9 @@ import 'theme.dart';
 import 'paint.dart';
 import 'spring_value.dart';
 
-/// [child] with the brass end lines inside its ends while [focused].
+/// Shows the focus on [child]: a line at its start and one at its end.
 class LacquerFocusLines extends StatelessWidget {
-  /// Lines round [child] while [focused].
+  /// Shows the lines on [child] while [focused].
   const LacquerFocusLines({
     super.key,
     required this.focused,
@@ -17,16 +17,16 @@ class LacquerFocusLines extends StatelessWidget {
     this.reach = 1,
   });
 
-  /// Whether keyboard focus is on the part.
+  /// Whether it has the keyboard focus.
   final bool focused;
 
-  /// The part.
+  /// The content.
   final Widget child;
 
-  /// How far inside the ends the lines stand.
+  /// How far the lines are from the two ends.
   final double inset;
 
-  /// How much of the part's height the lines run.
+  /// How high the lines are, as a part of the height.
   final double reach;
 
   @override

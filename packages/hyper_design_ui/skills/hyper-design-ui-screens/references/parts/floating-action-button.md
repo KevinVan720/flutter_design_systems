@@ -26,11 +26,11 @@ A floating action button stays within reach while the page scrolls.
 `HyperIcon(icon, …)`
 
 - `HyperIconData icon`: The icon.
-- `double? size`: Its size; the `IconTheme`'s when null.
-- `Color? color`: Its colour; the `IconTheme`'s when null.
-- `double? weight`: How thick its lines are, in the units of its box; 1.75 when null, and finer where a part shows it large.
+- `double? size`: Its size; null takes that of the `IconTheme`.
+- `Color? color`: Its colour; null takes that of the `IconTheme`.
+- `double? weight`: The width of its lines, in the units of its box; null takes 1.75, or less where a component shows it large.
 - `String? semanticLabel`: The name for a screen reader.
-- `bool? applyTextScaling`: Whether it grows with the reader's text size; the `IconTheme`'s when null (in Hyper's own theme, it does).
+- `bool? applyTextScaling`: Whether it grows with the text size; null takes the setting of the `IconTheme`, which is yes in HyperOS.
 
 ## Create a note
 

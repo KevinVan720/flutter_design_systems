@@ -16,21 +16,21 @@ A tour leads people through a screen, one part at a time.
 - `required List<LacquerTourStep> steps`: The steps, `LacquerTourStep`s in order: each a `target` (a GlobalKey on the part it points at; none for a card of its own), a `title`, a `description` and a `side`.
 - `required int? step`: The step showing, or null while the tour is off.
 - `required ValueChanged<int?> onStepChanged`: Called with the next step, or null when the tour ends.
-- `VoidCallback? onFinish`: Called when Done on the last step ends the tour.
-- `VoidCallback? onSkip`: Called when Skip or Escape ends the tour.
+- `VoidCallback? onFinish`: Called when the user finishes the last step.
+- `VoidCallback? onSkip`: Called when the user skips the rest, also with Escape.
 - `double width = 320`: The card's greatest width.
-- `required Widget child`: The screen the tour is of.
+- `required Widget child`: The page.
 
 ## Its pieces
 
 `LacquerTourStep(…)`
 
-- `GlobalKey<State<StatefulWidget>>? target`: The key of the widget the step points at.
-- `required String title`: What the step is about, in a few words; a screen reader hears it with the step's place ("Search, Step 1 of 3").
-- `Widget? description`: What to know about it.
-- `Widget? media`: A picture over the words.
-- `RawPopoverSide side = RawPopoverSide.below`: The side of the target the card takes where there is room; it takes the other where there is not.
-- `bool targetInteractive = false`: Whether the target takes presses through the dim, to be tried while the step shows.
+- `GlobalKey<State<StatefulWidget>>? target`: The key of the widget that the step is about; when null, the card is in the middle.
+- `required String title`: The title.
+- `Widget? description`: A text or any other widget below the title.
+- `Widget? media`: A picture above the title.
+- `RawPopoverSide side = RawPopoverSide.below`: The side of the widget that the card is on, where it has room.
+- `bool targetInteractive = false`: Whether the widget can be used during the step.
 
 Used with it: [`LacquerButton`](button.md).
 

@@ -17,7 +17,7 @@ A card holds one subject and its actions, apart from the rest of the page.
 - `required Widget child`: What the card holds.
 - `VoidCallback? onTap`: Called when the card is pressed; null: it is not a control.
 - `EdgeInsetsGeometry padding = const EdgeInsets.all(ClaySpacing.roomy)`: The padding round child.
-- `Color? color`: Its clay's colour (a pastel); white clay by default.
+- `Color? color`: The colour of the card, such as a pastel colour; null uses that of the theme.
 - `String? semanticLabel`: What a screen reader says for a pressable card.
 
 Used with it: [`ClayButton`](button.md).

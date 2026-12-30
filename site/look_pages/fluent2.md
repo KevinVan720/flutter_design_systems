@@ -1,4 +1,4 @@
-The blue is for the one thing that a page is for, and people are shown by their faces. It suits an app for work with others, such as mail, a calendar, tasks or files.
+The main button is blue, and people are shown by their faces. It suits an app for work with others, such as mail, a calendar, tasks or files.
 
 ## Change the colours
 

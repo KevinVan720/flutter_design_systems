@@ -606,7 +606,7 @@ class _ComicKit extends StudioKit {
                 mainAxisSize: MainAxisSize.min,
                 spacing: ComicSpace.tight,
                 children: [
-                  Text(label, style: t.type.meta),
+                  Flexible(child: Text(label, style: t.type.meta)),
                   Icon(
                     open
                         ? LucideIcons.chevronDown
@@ -933,10 +933,15 @@ class _ComicKit extends StudioKit {
     required ValueChanged<RawDateRange> onChanged,
   }) => ComicSelectField(
     labelText: label,
-    value: [
-      context.words.dueDate(value.start),
-      if (value.end case final end?) context.words.dueDate(end),
-    ].join(' – '),
+    value: switch (value.end) {
+      final end? => rangeWords(
+        context,
+        context.words.dueDate(value.start),
+        context.words.dueDate(end),
+      ),
+      null => context.words.dueDate(value.start),
+    },
+    maxLines: 4,
     onPressed: () async {
       final chosen = await showComicDateRangePicker(
         context,

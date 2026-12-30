@@ -16,18 +16,18 @@ A text area takes an answer of several lines.
 
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `TextEditingController? controller`: The text; null creates a controller.
-- `String? initialValue`: The initial text when no controller is supplied.
+- `String? initialValue`: The first text, for a field without a `controller`.
 - `String? labelText`: Name that stays with the note.
 - `String? hintText`: Shown while it is empty.
 - `String? helperText`: The help text under it.
 - `String? errorText`: The error text under it.
 - `int maxLines = 4`: Height of the editing area in lines.
-- `String? suggestion`: How the text could go on, whole, from its first letter (`NeumorphicTextField.suggestion`); null: none.
+- `String? suggestion`: The whole text that the user is probably typing, or null.
 - `ValueChanged<String>? onChanged`: Recounts the lines when the note changes.
-- `ValueChanged<String>? onSubmitted`: Called when the user submits the current text.
+- `ValueChanged<String>? onSubmitted`: Called with the text when it is submitted.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `bool enabled = true`: Whether it can be used.
-- `int? maxLength`: The maximum number of input characters, when specified.
+- `int? maxLength`: The most characters it takes; null sets no limit.
 
 ## Write a note
 

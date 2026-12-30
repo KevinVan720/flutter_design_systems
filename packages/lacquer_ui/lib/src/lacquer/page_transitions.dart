@@ -1,7 +1,4 @@
-/// How Lacquer changes pages: the new page stands where it will stay and a
-/// glint of brass light crosses it from the reading end, the page beneath
-/// dims; back reverses it. Nothing slides, so no value at a page's end is
-/// ever clipped. A full-screen dialog rises from the keyboard's front edge.
+/// Art Deco's page transition, and the routes and pages that use it.
 library;
 
 import 'dart:math' as math;
@@ -11,20 +8,18 @@ import 'package:ui_core/ui_core.dart';
 
 import 'theme.dart';
 
-/// Lacquer's page change, for a `PageTransitionsTheme`: the new page stands
-/// at its place, opaque by its first frame or two on a background of its own,
-/// and a glint of brass light crosses it from the reading end and fades;
-/// the page beneath dims. The light moves, not the page. Under Reduce Motion
-/// it is a plain fade.
+/// Art Deco's page transition, for a `PageTransitionsTheme`. With Reduce Motion
+/// on, it only fades.
 ///
 /// ```dart
 /// const PageTransitionsTheme(builders: {TargetPlatform.android: LacquerPageTransitionsBuilder()})
 /// ```
 class LacquerPageTransitionsBuilder extends PageTransitionsBuilder {
-  /// Lacquer's page change.
+  /// Art Deco's page transition.
   const LacquerPageTransitionsBuilder();
 
-  /// How far a full-screen dialog rises.
+  /// What sets how far a full-screen dialog rises, which is one and a half
+  /// times this.
   static const double travel = 28;
 
   @override
@@ -48,9 +43,8 @@ class LacquerPageTransitionsBuilder extends PageTransitionsBuilder {
   );
 }
 
-/// Lacquer's page change for every platform, for a `PageTransitionsTheme`;
-/// on iOS wrapped in `SwipeBackPageTransitionsBuilder`, so a swipe
-/// from the screen's edge goes back.
+/// Art Deco's page transition on every platform, for a `PageTransitionsTheme`.
+/// On iOS, swiping back from the edge still works.
 ///
 /// ```dart
 /// const PageTransitionsTheme(builders: lacquerPageTransitions)
@@ -174,7 +168,7 @@ class _PageSettleState extends State<_PageSettle> {
                   child: IgnorePointer(
                     child: DecoratedBox(
                       decoration: BoxDecoration(
-                        gradient: LinearGradient(
+                        gradient: RawLinearGradient(
                           begin: Alignment(x - 0.45, -0.2),
                           end: Alignment(x + 0.45, 0.2),
                           colors: [
@@ -211,14 +205,13 @@ class _PageSettleState extends State<_PageSettle> {
   }
 }
 
-/// A page for a `Navigator.pages` list or a router that changes in
-/// Lacquer's way on every platform (iOS's edge swipe included).
+/// A page for a router, with Art Deco's transition and, on iOS, swiping back.
 ///
 /// ```dart
 /// Navigator(pages: [LacquerPage(child: home)], onDidRemovePage: (page) {})
 /// ```
 class LacquerPage<T> extends Page<T> {
-  /// A page holding [child].
+  /// A page with [child].
   const LacquerPage({required this.child, super.key, super.name});
 
   /// The page's content.
@@ -228,17 +221,17 @@ class LacquerPage<T> extends Page<T> {
   Route<T> createRoute(BuildContext context) => _LacquerPageRoute<T>(this);
 }
 
-/// A pushed page that changes in Lacquer's way on every platform (iOS's
-/// edge swipe included), as `MaterialPageRoute` is Material's: the page
-/// stands at its place and a glint of brass light crosses it. A
-/// [fullscreenDialog] rises from the keyboard's front edge instead.
+/// A route with Art Deco's page transition, for `Navigator.push`, as
+/// `MaterialPageRoute` is for Material.
+///
+/// With [fullscreenDialog] it rises from the bottom.
 ///
 /// ```dart
 /// Navigator.of(context).push(LacquerPageRoute<void>(builder: (context) => const Text('Orlando')))
 /// ```
 class LacquerPageRoute<T> extends PageRoute<T>
     with RawPageRouteTimes<T>, _LacquerTransitions<T> {
-  /// A page [builder] builds.
+  /// A route to the page that [builder] builds.
   LacquerPageRoute({
     required this.builder,
     super.settings,
@@ -246,7 +239,7 @@ class LacquerPageRoute<T> extends PageRoute<T>
     this.maintainState = true,
   });
 
-  /// Builds the page's content.
+  /// Builds the page.
   final WidgetBuilder builder;
 
   @override

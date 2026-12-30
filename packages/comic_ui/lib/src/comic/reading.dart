@@ -377,7 +377,7 @@ class _RailInk extends CustomPainter {
 /// A term with its description, in a [ComicDescriptionList].
 @immutable
 class ComicDescriptionItem {
-  /// [label] with [value].
+  /// The [term] with its [detail].
   const ComicDescriptionItem(this.term, this.detail);
 
   /// What is described.

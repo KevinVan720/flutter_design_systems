@@ -1,15 +1,13 @@
 import 'package:flutter/widgets.dart';
 
-/// The text a [slot] says, when it is a [Text]: what a screen reader, a
-/// focus label or a type-ahead reads. Null for any other widget.
+/// The text of a [slot] that is a [Text]; null for another widget.
 String? clayTextOf(Widget? slot) => switch (slot) {
   Text(:final String data) => data,
   Text(:final InlineSpan textSpan) => textSpan.toPlainText(),
   _ => null,
 };
 
-/// The words [slot] draws, where a screen reader may hear others
-/// ([TextSpan.semanticsLabel]): what a part measures.
+/// The text that a [slot] shows, which can differ from what a screen reader reads.
 String? clayDrawnTextOf(Widget? slot) => switch (slot) {
   Text(:final InlineSpan textSpan) => textSpan.toPlainText(
     includeSemanticsLabels: false,
@@ -17,10 +15,8 @@ String? clayDrawnTextOf(Widget? slot) => switch (slot) {
   _ => clayTextOf(slot),
 };
 
-/// [slot] in a part's words: a [Text] with a plain string is drawn by
-/// [words] in [style] (its own style merged over it) with its own lines,
-/// overflow and alignment, so it takes Clay's lettering and cap centring; any other widget is laid out as given, in
-/// [style] and in an icon theme of [style]'s colour.
+/// [slot] in [style]: a [Text] is drawn by [words], and any other widget gets the style and an icon theme in its
+/// colour.
 Widget claySlot(
   Widget slot,
   TextStyle style,
@@ -55,10 +51,8 @@ Widget claySlot(
   );
 }
 
-/// What a field draws for one of its text: [part], the text a decorator
-/// made from the slot's text (a screen reader hears them), when [slot] is a
-/// [Text] (its own style merged over); any other [slot] as given; [part]
-/// when there is no slot.
+/// The text of a field: [part] in the style of [slot] if that is a [Text], or else [slot] as given. Without a slot it
+/// is [part].
 Widget? clayFieldText(Widget? slot, Widget? part) => switch (slot) {
   null => part,
   Text(:final style?) when part != null => DefaultTextStyle.merge(

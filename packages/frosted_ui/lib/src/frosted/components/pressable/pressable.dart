@@ -11,44 +11,34 @@ import '../../parts/own_pointer.dart';
 import '../../parts/press_timing.dart';
 import '../../theme.dart';
 
-/// What a [FrostedPressable] is to assistive technology.
+/// What a [FrostedPressable] is for a screen reader.
 enum FrostedPressRole {
-  /// A button: it acts.
+  /// A button.
   button,
 
-  /// A link: it goes somewhere.
+  /// A link.
   link,
 
-  /// A tab: one of a tab bar's, saying whether it is the chosen one
-  /// ([FrostedPressable.selected]).
+  /// A tab, which is [FrostedPressable.selected] or not.
   tab,
 
-  /// A control that says its own role through [FrostedPressable.checked]
-  /// (a radio, a check row), neither a button nor a link.
+  /// A control that is [FrostedPressable.checked] or not, as a radio button.
   control,
 }
 
 // How far a pressed face sinks: a little, eased, never a spring.
 const double _pressedScale = 0.97;
 
-/// The one press machine every Frosted control rides, built on ui_core's
-/// `RawButton`: it takes the press and the long press, the
-/// pointer's click cursor, keyboard focus with Enter and Space, a quiet
-/// pressed read (the surface easing to 97% of its size and back, its text at
-/// full strength; no text colour; a row lit from inside its edge,
-/// [ringInside], keeps its size and shows its plate instead), the frost clearing ([FrostedFocusRing]) a little
-/// under a pointer and in full while the keyboard holds focus,
-/// and the semantics of the
-/// control it makes (a button or a link, enabled or not, selected or
-/// toggled). Plumbing of the components; a page places one only to make a
-/// row or card it composed by hand one target. Under the components' hit
-/// slop it spans the touch target round its surface, its surface drawn at its own
-/// size in the middle.
+/// Makes its [child] a control that can be pressed, as all controls of Frosted:
+/// with the keyboard focus, Enter and Space, the mouse pointer for a link, a
+/// tap target large enough for a finger, and what a screen reader reads.
 ///
-/// A null [onPressed] makes it inert: the child is drawn as it is, the node
-/// is announced as disabled, and nothing answers a press or a key. [semanticLabel] is
-/// the spoken name and replaces what the child says when [excludeChild] is
-/// true.
+/// While pressed it is a little smaller, or with [ringInside] only lighter.
+/// Under the pointer and with the focus the glass becomes clearer
+/// ([FrostedFocusRing]).
+///
+/// Use it for a card or a row of your own. With null as [onPressed] it is
+/// disabled.
 ///
 /// ```dart
 /// FrostedPressable(
@@ -59,7 +49,7 @@ const double _pressedScale = 0.97;
 /// )
 /// ```
 class FrostedPressable extends StatelessWidget {
-  /// Makes [child] one target.
+  /// Makes [child] a control.
   const FrostedPressable({
     required this.onPressed,
     this.child,
@@ -88,18 +78,16 @@ class FrostedPressable extends StatelessWidget {
          'A FrostedPressable needs a child or a builder.',
        );
 
-  /// What a press does; null makes the control inert.
+  /// Called when it is pressed; null disables it.
   final VoidCallback? onPressed;
 
-  /// What a long press does.
+  /// Called by a long press.
   final VoidCallback? onLongPress;
 
-  /// The surface; [builder] draws it instead when given.
+  /// What can be pressed.
   final Widget? child;
 
-  /// Draws the surface from the control's states (pressed, hovered, focused,
-  /// selected, disabled), as a styled part resolves its `style:` slots;
-  /// [child] is handed through.
+  /// Builds what can be pressed from the states of the control, with [child].
   final Widget Function(
     BuildContext context,
     Set<WidgetState> states,
@@ -107,60 +95,59 @@ class FrostedPressable extends StatelessWidget {
   )?
   builder;
 
-  /// The spoken name; null leaves the child's own semantics.
+  /// Its name for a screen reader; null reads the child.
   final String? semanticLabel;
 
-  /// The spoken value after the name (the month a switch shows).
+  /// Its value for a screen reader, after the name.
   final String? value;
 
-  /// A button or a link, to assistive technology.
+  /// What it is for a screen reader.
   final FrostedPressRole role;
 
-  /// Set for one option of a set (a tab, a chip): chosen or not. Chosen, it
-  /// keeps its face under a pointer; the others answer it.
+  /// Whether it is selected, as a tab; null for a control that can't be. When
+  /// it is, it doesn't change under the pointer.
   final bool? selected;
 
-  /// Set for an on/off control (a heart): on or off.
+  /// Whether it is on, as a switch; null for a control without that.
   final bool? toggled;
 
-  /// Set for a checked control (a radio, a check row): checked or not.
+  /// Whether it is checked, as a radio button; null for a control without that.
   final bool? checked;
 
-  /// Set for what opens and shuts (a disclosure, a select): open or not.
+  /// Whether what it opens is open; null for a control without that.
   final bool? expanded;
 
-  /// Whether it is one of a set of which one is checked (a radio).
+  /// Whether only one control of its group can be checked, as with radio
+  /// buttons.
   final bool inMutuallyExclusiveGroup;
 
-  /// The corner radius of the focus ring round the child.
+  /// The corner radius of its focus ring.
   final double radius;
 
-  /// The surface's outline, which the focus ring follows; wins over [radius].
+  /// The shape of its focus ring, instead of [radius].
   final OutlinedBorder? shape;
 
-  /// How far inside the child's box the ringed surface stands; negative where
-  /// the surface bleeds past it (a chosen row's plate).
+  /// The distance of the focus ring from the edges of the child. A negative one
+  /// is outside, as for the background of a selected row.
   final EdgeInsetsGeometry ringInsets;
 
-  /// Whether the focus light glows inward from the surface's edge, kept within
-  /// it (a row in a list, a row in a menu), rather than out round it.
+  /// Whether the focus is shown inside the edges, as for the row of a list.
   final bool ringInside;
 
-  /// Whether the child's own semantics are replaced by [semanticLabel].
+  /// Whether [semanticLabel] replaces what a screen reader reads of the child.
   final bool excludeChild;
 
-  /// The opacity of the surface while a finger is down: full by default, the
-  /// press read being the surface sinking a little.
+  /// The opacity while it is pressed.
   final double pressedOpacity;
 
-  /// Whether the platform's touch target is laid out round the surface; false
-  /// for words in a sentence, whose line it would push apart.
+  /// Whether the tap target needs space round the control. False is for a link
+  /// in a line of text.
   final bool padded;
 
-  /// The focus node; null creates one.
+  /// The focus node; null uses its own.
   final FocusNode? focusNode;
 
-  /// Whether it takes the focus when it first appears.
+  /// Whether it gets the focus when it first appears.
   final bool autofocus;
 
   @override
@@ -316,15 +303,13 @@ class _FrostedChoiceState extends State<_FrostedChoice> {
   }
 }
 
-/// Builds its child knowing whether a pointer rests on it, anywhere in its
-/// box: a surface drawn from a [RawRadio]'s states, which shows a hover only
-/// while Flutter's highlight mode is traditional, shows one as a
-/// [FrostedPressable] does.
+/// Tells its child whether the pointer is over it. For Frosted's radio buttons,
+/// whose [RawRadio] knows it only in Flutter's traditional highlight mode.
 class FrostedPointerHover extends StatefulWidget {
-  /// Builds [builder]'s child, told whether a pointer rests on it.
+  /// Builds the child of [builder].
   const FrostedPointerHover({required this.builder, super.key});
 
-  /// Builds the child from whether a pointer rests on it.
+  /// Builds the child, with whether the pointer is over it.
   final Widget Function(BuildContext context, bool hovered) builder;
 
   @override
@@ -359,12 +344,9 @@ class _FrostedPointerHoverState extends State<FrostedPointerHover> {
   );
 }
 
-/// [child] as a [FrostedPressable] draws it in [states]: sinking a little while
-/// pressed, faded to [pressedOpacity], its frost cleared under a pointer and
-/// in full while focused ([FrostedFocusRing], by [radius] or [shape], standing
-/// [ringInsets] inside it, glowing inward with [ringInside]), and spanning
-/// the touch target round it. A control whose press and focus come from
-/// elsewhere (a radio's `RawRadio`) draws its surface through it as well.
+/// Draws [child] as a [FrostedPressable] does in [states], with its tap target
+/// round it. For a control that gets its press and its focus from elsewhere, as
+/// a radio button.
 Widget frostedPressableSurface(
   BuildContext context,
   Set<WidgetState> states,
@@ -419,29 +401,18 @@ Widget frostedPressableSurface(
 // keyboard's.
 const double _hoverLit = .5;
 
-/// The keyboard's focus, said in glass: the frost clears and the border
-/// catches the light. The part's frost wipes partway clear, so more of the
-/// colour behind comes through (less blur and less milk on its own glass
-/// surface), and its own thin rim brightens to white: the rim it already has,
-/// no wider, or a hairline just inside its outline where it has none. No
-/// colour of its own and nothing outside the part. A pointer over the part
-/// ([hovered]) clears it less, lights its rim half as far and steps its face
-/// toward the middle: white glass shades a little, dark glass and a solid
-/// dark face lighten, so the pointer shows in light and dark mode. A row held
-/// down ([pressed]) clears in full under a rim lit as a pointer's.
+/// Shows the keyboard focus and the pointer on glass: the glass of [child]
+/// becomes clearer and its border lighter. With the pointer it does so less
+/// than with the focus. Under Reduce Motion it changes at once.
 ///
-/// The frost under the part's [radius] (or [shape], which wins), standing
-/// [insets] inside [child]'s box, clears there; the outermost surface of
-/// [child] clears too ([FrostedClearing]). With [inside], for a row in a
-/// list or a cell in a bank, only what is behind the row clears, never the
-/// surfaces it holds. It eases in and out (a cut under Reduce Motion), and the
-/// words on a cleared part read as they do at rest.
+/// With [inside] only what is behind the child becomes clearer, as for the row
+/// of a list.
 ///
 /// ```dart
 /// FrostedFocusRing(shown: focused, radius: 12, child: child)
 /// ```
 class FrostedFocusRing extends StatelessWidget {
-  /// Clears [child]'s frost while [shown].
+  /// Makes the glass of [child] clearer while it is [shown].
   const FrostedFocusRing({
     required this.child,
     this.shown = true,
@@ -454,31 +425,28 @@ class FrostedFocusRing extends StatelessWidget {
     super.key,
   });
 
-  /// The surface.
+  /// The control.
   final Widget child;
 
-  /// Whether the keyboard holds the part: the frost clears in full and the
-  /// rim lights.
+  /// Whether it has the keyboard focus.
   final bool shown;
 
-  /// Whether a pointer is over the part: the frost clears a little.
+  /// Whether the pointer is over it.
   final bool hovered;
 
-  /// Whether a finger or the pointer holds a row (one that doesn't sink)
-  /// down: the frost clears in full and the rim lights as under a pointer.
+  /// Whether it is pressed, for a row that doesn't become smaller.
   final bool pressed;
 
-  /// The surface's corner radius.
+  /// The corner radius.
   final double radius;
 
-  /// The surface's outline; the clearing follows it.
+  /// The shape, instead of [radius].
   final OutlinedBorder? shape;
 
-  /// How far inside [child]'s box the cleared surface stands.
+  /// The distance of the shape from the edges of [child].
   final EdgeInsetsGeometry insets;
 
-  /// Whether only what is behind the part clears (a row, a cell), not the
-  /// surfaces it holds.
+  /// Whether only what is behind [child] becomes clearer.
   final bool inside;
 
   @override

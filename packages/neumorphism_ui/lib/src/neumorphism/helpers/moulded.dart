@@ -6,19 +6,14 @@ import 'package:flutter/widgets.dart';
 import '../component_themes.dart';
 import '../theme.dart';
 
-/// [RawStyleOf] for a part at [states]: [layers] resolved, the first given winning. A style's outline is drawn
-/// as given, any radius, a square corner too.
+/// The style of a component in [states], from [layers]. The first one that sets a property counts.
 RawStyleOf neumorphicStyleOf(
   List<NeumorphicStyle?> layers,
   Set<WidgetState> states,
 ) => RawStyleOf(layers, states);
 
-/// [look] with its state's own text colour kept: an app's side or edge colour that holds in every state sets the outline's
-/// width and shape, and a part in error draws them in the look's failure text colour ([NeumorphicColors.danger]), as Material's
-/// InputDecorator does with a plain border and no error border. A value the app gives the error state itself (a
-/// [WidgetStateProperty] that answers [WidgetState.error] with its own value) stays as given. Out of use, a part's
-/// colours, the app's outline among them, move toward the background ([NeumorphicOutOfUse]), so that state keeps its
-/// signal too.
+/// The style [look] with the error colour for its outline in the state error, unless the app sets another one for that
+/// state.
 ///
 /// ```dart
 /// final look = neumorphicStateColors(neumorphicStyleOf([style, theme.textFieldStyle], states), theme.colors);
@@ -45,8 +40,7 @@ RawStyleOf neumorphicStateColors(RawStyleOf look, NeumorphicColors c) {
   ], look.states);
 }
 
-/// [base] held to [look]'s sizes, as a button's style holds its own: its fixed size where it gives one (an axis left
-/// infinite stays free), between its least and its most; a size the style leaves out keeps [base]'s.
+/// The constraints [base] with the sizes of [look]. What the style doesn't set stays as in [base].
 BoxConstraints neumorphicSizeConstraints(
   RawStyleOf look, [
   BoxConstraints base = const BoxConstraints(),
@@ -69,8 +63,7 @@ BoxConstraints neumorphicSizeConstraints(
   return constraints;
 }
 
-/// The surface slots of [layers], for the well or plate a part sets its content on: its fill, edge, outline, corners, space
-/// and relief, without the part's sizes, text, cursor or motion (the part keeps those for itself).
+/// What [layers] set for a surface: colours, outline, corners, padding and relief, but no sizes and no text.
 NeumorphicStyle neumorphicSurfaceStyle(List<NeumorphicStyle?> layers) {
   final s = NeumorphicStyle.layered(layers);
   return NeumorphicStyle(
@@ -87,17 +80,15 @@ NeumorphicStyle neumorphicSurfaceStyle(List<NeumorphicStyle?> layers) {
   );
 }
 
-/// The widest [look] lets a part stand that is at most [most] wide of its own: its fixed width, its most, or [most].
+/// The largest width that [look] allows for a component that is at most [most] wide by itself.
 double neumorphicMostWidth(RawStyleOf look, double most) =>
     neumorphicSizeConstraints(look, BoxConstraints(maxWidth: most)).maxWidth;
 
-/// [base] held to [look]'s sizes: its fixed size where it gives one, else [base] between its least and its most. For
-/// a part that paints at a size of its own (a mark, a dial, a knob).
+/// The size [base] with the sizes of [look].
 Size neumorphicSizeOf(RawStyleOf look, Size base) =>
     neumorphicSizeConstraints(look).normalize().constrain(base);
 
-/// [style] without its sizes (`fixedSize`, `minimumSize`, `maximumSize`): for the row round a control that takes
-/// them, so a radio's or a checkbox's size sets its mark and never squeezes the row its text stands in.
+/// The [style] without its sizes, for the row round a control that has these sizes.
 NeumorphicStyle? neumorphicUnsized(NeumorphicStyle? style) => style == null
     ? null
     : NeumorphicStyle(
@@ -124,8 +115,7 @@ NeumorphicStyle? neumorphicUnsized(NeumorphicStyle? style) => style == null
         slots: style.slots,
       );
 
-/// [look]'s sizes as constraints ([neumorphicSizeConstraints]), or null when the style gives none, so a part keeps its
-/// own: for a part that lays out a size of its own (a bank's cells).
+/// The sizes of [look] as constraints; null if it has none.
 BoxConstraints? neumorphicGivenSize(RawStyleOf look) =>
     look.fixedSize == null &&
         look.minimumSize == null &&
@@ -133,7 +123,7 @@ BoxConstraints? neumorphicGivenSize(RawStyleOf look) =>
     ? null
     : neumorphicSizeConstraints(look);
 
-/// [child] held to [look]'s sizes ([neumorphicSizeConstraints]); [child] itself when the style gives none.
+/// The [child] in the sizes of [look].
 Widget neumorphicSized(RawStyleOf look, Widget child) =>
     look.fixedSize == null &&
         look.minimumSize == null &&

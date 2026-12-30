@@ -16,11 +16,9 @@ import 'slider.dart';
 
 export 'package:ui_core/ui_core.dart' show RawMeterPart;
 
-/// How full something is on a known scale: storage, a battery, a password's
-/// strength. For work that goes on, use a progress bar.
-///
-/// With [low], [high] and [optimum] given, a reading that needs a look has the
-/// colour of a warning and one that is wrong is red.
+/// How full something is, such as a disk or a battery. For work that is going
+/// on, use a progress bar. With [low], [high] and [optimum], the colour says
+/// whether the value is good.
 ///
 /// ```dart
 /// HyperMeter(
@@ -34,7 +32,7 @@ export 'package:ui_core/ui_core.dart' show RawMeterPart;
 ///
 /// {@category Feedback}
 class HyperMeter extends StatelessWidget {
-  /// A meter at [value] between [min] and [max].
+  /// A meter with [value] between [min] and [max].
   const HyperMeter({
     super.key,
     required this.value,
@@ -54,9 +52,8 @@ class HyperMeter extends StatelessWidget {
        legend = true,
        onActivePartChanged = null;
 
-  /// A meter of several [parts] of one whole, like what fills a disk: each in a
-  /// colour of its own, side by side, and under them each one's name and value.
-  /// A pointer, a tap or the arrow keys pick one, and the others step back.
+  /// A meter of several [parts] of a whole, such as what fills a disk, with a
+  /// line for each below it.
   ///
   /// ```dart
   /// HyperMeter.parts(
@@ -85,54 +82,53 @@ class HyperMeter extends StatelessWidget {
        optimum = null,
        semanticValue = null;
 
-  /// The parts, in order ([HyperMeter.parts]); null: it measures one thing.
+  /// The shares, in their order; null for one value ([HyperMeter.parts]).
   final List<RawMeterPart>? parts;
 
-  /// The whole the [parts] are of; null, or less than they are together: their
-  /// sum.
+  /// The whole; null, or less than the sum of the [parts], takes that sum.
   final double? total;
 
-  /// What is left of [total], in words ("Free"), which makes it a part to pick
-  /// as the others; null: only the empty track.
+  /// The name of what is left of [total], such as "Free", which can then be
+  /// chosen too; null leaves it empty.
   final String? freeLabel;
 
-  /// A part's value in words ("84.2 GB"); null: the reader's number alone.
+  /// Writes a value, such as "84.2 GB"; null writes only the number.
   final String Function(double value)? formatValue;
 
-  /// Whether each part has its name and its value under the bar.
+  /// Whether there is a line for each share, with its name and its value.
   final bool legend;
 
-  /// Hears the part picked, by its place in [parts], or [parts]' length for what
-  /// is free; null: none.
+  /// Called with the number of the chosen share, or null for none. What is free
+  /// has the number after the last one.
   final ValueChanged<int?>? onActivePartChanged;
 
-  /// The reading.
+  /// The value.
   final double value;
 
-  /// The least it can be.
+  /// The lowest value of the scale.
   final double min;
 
-  /// The most it can be.
+  /// The highest value of the scale.
   final double max;
 
-  /// Under this the reading is low.
+  /// A value below this is low.
   final double? low;
 
-  /// Over this the reading is high.
+  /// A value above this is high.
   final double? high;
 
-  /// The best reading: it says which end of the scale is the good one.
+  /// The best value. It decides whether low or high values are good.
   final double? optimum;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// The reading for a screen reader; null, its share of the scale.
+  /// The value for a screen reader; null reads it in percent.
   final String? semanticValue;
 
-  /// Its look over [HyperThemeData.meterStyle]: the accent, the value's bar
-  /// ([HyperStyle.backgroundColor]) and the least size, whose height is the
-  /// bar's.
+  /// Its style, over [HyperThemeData.meterStyle]: the bar
+  /// ([HyperStyle.backgroundColor]), the text, and the height of the bar as the
+  /// smallest size.
   final HyperStyle? style;
 
   @override

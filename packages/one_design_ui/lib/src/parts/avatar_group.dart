@@ -7,8 +7,8 @@ import 'package:ui_core/ui_core.dart';
 import '../theme/style.dart';
 import 'kit.dart';
 
-/// People who belong together: their avatars, one a little over the next, and
-/// how many more there are.
+/// The pictures of several people, each a little over the next, and how many
+/// more there are.
 ///
 /// ```dart
 /// OneAvatarGroup(
@@ -22,7 +22,7 @@ import 'kit.dart';
 ///
 /// {@category Containers}
 class OneAvatarGroup extends StatelessWidget {
-  /// [children] in a row.
+  /// A row of [children].
   const OneAvatarGroup({
     super.key,
     required this.children,
@@ -34,25 +34,25 @@ class OneAvatarGroup extends StatelessWidget {
   }) : assert(max == null || max > 0),
        assert(overlap == null || overlap >= 0 && overlap < size);
 
-  /// The avatars; each is [size] wide, whatever its own size.
+  /// The avatars, each [size] wide.
   final List<Widget> children;
 
-  /// The most that are shown; the rest are counted in one more. All when
-  /// null.
+  /// How many are shown; a last one says how many more there are. Null shows
+  /// all.
   final int? max;
 
-  /// How wide each is.
+  /// The width of each.
   final double size;
 
-  /// How much of each lies under the one before it. When null a seventh of
-  /// [size], and less for all of them where that would cover the initials of an
-  /// [OneAvatar].
+  /// How much of each is covered by the one before it. Null is a seventh of
+  /// [size], or less where that would cover the initials of a [OneAvatar].
   final double? overlap;
 
-  /// Who they are, for a screen reader; each says its own when null.
+  /// The name for a screen reader; null reads each of them.
   final String? semanticLabel;
 
-  /// The look of the one that counts the rest, as an [OneAvatar]'s.
+  /// The style of the one that says how many more there are, as that of a
+  /// [OneAvatar].
   final OneStyle? style;
 
   @override

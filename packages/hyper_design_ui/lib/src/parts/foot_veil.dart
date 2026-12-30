@@ -1,11 +1,12 @@
 import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart' show RawLinearGradient;
 
 import '../face/scene.dart';
 import '../theme/style.dart';
 import 'common.dart';
 
-/// Tells the pages of a scaffold what floats at its foot. Not exported.
+/// Tells the pages of a scaffold what is at the bottom of the window.
 class HyperFootScope extends InheritedWidget {
   /// Tells [child].
   const HyperFootScope({
@@ -17,16 +18,16 @@ class HyperFootScope extends InheritedWidget {
     required super.child,
   });
 
-  /// Whether a bar floats there, as on a phone.
+  /// Whether a bar is above the page there, as on a phone.
   final bool floats;
 
-  /// Whether the bar goes away with a place's first page.
+  /// Whether the bar goes away when a page is opened.
   final bool hides;
 
-  /// The screen's own room at its foot, which is there without a bar too.
+  /// The space that the screen itself needs at the bottom.
   final double safe;
 
-  /// The bar's styles.
+  /// The styles of the bar.
   final List<HyperStyle?> layers;
 
   @override
@@ -37,12 +38,9 @@ class HyperFootScope extends InheritedWidget {
       !listEquals(layers, old.layers);
 }
 
-/// What a phone's page goes under at its foot, where a bar floats over it: it
-/// gets fainter towards the screen's edge and is nearly gone there. The page
-/// carries it, so that two pages go past each other each with its own. Not
-/// exported.
+/// Fades out the bottom of a page behind the bar of a phone.
 class HyperFootVeil extends StatelessWidget {
-  /// Veils [child] where a bar floats over it.
+  /// Fades out [child] where a bar is above it.
   const HyperFootVeil({
     super.key,
     this.isFirst,
@@ -50,12 +48,11 @@ class HyperFootVeil extends StatelessWidget {
     required this.child,
   });
 
-  /// Whether [child] is the first page of a place, or the place with all its
-  /// pages: where the bar goes away with the first page, the veil is that
-  /// page's, and one that opens over it comes in whole. Null for the only page.
+  /// Whether [child] is the first page of a destination; null if it is the only
+  /// page.
   final bool? isFirst;
 
-  /// Whether a plain page lies over the place's own ground.
+  /// Whether a plain page is above the backdrop of the destination.
   final bool isPlain;
 
   /// The page.
@@ -112,7 +109,7 @@ class _Veil extends StatelessWidget {
   static const _stops = [0.0, 0.12, 0.26, 1.0];
   static const _cover = [0.0, 0.05, 0.2, 0.95];
 
-  LinearGradient _gradient(Color color) => LinearGradient(
+  LinearGradient _gradient(Color color) => RawLinearGradient(
     begin: Alignment.topCenter,
     end: Alignment.bottomCenter,
     colors: [
@@ -131,7 +128,7 @@ class _Veil extends StatelessWidget {
       if (onPicture) return const SizedBox.expand();
       return DecoratedBox(
         decoration: BoxDecoration(
-          gradient: LinearGradient(
+          gradient: RawLinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
             colors: [

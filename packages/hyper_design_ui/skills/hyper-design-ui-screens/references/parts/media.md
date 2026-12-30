@@ -24,10 +24,10 @@ Media with fallback keeps the place of a picture, and fills it when the picture 
 
 `HyperIconData(path, …)`
 
-- `String path`: The SVG path data.
-- `Size box = const Size(24, 24)`: The box the path lies in.
-- `bool directional = false`: Whether it points along the reading direction, and is mirrored from right to left.
-- `bool filled = false`: Whether it is a shape and not lines.
+- `String path`: The path, as in the `d` of an SVG path.
+- `Size box = const Size(24, 24)`: The box that the path is in.
+- `bool directional = false`: Whether it is mirrored where the text runs from right to left.
+- `bool filled = false`: Whether it is a filled shape and not lines.
 
 Used with it: [`HyperButton`](button.md), [`HyperSlider`](slider.md).
 

@@ -17,8 +17,8 @@ A sparkline is a small line without axes that shows where a value is heading.
 - `required String semanticLabel`: Its name, said first.
 - `double? width`: Its width; null spans its parent.
 - `double height = 40`: Its height.
-- `String Function(double)? formatValue`: The values in words; null: the reader's numbers.
-- `RawChartInteraction interaction = RawChartInteraction.tapAndDrag`: What a touch or a click does: on a card that opens on a tap, `RawChartInteraction.hoverOnly` leaves the tap to the card.
+- `String Function(double)? formatValue`: Writes a value for a screen reader; null reads the number in the user's language.
+- `RawChartInteraction interaction = RawChartInteraction.tapAndDrag`: What a press does.
 
 Used with it: [`ClayButton`](button.md).
 

@@ -5,9 +5,7 @@ import 'package:ui_core/ui_core.dart';
 import '../cap.dart';
 import '../theme.dart';
 
-/// The series' printing colours in order, each the colourway's own and clear
-/// on the well: the accent's text, the legends' ink, then the muted ink and the
-/// two signal inks.
+/// The colours for the values of a chart, in order.
 List<Color> keycapSeriesInks(KeycapColors c) => [
   c.accentText,
   c.text,
@@ -16,10 +14,9 @@ List<Color> keycapSeriesInks(KeycapColors c) => [
   c.dangerText,
 ];
 
-/// The cap a series' marks are moulded in: the first series an accent key, the
-/// rest (or a series given its own colour) moulded in their ink (the legends'
-/// ink a black key in light mode and a white one in dark mode), each clear on
-/// the well.
+/// The colours of a bar or a point of the values number [index]: those of the
+/// main button for the first, and [given] or one of [keycapSeriesInks] for the
+/// others.
 KeycapCapColors keycapSeriesCap(KeycapColors c, int index, Color? given) {
   if (given == null && index == 0) return c.accent;
   final inks = keycapSeriesInks(c);
@@ -31,8 +28,7 @@ KeycapCapColors keycapSeriesCap(KeycapColors c, int index, Color? given) {
   return KeycapCapColors.moulded(ink, legend: c.background, shade: c.shadow);
 }
 
-/// A key of [cap] in [theme]: at rest, or latched part way down when it is
-/// the point read out, lit from under by the theme's backlight.
+/// How a bar or a point in [cap] looks. A [picked] one is lower and shines.
 KeycapCapDecoration keycapSeriesFace(
   KeycapThemeData theme,
   KeycapCapColors cap, {
@@ -59,5 +55,5 @@ KeycapCapDecoration keycapSeriesFace(
   );
 }
 
-/// The light a key of [cap] spills round its foot when it is read out.
+/// The light round a picked bar or point in [cap].
 Color keycapSeriesGlow(KeycapCapColors cap) => cap.top.withValues(alpha: 0.7);

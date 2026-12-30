@@ -20,31 +20,22 @@ import '../nav_bar.dart' show FrostedNavItem;
 import '../pressable/pressable.dart' show FrostedFocusRing;
 import '../../parts/words.dart';
 
-/// An app's frame: its places in Frosted's glass tab bar along the foot of a
-/// phone or a tablet, and in the sidebar down the start edge from 1024 wide,
-/// each place keeping its own stack of pages (as Material's
-/// `NavigationBar` and `NavigationDrawer` round a `Scaffold`, or
-/// Cupertino's tab scaffold). A page pushed in a place keeps the sidebar
-/// beside it while the tab bar steps away ([hideBarOnPush]); back pops it.
-/// Toasts keep clear of the tab bar and centre on the page beside the
-/// sidebar.
+/// The layout of an app with several places: a bar at the bottom of a phone or
+/// a tablet, and a sidebar at the start on a desktop. Every place keeps its own
+/// stack of pages, as in Cupertino's tab scaffold.
 ///
-/// Built on ui_core's [RawAdaptiveShell.branches], which gives the places
-/// their keys (one tab stop, the arrows along them, F6 to the page) and
-/// their meaning to a screen reader (tabs in a tab bar, the navigation
-/// menu). Each of [destinations] opens its root page from [branches], in
-/// order. The sidebar heads itself with [header] (the app's
-/// [FrostedWordmark]) and ends with [footer] (the account).
+/// `Navigator.of(context).push` opens a page in the current place. The sidebar
+/// stays, and the bar at the bottom goes away ([hideBarOnPush]). A page opened
+/// on the app's root navigator covers everything.
 ///
-/// A page pushes in its own place with `Navigator.of(context).push`; one
-/// pushed on the app's root navigator covers the whole frame, as a
-/// full-screen editor does.
+/// The arrow keys move between the places, and F6 moves to the page. It is
+/// built on [RawAdaptiveShell.branches].
 ///
 /// ```dart
 /// FrostedAppShell(header: const FrostedWordmark('Harbor'), destinations: const [FrostedNavItem(Icon(FrostedGlyphs.house), Text('Home')), FrostedNavItem(Icon(FrostedGlyphs.person), Text('Account'))], branches: [(context) => const Text('Home'), (context) => const Text('Account')])
 /// ```
 class FrostedAppShell extends StatefulWidget {
-  /// A frame over [destinations], each opening its page from [branches].
+  /// A layout with [destinations], each with its first page from [branches].
   const FrostedAppShell({
     required this.destinations,
     required this.branches,
@@ -62,43 +53,38 @@ class FrostedAppShell extends StatefulWidget {
          'Each place has its root page.',
        );
 
-  /// The app's places, two to five, in order.
-  ///
-  /// Each is a [FrostedNavItem]: its glyph (any widget: an [Icon], an SVG, a
-  /// painted mark, sized and coloured through [IconTheme]), its word and the
-  /// glyph it wears while chosen.
+  /// The places: two to five.
   final List<FrostedNavItem> destinations;
 
-  /// Each place's root page, in [destinations]' order.
+  /// The first page of each place, in the order of [destinations].
   final List<WidgetBuilder> branches;
 
-  /// The place shown, when the page keeps it; null: the frame keeps its own,
-  /// starting at the first.
+  /// The index of the selected place; null leaves it to the widget, which
+  /// starts with the first.
   final int? selectedIndex;
 
-  /// Called with the place chosen (the one shown again included, which pops
-  /// it to its root).
+  /// Called with the index of the pressed place, also when it is already
+  /// selected, which goes back to its first page.
   final ValueChanged<int>? onDestinationSelected;
 
-  /// What heads the sidebar: the app's [FrostedWordmark], say.
+  /// What is at the top of the sidebar, such as a [FrostedWordmark].
   final Widget? header;
 
-  /// What stands at the sidebar's foot: the account, say.
+  /// What is at the bottom of the sidebar, such as the account.
   final Widget? footer;
 
-  /// The places' navigators' keys, to push in a place from outside (a
-  /// notification opening a record); null: the frame's own.
+  /// The keys of the navigators of the places, to open a page in one from
+  /// outside, as for a notification; null uses its own.
   final List<GlobalKey<NavigatorState>>? navigatorKeys;
 
-  /// Where back goes from a place at its root page.
+  /// Where the back button goes from the first page of a place.
   final RawBranchBackBehavior backBehavior;
 
-  /// Whether the tab bar steps away while a page is pushed over a place's
-  /// root (the sidebar stays). False keeps the bar under pushed pages, as
-  /// Cupertino's tab scaffold does.
+  /// Whether the bar at the bottom goes away while another page is open in the
+  /// place. The sidebar always stays.
   final bool hideBarOnPush;
 
-  /// How wide the sidebar stands, its own width whatever the page's.
+  /// The width of the sidebar.
   final double sidebarWidth;
 
   @override
@@ -208,10 +194,9 @@ class _FrostedAppShellState extends State<FrostedAppShell> {
   );
 }
 
-/// The tab bar: the slab of glass 64 tall on the page's gutter, 12 over the
-/// foot (or the system's inset), the chosen tab on a brighter plate that
-/// slides between them. From a tablet's width it hugs its tabs in the
-/// middle of the foot.
+/// The bar at the bottom, on glass, with a lighter background behind the
+/// selected tab, which moves to another at a press. On a tablet it is only as
+/// wide as its tabs.
 class _Bar extends StatelessWidget {
   const _Bar({required this.details});
 
@@ -290,8 +275,8 @@ class _Bar extends StatelessWidget {
   }
 }
 
-/// A tab: its glyph 4 over its word in the faint text colour; the chosen one in the
-/// text colour, its word semibold, its glyph the chosen one.
+/// A tab: an icon above its label. The selected one has the text colour, a
+/// semibold label and its own icon.
 class _Tab extends StatelessWidget {
   const _Tab({required this.item, required this.states});
 
@@ -356,8 +341,8 @@ class _Tab extends StatelessWidget {
   }
 }
 
-/// The sidebar: a column of glass down the start edge, a hairline at its
-/// end, the [header] over the places and the [footer] at its foot.
+/// The sidebar, on glass, with the [header] above the places and the [footer]
+/// at the bottom.
 class _Sidebar extends StatelessWidget {
   const _Sidebar({
     required this.details,
@@ -418,8 +403,8 @@ class _Sidebar extends StatelessWidget {
   }
 }
 
-/// A place in the sidebar: its glyph 12 before its word in a pill 40 tall;
-/// the chosen one on the brighter plate, in the text colour.
+/// A place in the sidebar: an icon beside its label. The selected one has a
+/// lighter background and the text colour.
 class _Link extends StatelessWidget {
   const _Link({required this.item, required this.states});
 
@@ -490,8 +475,8 @@ class _Link extends StatelessWidget {
   }
 }
 
-/// The look's light behind the navigation's glass: the part of the app's
-/// one backdrop that stands under it, so it meets the page's with no seam.
+/// Draws the theme's backdrop behind the glass of the navigation, as a piece of
+/// the one behind the page.
 class _OnLight extends StatelessWidget {
   const _OnLight({required this.child});
 

@@ -3,13 +3,11 @@ import 'dart:ui' show Color, lerpDouble;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/painting.dart' show ColorProperty;
 
-/// How much shows through what floats: dialogs and the buttons over a page let
-/// a good part of what is behind them through, menus and the bar at the foot
-/// only a breath.
+/// How much of what is behind them shows through dialogs, menus, bars and round
+/// buttons above a page. All values except [tint] are multiples of One UI's
+/// own.
 ///
-/// Every value but [tint] is a multiple of the look's own, so that one number
-/// changes all of these pieces alike. It goes in the same three places as the
-/// other values of `OneFeel`, and a value left null is the next place's.
+/// Set it in `OneFeel.glass`. A value that is null comes from the theme.
 ///
 /// ```dart
 /// OneApp(
@@ -21,7 +19,7 @@ import 'package:flutter/painting.dart' show ColorProperty;
 /// {@category Theme}
 @immutable
 class OneGlass with Diagnosticable {
-  /// Pieces with the values given; the rest are the next place's.
+  /// Only the given values; the others stay null.
   const OneGlass({
     this.tint,
     this.through,
@@ -33,7 +31,7 @@ class OneGlass with Diagnosticable {
        assert(vividness == null || vividness >= 0),
        assert(edge == null || edge >= 0);
 
-  /// One UI as it was designed.
+  /// The values of One UI.
   static const OneGlass standard = OneGlass(
     through: 1,
     blur: 1,
@@ -41,8 +39,8 @@ class OneGlass with Diagnosticable {
     edge: 1,
   );
 
-  /// Pieces nothing shows through, with a shadow and a thin edge. Someone who
-  /// asks their system for more contrast always gets them.
+  /// Nothing shows through, and there is a shadow and a thin outline. The
+  /// system setting for more contrast always gives this.
   static const OneGlass solid = OneGlass(
     through: 0,
     blur: 0,
@@ -50,22 +48,22 @@ class OneGlass with Diagnosticable {
     edge: 1,
   );
 
-  /// The colour of these pieces; each one's own when null.
+  /// The colour of these surfaces; null takes that of each component.
   final Color? tint;
 
-  /// How much of what lies behind comes through; 0 for none.
+  /// How much of what is behind them shows through; 0 for nothing.
   final double? through;
 
-  /// How far what lies behind is blurred.
+  /// How strongly what is behind it is blurred.
   final double? blur;
 
-  /// How strong the colours behind come through; at 0 as they are.
+  /// How strong the colours behind it are; with 0 they stay as they are.
   final double? vividness;
 
-  /// How bright the thin line on their edge is; 0 for none.
+  /// How bright their thin outline is; 0 for none.
   final double? edge;
 
-  /// This with [other]'s values over it where [other] gives them.
+  /// A copy with the values that [other] has.
   OneGlass merge(OneGlass? other) => other == null
       ? this
       : OneGlass(
@@ -76,7 +74,7 @@ class OneGlass with Diagnosticable {
           edge: other.edge ?? edge,
         );
 
-  /// This with the values given changed.
+  /// A copy with the given values replaced.
   OneGlass copyWith({
     Color? tint,
     double? through,
@@ -91,7 +89,7 @@ class OneGlass with Diagnosticable {
     edge: edge ?? this.edge,
   );
 
-  /// Between [a] and [b].
+  /// Between [a] and [b] at [t].
   static OneGlass? lerp(OneGlass? a, OneGlass? b, double t) {
     if (identical(a, b) || t == 0) return a;
     if (t == 1 || a == null || b == null) return t < 0.5 ? a : b;

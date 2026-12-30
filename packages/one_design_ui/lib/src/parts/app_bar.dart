@@ -21,18 +21,15 @@ import 'common.dart';
 import 'screen.dart' show OneScreen;
 import 'stretch.dart';
 
-/// The width from which One UI lays an app out for a tablet or a desktop: a
-/// list of places at the side in place of a bar at the foot.
+/// The width from which One UI shows an app as on a tablet or a desktop: with a
+/// sidebar in place of the bar at the bottom.
 ///
 /// {@category Navigation}
 const double oneWideWidth = 760;
 
-/// The top of a page: a way back, the page's name and its actions, without a
-/// bar under them.
-///
-/// It stands still over a page that an app lays out by itself. For a page that
-/// scrolls take a [OneSliverAppBar], which has the empty part with the large
-/// name.
+/// The bar at the top of a page, with a title and buttons. On a page that was
+/// opened from another one it has a back button. For a large title above the
+/// page, use a [OneSliverAppBar].
 ///
 /// ```dart
 /// OneAppBar(
@@ -49,7 +46,7 @@ const double oneWideWidth = 760;
 ///
 /// {@category Navigation}
 class OneAppBar extends StatelessWidget {
-  /// A top with [title].
+  /// A bar with [title].
   const OneAppBar({
     super.key,
     this.title,
@@ -61,29 +58,29 @@ class OneAppBar extends StatelessWidget {
     this.style,
   });
 
-  /// The page's name.
+  /// The title.
   final Widget? title;
 
-  /// What stands before it, in place of the button back.
+  /// What is before the title, in place of the back button.
   final Widget? leading;
 
-  /// Buttons at its end; two or more share one round face.
+  /// The buttons at the end. Two or more have one background together.
   final List<Widget> actions;
 
-  /// Whether a page that can be left gets a button back.
+  /// Whether it has a back button where one can go back.
   final bool automaticallyImplyLeading;
 
-  /// Whether the page has scrolled under it: its buttons get a face then, and
-  /// the name goes.
+  /// Whether the page has scrolled below it. Its buttons have a background
+  /// then, and the title goes away.
   final bool isOverPage;
 
-  /// How wide the page's content is at most: in a wide window the name and the
-  /// buttons keep to its sides. The [OneScreen]'s when null, or [OneScreen.cards] on
-  /// none.
+  /// The largest width of the page's content: the title and the buttons are at
+  /// its sides. Null takes that of the [OneScreen], or [OneScreen.cards]
+  /// outside of one.
   final double? maxWidth;
 
-  /// Its look over [OneThemeData.appBarStyle]: the name's words, the
-  /// feel and the padding; a face only where one is given.
+  /// Its style, over [OneThemeData.appBarStyle]: the text of the title, the
+  /// space around it, and a background, which it doesn't have by itself.
   final OneStyle? style;
 
   @override
@@ -107,10 +104,11 @@ class _Bar extends StatelessWidget {
 
   final OneAppBar bar;
 
-  /// Whether the page is under its buttons.
+  /// Whether the page is below its buttons.
   final bool isOver;
 
-  /// Shows the page's name as far as the page has scrolled; null for none.
+  /// Shows the page's title, depending on how far the page has scrolled; null
+  /// for none.
   final Widget Function(Widget name)? title;
 
   @override
@@ -217,10 +215,10 @@ class _Shared extends StatelessWidget {
   );
 }
 
-/// What lies over a page: the bar with an app's places, the buttons at the top.
-/// Not exported.
+/// The background of the navigation bar and of the buttons at the top of a
+/// page.
 class OneFloatingPiece extends StatelessWidget {
-  /// A piece under [child], when it [shows].
+  /// The background below [child], when it [shows].
   const OneFloatingPiece({
     super.key,
     required this.part,
@@ -230,16 +228,16 @@ class OneFloatingPiece extends StatelessWidget {
     required this.child,
   });
 
-  /// The part it belongs to.
+  /// The component it belongs to.
   final OnePart part;
 
-  /// Whether it has its face.
+  /// Whether it is shown.
   final bool shows;
 
-  /// Its corner.
+  /// The radius of its corners.
   final double radius;
 
-  /// How much shows through it.
+  /// How much of what is behind it shows through.
   final double through;
 
   /// What is on it.
@@ -261,14 +259,13 @@ class OneFloatingPiece extends StatelessWidget {
   );
 }
 
-/// The top of a page that scrolls. At rest the page's name stands large in the
-/// middle of an empty part over the page, which brings what one presses down to
-/// the thumb. As the page goes up the name fades, the small one takes its
-/// place, and then only the buttons stay, on round faces.
+/// The top of a page that scrolls, as the first sliver of a [CustomScrollView].
+/// The title is large in an empty space above the page, so that what is pressed
+/// is in reach of the thumb. When the page scrolls, a small title replaces it,
+/// and then only the buttons stay.
 ///
-/// It is the first sliver of a [CustomScrollView]. A page that was opened from
-/// another begins with the small name. How high the empty part is, down to
-/// none, says [OneFeel.headroom].
+/// A page that was opened from another one starts with the small title.
+/// [OneFeel.headroom] sets the height of the empty space.
 ///
 /// ```dart
 /// CustomScrollView(
@@ -284,7 +281,7 @@ class OneFloatingPiece extends StatelessWidget {
 ///
 /// {@category Navigation}
 class OneSliverAppBar extends StatefulWidget {
-  /// A top with [title], which is large at first.
+  /// The top with [title], which is large at first.
   const OneSliverAppBar({
     super.key,
     required this.title,
@@ -298,33 +295,33 @@ class OneSliverAppBar extends StatefulWidget {
     this.style,
   });
 
-  /// The page's name.
+  /// The title.
   final Widget title;
 
-  /// What stands large in its place in the empty part; [title] when null.
+  /// The large title, if it differs from [title].
   final Widget? largeTitle;
 
-  /// A line under the large name.
+  /// A line below the large title.
   final Widget? subtitle;
 
-  /// What stands before the small name, in place of the button back.
+  /// What is before the small title, in place of the back button.
   final Widget? leading;
 
-  /// Buttons at its end.
+  /// The buttons at the end.
   final List<Widget> actions;
 
-  /// Whether a page that can be left gets a button back.
+  /// Whether it has a back button on a page that was opened from another one.
   final bool automaticallyImplyLeading;
 
-  /// Whether the page has the empty part with the large name; when null, one
-  /// that was not opened from another.
+  /// Whether the page has the empty space with the large title; null gives it
+  /// to a page that wasn't opened from another one.
   final bool? isLarge;
 
   /// As [OneAppBar.maxWidth].
   final double? maxWidth;
 
-  /// Its look over [OneThemeData.appBarStyle]: the feel, the small name's
-  /// words and the padding.
+  /// Its style, over [OneThemeData.appBarStyle]: the text of the small title
+  /// and the space around it.
   final OneStyle? style;
 
   @override
@@ -651,7 +648,7 @@ class _TopOfPage extends SlottedMultiChildRenderObjectWidget<_Slot, RenderBox> {
   final double tall;
   final bool wide;
 
-  /// How high the window's own bar is.
+  /// The height of the system's own bar.
   final double above;
   final Color page;
   final ValueListenable<double>? stretch;

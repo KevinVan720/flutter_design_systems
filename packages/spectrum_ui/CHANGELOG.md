@@ -31,6 +31,9 @@
   So is a `SpectrumTagInput` under a finger; it was 2 px higher.
 - A `SpectrumActionButton` in a `SpectrumTextField` leaves the field's edge free, 4 px over and under it. It covered the
   edge.
+- The space after such a button is the same as above it, 4 px, for a finger and for a mouse, right to left too. It was
+  14 to 17. One with a text stands in the middle; it was half a pixel or more too low, and at 200 % text size it filled
+  the field.
 - At 200 % text size a `SpectrumTagInput` is as high as a `SpectrumTextField`. It was 6 px higher.
 - A screen reader hears the `semanticLabel` of a `SpectrumDateRangePicker`.
 

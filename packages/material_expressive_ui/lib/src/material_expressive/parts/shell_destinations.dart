@@ -1,14 +1,9 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
-/// The destinations ui_core's shell built (its navigation builder's), for
-/// an Expressive bar or rail to lay out in place of presses of its own:
-/// `ExpressiveNavigationBar` and `ExpressiveNavigationRail` under
-/// `ExpressiveAppShell`. Each paints its destinations through the bar's
-/// [ExpressiveDestinationStyle].
+/// Gives the pages of an app shell to its navigation bar or rail.
 class ExpressiveShellDestinations extends InheritedWidget {
-  /// Publishes the shell's [destinations] and its [group] to the bar or
-  /// rail in [child].
+  /// Gives [child] the [destinations].
   const ExpressiveShellDestinations({
     required this.destinations,
     required this.group,
@@ -16,15 +11,13 @@ class ExpressiveShellDestinations extends InheritedWidget {
     super.key,
   });
 
-  /// The shell's destinations, built: each presses, takes the keys and
-  /// speaks round the destination its bar paints.
+  /// The buttons of the pages, in their order.
   final List<Widget> destinations;
 
-  /// Marks a bar's destinations, laid out, as the tab bar
-  /// (`RawNavigationDetails.group`).
+  /// Tells a screen reader that the buttons belong together.
   final Widget Function(Widget destinations) group;
 
-  /// The shell's destinations over [context]; null outside the shell.
+  /// The nearest one above [context]; null outside of an app shell.
   static ExpressiveShellDestinations? maybeOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<ExpressiveShellDestinations>();
 
@@ -44,24 +37,23 @@ class ExpressiveShellDestinations extends InheritedWidget {
   }
 }
 
-/// Paints the shell's destination [index] in [states].
+/// Draws the button of the page at [index] in [states].
 typedef ExpressiveDestinationPainter = Widget Function(
   BuildContext context,
   int index,
   Set<WidgetState> states,
 );
 
-/// What a bar or a rail paints the shell's destinations with, set round
-/// them.
+/// Tells the buttons of the pages how to draw themselves.
 class ExpressiveDestinationStyle extends InheritedWidget {
-  /// The bar's [paint] for the destinations in [child].
+  /// Draws the buttons in [child] with [paint].
   const ExpressiveDestinationStyle({
     required this.paint,
     required super.child,
     super.key,
   });
 
-  /// The bar's painter.
+  /// Draws a button.
   final ExpressiveDestinationPainter paint;
 
   @override
@@ -77,20 +69,19 @@ class ExpressiveDestinationStyle extends InheritedWidget {
   }
 }
 
-/// A destination in ui_core's shell: whatever the bar or the rail
-/// it stands in paints for it.
+/// The button of a page in an app shell.
 class ExpressiveShellDestination extends StatelessWidget {
-  /// Destination [index] in [states].
+  /// The button of the page at [index] in [states].
   const ExpressiveShellDestination({
     required this.index,
     required this.states,
     super.key,
   });
 
-  /// The destination's place.
+  /// The index of the page.
   final int index;
 
-  /// Its states, as the shell's press reports them.
+  /// The states of the button.
   final Set<WidgetState> states;
 
   @override

@@ -12,16 +12,12 @@ import 'theme.dart';
 
 export 'package:ui_core/ui_core.dart' show RawWorkState;
 
-/// A mark that says where a piece of work stands: an upload, a build, a step of
-/// a plan. A groove pressed into the surface with three dots waits, and round
-/// two bars it is a pause; at work the accent runs in it. A disc raised out of
-/// the surface says that it is over: a check is done, a cross has failed, and
-/// in the accent with a question mark it needs its reader.
+/// A small mark for the state of some work, such as an upload or a step of a
+/// plan: waiting, working, paused, done, failed or with a question for the
+/// user.
 ///
-/// Under Reduce Motion the accent stands still in the groove and the states
-/// fade into each other. A screen reader hears the state in words, or
-/// [semanticLabel]; beside words that say it already, give an empty one and the
-/// mark is silent.
+/// A screen reader reads the state. If a text beside the mark says it already,
+/// set [semanticLabel] to an empty text.
 ///
 /// ```dart
 /// const NeumorphicWorkMark(state: RawWorkState.working)
@@ -39,18 +35,18 @@ class NeumorphicWorkMark extends StatelessWidget {
   /// Where the work stands.
   final RawWorkState state;
 
-  /// Its side, at the reader's normal text size; it grows with the text.
+  /// The width and height at the normal text size. It grows with the user's
+  /// text size.
   final double size;
 
-  /// What a screen reader hears; null: the state in the reader's language;
-  /// empty: nothing.
+  /// The name for a screen reader; null says the state in the user's language,
+  /// and an empty text says nothing.
   final String? semanticLabel;
 
-  /// This part's style, over [NeumorphicThemeData.workMarkStyle]: `fill` the
-  /// accent in the groove and the disc that asks, `foreground` the dots, the
-  /// bars and the check.
-  ///
-  /// Uses only `fill`, `foreground`, `depth`, `shadows` and `motion`.
+  /// The style; it overrides [NeumorphicThemeData.workMarkStyle].
+  /// `backgroundColor` replaces the accent colour, and `foregroundColor` is for
+  /// the dots, the bars and the check mark. Uses only `backgroundColor`,
+  /// `foregroundColor`, `depth`, `shadows` and `motion`.
   final NeumorphicStyle? style;
 
   @override
@@ -160,7 +156,7 @@ class _GroovePainter extends CustomPainter {
         c,
         light: (const Offset(-1, -1), 2),
         dark: (const Offset(1, 1), 2),
-        surface: const LinearGradient(
+        surface: const RawLinearGradient(
           colors: [Color(0x00000000), Color(0x00000000)],
         ).createShader(rect),
         flat: flat,
@@ -221,10 +217,10 @@ class _GroovePainter extends CustomPainter {
         dark: (const Offset(1.5, 1.5), 4),
         base: fill == null ? null : at(fill, by),
         surface: fill == null
-            ? LinearGradient(
+            ? RawLinearGradient(
                 colors: [at(c.surfaceStart, by), at(c.surfaceEnd, by)],
               ).createShader(rect)
-            : LinearGradient(colors: [at(fill, by), at(fill, by)])
+            : RawLinearGradient(colors: [at(fill, by), at(fill, by)])
                   .createShader(rect),
         flat: flat,
         elevation: elevation.copyWith(strength: elevation.strength * by),

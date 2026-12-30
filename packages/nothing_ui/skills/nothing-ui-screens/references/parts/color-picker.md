@@ -1,4 +1,4 @@
-# Color picker: `NothingColorPicker`
+# Colour picker: `NothingColorPicker`
 
 A colour picker takes a colour and shows its hex code.
 

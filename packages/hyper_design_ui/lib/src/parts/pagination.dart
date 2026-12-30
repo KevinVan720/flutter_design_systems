@@ -12,11 +12,8 @@ import '../theme/theme.dart';
 import 'common.dart';
 import 'row_face.dart' show hyperRowHover;
 
-/// The pages of a long list, with an arrow at each end: the open one stands on
-/// a pill.
-///
-/// Where the row has no room it leaves out pages, the ones far from the open
-/// one first.
+/// The page numbers of a long list, with an arrow at each end. Where they don't
+/// all fit, some are left out.
 ///
 /// ```dart
 /// HyperPagination(
@@ -28,7 +25,7 @@ import 'row_face.dart' show hyperRowHover;
 ///
 /// {@category Navigation}
 class HyperPagination extends StatelessWidget {
-  /// [pageCount] pages with [page] open.
+  /// The numbers of [pageCount] pages, of which [page] is open.
   const HyperPagination({
     super.key,
     required this.page,
@@ -38,20 +35,20 @@ class HyperPagination extends StatelessWidget {
     this.style,
   });
 
-  /// The open page; the first is 0.
+  /// The open page, from 0.
   final int page;
 
   /// How many pages there are.
   final int pageCount;
 
-  /// Called with the page to open; null turns the row off.
+  /// Called with the page to open; null disables it.
   final ValueChanged<int>? onChanged;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Its look over [HyperThemeData.paginationStyle]: the feel, the pill and
-  /// the figures.
+  /// Its style, over [HyperThemeData.paginationStyle]: the background and the
+  /// numbers.
   final HyperStyle? style;
 
   static const double _gap = 4;
@@ -216,8 +213,7 @@ List<RawPageItem> _openOnly(int page, int count) => [
   if (count > 0) RawPageItem.page(page),
 ];
 
-/// Which of a few pages is open, as a row of dots: the open one is longer and
-/// in the accent.
+/// Dots that show which of a few pages is open.
 ///
 /// ```dart
 /// HyperPageDots(
@@ -229,7 +225,7 @@ List<RawPageItem> _openOnly(int page, int count) => [
 ///
 /// {@category Navigation}
 class HyperPageDots extends StatelessWidget {
-  /// [pageCount] dots with that of [page] longer.
+  /// The dots of [pageCount] pages, of which [page] is open.
   const HyperPageDots({
     super.key,
     required this.pageCount,
@@ -242,18 +238,19 @@ class HyperPageDots extends StatelessWidget {
   /// How many pages there are.
   final int pageCount;
 
-  /// The open page; the first is 0.
+  /// The open page, from 0.
   final int page;
 
-  /// Called with the page of a dot that is pressed; null: they only show.
+  /// Called with the page of the dot that is pressed; null: they can't be
+  /// pressed.
   final ValueChanged<int>? onPageChanged;
 
-  /// What a screen reader says for a dot, given its page and how many there
-  /// are.
+  /// What a screen reader reads for a dot, from its page and the number of
+  /// pages.
   final String Function(int index, int count)? pageLabel;
 
-  /// Its look over [HyperThemeData.pageDotsStyle]: the feel and the
-  /// dots' face.
+  /// Its style, over [HyperThemeData.pageDotsStyle]: the colour of the dots and
+  /// the mouse cursor.
   final HyperStyle? style;
 
   @override

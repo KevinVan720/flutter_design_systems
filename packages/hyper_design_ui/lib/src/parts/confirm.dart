@@ -20,18 +20,12 @@ export 'package:ui_core/ui_core.dart'
 // of a button that is held.
 const double _track = 56, _rim = 4, _holdWidth = 164;
 
-/// Slide to confirm: a white knob on a grey track, for a step that should never
-/// happen by accident, like paying. Taken hold of, the knob grows as high as the
-/// track; it goes with the finger or the mouse to the sign at the end, and there
-/// it confirms. Let go before, it runs back.
+/// A knob to slide to the end, for a step that must not happen by accident,
+/// such as paying. With a keyboard, the arrow keys and End move it and Enter
+/// confirms.
 ///
-/// [onConfirm] may return a Future: a ring turns on the knob while it works,
-/// then there is a tick on it, or it runs back when it fails. Done stays done;
-/// to start again, give it a new key.
-///
-/// Without sliding: press the knob, then the sign at the end. With the
-/// keyboard, the arrow keys and End move the knob and Enter confirms at the
-/// end. In a right-to-left page it runs to the left.
+/// If [onConfirm] returns a Future, it shows that it is working, and then that
+/// it is done or has failed. Give it a new key to start again.
 ///
 /// ```dart
 /// HyperSlideToConfirm(
@@ -43,7 +37,7 @@ const double _track = 56, _rim = 4, _holdWidth = 164;
 ///
 /// {@category Actions}
 class HyperSlideToConfirm extends StatelessWidget {
-  /// A track that says [label] and calls [onConfirm] at its end.
+  /// A slider called [label] that calls [onConfirm] at its end.
   const HyperSlideToConfirm({
     super.key,
     required this.label,
@@ -58,26 +52,26 @@ class HyperSlideToConfirm extends StatelessWidget {
     this.style,
   });
 
-  /// The words on the track: what sliding does.
+  /// The label, for what sliding does.
   final String label;
 
-  /// Called at the end; null turns it off. While the Future it returns runs, it
-  /// can't be slid again.
+  /// Called at the end; null disables it. While its Future is running, it can't
+  /// be used again.
   final RawConfirmCallback? onConfirm;
 
-  /// The words while [onConfirm]'s Future runs; null: "Working".
+  /// The label while [onConfirm] is running; null is "Working".
   final String? workingLabel;
 
-  /// The words once it is done; null: "Done".
+  /// The label when it is done; null is "Done".
   final String? doneLabel;
 
-  /// The sign at the end of the track, which the knob is slid to; null: a tick.
+  /// The icon at the end, to which the knob is moved; null shows a check mark.
   final Widget? icon;
 
-  /// Whether it destroys something: its signs are red.
+  /// Whether it deletes something: its icons are red.
   final bool isDestructiveAction;
 
-  /// Hears what [onConfirm] failed with; null: Flutter's error report does.
+  /// Called with the error if [onConfirm] fails; null reports it to Flutter.
   final RawConfirmErrorCallback? onError;
 
   /// The focus node; null creates one.
@@ -86,9 +80,9 @@ class HyperSlideToConfirm extends StatelessWidget {
   /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// Its look over [HyperThemeData.confirmStyle]: the accent, the track
+  /// Its style, over [HyperThemeData.confirmStyle]: the track
   /// ([HyperStyle.backgroundColor]), the arrows on the knob
-  /// ([HyperStyle.iconColor]), the words, the corner and the cursor.
+  /// ([HyperStyle.iconColor]), the size of the icons, the text and the corners.
   final HyperStyle? style;
 
   @override
@@ -392,16 +386,11 @@ class _Dots extends StatelessWidget {
   );
 }
 
-/// Hold to confirm: a grey button that fills from its start while it is held,
-/// for a step that should never happen by accident, like deleting. Once it is
-/// full it confirms. Let go before, it goes back and says to keep holding.
+/// A button to hold, for a step that must not happen by accident, such as
+/// deleting. Enter and Space can be held too.
 ///
-/// [onConfirm] may return a Future: a ring turns beside the words while it
-/// works, then there is a tick, or it says that it failed. Done stays done; to
-/// start again, give it a new key.
-///
-/// Enter or Space held fills it as well. A screen reader gets two steps in its
-/// place.
+/// If [onConfirm] returns a Future, it shows that it is working, and then that
+/// it is done or has failed. Give it a new key to start again.
 ///
 /// ```dart
 /// HyperHoldToConfirm(
@@ -413,7 +402,8 @@ class _Dots extends StatelessWidget {
 ///
 /// {@category Actions}
 class HyperHoldToConfirm extends StatelessWidget {
-  /// A button that says [label] and calls [onConfirm] once it is full.
+  /// A button called [label] that calls [onConfirm] when it was held long
+  /// enough.
   const HyperHoldToConfirm({
     super.key,
     required this.label,
@@ -429,29 +419,29 @@ class HyperHoldToConfirm extends StatelessWidget {
     this.style,
   });
 
-  /// The words on the button: what holding does.
+  /// The label, for what holding does.
   final String label;
 
-  /// Called at the end of [duration]; null turns it off. While the Future it
-  /// returns runs, it can't be held again.
+  /// Called after [duration]; null disables it. While its Future is running, it
+  /// can't be used again.
   final RawConfirmCallback? onConfirm;
 
-  /// How long it is held.
+  /// How long it must be held.
   final Duration duration;
 
-  /// The words while [onConfirm]'s Future runs; null: "Working".
+  /// The label while [onConfirm] is running; null is "Working".
   final String? workingLabel;
 
-  /// The words once it is done; null: "Done".
+  /// The label when it is done; null is "Done".
   final String? doneLabel;
 
-  /// An icon before the words.
+  /// The icon before the label.
   final Widget? icon;
 
-  /// Whether it destroys something: it is red.
+  /// Whether it deletes something: it is red.
   final bool isDestructiveAction;
 
-  /// Hears what [onConfirm] failed with; null: Flutter's error report does.
+  /// Called with the error if [onConfirm] fails; null reports it to Flutter.
   final RawConfirmErrorCallback? onError;
 
   /// The focus node; null creates one.
@@ -460,8 +450,9 @@ class HyperHoldToConfirm extends StatelessWidget {
   /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// Its look over [HyperThemeData.confirmStyle]: the accent it fills with, the
-  /// face, the words, the icon, the corner, the padding and the least size.
+  /// Its style, over [HyperThemeData.confirmStyle]: the background, the
+  /// outline, the text, the icon, the corners, the space inside and the
+  /// smallest size.
   final HyperStyle? style;
 
   @override

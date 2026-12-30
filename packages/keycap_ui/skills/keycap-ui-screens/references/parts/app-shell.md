@@ -17,24 +17,24 @@ An app shell holds the main places of an app and shows the navigation that fits 
 - `required List<KeycapDestination> destinations`: The destinations, each an icon and a label, in reading order.
 - `required int selectedIndex`: The place on screen.
 - `required ValueChanged<int> onDestinationSelected`: Receives the place the reader chooses.
-- `required Widget body`: The app's own pages (`KeycapScaffold`); null for `KeycapScaffold.branches`.
+- `required Widget body`: The content of the page; null with `branches`.
 - `Widget? header`: Names the app beside its navigation on wider windows.
-- `Widget? action`: A square key over the rail's places (600 to 1024): the main action.
-- `Widget? wideAction`: The same action as a key with text, under the side column's header (from 1024).
-- `Widget? sideFooter`: The side column's foot.
-- `bool showNavigation = true`: Whether a phone's bar stands: false while a page of the app's own covers a root (a rail or a side column stays).
-- `RawNavigationModeForWidth modeForWidth = KeycapScaffold.modeFor`: How the places show for the shell's width: `modeFor` by default.
-- `double? maxTextScale = 1.3`: The most the reader's text size grows the names in the phone's bar and the rail: past it a name prints smaller inside its key.
+- `Widget? action`: A button above the destinations of the rail, for the app's main action.
+- `Widget? wideAction`: The button for the same action in the side column, where there is space for a label.
+- `Widget? sideFooter`: A widget at the bottom of the side column, such as the user's account.
+- `bool showNavigation = true`: Whether the bar on a phone shows.
+- `RawNavigationModeForWidth modeForWidth = KeycapScaffold.modeFor`: Chooses the bar, the rail or the side column for a width; `modeFor` by default.
+- `double? maxTextScale = 1.3`: The most the labels in the bar and the rail grow with the user's text size, as a multiple; null has no limit.
 
-`KeycapScaffold.branches(…)`: The app's places, each with a stack of pages of its own, starting on its `branches` page. Also takes `required List<Widget Function(BuildContext)> branches`, `List<GlobalKey<NavigatorState>>? navigatorKeys`, `RawBranchBackBehavior backBehavior = RawBranchBackBehavior.firstDestination`, `bool hideBarOnPush = true`. Without `body`.
+`KeycapScaffold.branches(…)`: A frame with a navigator for each destination, which begins with its page in `branches`. Also takes `required List<Widget Function(BuildContext)> branches`, `List<GlobalKey<NavigatorState>>? navigatorKeys`, `RawBranchBackBehavior backBehavior = RawBranchBackBehavior.firstDestination`, `bool hideBarOnPush = true`. Without `body`.
 
 ## Its pieces
 
 `KeycapDestination(…)`
 
-- `required Widget icon`: Its glyph: an `Icon` (sized and coloured by the bar, the rail or the side column), an SVG, a painted mark.
-- `required Widget label`: Its name: a `Text`, or any widget laid out as given.
-- `String? semanticLabel`: What a screen reader calls it: `label`'s text when it is a `Text`.
+- `required Widget icon`: The icon.
+- `required Widget label`: The label, usually a `Text`.
+- `String? semanticLabel`: The name for a screen reader; null uses the text of `label`.
 
 Used with it: [`KeycapScreen`](page.md).
 

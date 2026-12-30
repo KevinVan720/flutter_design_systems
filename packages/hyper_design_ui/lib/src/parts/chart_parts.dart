@@ -11,8 +11,8 @@ import 'scroll_area.dart';
 
 // What the charts share. Not exported.
 
-/// The colour of series [index]: the accent for the first, then one that stands
-/// apart from those before it.
+/// The colour of the series numbered [index]: the accent colour for the first,
+/// and others after it.
 Color hyperSeriesColor(HyperPart part, int index) {
   if (index % 5 == 0) return part.look.backgroundColor ?? part.accent;
   final set = part.colors.isDark ? _onDark : _onLight;
@@ -32,12 +32,12 @@ const _onDark = [
   Color(0xFFEF7BA3),
 ];
 
-/// The colour of what a chart stands on.
+/// The colour behind a chart.
 Color hyperChartGround(HyperPart part) => part.ground == HyperGroundKind.page
     ? part.colors.page
     : part.ground.cardColor(part.colors);
 
-/// The small figures and names round a plot.
+/// The text style of the labels around a chart.
 TextStyle hyperChartLabels(HyperPart part) => part.text(
   part.theme.textTheme.secondary.copyWith(
     fontSize: 11,
@@ -47,9 +47,9 @@ TextStyle hyperChartLabels(HyperPart part) => part.text(
   part.ink(part.isStrong ? part.colors.inkMuted : part.colors.inkFaint),
 );
 
-/// A bar or a cell of a chart that is picked, faded in over the others.
+/// A bar or a cell of a chart that is chosen, which fades in above the others.
 class HyperPickedPiece extends StatelessWidget {
-  /// A piece at [rect].
+  /// One at [rect].
   const HyperPickedPiece({
     super.key,
     required this.rect,
@@ -57,13 +57,13 @@ class HyperPickedPiece extends StatelessWidget {
     required this.face,
   });
 
-  /// Where it stands in its chart's stack.
+  /// Where it is in the chart.
   final Rect rect;
 
-  /// The chart, with its feel.
+  /// The chart's style and states.
   final HyperPart part;
 
-  /// Its face.
+  /// How it looks when it is open.
   final HyperFace face;
 
   @override
@@ -79,7 +79,7 @@ class HyperPickedPiece extends StatelessWidget {
   );
 }
 
-/// [child] over a chart, faded in where it appears; pointers go through it.
+/// Fades in [child] when it appears. A pointer goes through it.
 class HyperFadeIn extends StatelessWidget {
   /// Fades [child] in.
   const HyperFadeIn({super.key, required this.child});
@@ -101,32 +101,31 @@ class HyperFadeIn extends StatelessWidget {
   );
 }
 
-/// One line of a readout: a mark, a name and a value.
+/// A line of a [HyperReadout].
 @immutable
 class HyperReadoutRow {
-  /// [value] of [label], with [mark] before it.
+  /// The [value] of [label], with [mark] before it.
   const HyperReadoutRow({this.mark, this.label, required this.value});
 
-  /// The mark of its series.
+  /// The mark of the series.
   final Widget? mark;
 
-  /// Its name.
+  /// The name of the series.
   final String? label;
 
-  /// Its value in words.
+  /// The value as text.
   final String value;
 }
 
-/// The line round a plot that has the keyboard's focus, clear of the words
-/// round it.
+/// The line around a chart that has the keyboard focus.
 class HyperPlotFocus extends StatelessWidget {
-  /// A line round [plot] while [part] has the focus.
+  /// A line around [plot] while [part] has the focus.
   const HyperPlotFocus({super.key, required this.part, required this.plot});
 
   /// The chart, with its states.
   final HyperPart part;
 
-  /// Where the marks stand in the chart's stack.
+  /// Where the values are drawn in the chart.
   final Rect plot;
 
   @override
@@ -142,11 +141,11 @@ class HyperPlotFocus extends StatelessWidget {
   );
 }
 
-/// The words of a picked point on a small panel over the chart, which lets
-/// the pointer through.
+/// The small panel with the values of the chosen point. A pointer goes through
+/// it.
 class HyperReadout extends StatelessWidget {
-  /// [rows] under [title], over [anchor] in the chart's stack, or beside it
-  /// where there is no room over it.
+  /// The [rows] below [title], above [anchor], or beside it if there is no
+  /// space above.
   const HyperReadout({
     super.key,
     required this.part,
@@ -159,16 +158,16 @@ class HyperReadout extends StatelessWidget {
   /// The chart.
   final HyperPart part;
 
-  /// The mark it speaks of.
+  /// Where the point is that it belongs to.
   final Rect anchor;
 
-  /// How far from [anchor] it stands.
+  /// The distance from [anchor].
   final double gap;
 
-  /// The point's place along x.
+  /// Where the point is along x, as text.
   final String title;
 
-  /// Its values.
+  /// The values.
   final List<HyperReadoutRow> rows;
 
   @override
@@ -274,7 +273,7 @@ class _Over extends SingleChildLayoutDelegate {
       old.anchor != anchor || old.gap != gap || old.direction != direction;
 }
 
-/// The names of a chart's series under it, each after its mark.
+/// The names of the series below a chart.
 class HyperChartLegend extends StatelessWidget {
   /// The names in [entries].
   const HyperChartLegend({
@@ -286,7 +285,7 @@ class HyperChartLegend extends StatelessWidget {
   /// The chart.
   final HyperPart part;
 
-  /// A mark and a name for each series.
+  /// The mark and the name of each series.
   final List<(Widget, String)> entries;
 
   @override
@@ -317,9 +316,9 @@ class HyperChartLegend extends StatelessWidget {
   );
 }
 
-/// The mark of a column, a slice or a cell: a small disc in its colour.
+/// The mark of a column, a slice or a cell: a dot in its colour.
 class HyperSwatch extends StatelessWidget {
-  /// A disc of [color].
+  /// A dot of [color].
   const HyperSwatch(this.color, {super.key});
 
   /// Its colour.
@@ -334,8 +333,8 @@ class HyperSwatch extends StatelessWidget {
   );
 }
 
-/// Writes [words] in [style] at [at]: [along] and [across] say which part of
-/// the words stands there, 0 their start and 1 their end.
+/// Paints [words] in [style] at [at]. [along] and [across] say which point of
+/// the text is there, from 0 for its start to 1 for its end.
 void hyperDrawWords(
   Canvas canvas,
   TextPainter words,

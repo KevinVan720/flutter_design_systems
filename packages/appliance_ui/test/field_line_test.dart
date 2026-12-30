@@ -61,6 +61,10 @@ void main() {
       'text field': () => ApplianceTextField(controller: _words('')),
       'text field with a sign': () =>
           ApplianceTextField(controller: _words('Hall'), trailing: _sign),
+      'text field with a button of words': () => ApplianceTextField(
+        controller: _words('Hall'),
+        trailing: ApplianceButton(onPressed: () {}, child: const Text('Go')),
+      ),
       'text field with a button': () => ApplianceTextField(
         controller: _words('Hall'),
         trailing: ApplianceIconButton(

@@ -1,7 +1,7 @@
 name: gloss_ui
 description: >-
-  A skeuomorphic design system for Flutter: glossy buttons and recessed panels, with navigation, forms, lists,
-  overlays and charts in light and dark mode.
+  A skeuomorphic design system for Flutter: glossy buttons, recessed panels, and bars that look like glass tubes
+  filled with colour.
 version: 5.9.0
 homepage: https://wenkaifan0720.github.io/flutter_design_systems/gloss/
 documentation: https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/gloss/

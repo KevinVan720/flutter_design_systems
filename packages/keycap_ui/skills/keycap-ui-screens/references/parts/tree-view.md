@@ -19,7 +19,7 @@ A tree view shows items within items, which open and close in place.
 - `ValueChanged<T>? onActivate`: Opens a row.
 - `String? semanticLabel`: Its name, for a screen reader.
 - `Widget Function(T, bool)? iconOf`: A row's icon.
-- `Widget Function(BuildContext, T)? itemBuilder`: A row's text as a widget, in place of `labelOf`'s (which a screen reader and the type-ahead still read), set in the row's text style.
+- `Widget Function(BuildContext, T)? itemBuilder`: Builds the content of a row in place of the text from `labelOf`.
 
 ## Browse folders
 

@@ -207,11 +207,11 @@ class _Shades extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     // One clip round both, so that no colour shows at the edge of the dark.
-    return ClipRRect(
+    return RawClipRRect(
       borderRadius: BorderRadius.circular(13),
       child: DecoratedBox(
         decoration: BoxDecoration(
-          gradient: LinearGradient(
+          gradient: RawLinearGradient(
             colors: [
               const Color(0xFFFFFFFF),
               HSVColor.fromAHSV(1, hue, 1, 1).toColor(),
@@ -220,7 +220,7 @@ class _Shades extends StatelessWidget {
         ),
         child: const DecoratedBox(
           decoration: BoxDecoration(
-            gradient: LinearGradient(
+            gradient: RawLinearGradient(
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
               colors: [Color(0x00000000), Color(0xFF000000)],
@@ -268,7 +268,7 @@ class _StripPainter extends CustomPainter {
       final cell = size.height / 2;
       canvas
         ..save()
-        ..clipRRect(strip)
+        ..clipRRect(RawClipRRect.outlineOf(strip))
         ..drawRect(box, Paint()..color = colors.float);
       final dark = Paint()..color = colors.chosenOver;
       for (var x = 0; x * cell < size.width; x++) {
@@ -283,7 +283,7 @@ class _StripPainter extends CustomPainter {
     canvas.drawRRect(
       strip,
       Paint()
-        ..shader = LinearGradient(
+        ..shader = RawLinearGradient(
           colors: along,
         ).createShader(Rect.fromLTRB(over, 0, size.width - over, size.height)),
     );

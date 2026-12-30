@@ -19,13 +19,13 @@ An icon button is a button with a symbol in place of words.
 - `VoidCallback? onLongPress`: Called on a long press.
 - `AntButtonType type = AntButtonType.standard`: How much it stands out.
 - `bool danger = false`: Whether it destroys something.
-- `bool ghost = false`: Whether it has no ground of its own, for a picture or a coloured one.
+- `bool ghost = false`: Whether it has no background, such as on a picture or a coloured area.
 - `AntButtonShape shape = AntButtonShape.standard`: Its outline.
 - `AntSize size = AntSize.middle`: How large it is.
 - `bool loading = false`: Whether its work goes on.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
-- `WidgetStatesController? statesController`: Its states, to read or to set.
+- `WidgetStatesController? statesController`: The states it shows; null creates a controller.
 
 ## Its pieces
 

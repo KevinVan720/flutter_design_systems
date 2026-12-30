@@ -16,7 +16,7 @@ Linear progress shows how far a task has come, as a bar that fills.
 
 - `required String label`: Names the task the bar measures.
 - `double? value`: Completed files divided by the total.
-- `String? valueLabel`: What a screen reader says of its value; null says the share done.
+- `String? valueLabel`: What a screen reader reads as the value; null reads the percentage.
 - `double minHeight = FrostedChromeMetrics.sliderTrack`: Minimum height of the progress track.
 
 Used with it: [`FrostedButton`](button.md).

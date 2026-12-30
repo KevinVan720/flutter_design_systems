@@ -922,6 +922,26 @@ void _actionSheetPlace() {
   );
 }
 
+/// testSheetOverBar's example.
+void _sheetOverBar() {
+  testSheetOverBar(
+    app: (home) => PlannerApp(home: home),
+    overBar: (body) => PlannerShell(body: body),
+    open: (context, builder) => showPlannerSheet<void>(
+      context: context,
+      title: const Text('New task'),
+      builder: builder,
+    ),
+    openActions: (context, rows) => showPlannerActionSheet(
+      context: context,
+      title: const Text('Move to'),
+      actions: [
+        for (final row in rows) PlannerSheetAction(row, onPressed: () {}),
+      ],
+    ),
+  );
+}
+
 /// testSheetKeyboard's example.
 void _sheetKeyboard() {
   testSheetKeyboard(
@@ -1594,6 +1614,7 @@ void main() {
     expect(_pageKeyboard, isNotNull);
     expect(_sheetPlace, isNotNull);
     expect(_actionSheetPlace, isNotNull);
+    expect(_sheetOverBar, isNotNull);
     expect(_sheetKeyboard, isNotNull);
     expect(_pageTime, isNotNull);
     expect(_roundEnds, isNotNull);

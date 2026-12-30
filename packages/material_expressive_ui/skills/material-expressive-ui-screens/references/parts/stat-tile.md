@@ -17,19 +17,19 @@ A stat tile shows one figure with its name, and often its change.
 - `required Widget label`: What the figure is, as a widget.
 - `required num value`: The figure, as a number.
 - `String Function(num)? format`: Writes the figure ("$12,400"); null, the number in the reader's digits.
-- `int fractionDigits = 0`: The decimals the number is rounded to.
+- `int fractionDigits = 0`: The number of decimals.
 - `Widget? supporting`: What it is measured against ("vs last month").
 - `ExpressiveTrend? trend`: Which way it moved: up, down or flat.
-- `Widget? icon`: A glyph before `label`.
-- `ExpressiveStatSize size = ExpressiveStatSize.medium`: The number's size.
-- `bool emphasized = false`: Whether the number is set in the emphasized style.
-- `CrossAxisAlignment crossAxisAlignment = CrossAxisAlignment.start`: How the lines align: start, or centred in a dial or a tile.
+- `Widget? icon`: An icon before the label.
+- `ExpressiveStatSize size = ExpressiveStatSize.medium`: The size of the number.
+- `bool emphasized = false`: Whether the number stands out, with heavier letters.
+- `CrossAxisAlignment crossAxisAlignment = CrossAxisAlignment.start`: How the lines are aligned.
 - `String? unit`: A unit set smaller after the figure (" h").
 - `String? change`: How much it moved, without a sign ("12%").
 - `bool increaseIsPositive = true`: Whether a rise is good; false where lower is better (refunds, errors).
 - `String? footnote`: A line under it ("Updated 5 min ago").
 - `List<double>? history`: Earlier values, drawn as a sparkline and heard as historySummary.
-- `String? historySummary`: `history` in one phrase (`'rising for 6 weeks'`), heard in place of the sparkline.
+- `String? historySummary`: A sentence about the `history`, for a screen reader.
 
 ## Its pieces
 

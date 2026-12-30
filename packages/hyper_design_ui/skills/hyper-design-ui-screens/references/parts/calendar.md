@@ -20,7 +20,7 @@ An inline calendar keeps a month on the page, where people choose a day.
 - `bool Function(DateTime)? selectableDayPredicate`: Decides which days can be chosen.
 - `bool autofocus = false`: Whether the calendar takes the focus when it appears.
 
-`HyperCalendar.range(…)`: A month to choose a span of days from: one press on its first day, one on its last. Also takes `required ValueChanged<HyperDateRange>? onRangeChanged`, `HyperDateRange? selectedRange`, `int months = 1`, `List<RawNamedDateRange> namedRanges = const []`. Without `onDateChanged`, `selectedDate`.
+`HyperCalendar.range(…)`: A calendar for a range of days: press the first one and the last one. Also takes `required ValueChanged<HyperDateRange>? onRangeChanged`, `HyperDateRange? selectedRange`, `int months = 1`, `List<RawNamedDateRange> namedRanges = const []`. Without `onDateChanged`, `selectedDate`.
 
 ## Its pieces
 

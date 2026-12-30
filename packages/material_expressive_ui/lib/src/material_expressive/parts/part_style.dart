@@ -1,7 +1,4 @@
-/// A part's own style properties, resolved for its states: the part's theme under its
-/// own `style:`. Internal: the parts that paint text, a background or a line
-/// read their properties through it, so an empty style draws the part as its
-/// tokens do.
+/// Reads the style of a component.
 library;
 
 import 'dart:math' as math;
@@ -17,82 +14,81 @@ import 'corners.dart';
 import 'style_layers.dart';
 import 'style_side.dart';
 
-/// [style] (a part's own) over [theme] (its component theme), resolved for
-/// [states].
+/// The style of a component over that of the theme, for its current states.
 @immutable
 class ExpressivePartStyle {
-  /// The properties of [style] over [theme] in [states].
+  /// The [style] over the [theme], for [states].
   ExpressivePartStyle(
     ExpressiveComponentThemeData theme,
     ExpressiveComponentThemeData? style, [
     this.states = const <WidgetState>{},
   ]) : layered = theme.layeredUnder(style);
 
-  /// The layered properties.
+  /// Both styles together.
   final ExpressiveComponentThemeData layered;
 
-  /// The states the properties resolve for.
+  /// The states.
   final Set<WidgetState> states;
 
-  /// The background, or null.
+  /// The background colour; null when no style has one.
   Color? get background => layered.backgroundColor?.resolve(states);
 
-  /// The colour of text and icons, or null.
+  /// The colour of text and icons; null when no style has one.
   Color? get foreground => layered.foregroundColor?.resolve(states);
 
-  /// The edge's colour, or null.
+  /// The colour of the border; null when no style has one.
   Color? get outline => expressiveStyleOutline(layered.outline, states);
 
-  /// The edge, or null.
+  /// The border; null when no style has one.
   BorderSide? get side => expressiveStyleSide(layered.side, states);
 
-  /// The outline, or null.
+  /// The shape; null when no style has one.
   OutlinedBorder? get shape => layered.shape?.resolve(states);
 
-  /// The corners over the outline, or null.
+  /// The corners that replace those of the shape; null when no style has them.
   RawCorners? get corners => layered.corners?.resolve(states);
 
-  /// The space inside, or null.
+  /// The padding; null when no style has one.
   EdgeInsetsGeometry? get padding => layered.padding?.resolve(states);
 
-  /// The least size, or null.
+  /// The least size; null when no style has one.
   Size? get minimumSize => layered.minimumSize?.resolve(states);
 
-  /// The text's style over the part's own, or null.
+  /// The text style; null when no style has one.
   TextStyle? get textStyle => layered.textStyle?.resolve(states);
 
-  /// The glyphs' size, or null.
+  /// The size of the icons; null when no style has one.
   double? get iconSize => layered.iconSize?.resolve(states);
 
-  /// The glyphs' colour, or null: [foreground]'s.
+  /// The colour of the icons; null when no style has one.
   Color? get iconColor => layered.iconColor?.resolve(states);
 
-  /// The corners' radii, or null.
+  /// The radius of the corners; null when no style has one.
   BorderRadiusGeometry? get borderRadius =>
       layered.borderRadius?.resolve(states);
 
-  /// The most size, or null.
+  /// The greatest size; null when no style has one.
   Size? get maximumSize => layered.maximumSize?.resolve(states);
 
-  /// The container's own size, or null.
+  /// The fixed size; null when no style has one.
   Size? get fixedSize => layered.fixedSize?.resolve(states);
 
-  /// The cursor, or null.
+  /// The cursor; null when no style has one.
   MouseCursor? get mouseCursor => layered.mouseCursor?.resolve(states);
 
-  /// The shadow's elevation in dp, or null.
+  /// The elevation; null when no style has one.
   double? get elevation => layered.elevation?.resolve(states);
 
-  /// The raw shadows, or null.
+  /// The shadows; null when no style has them.
   List<BoxShadow>? get shadows => layered.shadows?.resolve(states);
 
-  /// The properties for the parts this part is made of (its buttons), or null
-  /// when neither the theme nor the style gives any.
+  /// The style for the buttons in this component; null when both styles are
+  /// empty.
   ExpressiveComponentThemeData? get forParts =>
       layered.isEmpty ? null : layered;
 
-  /// The properties as they resolve in [extra] states as well as a part's own:
-  /// what a part that stands in one state (the current page) hands on.
+  /// The style for a component that is always in the [extra] states, such as
+  /// the current page.
   ExpressiveComponentThemeData? forPartsIn(Set<WidgetState> extra) {
     if (layered.isEmpty) return null;
     WidgetStateProperty<T>? add<T>(WidgetStateProperty<T>? p) => p == null
@@ -140,8 +136,8 @@ class ExpressivePartStyle {
     );
   }
 
-  /// [base] with the style's text style over it, in the style's foreground,
-  /// else the text style's own colour, else [color], else [base]'s.
+  /// The [base] style with the text style and the colour from this style over
+  /// it.
   TextStyle text(TextStyle base, {Color? color}) {
     final own = textStyle;
     final merged = own == null ? base : base.merge(own);
@@ -149,11 +145,8 @@ class ExpressivePartStyle {
     return ink == null ? merged : merged.copyWith(color: ink);
   }
 
-  /// [child] on the style's background, in its outline and corners with its
-  /// edge, elevation and shadows, its glyphs in the style's icon colour, between its
-  /// least and most size (or at its own), with its builders under and round
-  /// it, when the style gives any of them; [child] as given when it gives
-  /// none.
+  /// [child] with the background, border, shape, shadows, size and builders of
+  /// this style.
   Widget paint(ExpressiveThemeData theme, Widget child) {
     final ground = background;
     var outline = layered.outlineIn(theme, states);
@@ -217,7 +210,11 @@ class ExpressivePartStyle {
         );
       }
       out = DecoratedBox(
-        decoration: ShapeDecoration(color: ground, shape: face, shadows: raw),
+        decoration: RawShapeDecoration(
+          color: ground,
+          shape: face,
+          shadows: raw,
+        ),
         child: out,
       );
       // An elevation casts in the theme's light under the container.
@@ -237,15 +234,13 @@ class ExpressivePartStyle {
   }
 }
 
-/// [child] over the shadows a style casts under [shape]: its [elevation]
-/// in the theme's light, then its raw [shadows]; [child] alone when it gives
-/// neither.
+/// Draws the shadows of a style under [child].
 ///
 /// ```dart
 /// ExpressiveCastShadow(shape: const StadiumBorder(), elevation: 3, child: const SizedBox(width: 96, height: 40))
 /// ```
 class ExpressiveCastShadow extends StatelessWidget {
-  /// [child] over the shadows of [elevation] and [shadows] under [shape].
+  /// The shadows of [elevation] and [shadows] under [child].
   const ExpressiveCastShadow({
     required this.shape,
     required this.child,
@@ -254,16 +249,16 @@ class ExpressiveCastShadow extends StatelessWidget {
     super.key,
   });
 
-  /// The outline the shadows follow.
+  /// The shape of the shadows.
   final ShapeBorder shape;
 
-  /// The elevation in dp, or null.
+  /// The elevation; null for none.
   final double? elevation;
 
-  /// The raw shadows, or null.
+  /// More shadows; null for none.
   final List<BoxShadow>? shadows;
 
-  /// What stands over the shadows.
+  /// The widget over the shadows.
   final Widget child;
 
   @override
@@ -307,19 +302,15 @@ class _CastShadow extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final rect = Offset.zero & size;
     if (dp > 0) {
-      light.paintShadow(
-        canvas,
-        shape.getOuterPath(rect, textDirection: direction),
-        dp,
-      );
+      light.paintShapeShadow(canvas, shape, rect, dp, textDirection: direction);
     }
     for (final shadow in raw) {
-      canvas.drawPath(
-        shape.getOuterPath(
-          rect.shift(shadow.offset).inflate(shadow.spreadRadius),
-          textDirection: direction,
-        ),
-        shadow.toPaint(),
+      paintBoxShadow(
+        canvas,
+        RRect.fromRectXY(rect.inflate(shadow.spreadRadius), 0, 0),
+        shadow,
+        shape: shape,
+        textDirection: direction,
       );
     }
   }
@@ -333,11 +324,8 @@ class _CastShadow extends CustomPainter {
       old.direction != direction;
 }
 
-/// The container's bounds: a style's [minimum], [maximum] and [fixed] sizes over
-/// the part's own least size, [own]. A side the style fixes stands for that
-/// side's own least (an app's 40 px field is 40 px, not the 56 px a field
-/// keeps by default); [fixed] is held between the least and the most, as
-/// Material's `ButtonStyleButton` holds it.
+/// The sizes that a component can have: the sizes from the style over its [own]
+/// least size.
 ///
 /// ```dart
 /// expressiveStyleBounds(const Size(64, 56), fixed: const Size(200, 40))
@@ -363,10 +351,8 @@ BoxConstraints expressiveStyleBounds(
   fixed,
 )!;
 
-/// The container's constraints from a style's [minimum], [maximum] and [fixed]
-/// sizes, as Material's `ButtonStyleButton` takes them: [fixed] held
-/// between [minimum] and [maximum], an infinite side of [fixed] the least on
-/// that side; null when none is given.
+/// The sizes that a component can have, from the sizes of its style; null when
+/// all are null.
 BoxConstraints? expressiveSizeConstraints(
   Size? minimum,
   Size? maximum,

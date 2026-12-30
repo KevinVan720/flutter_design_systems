@@ -671,7 +671,7 @@ class _OverflowPlate extends StatelessWidget {
     if (!open || child is! CarbonIconButton) return child;
     final c = CarbonTheme.of(context).colors;
     return DecoratedBox(
-      decoration: BoxDecoration(color: c.layer01, boxShadow: c.dropShadow),
+      decoration: RawBoxDecoration(color: c.layer01, boxShadow: c.dropShadow),
       child: child,
     );
   }

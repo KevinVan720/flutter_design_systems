@@ -1,8 +1,7 @@
-/// Frosted's heatmap: [FrostedHeatmap], values in a grid of glass.
+/// A heatmap: [FrostedHeatmap].
 library;
 
 import 'dart:math' as math;
-import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
@@ -17,33 +16,23 @@ import '../pressable/pressable.dart';
 export 'package:ui_core/ui_core.dart'
     show RawChartInteraction, RawChartValueFormat, RawHeatmapCell;
 
-/// Values in a grid of rows by columns (hours by days, weeks by months),
-/// drawn in Frosted's glass: each cell a rounded piece of the glass's well
-/// in a hairline ring, filled with iris at one of five strengths under the
-/// tube's sheen (on a scale that crosses zero, the values under it in
-/// coral). A missing value is the bare well. The rows' names float at the
-/// start, the columns' under the grid; a legend of the five strengths sits
-/// under it.
+/// A heatmap: a grid of values, as hours by days, in five strengths of one
+/// colour. When the scale goes below zero, the values below it are red. A value
+/// that is missing is an empty cell.
 ///
-/// A mouse picks the cell under it, a finger scrubs, a tap holds; the
-/// picked cell fills in full with a glow and a ring of the page round it,
-/// and a pane of glass reads it. The keyboard (one tab stop): the arrows
-/// move a cell at a time past empty ones, Home and End to a row's ends
-/// (with Control the grid's), Escape lets go; Frosted's focus clears the
-/// frost and lights the rim while the keys are on it. A screen reader
-/// hears [semanticLabel] and the grid in a sentence, or the picked cell;
-/// "Show data table" calls [onShowTable].
+/// The pointer, a finger or the arrow keys show the value of a cell, and Escape
+/// hides it. A screen reader reads [semanticLabel] and a summary, or the
+/// selected cell, and [onShowTable] opens a table.
 ///
-/// {@category Charts}
-///
-/// In a card that opens on a tap, give [interaction]
-/// [RawChartInteraction.dragOnly] so the tap reaches the card.
+/// In a card that can be pressed use [RawChartInteraction.dragOnly].
 ///
 /// ```dart
 /// FrostedHeatmap(semanticLabel: 'Glasses by hour', rowLabels: const ['Mon', 'Tue'], columnLabels: const ['8 AM', '12 PM', '4 PM'], values: const [[1, 3, 2], [0, 4, null]])
 /// ```
+///
+/// {@category Charts}
 class FrostedHeatmap extends StatelessWidget {
-  /// A heatmap of [values], a list per row.
+  /// A heatmap of [values].
   const FrostedHeatmap({
     super.key,
     required this.values,
@@ -62,42 +51,40 @@ class FrostedHeatmap extends StatelessWidget {
     this.autofocus = false,
   });
 
-  /// The values, a list per row, each in column order; null, a cell with
-  /// no value.
+  /// The values: a list for each row. A null is an empty cell.
   final List<List<double?>> values;
 
-  /// Each row's name ("Mon").
+  /// The names of the rows.
   final List<String> rowLabels;
 
-  /// Each column's name ("9 AM").
+  /// The names of the columns.
   final List<String> columnLabels;
 
-  /// Its name, said first ("Glasses by hour").
+  /// Its name for a screen reader.
   final String semanticLabel;
 
-  /// The colour scale's least value; null: the least value given.
+  /// The lowest value of the scale; null uses the lowest of [values].
   final double? min;
 
-  /// The colour scale's greatest value; null: the greatest value given.
+  /// The highest value of the scale; null uses the highest of [values].
   final double? max;
 
-  /// How a value is written in the readout, the legend and what a screen
-  /// reader hears.
+  /// How a value is written and read.
   final RawChartValueFormat? valueFormat;
 
-  /// The data in a sentence for a screen reader, in place of the counts.
+  /// A summary for a screen reader, instead of the numbers of rows and columns.
   final String? semanticSummary;
 
-  /// Whether the legend of steps stands under the grid.
+  /// Whether it has a legend.
   final bool showLegend;
 
-  /// Called with the cell picked, or null when none is.
+  /// Called with the selected cell, or null for none.
   final ValueChanged<RawHeatmapCell?>? onActiveCellChanged;
 
-  /// Which touches and clicks pick a cell.
+  /// Which touches and presses select a cell.
   final RawChartInteraction interaction;
 
-  /// Shows the values as a table ("Show data table"); null: not offered.
+  /// Called to show the values as a table; null when there is none.
   final VoidCallback? onShowTable;
 
   /// {@macro flutter.widgets.Focus.focusNode}
@@ -410,7 +397,7 @@ void _glassCell(
     ..drawRRect(
       box,
       Paint()
-        ..shader = ui.Gradient.linear(rect.topCenter, rect.bottomCenter, [
+        ..shader = RawGradient.linear(rect.topCenter, rect.bottomCenter, [
           hue.b.withValues(alpha: hue.b.a * strength),
           hue.a.withValues(alpha: hue.a.a * strength),
         ]),
@@ -425,7 +412,7 @@ void _glassCell(
         rect.top + rect.height * 0.6,
       ),
       Paint()
-        ..shader = ui.Gradient.linear(
+        ..shader = RawGradient.linear(
           rect.topCenter,
           Offset(rect.center.dx, rect.top + rect.height * 0.6),
           [
@@ -482,14 +469,13 @@ class _HeatPainter extends CustomPainter {
     if (d.active case final a? when d.valueAt(a) != null) {
       final box = piece(a);
       final (hue, _) = _step(t, d.valueAt(a)!, lo, hi);
-      canvas
-        ..drawRRect(
-          box.inflate(5),
-          Paint()
-            ..color = hue.a.withValues(alpha: 0.35)
-            ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4),
-        )
-        ..drawRRect(box.inflate(2.5), Paint()..color = t.charts.endRing);
+      paintSoftShadow(
+        canvas,
+        box.inflate(5),
+        color: hue.a.withValues(alpha: 0.35),
+        sigma: 4,
+      );
+      canvas.drawRRect(box.inflate(2.5), Paint()..color = t.charts.endRing);
       _glassCell(canvas, box, t, hue, 1);
     }
     _paintLabels(canvas, d, rowLabels, columnLabels, labels, scaler);
@@ -548,8 +534,8 @@ Widget _pane(FrostedThemeData t, Widget child) => IgnorePointer(
   ),
 );
 
-/// Places the readout above the cell it reads (below when there is no
-/// room), clear of a finger, inside the heatmap.
+/// Puts the value above its cell, or below it where there is no space, clear of
+/// a finger and inside the heatmap.
 class _ReadoutLayout extends SingleChildLayoutDelegate {
   _ReadoutLayout(this.anchor, this.gap);
 
@@ -579,7 +565,7 @@ class _ReadoutLayout extends SingleChildLayoutDelegate {
       old.anchor != anchor || old.gap != gap;
 }
 
-/// The picked cell in words, on a pane of glass.
+/// The value of the selected cell on a glass panel.
 class _Readout extends StatelessWidget {
   const _Readout({required this.words});
 

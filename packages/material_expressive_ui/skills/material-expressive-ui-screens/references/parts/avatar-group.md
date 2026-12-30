@@ -23,7 +23,7 @@ An avatar group shows several people in little room.
 
 `ExpressiveAvatarGroupMember(name, …)`
 
-- `String name`: Their name as the app shows it.
+- `String name`: The person's name.
 - `ImageProvider<Object>? image`: Their picture.
 
 `ExpressiveAvatarSize`: `extraSmall`, `small`, `medium`, `large`, `extraLarge`

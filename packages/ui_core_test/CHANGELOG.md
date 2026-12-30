@@ -28,10 +28,14 @@
   `paintSoftShadow`, `RawBoxDecoration` and `RawShapeDecoration` of ui_core 3.22.0 draw the same without. It then
   names, too, what makes its `Vertices` anew when it only moves, as a list's rows do in every frame of a scroll.
 - `testSelectBesideCombobox` presses the arrow at the end of a combobox too: its list opens, as on a press on its text.
+- `testSheetOverBar` in `sheet.dart`: on a phone a sheet and an action sheet cover the design system's navigation bar.
+  They stand where they do without a bar, clear of the home indicator, with no line along the bottom of the screen.
+  While a finger drags one it stays as it is: the page doesn't show through it, and nothing on it disappears.
 - `field_height.dart` with `testFieldHeight`: a text field, a search field, a select, a tag input and a date field are as
   high as each other, with a button, a tag or a cross in them as without, at a finger's sizes as at a pointer's, at 200 %
   text size too. What lies in a field stands 4 px or more from its edge; `onEdge` names the fields in which it is joined
-  to it.
+  to it. A button with a surface of its own has as much space after it as above and below it, left to right and right to
+  left, and the text ends before it; `faces` names the widgets that draw this surface where its edges are soft or many.
 
 ### Changed
 

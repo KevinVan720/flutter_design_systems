@@ -17,31 +17,31 @@ A text field takes an answer of a few words on one line.
 - `TextEditingController? controller`: The text; null creates a controller.
 - `FocusNode? focusNode`
 - `String? labelText`: The label above the field.
-- `Widget? label`: The label above the field, as a widget: a `Text` takes Clay lettering.
-- `String? hintText`: A format or an example in the empty field; never the label.
-- `Widget? hint`: The hint in the empty field, as a widget.
+- `Widget? label`: A widget in place of `labelText`.
+- `String? hintText`: Shown while it is empty.
+- `Widget? hint`: A widget in place of `hintText`.
 - `String? helperText`: The help text under it.
-- `Widget? helper`: Help under the field, as a widget.
+- `Widget? helper`: A widget in place of `helperText`.
 - `String? errorText`: The error text under it.
-- `Widget? error`: What is wrong, as a widget, in the danger text colour; it replaces the help.
-- `Widget? prefixIcon`: A glyph at the field's start (a search's lens).
-- `Widget? suffix`: Something at the field's end, a unit most often: it ends `ClayMetrics.fieldInset` in, where the field's words would.
-- `bool obscureText = false`: Whether the text is hidden (a password).
+- `Widget? error`: A widget in place of `errorText`.
+- `Widget? prefixIcon`: An icon at the start.
+- `Widget? suffix`: A widget at the end, usually a unit.
+- `bool obscureText = false`: Whether the text is hidden, such as a password.
 - `TextInputType? keyboardType`: The keyboard to show.
-- `TextInputAction? textInputAction`: The keyboard's action key.
-- `TextCapitalization textCapitalization = TextCapitalization.none`: How the text is capitalised as they are typed.
-- `Iterable<String>? autofillHints`: What autofill may put here.
-- `List<TextInputFormatter>? inputFormatters`: Rules on what may be typed.
+- `TextInputAction? textInputAction`: The action button of the on-screen keyboard.
+- `TextCapitalization textCapitalization = TextCapitalization.none`: Which letters the on-screen keyboard makes capitals.
+- `Iterable<String>? autofillHints`: What the platform can fill in.
+- `List<TextInputFormatter>? inputFormatters`: Rules for what can be typed.
 - `ValueChanged<String>? onChanged`: Called when the text changes.
-- `ValueChanged<String>? onSubmitted`: Called when the keyboard's action key is pressed.
+- `ValueChanged<String>? onSubmitted`: Called with the text when it is submitted.
 - `bool enabled = true`: Whether it can be used.
-- `bool readOnly = false`: Whether the text can be read and selected but not changed.
+- `bool readOnly = false`: Whether the text can be selected but not changed.
 - `bool autofocus = false`
-- `int? maxLines = 1`: The most lines it grows to; 1 for one line, null for any.
-- `int? minLines`: The fewest lines it shows.
-- `int? maxLength`: The most characters it takes; its count stands under it, on free text only (a number field takes its limit without a count).
+- `int? maxLines = 1`: The largest number of lines; a longer text scrolls.
+- `int? minLines`: The number of lines while it is empty.
+- `int? maxLength`: The largest number of characters, with a counter below a field for free text; null sets no limit.
 - `String? suggestion`: The whole text as it could go on. The part after the caret shows dimmed.
-- `String? semanticLabel`: The name for a screen reader, where there is no `labelText`.
+- `String? semanticLabel`: The name for a screen reader, if there is no `labelText`.
 
 Used with it: [`ClayButton`](button.md).
 

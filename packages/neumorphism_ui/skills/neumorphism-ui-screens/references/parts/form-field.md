@@ -13,16 +13,16 @@ A form field puts a label, a hint and an error message around one input.
 
 `NeumorphicFormField(…)`
 
-- `required Widget child`: The control.
-- `Widget? label`: The label drawn above it, in place of `labelText`'s text; a screen reader reads `labelText`, or the label's text when it is a `Text`.
+- `required Widget child`: The control, such as a select or a group of checkboxes.
+- `Widget? label`: A widget in place of `labelText`.
 - `String? labelText`: Visible name for the entry.
-- `Widget? helper`: The help drawn under it, in place of `helperText`'s text.
+- `Widget? helper`: A widget in place of `helperText`.
 - `String? helperText`: Instruction displayed beside the entry.
-- `Widget? error`: The failure drawn under it, in place of `errorText`'s text; the field is in error while either is given.
+- `Widget? error`: A widget in place of `errorText`.
 - `String? errorText`: Validation message for a one-letter project name.
-- `bool required = false`: Whether it must be filled: a mark after the label, "required" spoken.
+- `bool required = false`: Whether an answer is needed.
 - `bool enabled = true`: Whether it can be used.
-- `bool? group`: Whether `child` is a group of controls, which the label names as a group while each control keeps its own node; false, one control, which takes the label as its own name.
+- `bool? group`: Whether `child` is a group of controls, such as radio buttons, whose name is the label.
 
 Used with it: [`NeumorphicTextField`](text-field.md).
 

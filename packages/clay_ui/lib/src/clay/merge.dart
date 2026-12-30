@@ -11,14 +11,10 @@ import 'lists.dart' show ClayGroup, ClayListTile;
 import 'shared/corners.dart' show ClaySlabCorner;
 import 'theme.dart';
 
-/// How a part relates to the slab it stands on (a [ClayGroup]'s, a [ClayDisclosureGroup]'s or an app's own
-/// [ClaySlabCorner]).
+/// How a component is drawn on a card, such as a row in a [ClayGroup]: with corners that fit those of the card, or as
+/// on the page. The value of the nearest [ClayMergeScope] comes first, then that of the theme, [ClayThemeData.merges].
 ///
-/// Set for everything below with a [ClayMergeScope] (around one part, for that part), or for every part of a kind in
-/// the theme ([ClayThemeData.merges]). The nearest wins: the scope's, then the theme's. Every part merges by default.
-///
-/// Three parts keep to a slab: a [ClayListTile]'s plate and a [ClaySwipeRow]'s actions keep their corners concentric
-/// with the slab's, and a [ClayDisclosure] in a [ClayDisclosureGroup] stands on the group's slab.
+/// It counts for a [ClayListTile], a [ClaySwipeRow] and a [ClayDisclosure].
 ///
 /// ```dart
 /// ClayGroup(
@@ -31,18 +27,15 @@ import 'theme.dart';
 /// )
 /// ```
 enum ClayMerge {
-  /// Keeps to the slab it stands on, as the look draws it: a row's plate and a swipe row's actions concentric with
-  /// the slab's corners, a disclosure in a group on the group's slab.
+  /// As a part of the card: its corners fit those of the card, and a [ClayDisclosure] in a [ClayDisclosureGroup] has no
+  /// card of its own. The default.
   merge,
 
-  /// Stands as it does on the background, whatever holds it: a row's plate and a swipe row's actions in Clay's own
-  /// corners, a disclosure in a group on a slab of its own.
+  /// As on the page, with its own corners, and for a [ClayDisclosure] a card of its own.
   separate;
 
-  /// How a part of [kind] relates to the slab it stands on: [own], when given; else that of the nearest
-  /// [ClayMergeScope] above [context]; else the theme's for [kind] ([ClayThemeData.merges]).
-  ///
-  /// [context] depends on the scope and the theme, so the part builds again when either changes.
+  /// What counts for a widget of the type [kind] at [context]: [own], or else that of the nearest [ClayMergeScope], or
+  /// else the theme's. It only matters on a card; see [ClaySlabCorner].
   static ClayMerge resolve(BuildContext context, {ClayMerge? own, Type? kind}) {
     if (own != null) return own;
     final scope = context.dependOnInheritedWidgetOfExactType<ClayMergeScope>();
@@ -50,8 +43,7 @@ enum ClayMerge {
   }
 }
 
-/// The theme's defaults for how parts relate to the slab they stand on: [fallback] for every part, and [byKind] for
-/// the kinds of part that differ ([ClayListTile], [ClaySwipeRow], [ClayDisclosure]).
+/// How the components of a theme are drawn on a card.
 ///
 /// ```dart
 /// ClayThemeData.clay(Brightness.light).copyWith(
@@ -60,19 +52,19 @@ enum ClayMerge {
 /// ```
 @immutable
 class ClayMerges with Diagnosticable {
-  /// Defaults of [fallback], with [byKind] for the kinds that differ.
+  /// [fallback] for all components, except for those in [byKind].
   const ClayMerges({this.fallback = ClayMerge.merge, this.byKind = const {}});
 
-  /// How a part of a kind not in [byKind] relates to the slab it stands on.
+  /// What counts for a component that isn't in [byKind].
   final ClayMerge fallback;
 
-  /// How a part of each of these kinds (its widget type) relates to the slab it stands on.
+  /// What counts for a type of widget: [ClayListTile], [ClaySwipeRow] or [ClayDisclosure].
   final Map<Type, ClayMerge> byKind;
 
-  /// The default for a part of [kind]: its entry in [byKind], else [fallback].
+  /// What counts for a widget of the type [kind].
   ClayMerge of(Type? kind) => byKind[kind] ?? fallback;
 
-  /// This with the given fields changed.
+  /// A copy with the given values replaced.
   ClayMerges copyWith({ClayMerge? fallback, Map<Type, ClayMerge>? byKind}) =>
       ClayMerges(
         fallback: fallback ?? this.fallback,
@@ -115,8 +107,7 @@ class ClayMerges with Diagnosticable {
   }
 }
 
-/// Sets how every part below relates to the slab it stands on: around one part, for that part; around a section, for
-/// all of it. The theme's default ([ClayThemeData.merges]) gives way to it.
+/// Sets how the components inside it are drawn on a card.
 ///
 /// ```dart
 /// ClayDisclosureGroup(
@@ -132,7 +123,7 @@ class ClayMergeScope extends InheritedTheme {
   /// Sets [merge] for [child].
   const ClayMergeScope({super.key, required this.merge, required super.child});
 
-  /// How the parts below relate to the slab they stand on.
+  /// What counts for the components inside it.
   final ClayMerge merge;
 
   @override

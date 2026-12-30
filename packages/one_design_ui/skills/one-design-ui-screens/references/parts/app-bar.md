@@ -18,8 +18,8 @@ An app bar names the current page and holds its main actions.
 - `Widget? leading`: A button before the title. When null, a Back button shows if there is a page to go back to.
 - `List<Widget> actions = const []`: Buttons at the end of the bar.
 - `bool automaticallyImplyLeading = true`: Whether to show a Back button when there is a page to go back to.
-- `bool isOverPage = false`: Whether the page has scrolled under it: its buttons get a face then, and the name goes.
-- `double? maxWidth`: How wide the page's content is at most: in a wide window the name and the buttons keep to its sides.
+- `bool isOverPage = false`: Whether the page has scrolled below it.
+- `double? maxWidth`: The largest width of the page's content: the title and the buttons are at its sides.
 
 Used with it: [`OneButton`](button.md).
 

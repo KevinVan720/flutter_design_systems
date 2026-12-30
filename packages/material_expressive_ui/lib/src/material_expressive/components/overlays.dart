@@ -36,9 +36,7 @@ import '../parts/field_room.dart';
 // ---------------------------------------------------------------------------
 // The popup route.
 
-/// How long [spring] takes to carry a 0–1 progress to rest at Expressive's
-/// [rawSpringTolerance]: a spring route's `transitionDuration`. The spring drives the route's controller; the navigator only reads
-/// the figure.
+/// How long [spring] takes to come to rest.
 Duration expressiveSettleTime(SpringDescription spring) {
   final simulation = rawSpringSimulation(spring, from: 0, to: 1);
   const step = Duration.microsecondsPerMillisecond;
@@ -51,14 +49,11 @@ Duration expressiveSettleTime(SpringDescription spring) {
   return Duration(microseconds: elapsed);
 }
 
-/// A modal popup route driven by a spring, never a duration : the push runs the route's controller to 1 on [spring] and the pop
-/// runs it back to 0, each from wherever it is — except a pop an overlay
-/// held open in the popup takes ([ExpressiveBackHandle]), which leaves it
-/// up. Menus, popovers and dialogs are raised in it on the root navigator,
-/// wrapped in the [capturedThemes] of the context that raised them.
+/// The route of a menu, a popover or a dialog, which opens and closes with a
+/// spring.
 class ExpressivePopupRoute<T> extends PopupRoute<T>
     with ExpressiveBackHandleRoute<T> {
-  /// A popup route that builds [builder] and moves on [spring].
+  /// A route that shows what [builder] builds.
   ExpressivePopupRoute({
     required this.builder,
     required this.spring,
@@ -70,19 +65,16 @@ class ExpressivePopupRoute<T> extends PopupRoute<T>
     super.settings,
   });
 
-  /// Builds the route's content.
+  /// Builds the content.
   final WidgetBuilder builder;
 
-  /// The spring the route's progress runs on, both ways. Its settle time is
-  /// the route's `transitionDuration`.
+  /// The spring with which it opens and closes.
   final SpringDescription spring;
 
-  /// The themes of the context that raised the route; its content wears
-  /// them.
+  /// The themes of the place that opened it.
   final CapturedThemes? capturedThemes;
 
-  /// Wraps the content in the route's transition (the route's progress is
-  /// the animation); none when null.
+  /// Builds the transition around the content; null for none.
   final Widget Function(
     BuildContext context,
     Animation<double> animation,
@@ -149,8 +141,7 @@ class ExpressivePopupRoute<T> extends PopupRoute<T>
   ) => transitionBuilder?.call(context, animation, child) ?? child;
 }
 
-/// Closes the popup route [context] sits in, if it sits in one (a dialog
-/// or a menu laid out in place closes nothing), returning [result].
+/// Closes the popup around [context] with [result], if there is one.
 void _closePopup(BuildContext context, [Object? result]) {
   final route = ModalRoute.of(context);
   if (route is! PopupRoute || !route.isActive) return;
@@ -164,49 +155,19 @@ void _closePopup(BuildContext context, [Object? result]) {
 // ---------------------------------------------------------------------------
 // The system back over an open overlay.
 
-/// The system back for an overlay a component holds open over its route —
-/// a split button's menu, an open FAB menu, a combobox's menu — rather than
-/// in a route of its own (Compose's `BackHandler(enabled = open) { close }`).
+/// Lets the back button close something that is open on a page, such as a menu,
+/// before it leaves the page.
 ///
-/// While held it is a [LocalHistoryEntry] on the route, so the first back
-/// closes the overlay and nothing else: the navigator's pop (the back
-/// button, a router's back dispatch, a predictive back's commit) takes the
-/// entry, not the route, and asks no `PopScope` on the page; the route
-/// withholds its back gesture meanwhile ([ModalRoute.popGestureEnabled]),
-/// so a predictive back never previews leaving the page; and the app tells
-/// the platform it handles back ([NavigationNotification]), so on the first
-/// route the back reaches the overlay instead of leaving the app.
-///
-/// On Expressive's own routes ([ExpressiveBackHandleRoute]: pages, sheets, the
-/// full-screen dialog, popups, the search view) the entry comes before the
-/// page's `PopScope`s too; on another route Flutter asks a `PopScope` that
-/// refuses first, as it does for a drawer.
-///
-/// A component calls [sync] in `build` with whether its overlay is open,
-/// [release] the moment the overlay closes (a close followed at once by a
-/// pop must pop the route), and [dispose] with its state. [onBack] is told
-/// when a back took the entry; if the overlay stays open (a caller holding
-/// it open), the component's next build holds the back again.
-///
-/// With [closeWhenCovered], a popup held this way (a combobox's suggestions, a
-/// split button's menu) also closes when its route is covered: a route
-/// pushed over it (an alert, a dialog, a sheet), on its navigator or
-/// another (an alert on the root navigator over a page in a nested one,
-/// which the page's route cannot see but which takes the focus out of it).
-/// Left open, the popup stays drawn in its own route, under the new one,
-/// and is still open when that route is gone.
+/// For a component of your own: call [sync] in every build, [release] when it
+/// closes, and [dispose] at the end.
 class ExpressiveBackHandle {
-  /// A back handle that runs [onBack] when the system goes back, and, with
-  /// [closeWhenCovered], when a route covers the overlay's.
+  /// Calls [onBack] on the back button.
   ExpressiveBackHandle({required this.onBack, this.closeWhenCovered = false});
 
-  /// Closes the overlay: a back took the entry.
+  /// Closes what is open.
   final VoidCallback onBack;
 
-  /// Whether a cover closes the overlay too, through [onBack]: a route
-  /// pushed over the overlay's route, or the focus leaving that route,
-  /// while the overlay is open. [onBack] is told once the frame that
-  /// covered it is built; the focus stays where the covering route put it.
+  /// Whether it also closes when another page or dialog opens over it.
   final bool closeWhenCovered;
 
   ModalRoute<Object?>? _route;
@@ -220,8 +181,7 @@ class ExpressiveBackHandle {
   bool _watchedCurrent = true;
   bool _coverScheduled = false;
 
-  /// Holds the back on [context]'s route while [open], and lets it go
-  /// otherwise (or when there is no route).
+  /// Takes the back button while [open].
   void sync(BuildContext context, {required bool open}) {
     final route = open ? ModalRoute.of(context) : null;
     _watch(route, context);
@@ -239,7 +199,7 @@ class ExpressiveBackHandle {
     _tell(route);
   }
 
-  /// Lets the back go: the overlay has closed.
+  /// Gives the back button free, when it has closed.
   void release() {
     final route = _route;
     final entry = _entry;
@@ -250,7 +210,7 @@ class ExpressiveBackHandle {
     _tell(route);
   }
 
-  /// Lets the back go for good.
+  /// Gives the back button free for good.
   void dispose() {
     release();
     _watch(null, null);
@@ -337,9 +297,7 @@ class ExpressiveBackHandle {
     onBack();
   }
 
-  /// Tells the platform whether the app handles back now, as the route
-  /// itself would were the entry a pop entry: after the frame, never
-  /// mid-build.
+  /// Tells the platform whether the app takes the back button now.
   static void _tell(ModalRoute<Object?> route) {
     void tell() {
       final context = route.subtreeContext;
@@ -365,13 +323,8 @@ class ExpressiveBackHandle {
   }
 }
 
-/// A route whose open overlays take the back before its `PopScope`s:
-/// while an [ExpressiveBackHandle] holds the back on it, the pop is the
-/// overlay's, even when a `PopScope` in the route refuses the route's own
-/// (Flutter's [ModalRoute] asks the `PopScope`s first, so a page guarding
-/// unsaved work would keep an open menu open and ask to be left).
-/// Expressive's routes mix it in; a route's own pops (`Navigator.pop`) are
-/// unchanged.
+/// A route on which the back button first closes what is open, and only then
+/// asks a `PopScope`.
 mixin ExpressiveBackHandleRoute<T> on ModalRoute<T> {
   @override
   RoutePopDisposition get popDisposition =>
@@ -381,13 +334,11 @@ mixin ExpressiveBackHandleRoute<T> on ModalRoute<T> {
 // ---------------------------------------------------------------------------
 // Dialogs.
 
-/// One action of an [ExpressiveDialog]: a text button, or with
-/// [filled] a filled one, its text in the `error` role when it is
-/// [isDestructiveAction]. A press closes the dialog (its route returns [value]) and
-/// then runs [onPressed]; [closesDialog] false keeps the dialog open.
+/// A button of an [ExpressiveDialog]. It closes the dialog, which returns
+/// [value], and then calls [onPressed].
 @immutable
 class ExpressiveDialogAction {
-  /// An action labelled [label] that runs [onPressed].
+  /// A button with [label].
   const ExpressiveDialogAction(
     this.label, {
     this.onPressed,
@@ -398,49 +349,39 @@ class ExpressiveDialogAction {
     this.isDestructiveAction = false,
   });
 
-  /// The button's text.
+  /// The label.
   final Widget label;
 
-  /// Whether the action is a filled button (Compose's `confirmButton = {
-  /// Button(…) }`) rather than a text button: the dialog's one emphatic
-  /// confirm, such as a destructive "Empty" or "Delete". At most one action
-  /// of a dialog should be.
+  /// Whether it is a filled button, for the one action that matters most.
   final bool filled;
 
-  /// What a press does, after the dialog closes.
+  /// Called when pressed, after the dialog has closed.
   final VoidCallback? onPressed;
 
-  /// What the dialog's route returns when this action closes it.
+  /// What the dialog returns.
   final Object? value;
 
-  /// Whether a press closes the dialog.
+  /// Whether it closes the dialog.
   final bool closesDialog;
 
-  /// Whether the action loses something (Discard, Delete): a text action's
-  /// text in the scheme's `error`, as a menu's destructive item sets them;
-  /// a [filled] one filled in `error` under `onError`.
+  /// Whether the action destroys something, such as deleting. It then has the
+  /// colour of errors.
   final bool isDestructiveAction;
 
-  /// Whether the action can be pressed. It is drawn out of use, too, when
-  /// a press would do nothing: no [onPressed] and [closesDialog] false.
+  /// Whether it can be pressed. Without [onPressed] and with [closesDialog]
+  /// false it can't.
   final bool enabled;
 
-  /// Whether a press does anything: [enabled], and it closes the dialog or
-  /// runs [onPressed] (rule 1: the action's press is the dismissal, with its
-  /// [value]; [onPressed] runs on top of it).
+  /// Whether a press does something.
   bool get inUse => enabled && (closesDialog || onPressed != null);
 }
 
-/// Compose's `AlertDialog`: an optional [icon] centred over the [title],
-/// the supporting [text] (or any [content]), scrolling when it is taller
-/// than the dialog may be, and up to three [actions], listed as drawn — the
-/// last is the confirm action. They stand in one row, the confirm action at
-/// its end, while they all fit, and otherwise stack in one column, the
-/// confirm action on top, each at the dialog's end.
+/// A dialog with a [title], a [text] or [content], and [actions].
 ///
-/// Raise it with [showExpressiveDialog]; it can also be laid out in place.
+/// Open it with [showExpressiveDialog]. Long content scrolls, and buttons that
+/// don't fit beside each other are below each other.
 class ExpressiveDialog extends StatelessWidget {
-  /// A dialog with an optional [title], [text] or [content], and [actions].
+  /// A dialog with [title], [text] or [content], and [actions].
   const ExpressiveDialog({
     this.title,
     this.style,
@@ -451,25 +392,22 @@ class ExpressiveDialog extends StatelessWidget {
     super.key,
   }) : assert(text == null || content == null, 'text or content, not both');
 
-  /// Stateful visual overrides before the dialog theme.
+  /// Its style, over [ExpressiveThemeData.dialogTheme].
   final ExpressiveComponentThemeData? style;
 
-  /// The headline.
+  /// The title.
   final Widget? title;
 
-  /// The supporting text.
+  /// The text below the title.
   final Widget? text;
 
-  /// Custom content in place of [text], in the supporting text's style.
+  /// Other content in place of [text].
   final Widget? content;
 
-  /// A glyph over the headline (the "with icon" variant): the headline
-  /// then centres under it.
+  /// An icon above the title.
   final Widget? icon;
 
-  /// The actions in reading order, as Flutter's `AlertDialog` takes them:
-  /// the confirm action last, at the row's trailing end; when they don't
-  /// all fit one row they all stack, and it goes on top (Material's rule).
+  /// The buttons, with the one that confirms last.
   final List<ExpressiveDialogAction> actions;
 
   @override
@@ -611,10 +549,7 @@ class ExpressiveDialog extends StatelessWidget {
   }
 }
 
-/// The actions in ui_core's [RawActionBar], as every look's dialog lays
-/// them: one row in reading order, the confirm action (the last) at its
-/// end, while they all fit; otherwise one column of one width, the confirm
-/// action on top. Never two in a row with one under them.
+/// The buttons, beside or below each other.
 class _DialogActions extends StatelessWidget {
   const _DialogActions({required this.actions});
 
@@ -687,10 +622,10 @@ class _TextAction extends StatelessWidget {
   /// The label.
   final Widget label;
 
-  /// Whether its text is set in `error`.
+  /// Whether it has the colour of errors.
   final bool destructive;
 
-  /// What a press does; disabled when null.
+  /// Called when pressed; null disables it.
   final VoidCallback? onPressed;
 
   @override
@@ -747,16 +682,10 @@ class _TextAction extends StatelessWidget {
   }
 }
 
-/// Raises the dialog [builder] builds (an [ExpressiveDialog], usually)
-/// on the root navigator, centred over the scrim, fading in and out on the
-/// default effects spring. Resolves to what the dialog closes with. A tap on
-/// the scrim or the system back closes it unless [barrierDismissible] is
-/// false; Escape closes it either way.
+/// Shows the dialog that [builder] builds, and returns what it closes with.
 ///
-/// It rides ui_core's [RawModalDialogRoute]: focus moves into the dialog and
-/// stays there (Tab from its last control comes round to its first), goes
-/// back to what held it as the dialog closes, and a screen reader hears a
-/// dialog.
+/// Escape and the back button close it, and so does a press outside unless
+/// [barrierDismissible] is false.
 Future<T?> showExpressiveDialog<T>({
   required BuildContext context,
   required WidgetBuilder builder,
@@ -801,9 +730,7 @@ Future<T?> showExpressiveDialog<T>({
   );
 }
 
-/// ui_core's dialog route with Expressive's back: a pop that an overlay
-/// held open in the dialog takes ([ExpressiveBackHandle]) leaves the dialog
-/// up.
+/// The route of a dialog.
 class _ExpressiveDialogRoute<T> extends RawModalDialogRoute<T>
     with ExpressiveBackHandleRoute<T> {
   _ExpressiveDialogRoute({
@@ -815,7 +742,7 @@ class _ExpressiveDialogRoute<T> extends RawModalDialogRoute<T>
   });
 }
 
-/// [parent] kept to 0–1: an opacity may not follow a spring past its rest.
+/// The values of [parent], kept between 0 and 1.
 class _Unit extends Animation<double> with AnimationWithParentMixin<double> {
   _Unit(this.parent);
 
@@ -829,44 +756,36 @@ class _Unit extends Animation<double> with AnimationWithParentMixin<double> {
 // ---------------------------------------------------------------------------
 // Tooltips.
 
-/// Which side of its anchor a tooltip prefers (Compose's
-/// `TooltipAnchorPosition.Above` / `.Below`): it takes the other when the
-/// preferred one has no space.
+/// Where a tooltip opens. When there is no room, it opens on the other side.
 enum ExpressiveTooltipPosition {
-  /// Above the anchor, centred on it.
+  /// Above.
   above,
 
-  /// Below the anchor, centred on it.
+  /// Below.
   below,
 }
 
-/// Where a tooltip's caret sits: on its top or bottom edge, [x] from its
-/// left edge (or, made with [ExpressiveTooltipCaret.start], from its start
-/// edge), pointing at the anchor.
+/// The arrow of a tooltip that points at its control.
 @immutable
 class ExpressiveTooltipCaret {
-  /// A caret [x] from the tooltip's left edge; [below] says which edge it stands on.
+  /// An arrow [x] from the left edge.
   const ExpressiveTooltipCaret({required this.below, required this.x})
     : fromStart = false;
 
-  /// A caret [start] from the tooltip's start edge (the right in
-  /// right-to-left), so a tooltip placed by hand points at the same part of
-  /// its anchor in either direction.
+  /// An arrow [start] from the start edge.
   const ExpressiveTooltipCaret.start({
     required this.below,
     required double start,
   }) : x = start,
        fromStart = true;
 
-  /// Whether the tooltip is below its anchor (the caret on its top edge,
-  /// pointing up) rather than above it (on its bottom edge, pointing down).
+  /// Whether the tooltip is below its control, so that the arrow is at its top.
   final bool below;
 
-  /// The caret's centre along the edge, from the tooltip's left (from its
-  /// start when [fromStart]); kept clear of the corners.
+  /// The distance from the edge.
   final double x;
 
-  /// Whether [x] counts from the start edge rather than the left.
+  /// Whether [x] counts from the start edge and not from the left one.
   final bool fromStart;
 
   @override
@@ -880,12 +799,11 @@ class ExpressiveTooltipCaret {
   int get hashCode => Object.hash(below, x, fromStart);
 }
 
-/// Compose's `PlainTooltip`: [message] in `bodySmall` on `inverseSurface`,
-/// on the extra-small corner, 8 × 4dp padding, 40 × 24dp at least and
-/// 200dp wide at most. An [ExpressiveTooltip] shows it; laid out in place
-/// it is the bubble alone.
+/// The surface of a plain tooltip, for a place on a page.
+///
+/// To show it at a control use an [ExpressiveTooltip].
 class ExpressivePlainTooltip extends StatelessWidget {
-  /// A plain tooltip showing [message].
+  /// A tooltip with [message].
   const ExpressivePlainTooltip(
     this.message, {
     this.caret,
@@ -896,10 +814,10 @@ class ExpressivePlainTooltip extends StatelessWidget {
   /// The text.
   final Widget message;
 
-  /// A caret pointing at the anchor; none when null (Compose's default).
+  /// The arrow; null for none.
   final ExpressiveTooltipCaret? caret;
 
-  /// Stateful visual overrides before the tooltip theme.
+  /// Its style, over [ExpressiveThemeData.tooltipTheme].
   final ExpressiveComponentThemeData? style;
 
   @override
@@ -972,16 +890,13 @@ class ExpressivePlainTooltip extends StatelessWidget {
   }
 }
 
-/// Compose's `RichTooltip`: an optional [title] (`titleSmall`, its first
-/// baseline 28dp down), the [text] (`bodyMedium`), and an optional action
-/// on `surfaceContainer` at elevation 2, on the medium corner, 16dp either
-/// side, 320dp wide at most.
+/// The surface of a tooltip with a title, a text and a button, for a place on a
+/// page.
 ///
-/// The action is a text button ([actionLabel] running [onAction]), or a
-/// widget of the caller's own ([action], Compose's `action`), drawn in
-/// the same row; a caller passes one or the other, never both.
+/// To show it at a control use [ExpressiveTooltip.rich]. Give it an
+/// [actionLabel] with [onAction], or an [action], but not both.
 class ExpressiveRichTooltip extends StatelessWidget {
-  /// A rich tooltip showing [text], with an optional [title] and action.
+  /// A tooltip with [text].
   const ExpressiveRichTooltip({
     required this.text,
     this.title,
@@ -997,30 +912,25 @@ class ExpressiveRichTooltip extends StatelessWidget {
          'button (actionLabel, onAction), not both.',
        );
 
-  /// Stateful visual overrides before the tooltip theme.
+  /// Its style, over [ExpressiveThemeData.tooltipTheme].
   final ExpressiveComponentThemeData? style;
 
-  /// The supporting text.
+  /// The text.
   final Widget text;
 
-  /// The subhead.
+  /// The title.
   final Widget? title;
 
-  /// The text action's label; no text action when null.
+  /// The label of the button; null for none.
   final Widget? actionLabel;
 
-  /// What the text action does.
+  /// Called when the button is pressed.
   final VoidCallback? onAction;
 
-  /// The action as a widget of the caller's own, in place of the text
-  /// action: Compose's `RichTooltip(action = …)`. It stands where the
-  /// text action stands (at the start of the action row, the row at least
-  /// its least height, over its bottom gap) and wears what Compose's `action`
-  /// provides: the action label's type (`labelLarge`) in its colour
-  /// (`primary`) as its default text style and icon colour.
+  /// A widget in place of the button.
   final Widget? action;
 
-  /// A caret pointing at the anchor; none when null.
+  /// The arrow; null for none.
   final ExpressiveTooltipCaret? caret;
 
   @override
@@ -1144,11 +1054,8 @@ class ExpressiveRichTooltip extends StatelessWidget {
   }
 }
 
-/// What Compose's `RichTooltip` provides its `action`
-/// (`CompositionLocalProvider(LocalContentColor provides
-/// actionContentColor, LocalTextStyle provides actionLabelTextStyle)`): the
-/// action label's colour and type as the default text style and the icon
-/// colour, the action at the row's top start as its `Box` places it.
+/// Gives [ExpressiveRichTooltip.action] the text style and the colour of a
+/// button.
 class _ActionSlot extends StatelessWidget {
   const _ActionSlot({required this.child});
 
@@ -1177,11 +1084,7 @@ class _ActionSlot extends StatelessWidget {
   }
 }
 
-/// Compose's `Modifier.paddingFromBaseline(top:)`: [child] placed so its
-/// first baseline is [baseline] below the top, in whole device pixels as
-/// Compose lays it out — the padding is `baseline.roundToPx()` less the
-/// child's rounded baseline, and the child's height is ceil'd to a pixel
-/// (Compose sizes text boxes to whole pixels).
+/// Places [child] so that its first line of text is [baseline] below the top.
 class _FromBaseline extends SingleChildRenderObjectWidget {
   const _FromBaseline(this.baseline, {required Widget super.child});
 
@@ -1249,9 +1152,7 @@ class _RenderFromBaseline extends RenderShiftedBox {
 ShapeBorder _withCaret(OutlinedBorder shape, ExpressiveTooltipCaret? caret) =>
     caret == null ? shape : _CaretBorder(shape, caret);
 
-/// A tooltip's shape with Compose's default caret
-/// (`DefaultTooltipCaretShape`): a 16 × 8dp triangle on the edge facing the
-/// anchor, its tip pointing at it.
+/// The shape of a tooltip with its arrow.
 class _CaretBorder extends ShapeBorder {
   const _CaretBorder(this.shape, this.caret);
 
@@ -1313,12 +1214,11 @@ class _CaretBorder extends ShapeBorder {
   int get hashCode => Object.hash(shape, caret);
 }
 
-/// Shows and hides an [ExpressiveTooltip] from the app (Compose's
-/// `TooltipState.show()` / `.dismiss()`).
+/// Shows and hides an [ExpressiveTooltip]. Dispose it yourself.
 class ExpressiveTooltipController extends ChangeNotifier {
   bool _visible = false;
 
-  /// Whether the tooltip is up (or going up).
+  /// Whether the tooltip is shown.
   bool get isVisible => _visible;
 
   /// Shows the tooltip.
@@ -1336,18 +1236,12 @@ class ExpressiveTooltipController extends ChangeNotifier {
   }
 }
 
-/// Compose's `TooltipBox`: [child], and a tooltip that a long press or a
-/// hovering mouse shows above it (below when there is no space above).
+/// A short text about a control, shown when the pointer is on it, on a long
+/// press or when it gets the keyboard's focus.
 ///
-/// - [ExpressiveTooltip.plain]: [message] in a plain tooltip, gone after
-///   1.5 s (Compose's `TooltipDuration`) or when the mouse leaves.
-/// - [ExpressiveTooltip.rich]: a rich tooltip, persistent when it has an
-///   action: it stays until a tap lands outside it or the action runs.
-///
-/// The tooltip scales from 0.8 on the fast spatial spring and fades on the
-/// fast effects spring. A [controller] shows and hides it from the app.
+/// Don't put anything important in it: not everybody gets to see it.
 class ExpressiveTooltip extends StatefulWidget {
-  /// A plain tooltip reading [message].
+  /// A tooltip with one text.
   const ExpressiveTooltip.plain({
     required Widget this.message,
     required this.child,
@@ -1362,8 +1256,8 @@ class ExpressiveTooltip extends StatefulWidget {
        onAction = null,
        caret = false;
 
-  /// A rich tooltip: [text] under an optional [title], with an optional
-  /// action; persistent, unless told otherwise, when it has an action.
+  /// A tooltip with a text, an optional [title] and an optional button. With a
+  /// button it stays until a press outside.
   const ExpressiveTooltip.rich({
     required Widget this.text,
     required this.child,
@@ -1379,38 +1273,37 @@ class ExpressiveTooltip extends StatefulWidget {
   }) : message = null,
        persistent = persistent ?? actionLabel != null;
 
-  /// Stateful visual overrides for the tooltip's surface and content.
+  /// Its style, over [ExpressiveThemeData.tooltipTheme].
   final ExpressiveComponentThemeData? style;
 
-  /// The plain tooltip's text.
+  /// The text of a plain tooltip.
   final Widget? message;
 
-  /// The rich tooltip's subhead.
+  /// The title of a rich tooltip.
   final Widget? title;
 
-  /// The rich tooltip's supporting text.
+  /// The text of a rich tooltip.
   final Widget? text;
 
-  /// The rich tooltip's action label.
+  /// The label of the button in a rich tooltip.
   final Widget? actionLabel;
 
-  /// What the rich tooltip's action does (the tooltip closes first).
+  /// Called when the button is pressed. The tooltip closes first.
   final VoidCallback? onAction;
 
-  /// The side the tooltip prefers.
+  /// Where it opens.
   final ExpressiveTooltipPosition position;
 
-  /// Whether the tooltip stays until dismissed rather than leaving after
-  /// 1.5 s or when the mouse leaves.
+  /// Whether it stays until a press outside, and doesn't go away by itself.
   final bool persistent;
 
-  /// Whether the tooltip carries a caret pointing at [child].
+  /// Whether it has an arrow that points at [child].
   final bool caret;
 
-  /// Shows and hides the tooltip from the app.
+  /// Shows and hides the tooltip.
   final ExpressiveTooltipController? controller;
 
-  /// The anchor.
+  /// The control.
   final Widget child;
 
   @override
@@ -1618,46 +1511,13 @@ class _ExpressiveTooltipState extends State<ExpressiveTooltip> {
   );
 }
 
-/// A persistent rich tooltip with a caret and an action that teaches one
-/// feature in place: up while [visible], pointing at [child].
+/// A tooltip that explains one feature and stays while [visible].
 ///
-/// Its action is a text button ([actionLabel], [onAction]: the coach mark
-/// closes first, then tells [onDismissed] and runs [onAction]) or a widget
-/// of the caller's own ([action], Compose's `RichTooltip` `action`),
-/// which closes it as the caller decides (it sets [visible] false). A tap
-/// outside, Back and Escape close it too, and [onDismissed] tells the app,
-/// which stops showing it.
-///
-/// It is Compose's `TooltipBox(focusable = true, hasAction = true)` as far
-/// as Compose goes there (material3 1.5.0; its focus read against
-/// compose-ui 1.13.0-alpha01), and no further:
-///
-/// - Back and Escape dismiss it: the focusable `Popup`'s
-///   `PopupProperties.dismissOnBackPress` (default true; the popup answers
-///   `KEYCODE_BACK` and `KEYCODE_ESCAPE` with its `onDismissRequest`).
-///   Back is held on the anchor's route while it is up
-///   ([ExpressiveBackHandle]), so the first back closes it and nothing
-///   else; Escape is heard on the anchor (`BasicTooltip.kt`'s
-///   `keyboardBehavior`, `isEscape`) and inside the bubble.
-/// - Tab (without Shift) on the anchor moves keyboard focus onto the
-///   bubble's first control (`keyboardBehavior`: `hasAction && isTab`
-///   makes the popup focusable and takes the Tab), where Tab stays, as in
-///   a popup window of its own.
-/// - When it goes, keyboard focus that was in the bubble is back where it
-///   was before (the anchor), as on Compose's window once a focusable
-///   popup window closes. Focus is never moved when it shows.
-///
-/// Not ported: the focusable popup consuming the tap outside (here the tap
-/// reaches what lies under it too, as the persistent tooltip's does) and
-/// moving a screen reader's focus onto the bubble (Flutter has no way to
-/// move it; the bubble is announced as a live region instead).
-///
-/// Unlike Expressive's other popups it mounts on its anchor's nearest
-/// overlay, not the root one: a coach mark teaches one screen and stays
-/// with it, so a frame with an overlay of its own (a gallery's specimen)
-/// keeps it, and in a pane with its own navigator it stays in the pane.
+/// Its button, a press outside, Escape and the back button close it. Set
+/// [visible] to false in [onDismissed]. For several steps use an
+/// `ExpressiveTour`.
 class ExpressiveCoachMark extends StatefulWidget {
-  /// A coach mark showing [text] while [visible], pointing at [child].
+  /// An explanation of [child], shown while [visible].
   const ExpressiveCoachMark({
     required this.visible,
     required this.text,
@@ -1676,37 +1536,35 @@ class ExpressiveCoachMark extends StatefulWidget {
          'button (actionLabel, onAction), not both.',
        );
 
-  /// Visual overrides for the rich tooltip.
+  /// Its style, over [ExpressiveThemeData.tooltipTheme].
   final ExpressiveComponentThemeData? style;
 
-  /// Whether the coach mark is up.
+  /// Whether it is shown.
   final bool visible;
 
-  /// The subhead: the feature's name.
+  /// The title.
   final Widget? title;
 
-  /// What the feature does.
+  /// The text.
   final Widget text;
 
-  /// The text action's label ("Got it", "Try it").
+  /// The label of the button, such as "Got it".
   final Widget? actionLabel;
 
-  /// What the text action does (the coach mark closes first).
+  /// Called when the button is pressed. It closes first.
   final VoidCallback? onAction;
 
-  /// The action as a widget of the caller's own, in place of the text
-  /// action ([ExpressiveRichTooltip.action]); it closes the coach mark by
-  /// what it does (the caller sets [visible] false).
+  /// A widget in place of the button. Set [visible] to false when it is
+  /// pressed.
   final Widget? action;
 
-  /// Told when the coach mark closes by its text action, a tap outside,
-  /// Back or Escape.
+  /// Called when the user closes it.
   final VoidCallback? onDismissed;
 
-  /// The side the coach mark prefers.
+  /// Where it opens.
   final ExpressiveTooltipPosition position;
 
-  /// The feature the coach mark points at.
+  /// What it explains.
   final Widget child;
 
   @override
@@ -1781,7 +1639,7 @@ class _ExpressiveCoachMarkState extends State<ExpressiveCoachMark> {
     onEscape: _dismiss,
   );
 
-  /// Whether the coach mark is up: shown, and not closed since.
+  /// Whether it is shown.
   bool _up = false;
 
   @override
@@ -1809,21 +1667,20 @@ class _ExpressiveCoachMarkState extends State<ExpressiveCoachMark> {
     });
   }
 
-  /// Hides it and lets the back go.
+  /// Hides it, and gives the back button free.
   void _close() {
     _presenter.hide();
     _down();
   }
 
-  /// Closed by the person: Back or Escape.
+  /// Closes it on Escape or the back button.
   void _dismiss() {
     if (!_up) return;
     _close();
     widget.onDismissed?.call();
   }
 
-  /// Lets the back go the moment it closes (a close followed at once by a
-  /// pop must pop the route).
+  /// Gives the back button free when it closes.
   void _down() {
     _back.release();
     _setUp(false);
@@ -1872,13 +1729,7 @@ class _ExpressiveCoachMarkState extends State<ExpressiveCoachMark> {
   }
 }
 
-/// Puts a tooltip bubble on the root overlay (or, without [rootOverlay],
-/// the anchor's nearest) beside [anchor]'s box, and springs it in and out.
-///
-/// With a [focus] scope (a coach mark), the bubble is a focus scope of its
-/// own: [focusInto] moves keyboard focus onto its first control, Escape
-/// inside it calls [onEscape], and when it hides, focus that was in it goes
-/// back to where it was before at once (not when the bubble has faded).
+/// Shows and hides a tooltip beside [anchor].
 class _TooltipPresenter {
   _TooltipPresenter({
     required this.anchor,
@@ -1900,24 +1751,23 @@ class _TooltipPresenter {
   final bool Function() persistent;
   final VoidCallback onDismissed;
 
-  /// Whether the bubble goes on the root overlay rather than the anchor's
-  /// nearest.
+  /// Whether it is over the whole app, and not only over the nearest overlay.
   final bool rootOverlay;
 
-  /// The bubble's focus scope; none for a tooltip.
+  /// The focus in it; null for a tooltip without controls.
   final FocusScopeNode? focus;
 
-  /// Escape inside the bubble.
+  /// Called on Escape in it.
   final VoidCallback? onEscape;
 
   OverlayEntry? _entry;
   final ValueNotifier<bool> _shown = ValueNotifier<bool>(false);
   Timer? _timer;
 
-  /// Where keyboard focus was when [focusInto] moved it into the bubble.
+  /// What had the focus before.
   FocusNode? _returnTo;
 
-  /// Shows the bubble; false when there is no overlay to show it on.
+  /// Shows it. Returns false when there is no overlay.
   bool show({required bool timeout}) {
     _timer?.cancel();
     _timer = timeout
@@ -1967,8 +1817,7 @@ class _TooltipPresenter {
     );
   }
 
-  /// Moves keyboard focus onto the bubble's first control, remembering
-  /// where it was; false when the bubble is down or has no control.
+  /// Moves the focus to its first control. Returns false when there is none.
   bool focusInto() {
     final scope = focus;
     final context = scope?.context;
@@ -1981,7 +1830,7 @@ class _TooltipPresenter {
     return true;
   }
 
-  /// Takes keyboard focus out of the bubble, back where it was before.
+  /// Gives the focus back.
   void _returnFocus() {
     final scope = focus;
     final to = _returnTo;
@@ -2006,8 +1855,7 @@ class _TooltipPresenter {
     _returnFocus();
   }
 
-  /// Rebuilds the bubble after the frame: its layer is another subtree,
-  /// which a build may not mark.
+  /// Builds it again after this frame.
   void markNeedsBuild() {
     if (_entry == null) return;
     WidgetsBinding.instance.addPostFrameCallback(
@@ -2033,9 +1881,7 @@ class _TooltipPresenter {
   }
 }
 
-/// The overlay layer a tooltip lives in: the bubble placed beside its
-/// anchor, scaling from [ExpressiveTooltipBehavior.closedScale] and fading as [shown]
-/// turns.
+/// The tooltip in its place, with its animation.
 class _TooltipLayer extends StatefulWidget {
   const _TooltipLayer({
     required this.textDirection,
@@ -2051,13 +1897,12 @@ class _TooltipLayer extends StatefulWidget {
     this.onEscape,
   });
 
-  /// The reading direction where the tooltip's anchor is.
+  /// The reading direction.
   final TextDirection textDirection;
 
   final Rect Function() anchor;
 
-  /// The motion where the tooltip's anchor is (its Reduce Motion, its
-  /// Standard pin).
+  /// The motion.
   final ExpressiveMotion motion;
 
   final ValueListenable<bool> shown;
@@ -2068,8 +1913,7 @@ class _TooltipLayer extends StatefulWidget {
   final Widget Function(BuildContext context, ExpressiveTooltipCaret? caret)
   bubble;
 
-  /// The bubble's focus scope (a coach mark's): the bubble is then a focus
-  /// scope of its own, and Escape in it calls [onEscape].
+  /// The focus in it; null for a tooltip without controls.
   final FocusScopeNode? focus;
   final VoidCallback? onEscape;
 
@@ -2192,8 +2036,7 @@ class _TooltipLayerState extends State<_TooltipLayer>
   }
 }
 
-/// Where the placement put the tooltip, for its caret: set in layout, read
-/// by the next frame's bubble.
+/// Where the tooltip is, for its arrow.
 class _TooltipGeometry extends ChangeNotifier {
   bool below = false;
   double? anchorX;
@@ -2216,9 +2059,7 @@ class _TooltipGeometry extends ChangeNotifier {
   }
 }
 
-/// Compose's `TooltipPositionProviderImpl`, above and below: centred on the
-/// anchor, kept inside the window, on the preferred side when it fits and
-/// on the other when it does not.
+/// Places a tooltip above or below its control.
 class _TooltipPlacement extends SingleChildLayoutDelegate {
   _TooltipPlacement({
     required this.anchor,

@@ -17,16 +17,16 @@ A toggle group is a row of buttons that stay pressed to show what is on.
 - `required List<FrostedButtonSegment<T>> segments`: List and Grid, in reading order.
 - `required Set<T> selected`: Current layout.
 - `required ValueChanged<Set<T>>? onSelectionChanged`: Receives the new selection.
-- `bool multiSelectionEnabled = false`: Whether any number may be on (else one).
-- `bool emptySelectionAllowed = false`: Whether none may be on.
+- `bool multiSelectionEnabled = false`: Whether several can be on.
+- `bool emptySelectionAllowed = false`: Whether none can be on.
 - `String? semanticLabel`: Names the group.
 
 ## Its pieces
 
 `FrostedButtonSegment<T>(value, label)`
 
-- `T value`: What choosing it sets.
-- `Widget label`: The segment's words.
+- `T value`: The value that it stands for.
+- `Widget label`: Its label.
 
 ## Choose a layout
 

@@ -23,12 +23,12 @@ A command palette finds a command by its name and runs it.
 
 `LacquerCommand(…)`
 
-- `required Widget label`: Its name: a `Text`'s text is what typing finds it by and what a screen reader says; any other widget is found by `keywords` alone.
-- `required VoidCallback? onPressed`: What it does; null shows it off.
-- `String? group`: The heading it is listed under.
-- `Widget? icon`: Its glyph.
-- `String? shortcut`: Its keys, as the reader's keyboard writes them (⌘N).
-- `List<String> keywords = const []`: Other text it is found by.
+- `required Widget label`: The label.
+- `required VoidCallback? onPressed`: Called when it is chosen; null disables it.
+- `String? group`: The heading it is listed below.
+- `Widget? icon`: An icon before the label.
+- `String? shortcut`: The keyboard shortcut to show, such as "⌘N".
+- `List<String> keywords = const []`: Other words that find it too.
 
 Used with it: [`LacquerButton`](button.md).
 

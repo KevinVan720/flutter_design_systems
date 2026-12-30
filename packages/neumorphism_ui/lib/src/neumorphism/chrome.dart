@@ -66,13 +66,13 @@ class _Badge extends StatelessWidget {
   }
 }
 
-/// The brand: the raised dimple with its point of accent, and the wordmark.
+/// The name of an app with its mark, such as at the top of the sidebar.
 ///
 /// ```dart
 /// NeumorphicBrandRow(name: Text('Your home'))
 /// ```
 class NeumorphicBrandRow extends StatelessWidget {
-  /// Creates a [NeumorphicBrandRow].
+  /// A brand with [name].
   const NeumorphicBrandRow({
     required this.name,
     super.key,
@@ -80,15 +80,13 @@ class NeumorphicBrandRow extends StatelessWidget {
     this.mark,
   });
 
-  /// An app's own picture or logo in the brand slot.
+  /// The mark before the name, such as your logo; null shows Neumorphism's.
   final Widget? mark;
 
-  /// The name displayed for this item.
+  /// The name of the app.
   final Widget name;
 
-  /// The part's own style, over the theme's [NeumorphicThemeData.railStyle].
-  ///
-  /// Reads only `foreground` and `textStyle`.
+  /// The style; it overrides [NeumorphicThemeData.railStyle]. Uses only `foregroundColor` and `textStyle`.
   final NeumorphicStyle? style;
   @override
   Widget build(BuildContext context) {
@@ -143,15 +141,13 @@ class _RailPainter extends CustomPainter {
   final NeumorphicColors c;
   final bool flat;
 
-  /// The theme's relief: how far the rail's shade falls on the page and how strong it is.
+  /// The relief, for the shadow of the sidebar on the page.
   final NeumorphicReliefDepth elevation;
 
-  /// Whether the rail stands at the right, its page to its left. Under a light at the top left a rail at the left casts
-  /// its shade on the page beside it, and a rail at the right its light: its edge toward the page is then its lit side.
-  /// Under a light at the top right (a right-to-left app) the rail is drawn as that rail's mirror.
+  /// Whether the sidebar is at the right, as in a right-to-left language.
   final bool rtl;
 
-  /// The trailing crease's width; zero leaves the cast shadow alone to part the rail from the page.
+  /// The width of the line beside the page; zero shows only the shadow.
   final double rule;
   @override
   void paint(Canvas canvas, Size s) {
@@ -166,7 +162,7 @@ class _RailPainter extends CustomPainter {
     if (mirror) canvas.restore();
   }
 
-  /// The rail drawn for the light at the top left, standing at the right when [rtl].
+  /// Draws the sidebar for light from the top left, at the right with [rtl].
   void _paintLitFromLeft(Canvas canvas, Size s, bool rtl) {
     final box = Offset.zero & s;
     if (!flat && elevation.depth > 0 && elevation.strength > 0) {
@@ -180,16 +176,14 @@ class _RailPainter extends CustomPainter {
             : Rect.fromLTRB(0, 0, s.width + 64, s.height),
       );
       final shade = rtl ? c.highlight : c.shadow;
-      canvas.drawRect(
-        box.shift(Offset((rtl ? -16 : 16) * elevation.depth, 0)),
-        Paint()
-          ..color = shade.withValues(
-            alpha: math.min(1, shade.a * elevation.strength),
-          )
-          ..maskFilter = MaskFilter.blur(
-            BlurStyle.normal,
-            18 * elevation.depth * elevation.blur,
-          ),
+      paintSoftShadow(
+        canvas,
+        RRect.fromRectXY(box, 0, 0),
+        color: shade.withValues(
+          alpha: math.min(1, shade.a * elevation.strength),
+        ),
+        sigma: 18 * elevation.depth * elevation.blur,
+        offset: Offset((rtl ? -16 : 16) * elevation.depth, 0),
       );
       canvas.restore();
     }
@@ -253,7 +247,7 @@ class _NavRow extends StatelessWidget {
   }
 }
 
-/// The sidebar: flush with the page's edge, the height of the page, square, since it's part of the wall.
+/// The sidebar beside a page.
 class _Rail extends StatelessWidget {
   const _Rail({
     required this.head,
@@ -264,13 +258,13 @@ class _Rail extends StatelessWidget {
     this.room,
   });
 
-  /// The space round the sidebar's parts; null: 20 at the sides, 32 at the ends.
+  /// The space round its content; null uses 20 at the sides, and 32 at the top and the bottom.
   final EdgeInsets? room;
 
-  /// What heads it: the app's brand.
+  /// The widget at the top, such as the app's brand.
   final Widget? head;
 
-  /// The app's destinations, one under another.
+  /// The app's destinations.
   final List<Widget> places;
   final Widget? action;
   final List<Widget> rail, foot;
@@ -329,13 +323,13 @@ class _Rail extends StatelessWidget {
   }
 }
 
-/// A section of the sidebar: a small label over its parts.
+/// A section of the sidebar, with a label above its rows.
 ///
 /// ```dart
 /// NeumorphicRailSet(label: Text('People'), children: [NeumorphicWhoRow(initials: 'MA', name: Text('A name'))])
 /// ```
 class NeumorphicRailSet extends StatelessWidget {
-  /// Creates a [NeumorphicRailSet].
+  /// A section with [children].
   const NeumorphicRailSet({
     super.key,
     this.style,
@@ -345,21 +339,19 @@ class NeumorphicRailSet extends StatelessWidget {
     required this.children,
   }) : assert(gap >= 0);
 
-  /// The text identifying this item or control.
+  /// The label above the rows.
   final Widget? label;
 
-  /// Optional content at the end of the section heading.
+  /// A widget at the end of the label, such as a button.
   final Widget? trailing;
 
-  /// Space between adjacent children, in logical pixels.
+  /// The space between the rows.
   final double gap;
 
-  /// The content widgets, in reading order.
+  /// The rows, such as [NeumorphicRailLink]s.
   final List<Widget> children;
 
-  /// The part's own style, over the theme's [NeumorphicThemeData.railStyle].
-  ///
-  /// Uses only `foreground`, `padding` and `textStyle`.
+  /// The style; it overrides [NeumorphicThemeData.railStyle]. Uses only `foregroundColor`, `padding` and `textStyle`.
   final NeumorphicStyle? style;
   @override
   Widget build(BuildContext context) {
@@ -410,13 +402,13 @@ class NeumorphicRailSet extends StatelessWidget {
   }
 }
 
-/// One destination of a list on the sidebar: an LED if it's live, a name, a figure. The current one is pressed.
+/// A row of a list in the sidebar, such as a room or a project, with a number at its end.
 ///
 /// ```dart
 /// NeumorphicRailLink(label: Text('A destination'), figure: Text('21.0'), live: true, selected: true, onPressed: () {})
 /// ```
 class NeumorphicRailLink extends StatelessWidget {
-  /// Creates a [NeumorphicRailLink].
+  /// A row with [label].
   const NeumorphicRailLink({
     super.key,
     this.focusNode,
@@ -429,24 +421,24 @@ class NeumorphicRailLink extends StatelessWidget {
     this.style,
   });
 
-  /// Surface, text and spacing before the navigation component theme.
+  /// The style; it overrides [NeumorphicThemeData.segmentedButtonStyle]. The theme's sizes aren't used here.
   ///
-  /// Also uses `overlay` and `tapTargetSize`.
+  /// Also uses `overlayColor` and `tapTargetSize`.
   final NeumorphicStyle? style;
 
-  /// The text identifying this item or control.
+  /// The label.
   final Widget label;
 
-  /// The formatted value to display.
+  /// A number or a short text at the end.
   final Widget? figure;
 
-  /// Whether to emphasize the active state with the accent colour.
+  /// Whether an LED shows before the label, for something that is on.
   final bool live;
 
-  /// Whether this item is selected.
+  /// Whether it is selected.
   final bool selected;
 
-  /// Called when the item is activated.
+  /// Called when it is pressed; null disables it.
   final VoidCallback? onPressed;
 
   /// The focus node; null creates one.
@@ -578,13 +570,16 @@ class NeumorphicRailLink extends StatelessWidget {
   }
 }
 
-/// Permanent side navigation, using the same softly lit rail as a wide screen.
+/// The app's destinations as a list at the side of a wide window, with icons and labels. For a tablet, use a
+/// [NeumorphicNavigationRail].
+///
+/// A [NeumorphicAppShell] has a sidebar of its own.
 ///
 /// ```dart
 /// NeumorphicNavigationDrawer(items: destinations, selectedIndex: selected, onDestinationSelected: open)
 /// ```
 class NeumorphicNavigationDrawer extends StatelessWidget {
-  /// Creates a [NeumorphicNavigationDrawer].
+  /// A list of [items].
   const NeumorphicNavigationDrawer({
     super.key,
     required this.items,
@@ -598,32 +593,32 @@ class NeumorphicNavigationDrawer extends StatelessWidget {
   }) : assert(selectedIndex >= 0),
        assert(width > 0);
 
-  /// Destination surfaces and labels, before segmentedButtonStyle (its look; its size slots are a segment's, not a
-  /// destination's).
+  /// The style; it overrides [NeumorphicThemeData.segmentedButtonStyle]. It is for the destinations; the theme's sizes
+  /// aren't used here.
   ///
-  /// Also uses `iconColor`, `overlay`, `alignment`, `mouseCursor`, `tapTargetSize`, `motion`, `backgroundBuilder` and
-  /// `foregroundBuilder`.
+  /// Also uses `iconColor`, `overlayColor`, `alignment`, `mouseCursor`, `tapTargetSize`, `motion`, `backgroundBuilder`
+  /// and `foregroundBuilder`.
   final NeumorphicStyle? style;
 
-  /// The navigation destinations, in display order.
+  /// The destinations, in order.
   final List<NeumorphicNavItem> items;
 
-  /// The zero-based index of the selected item.
+  /// The index of the selected destination.
   final int selectedIndex;
 
-  /// Reports the zero-based index of an activated destination.
+  /// Called with the index of the pressed destination.
   final ValueChanged<int>? onDestinationSelected;
 
-  /// Optional content above the destinations.
+  /// A widget above the destinations, such as the app's brand.
   final Widget? header;
 
-  /// Optional content below the destinations.
+  /// A widget below the destinations, such as the account.
   final Widget? footer;
 
-  /// An accessible name for this navigation region.
+  /// The name for a screen reader; null uses a text in the user's language.
   final String? semanticLabel;
 
-  /// The preferred width in logical pixels, at most the screen less 56, a strip of the page to press on.
+  /// The width. In a narrow window, 56 always stay free beside it.
   final double width;
   @override
   Widget build(BuildContext context) {
@@ -724,15 +719,14 @@ class NeumorphicNavigationDrawer extends StatelessWidget {
   }
 }
 
-/// Side navigation for a tablet: the drawer's softly lit rail, narrow, each destination a tab of the phone's bar
-/// stood in a column (its glyph and its short name, the current one pressed with the accent in its glyph). For a
-/// desktop's labelled list, use [NeumorphicNavigationDrawer].
+/// A narrow column with the app's destinations, for the side of a tablet. For a wide window, use a
+/// [NeumorphicNavigationDrawer].
 ///
 /// ```dart
 /// NeumorphicNavigationRail(items: destinations, selectedIndex: selected, onDestinationSelected: open)
 /// ```
 class NeumorphicNavigationRail extends StatelessWidget {
-  /// Creates a [NeumorphicNavigationRail].
+  /// A rail with [items].
   const NeumorphicNavigationRail({
     super.key,
     required this.items,
@@ -746,37 +740,37 @@ class NeumorphicNavigationRail extends StatelessWidget {
   }) : assert(selectedIndex >= 0),
        assert(width > 0);
 
-  /// Destination surfaces and labels, before segmentedButtonStyle (its look; its size slots are a segment's, not a
-  /// destination's).
+  /// The style; it overrides [NeumorphicThemeData.segmentedButtonStyle]. It is for the destinations; the theme's sizes
+  /// aren't used here.
   ///
-  /// Also uses `iconColor`, `overlay`, `alignment`, `mouseCursor`, `tapTargetSize`, `motion`, `backgroundBuilder` and
-  /// `foregroundBuilder`.
+  /// Also uses `iconColor`, `overlayColor`, `alignment`, `mouseCursor`, `tapTargetSize`, `motion`, `backgroundBuilder`
+  /// and `foregroundBuilder`.
   final NeumorphicStyle? style;
 
-  /// The navigation destinations, in display order.
+  /// The destinations, in order.
   final List<NeumorphicNavItem> items;
 
-  /// The zero-based index of the selected item.
+  /// The index of the selected destination.
   final int selectedIndex;
 
-  /// Reports the zero-based index of an activated destination.
+  /// Called with the index of the pressed destination.
   final ValueChanged<int>? onDestinationSelected;
 
-  /// Optional content above the destinations (a menu key, a mark).
+  /// A widget at the top, such as a menu button or a logo.
   final Widget? leading;
 
-  /// Optional content at the rail's foot.
+  /// A widget at the bottom, such as the account.
   final Widget? trailing;
 
-  /// An accessible name for this navigation region.
+  /// The name for a screen reader; null uses a text in the user's language.
   final String? semanticLabel;
 
-  /// The rail's width in logical pixels, or more where the longest word of a name needs it.
+  /// The width. It is larger if the longest word of a label needs it.
   final double width;
 
   static const _side = 10.0;
 
-  /// What the longest word of its names needs: a name may go on in another line, a word may not.
+  /// The width that the longest word of its labels needs.
   double _roomForWords(BuildContext context) {
     final t = NeumorphicTheme.of(context);
     final look = neumorphicStyleOf(
@@ -896,16 +890,14 @@ class NeumorphicNavigationRail extends StatelessWidget {
   }
 }
 
-/// The phone's tab bar: raised, its shoulders on the slab's radius. The current tab is pressed with the accent in its glyph and heavier
-/// text, so it reads with no shadow. The app's action stands in the middle as a small accent key.
-/// The bar is one row on the smallest phone, too. Where the names have no room the places move closer, then each is as
-/// wide as its own name needs, and last all the names are set smaller together.
+/// A bar with the app's destinations, for the bottom of a phone. A [NeumorphicAppShell] has such a bar itself, and a
+/// sidebar in a wide window.
 ///
 /// ```dart
 /// NeumorphicNavigationBar(items: const [NeumorphicNavItem(label: Text('Home'), icon: Icon(NeumorphicGlyphs.house))], onDestinationSelected: (index) {})
 /// ```
 class NeumorphicNavigationBar extends StatelessWidget {
-  /// Creates a [NeumorphicNavigationBar].
+  /// A bar with [items].
   const NeumorphicNavigationBar({
     super.key,
     required this.items,
@@ -916,30 +908,29 @@ class NeumorphicNavigationBar extends StatelessWidget {
     this.header,
   }) : assert(selectedIndex >= 0);
 
-  /// Destination surfaces and labels, before segmentedButtonStyle (its look; its size slots are a segment's, not a
-  /// destination's).
+  /// The style; it overrides [NeumorphicThemeData.segmentedButtonStyle]. It is for the destinations; the theme's sizes
+  /// aren't used here.
   ///
-  /// Also uses `iconColor`, `overlay`, `alignment`, `mouseCursor`, `tapTargetSize`, `motion`, `backgroundBuilder` and
-  /// `foregroundBuilder`.
+  /// Also uses `iconColor`, `overlayColor`, `alignment`, `mouseCursor`, `tapTargetSize`, `motion`, `backgroundBuilder`
+  /// and `foregroundBuilder`.
   final NeumorphicStyle? style;
 
-  /// What stands over the tabs in the same slab: a screen's own foot (a cart's total and its action). Two bars at the foot
-  /// are cast as one piece, one light and one shadow; a second slab on the tab bar stacked its shadow on it.
+  /// A widget above the destinations in the same bar, such as the total of a cart with its button.
   final Widget? header;
 
-  /// The navigation destinations, in display order.
+  /// The destinations, in order.
   final List<NeumorphicNavItem> items;
 
-  /// The zero-based index of the selected item.
+  /// The index of the selected destination.
   final int selectedIndex;
 
-  /// Reports the zero-based index of an activated destination.
+  /// Called with the index of the pressed destination.
   final ValueChanged<int>? onDestinationSelected;
 
-  /// An optional prominent action placed among the destinations.
+  /// The main action of the app, as a button in the middle of the bar.
   final NeumorphicShellAction? action;
 
-  /// How far the chosen plate stands in from the bar's shoulders, at the top and the ends alike.
+  /// The space round the destinations, at the top and at the ends.
   static const double _plateInset = 12;
   @override
   Widget build(BuildContext context) {
@@ -1030,8 +1021,7 @@ class NeumorphicNavigationBar extends StatelessWidget {
   }
 }
 
-/// The places of a bar at the foot, each with its [labels]' name, in one row whatever its width; the [act] in their
-/// middle.
+/// The destinations of a bar in one row, with [act] in the middle.
 class _BarRow extends StatelessWidget {
   const _BarRow({
     required this.labels,
@@ -1128,7 +1118,7 @@ class _BarRow extends StatelessWidget {
   );
 }
 
-/// Whether the places of a bar have little room at their sides, as on a small phone.
+/// Whether a bar has little space beside its destinations, as on a small phone.
 class _BarRoom extends InheritedWidget {
   const _BarRoom({required this.tight, required super.child});
 
@@ -1141,7 +1131,7 @@ class _BarRoom extends InheritedWidget {
   bool updateShouldNotify(_BarRoom oldWidget) => tight != oldWidget.tight;
 }
 
-/// What a tab shows in the states of the pressable round it (its [NeumorphicStatesScope]).
+/// What a destination in the bar shows.
 class _TabFace extends StatelessWidget {
   const _TabFace({
     required this.item,
@@ -1232,8 +1222,7 @@ class _TabFace extends StatelessWidget {
   }
 }
 
-/// Whether a place at rest has a face in [look]: only where its style gives it something to draw. One that speaks of the
-/// chosen place alone, or of words and sizes, leaves the others flat on the bar.
+/// Whether a destination that isn't selected has a surface, by its style.
 bool _drawsFace(RawStyleOf look) =>
     look.backgroundColor != null ||
     look.side != null ||
@@ -1243,7 +1232,7 @@ bool _drawsFace(RawStyleOf look) =>
     look.shadows != null ||
     look.backgroundBuilder != null;
 
-/// What a destination on the sidebar shows in the states of the pressable round it (its [NeumorphicStatesScope]).
+/// What a destination in the sidebar shows.
 class _NavRowFace extends StatelessWidget {
   const _NavRowFace({
     required this.item,
@@ -1330,14 +1319,13 @@ class _NavRowFace extends StatelessWidget {
 class _TabBarPainter extends CustomPainter {
   _TabBarPainter(this.c, this.flat, this.border, this.elevation, {this.side});
 
-  /// The relief: how far the plate's light reaches up the page (times its usual 10; 0 casts none) and how strong it is,
-  /// or a style's own shadows, cast in place of the plate's light.
+  /// The relief, or the shadows from a style.
   final NeumorphicReliefDepth elevation;
 
-  /// A style's edge round the plate.
+  /// The outline from a style.
   final BorderSide? side;
 
-  /// The plate's outline: the look's round top corners (its foot square on the screen's edge), or a style's own shape.
+  /// The shape: round corners at the top, unless a style has its own.
   final OutlinedBorder border;
   final NeumorphicColors c;
   final bool flat;
@@ -1445,7 +1433,7 @@ class _Tab extends StatelessWidget {
     this.radius,
   });
 
-  /// The plate's corner: a control's (null, the theme's), or concentric with the bar it stands in.
+  /// The corner radius; null uses the theme's for a control.
   final double? radius;
   final VoidCallback? onPressed;
   final NeumorphicNavItem item;
@@ -1470,7 +1458,7 @@ class _Tab extends StatelessWidget {
   }
 }
 
-/// The app's act as a small round key: the accent when it's the app's invitation, a plain moulded key otherwise.
+/// The app's main action, as a round button in the bar.
 class _ActKey extends StatelessWidget {
   const _ActKey({required this.action});
   final NeumorphicShellAction action;
@@ -1495,7 +1483,7 @@ class _ActKey extends StatelessWidget {
               height: 44,
               child: Container(
                 decoration: ShapeDecoration(
-                  gradient: LinearGradient(
+                  gradient: RawLinearGradient(
                     begin: c.light,
                     end: -c.light,
                     colors: [c.pigment, c.pigmentDk],
@@ -1529,17 +1517,15 @@ class _ActKey extends StatelessWidget {
 
 // --- A page and what it is declared with: a tab, the scaffold, its head and sections, and a plain one-line field. ---
 
-/// A page. On a desktop it stands beside the sidebar, its body on the 12-column main; on a phone a root stands under the brand (under a
-/// [NeumorphicAppShell], the shell's [NeumorphicAppShell.header]) with its [lead] and [actions], a pushed page under its [topBar]; in a
-/// sheet, the sheet's own head. [body] is usually `NeumorphicSections(children: [...])`.
+/// A page, with a [topBar], a [body] that scrolls and a [footer]. The [body] is usually a [NeumorphicSections].
 ///
-/// While a phone's keyboard is up the page and its footer stand over it.
+/// For an app with several destinations, put its pages into a [NeumorphicAppShell].
 ///
 /// ```dart
 /// NeumorphicScaffold(topBar: NeumorphicAppBar(title: Text('A page')), body: NeumorphicSections(children: [NeumorphicRow(spans: const [7, 5], children: [a, b])]))
 /// ```
 class NeumorphicScaffold extends StatelessWidget {
-  /// Creates a [NeumorphicScaffold].
+  /// A page with [body].
   const NeumorphicScaffold({
     super.key,
     this.style,
@@ -1557,53 +1543,51 @@ class NeumorphicScaffold extends StatelessWidget {
     this.maxWidth = neumorphicPageMaxWidth,
   }) : assert(maxWidth > 0);
 
-  /// The main page content.
+  /// The content of the page.
   final Widget body;
 
-  /// Usually `NeumorphicAppBar`: a pushed page's way back and title, a root's page head.
+  /// The bar at the top, usually a [NeumorphicAppBar].
   final Widget? topBar;
 
-  /// What stands fixed at a pushed page's foot (the one action). A [NeumorphicButton] there is as wide as the page on a
-  /// phone; from 600 wide it is as wide as its words, at the end of the page's column.
+  /// What stays at the bottom of the page, such as a Save button. A [NeumorphicButton] in it is as wide as the page on
+  /// a phone, and as wide as its label in a wider window.
   final Widget? footer;
 
-  /// False: [body] takes the height left and scrolls itself.
+  /// Whether the page scrolls; if false, [body] fills the height and scrolls itself.
   final bool scroll;
 
-  /// [body] takes the page's whole width, with no column and no inset.
+  /// Whether [body] takes the whole width, without margins.
   final bool fullBleed;
 
-  /// An optional externally owned controller for the page scroll view.
+  /// The controller for the scrolling of the page; null creates one.
   final ScrollController? scrollController;
 
-  /// What this page stands on the sidebar, under the nav: `NeumorphicRailSet`s. A desktop only; what a phone needs of it, the page shows itself.
+  /// Sections in the sidebar for this page, below the destinations, such as [NeumorphicRailSet]s. They show only in a
+  /// [NeumorphicChromeScope], in a window of 1024 or wider.
   final List<Widget> rail;
 
-  /// What stands at the sidebar's foot, at the bottom of the wall.
+  /// Widgets at the bottom of the sidebar; see [rail].
   final List<Widget> railFoot;
 
-  /// A wide action above the nav, on the sidebar. If it's there, it's the page's one act on a desktop.
+  /// A wide button in the sidebar, in place of the app's main action; see [rail].
   final Widget? railAction;
 
-  /// What stands in the brand's place at a phone root's top (under a [NeumorphicAppShell], the shell's header's place): a
-  /// way back, on a page that's a root of its tab and also a child of another. A phone or a tablet only, under the
-  /// width where the sidebar comes in (1024): a pushed page shows its [topBar] instead.
+  /// A widget at the top of the first page on a phone or a tablet, in place of the brand, such as a back button. In a
+  /// window of 1024 or wider it doesn't show.
   final Widget? lead;
 
-  /// At the end of a phone root's top, by the brand or the shell's header: a chip, monograms, a round key. A phone or a
-  /// tablet only, as [lead]; at a desktop's width, put the page's keys in its [topBar].
+  /// Buttons at the end of the top of the first page on a phone or a tablet. For a window of 1024 or wider, put them
+  /// into the [topBar].
   final List<Widget> actions;
 
-  /// How wide the page grows, its margins included: on a wider window it stands centred at this width, and a pushed
-  /// page's [topBar] and the [footer]'s actions line up with it. A reading page reads best narrower (760 holds a list
-  /// and a form at a comfortable measure).
+  /// The largest width of the page, with its margins. In a wider window the page is in the middle. For text and forms,
+  /// 760 is a good width.
   final double maxWidth;
 
-  /// The page's own style, over the theme's [NeumorphicThemeData.scaffoldStyle]: its fill is the wall's, its padding
-  /// the page's margins, its most or fixed width the page's measure, its text and icons the page's defaults, and its
-  /// shape the footer's plate.
+  /// The style; it overrides [NeumorphicThemeData.scaffoldStyle]. `padding` is for the margins of the page,
+  /// `maximumSize` or `fixedSize` for its width in place of [maxWidth], and `shape` for the footer.
   ///
-  /// Doesn't use `edge`.
+  /// Doesn't use `sideColor`.
   final NeumorphicStyle? style;
   @override
   Widget build(BuildContext context) {
@@ -1713,7 +1697,7 @@ class NeumorphicScaffold extends StatelessWidget {
                 child: IgnorePointer(
                   child: DecoratedBox(
                     decoration: BoxDecoration(
-                      gradient: LinearGradient(
+                      gradient: RawLinearGradient(
                         begin: Alignment.topCenter,
                         end: Alignment.bottomCenter,
                         colors: [ground, ground.withValues(alpha: 0)],
@@ -1978,7 +1962,7 @@ class _WideAct extends StatelessWidget {
   );
 }
 
-/// A column of a head over a page, painted page first: the head's height from the head, the page the rest.
+/// Puts a header above a page, and paints the page first.
 class _HeadOverPage extends MultiChildLayoutDelegate {
   _HeadOverPage();
 
@@ -2009,10 +1993,10 @@ class _HeadOverPage extends MultiChildLayoutDelegate {
 class _PhoneTop extends StatelessWidget {
   const _PhoneTop({this.brand, this.header, this.lead, required this.actions});
 
-  /// A frame's brand ([NeumorphicChromeScope]).
+  /// The brand from a [NeumorphicChromeScope].
   final NeumorphicBrand? brand;
 
-  /// A [NeumorphicAppShell]'s header, in the brand's place.
+  /// The header of a [NeumorphicAppShell], in place of the brand.
   final Widget? header;
   final Widget? lead;
   final List<Widget> actions;
@@ -2052,20 +2036,20 @@ class _PhoneTop extends StatelessWidget {
   }
 }
 
-/// A page's sections, one under another on the page's gap: 28, the space a soft shadow needs.
+/// The sections of a page below each other, with the same space between them.
 ///
 /// ```dart
 /// NeumorphicSections(children: [NeumorphicPageHead(title: Text('A page')), NeumorphicRow(spans: const [7, 5], children: [a, b])])
 /// ```
 class NeumorphicSections extends StatelessWidget {
-  /// Creates a [NeumorphicSections].
+  /// A column of [children].
   const NeumorphicSections({super.key, required this.children, this.gap = 28})
     : assert(gap >= 0);
 
-  /// The content widgets, in reading order.
+  /// The sections, from top to bottom.
   final List<Widget> children;
 
-  /// Space between adjacent children, in logical pixels.
+  /// The space between them.
   final double gap;
   @override
   Widget build(BuildContext context) =>
@@ -2078,13 +2062,13 @@ class NeumorphicSections extends StatelessWidget {
   }
 }
 
-/// The way out of a pushed page or a sheet: a round moulded key.
+/// A round back button, or with [close] a close button. A [NeumorphicAppBar] shows it by itself.
 ///
 /// ```dart
 /// NeumorphicBackButton(onPressed: () {})
 /// ```
 class NeumorphicBackButton extends StatelessWidget {
-  /// Creates a [NeumorphicBackButton].
+  /// A back button.
   const NeumorphicBackButton({
     super.key,
     this.style,
@@ -2092,15 +2076,15 @@ class NeumorphicBackButton extends StatelessWidget {
     this.onPressed,
   });
 
-  /// Whether to present a close glyph instead of a back arrow.
+  /// Whether it closes a sheet instead of going back.
   final bool close;
 
-  /// Called when the item is activated.
+  /// Called when it is pressed; null goes back.
   final VoidCallback? onPressed;
 
-  /// The key's own style, over the theme's [NeumorphicThemeData.iconButtonStyle], as a [NeumorphicRoundButton]'s.
+  /// The style; it overrides [NeumorphicThemeData.iconButtonStyle].
   ///
-  /// Also uses `overlay` and `tapTargetSize`.
+  /// Also uses `overlayColor` and `tapTargetSize`.
   final NeumorphicStyle? style;
   @override
   Widget build(BuildContext context) => NeumorphicRoundButton(
@@ -2126,14 +2110,14 @@ class NeumorphicBackButton extends StatelessWidget {
   }
 }
 
-/// A page's head: on a root, the page's title; on a pushed page or a sheet, the route's way out and its title, at most two actions at the end.
-/// A page never authors its own back or close: leave [leading] unset, or pass [autoLeading] to key it.
+/// The bar at the top of a page, with its [title] and [actions]. A back button, or a close button in a sheet, shows by
+/// itself.
 ///
 /// ```dart
 /// NeumorphicAppBar(title: Text('A page'), leading: NeumorphicAppBar.autoLeading(context, key: const ValueKey('back')))
 /// ```
 class NeumorphicAppBar extends StatelessWidget {
-  /// Creates a [NeumorphicAppBar].
+  /// An app bar with [title].
   const NeumorphicAppBar({
     super.key,
     this.style,
@@ -2143,19 +2127,20 @@ class NeumorphicAppBar extends StatelessWidget {
     this.actions = const [],
   });
 
-  /// The primary heading.
+  /// The title of the page.
   final Widget? title;
 
-  /// Secondary information displayed beside the heading.
+  /// A second text with the title.
   final Widget? subtitle;
 
-  /// Optional content before the main text.
+  /// A widget at the start; null shows the button from [autoLeading].
   final Widget? leading;
 
-  /// Actions displayed after the title.
+  /// Buttons at the end.
   final List<Widget> actions;
 
-  /// The route's own exit: the way back on a pushed page, the close on a sheet, nothing on a root.
+  /// The button for [leading] that the route needs: back on a page that was opened from another, close in a sheet, and
+  /// null on the first page.
   static Widget? autoLeading(BuildContext context, {Key? key}) {
     final register = RawRoutePresentation.of(context);
     if (register == RawRoutePresentation.root) return null;
@@ -2166,9 +2151,8 @@ class NeumorphicAppBar extends StatelessWidget {
     );
   }
 
-  /// The part's own style, over the theme's [NeumorphicThemeData.appBarStyle].
-  ///
-  /// Uses only `foreground`, `padding`, `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
+  /// The style; it overrides [NeumorphicThemeData.appBarStyle]. Uses only `foregroundColor`, `padding`, `minimumSize`,
+  /// `maximumSize`, `fixedSize` and `textStyle`.
   final NeumorphicStyle? style;
   @override
   Widget build(BuildContext context) {
@@ -2280,11 +2264,8 @@ class NeumorphicAppBar extends StatelessWidget {
   }
 }
 
-/// A photograph from [image], on the control radius; until it loads, or if it never does, the wall one
-/// step off the card with the look's mark pressed into it: it stays dark in dark mode, so a shelf of them isn't a wall of
-/// lit blocks. It takes the width it's given and sets its height by [aspect]. A piece with no photograph of its own is
-/// drawn, not missed: [glyph] puts its sign on a raised cap in the same well, so a shelf of them reads as things and
-/// not as holes. Keep the missing state for one.
+/// A picture with round corners, as wide as its place and as high as [aspect] says. While it loads, or if it can't be
+/// loaded, it shows a mark in its place. For something without a picture, set [glyph].
 ///
 /// ```dart
 /// NeumorphicMedia(image: AssetImage('images/first.png'), aspect: 1, semanticLabel: 'A piece')
@@ -2294,7 +2275,7 @@ class NeumorphicAppBar extends StatelessWidget {
 /// NeumorphicMedia(glyph: Icon(NeumorphicGlyphs.lamp), semanticLabel: 'A lamp')
 /// ```
 class NeumorphicMedia extends StatelessWidget {
-  /// Creates a [NeumorphicMedia].
+  /// The picture [image].
   const NeumorphicMedia({
     super.key,
     this.style,
@@ -2308,31 +2289,31 @@ class NeumorphicMedia extends StatelessWidget {
     this.width,
   }) : assert(aspect > 0);
 
-  /// The picture, such as an `AssetImage` or a `NetworkImage`. [child] takes precedence when both are given.
+  /// The picture, such as an `AssetImage` or a `NetworkImage`. If there is a [child], it isn't used.
   final ImageProvider? image;
 
-  /// Custom picture content, using the same frame as a photo.
+  /// A picture of your own, such as an [Image].
   final Widget? child;
 
-  /// The piece's sign, drawn in place of a photograph.
+  /// An icon in place of a picture.
   final Widget? glyph;
 
-  /// The width divided by the height of the media or placeholder.
+  /// The width divided by the height.
   final double aspect;
 
-  /// The name for a screen reader.
+  /// What the picture shows, for a screen reader.
   final String? semanticLabel;
 
-  /// How the image is fitted into its allotted area.
+  /// How the picture fills the frame.
   final BoxFit fit;
 
-  /// Which part of the image remains visible when cropped.
+  /// What stays in view when the picture is cropped.
   final AlignmentGeometry alignment;
 
-  /// Only for a thumbnail in a row: 48 to 96. Anywhere else it takes the width it's given.
+  /// The width, for a small picture in a row; null takes the width it is given.
   final double? width;
 
-  /// The part's own style, over the theme's [NeumorphicThemeData.mediaStyle].
+  /// The style; it overrides [NeumorphicThemeData.mediaStyle].
   final NeumorphicStyle? style;
   @override
   Widget build(BuildContext context) {
@@ -2453,8 +2434,7 @@ class _MediaCut extends StatelessWidget {
   }
 }
 
-/// A picture over its text, on a slab: one piece of a collection, a destination, a person. The picture is your media slot, or the piece's
-/// [glyph] when it has no photograph. Lay them out in `NeumorphicGridOf`, or a `NeumorphicRow` of `[4, 4, 4]`.
+/// A card with a picture above its text, such as for a product or a person. Put several into a `NeumorphicGridOf`.
 ///
 /// ```dart
 /// NeumorphicPictureCard(image: AssetImage('images/first.png'), title: Text('First piece'), subtitle: Text('Kind A'), trailing: const NeumorphicTag(label: Text('New')), onPressed: open)
@@ -2464,7 +2444,7 @@ class _MediaCut extends StatelessWidget {
 /// NeumorphicPictureCard(glyph: Icon(NeumorphicGlyphs.armchair), title: Text('A chair'), figure: Text('62'))
 /// ```
 class NeumorphicPictureCard extends StatelessWidget {
-  /// Creates a [NeumorphicPictureCard].
+  /// A card with [title].
   const NeumorphicPictureCard({
     super.key,
     this.focusNode,
@@ -2480,33 +2460,33 @@ class NeumorphicPictureCard extends StatelessWidget {
     this.onPressed,
   }) : assert(aspect > 0);
 
-  /// Frame styling before the shared card component theme.
+  /// The style; it overrides [NeumorphicThemeData.cardStyle].
   ///
-  /// Also uses `overlay` and `tapTargetSize`.
+  /// Also uses `overlayColor` and `tapTargetSize`.
   final NeumorphicStyle? style;
 
-  /// The picture, such as an `AssetImage` or a `NetworkImage`; null draws [glyph], or the look's mark.
+  /// The picture, such as an `AssetImage` or a `NetworkImage`; null shows [glyph].
   final ImageProvider? image;
 
-  /// The piece's sign, drawn in place of a photograph.
+  /// An icon in place of a picture.
   final Widget? glyph;
 
-  /// The primary heading.
+  /// The title.
   final Widget title;
 
-  /// Secondary information displayed beside the heading.
+  /// The text below the title.
   final Widget? subtitle;
 
-  /// A number that belongs to the piece.
+  /// A number below the text, such as a price.
   final Widget? figure;
 
-  /// A `NeumorphicTag` or `NeumorphicStatus`.
+  /// A widget at the end of the last line, such as a `NeumorphicTag` or a `NeumorphicStatus`.
   final Widget? trailing;
 
-  /// The width divided by the height of the media or placeholder.
+  /// The width of the picture divided by its height.
   final double aspect;
 
-  /// Called when the item is activated.
+  /// Called when it is pressed; null for a card that can't be pressed.
   final VoidCallback? onPressed;
 
   /// The focus node; null creates one.
@@ -2608,7 +2588,7 @@ class NeumorphicPictureCard extends StatelessWidget {
   }
 }
 
-/// A piece drawn by its sign: a raised cap in the well with the glyph printed on it, in the text colour. A thumbnail keeps only the glyph.
+/// Draws an icon in place of a picture.
 class _GlyphArt extends StatelessWidget {
   const _GlyphArt(this.glyph, {this.small = false});
   final Widget glyph;
@@ -2646,21 +2626,20 @@ class _GlyphArt extends StatelessWidget {
   }
 }
 
-/// While a page's data is on its way: the look's mark, quietly.
+/// What a page shows while it loads.
 ///
 /// ```dart
 /// NeumorphicLoadingState(semanticLabel: 'Loading rooms')
 /// ```
 class NeumorphicLoadingState extends StatelessWidget {
-  /// Creates a [NeumorphicLoadingState].
+  /// A page that is loading.
   const NeumorphicLoadingState({super.key, this.style, this.semanticLabel});
 
-  /// An accessible description of the pending operation.
+  /// The name for a screen reader; null uses a text in the user's language.
   final String? semanticLabel;
 
-  /// The part's own style, over the theme's [NeumorphicThemeData.stateViewStyle].
-  ///
-  /// Uses only `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `depth` and `shadows`.
+  /// The style; it overrides [NeumorphicThemeData.stateViewStyle]. Uses only `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `depth` and `shadows`.
   final NeumorphicStyle? style;
   @override
   Widget build(BuildContext context) {
@@ -2697,15 +2676,13 @@ class NeumorphicLoadingState extends StatelessWidget {
   }
 }
 
-/// When a page's data could not load: what happened, and a way to try again. The empty state's sibling: the same well
-/// and dome, the dome carrying [icon] (the warning mark, in the text colour, as a field that fails carries it), then the text
-/// and a key to try again.
+/// What a page shows when it couldn't be loaded, with a button to try again.
 ///
 /// ```dart
 /// NeumorphicErrorState(title: Text('Could not load'), message: Text('Check your connection.'), onRetry: retry)
 /// ```
 class NeumorphicErrorState extends StatelessWidget {
-  /// Creates a [NeumorphicErrorState].
+  /// A page that says [title].
   const NeumorphicErrorState({
     super.key,
     this.style,
@@ -2716,22 +2693,22 @@ class NeumorphicErrorState extends StatelessWidget {
     this.icon,
   });
 
-  /// The primary heading.
+  /// What happened.
   final Widget title;
 
-  /// The explanatory message.
+  /// The text below the title.
   final Widget? message;
 
-  /// Called when the retry action is activated.
+  /// Called when "Try again" is pressed; null shows no such button.
   final VoidCallback? onRetry;
 
-  /// The retry action's text; null: Try again.
+  /// The label of the button; null says "Try again" in the user's language.
   final Widget? retryLabel;
 
-  /// The glyph on the dome that says what failed (a lost connection's, a lock's); null: the theme's warning glyph.
+  /// The icon; null shows a warning mark.
   final Widget? icon;
 
-  /// The part's own style, over the theme's [NeumorphicThemeData.stateViewStyle].
+  /// The style; it overrides [NeumorphicThemeData.stateViewStyle].
   final NeumorphicStyle? style;
   @override
   Widget build(BuildContext context) {
@@ -2818,38 +2795,20 @@ class NeumorphicErrorState extends StatelessWidget {
   }
 }
 
-/// The width of the sidebar an app's destinations stand on from a desktop's width.
+/// The width of the sidebar.
 const double neumorphicPilasterWidth = 272;
 
-/// An app's frame: its destinations in Neumorphism's raised tab bar along the foot
-/// of a phone or a tablet, and on the sidebar down the start edge from a
-/// desktop's width (1024), each destination keeping its own stack of pages (as
-/// Material's `NavigationBar` and `NavigationDrawer` round a `Scaffold`, or
-/// Cupertino's tab scaffold). The destination shown is pressed into the wall. A
-/// page pushed in a destination keeps the sidebar beside it while the tab bar
-/// steps away ([hideBarOnPush]); back pops it. Toasts keep clear of the tab
-/// bar.
+/// The app's navigation round its pages: a bar at the bottom of a phone or a tablet, and a sidebar in a window of 1024
+/// or wider.
 ///
-/// Built on ui_core's [RawAdaptiveShell.branches], which gives the destinations
-/// their keys (one tab stop, the arrows along them) and their meaning to a
-/// screen reader (tabs in a tab bar, the navigation menu). Each of
-/// [destinations] opens its root page from [branches], in order; each page
-/// is a [NeumorphicScaffold]. The sidebar heads itself with [header] (the
-/// app's [NeumorphicBrandRow]) and ends with [footer]. Under the sidebar's
-/// width each destination's root page stands under [header] instead, with the
-/// page's [NeumorphicScaffold.actions] at the end of that top and its
-/// [NeumorphicScaffold.lead] in the header's place; a pushed page shows its
-/// own top bar.
-///
-/// A page pushes in its own place with `Navigator.of(context).push`; one
-/// pushed on the app's root navigator covers the whole frame, as a
-/// full-screen editor does.
+/// Each destination keeps its own pages, usually [NeumorphicScaffold]s. `Navigator.of(context).push` opens a page
+/// inside the destination, and the root navigator opens one over the whole window.
 ///
 /// ```dart
 /// NeumorphicAppShell(header: const NeumorphicBrandRow(name: Text('Shelf')), destinations: const [NeumorphicDestination(label: Text('Books'), icon: Icon(NeumorphicGlyphs.house)), NeumorphicDestination(label: Text('Settings'), icon: Icon(NeumorphicGlyphs.settings))], branches: [(context) => const Text('Books'), (context) => const Text('Settings')])
 /// ```
 class NeumorphicAppShell extends StatefulWidget {
-  /// A frame over [destinations], each opening its page from [branches].
+  /// A navigation for [destinations], each with its first page from [branches].
   const NeumorphicAppShell({
     required this.destinations,
     required this.branches,
@@ -2868,49 +2827,41 @@ class NeumorphicAppShell extends StatefulWidget {
          'Each place has its root page.',
        );
 
-  /// The app's destinations, two to five, in order.
+  /// The app's destinations, from two to five.
   final List<NeumorphicDestination> destinations;
 
-  /// Each destination's root page, in [destinations]' order.
+  /// The first page of each destination, in the order of [destinations].
   final List<WidgetBuilder> branches;
 
-  /// The destination shown, when the page keeps it; null: the frame keeps its own,
-  /// starting at the first.
+  /// The index of the selected destination; null lets the shell keep it itself.
   final int? selectedIndex;
 
-  /// Called with the destination chosen (the one shown again included, which pops
-  /// it to its root).
+  /// Called with the index of the chosen destination. If it is open already, the shell goes back to its first page.
   final ValueChanged<int>? onDestinationSelected;
 
-  /// What heads the app: the app's [NeumorphicBrandRow], say. At a desktop's
-  /// width it heads the sidebar; under it, the top of each destination's root
-  /// page, beside that page's [NeumorphicScaffold.actions]. Null leaves a
-  /// root page with no top unless the page brings a lead or actions.
+  /// What is at the top of the sidebar, usually a [NeumorphicBrandRow]. Without a sidebar, it is at the top of the
+  /// first page of each destination.
   final Widget? header;
 
-  /// What stands at the sidebar's foot: the account, say.
+  /// What is at the bottom of the sidebar, such as the account.
   final Widget? footer;
 
-  /// The destinations' navigators' keys, to push in a destination from outside (a
-  /// notification opening a record); null: the frame's own.
+  /// The keys of the destinations' navigators, to open a page from elsewhere, such as from a notification.
   final List<GlobalKey<NavigatorState>>? navigatorKeys;
 
-  /// Where back goes from a destination at its root page.
+  /// Where "back" leads from the first page of a destination.
   final RawBranchBackBehavior backBehavior;
 
-  /// Whether the tab bar steps away while a page is pushed over a destination's
-  /// root (the sidebar stays). False keeps the bar under pushed pages, as
-  /// Cupertino's tab scaffold does.
+  /// Whether the bar is hidden while a page is open over the first one of a destination. The sidebar always stays.
   final bool hideBarOnPush;
 
-  /// How wide the sidebar stands, its own width whatever the page's.
+  /// The width of the sidebar.
   final double sidebarWidth;
 
-  /// The destinations' style, over the theme's [NeumorphicThemeData.segmentedButtonStyle], as a
-  /// [NeumorphicNavigationBar]'s: its surfaces and text; its padding is the tab bar's and the sidebar's space, its most or
-  /// fixed width the sidebar's.
+  /// The style; it overrides [NeumorphicThemeData.segmentedButtonStyle]. It is for the destinations. `padding` is the
+  /// space in the bar and in the sidebar, and `maximumSize` or `fixedSize` sets the width of the sidebar.
   ///
-  /// Also uses `overlay` and `tapTargetSize`.
+  /// Also uses `overlayColor` and `tapTargetSize`.
   final NeumorphicStyle? style;
   @override
   State<NeumorphicAppShell> createState() => _NeumorphicAppShellState();
@@ -3033,8 +2984,7 @@ class _NeumorphicAppShellState extends State<NeumorphicAppShell> {
   }
 }
 
-/// What a [NeumorphicAppShell] gives its destinations' root pages on a phone or a tablet: the [header] their top stands
-/// under. Only the head: at a desktop's width the shell draws the sidebar itself, so a page under it draws none.
+/// The header of a [NeumorphicAppShell], for the first page of each destination on a phone or a tablet.
 class _ShellTop extends InheritedWidget {
   const _ShellTop({required this.header, required super.child});
 
@@ -3047,8 +2997,7 @@ class _ShellTop extends InheritedWidget {
   bool updateShouldNotify(_ShellTop oldWidget) => header != oldWidget.header;
 }
 
-/// The shell's tab bar: the raised slab along the foot, its destinations side by
-/// side, the shown one pressed in.
+/// The bar of a [NeumorphicAppShell].
 class _ShellBar extends StatelessWidget {
   const _ShellBar({
     required this.details,
@@ -3059,11 +3008,11 @@ class _ShellBar extends StatelessWidget {
 
   final RawNavigationDetails details;
 
-  /// The destinations' names, and the style they are drawn in.
+  /// The labels of the destinations, and their style.
   final List<Widget> labels;
   final NeumorphicStyle? style;
 
-  /// The space round the destinations; null: the plate's inset, over the home indicator.
+  /// The space round the destinations; null uses the default.
   final EdgeInsets? room;
 
   @override
@@ -3090,8 +3039,7 @@ class _ShellBar extends StatelessWidget {
   }
 }
 
-/// A destination of the shell in its states: a tab in the bar, a row on the
-/// sidebar; the shown one pressed into the wall.
+/// A destination of a [NeumorphicAppShell], in the bar or in the sidebar.
 // The shell's places carry no glyph of their own: each draws its NeumorphicDestination's icon widget.
 const Widget _noGlyph = SizedBox.shrink();
 
@@ -3107,7 +3055,7 @@ class _ShellPlace extends StatelessWidget {
   final Set<WidgetState> states;
   final bool bar;
 
-  /// The shell's style for its destinations.
+  /// The style of the destinations.
   final NeumorphicStyle? style;
 
   @override

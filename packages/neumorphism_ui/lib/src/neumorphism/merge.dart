@@ -7,12 +7,9 @@ import 'package:flutter/widgets.dart';
 import 'frames.dart';
 import 'theme.dart';
 
-/// How a surface relates to the surface it stands in ([NeumorphicHolder]): a button on a card, a well in a well, a card
-/// on a card.
-///
-/// Set on a surface (its `merge`), for everything below with a [NeumorphicMergeScope], or for every surface of a
-/// level in the theme ([NeumorphicThemeData.merges]). The nearest wins: the surface's own, then the scope's, then the
-/// theme's. Every surface merges by default.
+/// How a surface is drawn on another one, such as a button on a card: as one piece with it, or as on the page. The
+/// surface's own setting comes first, then that of the nearest [NeumorphicMergeScope], then the theme's,
+/// [NeumorphicThemeData.merges].
 ///
 /// ```dart
 /// NeumorphicWell(
@@ -23,19 +20,14 @@ import 'theme.dart';
 /// )
 /// ```
 enum NeumorphicMerge {
-  /// Moulded from what it stands in, as the look draws it ([NeumorphicSurface.resolve]): a part on a part is a step, a
-  /// well in a well is the well's floor with one engraved edge, a slab on a slab is a part with no second big shadow.
+  /// As one piece with the surface round it: it is raised or pressed in only a little. The default.
   merge,
 
-  /// Moulded on its own, as it is on the wall, whatever holds it: a well in a well is a second inset, a part on a part a
-  /// second raise, a slab on a slab a second slab.
+  /// As on the page: it is raised or pressed in as far as without a surface round it.
   separate;
 
-  /// How a surface of [level] relates to what it stands in: [own], the surface's own setting, when it has one; else
-  /// that of the nearest [NeumorphicMergeScope] above [context]; else the theme's for [level]
-  /// ([NeumorphicThemeData.merges]).
-  ///
-  /// [context] depends on the scope and the theme, so the surface builds again when either changes.
+  /// What counts for a surface of [level] at [context]: [own], or else that of the nearest [NeumorphicMergeScope], or
+  /// else the theme's.
   static NeumorphicMerge resolve(
     BuildContext context, {
     NeumorphicMerge? own,
@@ -48,8 +40,7 @@ enum NeumorphicMerge {
   }
 }
 
-/// The theme's defaults for how surfaces relate to what they stand in: [fallback] for every level, and [byLevel] for
-/// the levels that differ.
+/// How the surfaces of a theme are drawn on each other.
 ///
 /// ```dart
 /// NeumorphicThemeData.porcelain().copyWith(
@@ -60,23 +51,23 @@ enum NeumorphicMerge {
 /// ```
 @immutable
 class NeumorphicMerges with Diagnosticable {
-  /// Defaults of [fallback], with [byLevel] for the levels that differ.
+  /// [fallback] for all surfaces, except for those in [byLevel].
   const NeumorphicMerges({
     this.fallback = NeumorphicMerge.merge,
     this.byLevel = const {},
   });
 
-  /// How a surface of a level not in [byLevel] relates to what it stands in.
+  /// What counts for a surface that isn't in [byLevel].
   final NeumorphicMerge fallback;
 
-  /// How a surface of each of these levels relates to what it stands in.
+  /// What counts for the surfaces of each level.
   final Map<NeumorphicSurfaceLevel, NeumorphicMerge> byLevel;
 
-  /// The default for a surface of [level]: its entry in [byLevel], else [fallback].
+  /// What counts for a surface of [level].
   NeumorphicMerge of(NeumorphicSurfaceLevel? level) =>
       byLevel[level] ?? fallback;
 
-  /// This with the given fields changed.
+  /// A copy with the given values replaced.
   NeumorphicMerges copyWith({
     NeumorphicMerge? fallback,
     Map<NeumorphicSurfaceLevel, NeumorphicMerge>? byLevel,
@@ -121,9 +112,8 @@ class NeumorphicMerges with Diagnosticable {
   }
 }
 
-/// Sets how every surface below relates to what it stands in, where the surface has no setting of its own: around one
-/// part, for that part; around a section, for all of it. The theme's default ([NeumorphicThemeData.merges]) gives way
-/// to it. It travels into the dialogs, sheets and menus opened from below it.
+/// Sets how the surfaces inside it are drawn on each other, unless they have a setting of their own. It also counts for
+/// dialogs, sheets and menus that open from inside it.
 ///
 /// ```dart
 /// NeumorphicMergeScope(
@@ -141,7 +131,7 @@ class NeumorphicMergeScope extends InheritedTheme {
     required super.child,
   });
 
-  /// How the surfaces below relate to what they stand in.
+  /// What counts for the surfaces inside it.
   final NeumorphicMerge merge;
 
   @override

@@ -1,7 +1,5 @@
-/// Clay's collections: a data table on a clay card, a scroll area with a
-/// clay thumb in a groove, a split view, a carousel in a well, a list
-/// reordered by hand, a row with actions under it, pull to refresh and a
-/// tree.
+/// Claymorphism's data table, scroll area, split view, carousel, reorderable
+/// list, swipe rows, pull to refresh and tree.
 library;
 
 import 'shared/corners.dart';
@@ -28,9 +26,8 @@ import 'shared/glyph_slot.dart';
 import 'shared/slot.dart';
 import 'shared/mound.dart';
 
-/// A row's surface in a clay list: bare clay; a pale coral dent when chosen;
-/// a low mound under the pointer or the keys, sunk under a press; under the
-/// keys its rim catches the focus glow.
+/// The surface of a row in a list: tinted if it is [chosen], and raised a
+/// little under the mouse or with the keyboard focus.
 ClaySurfaceDecoration _rowFace(
   ClayColors c,
   Set<WidgetState> states, {
@@ -57,9 +54,9 @@ ClaySurfaceDecoration _rowFace(
   );
 }
 
-/// A column of a [ClayDataTable]: its share of the width in [flex].
+/// A column of a [ClayDataTable].
 class ClayDataColumn<R> extends RawDataColumn<R> {
-  /// A column [id] headed [label].
+  /// A column with [id] and [label].
   const ClayDataColumn({
     required super.id,
     required super.label,
@@ -68,14 +65,14 @@ class ClayDataColumn<R> extends RawDataColumn<R> {
     this.flex = 1,
   });
 
-  /// Its share of the table's width.
+  /// Its share of the width.
   final int flex;
 }
 
-/// The rows, sort, filter, page and selection of a [ClayDataTable]; the
-/// caller makes it and disposes it.
+/// The rows of a [ClayDataTable], with their sorting, filter, selection and
+/// page. You create it and dispose it.
 class ClayTableController<R> extends RawDataTableController<R> {
-  /// A controller over [rows] in [columns].
+  /// A controller for [rows] and [columns].
   ClayTableController({
     required super.rows,
     required List<ClayDataColumn<R>> super.columns,
@@ -85,17 +82,15 @@ class ClayTableController<R> extends RawDataTableController<R> {
   });
 }
 
-/// A data table on a clay card: headings that sort on a tap (the sorted one
-/// with its arrow), rows between soft grooves that come up under the pointer
-/// and turn pale coral when chosen, and pages under it when there are many. With
-/// [detailBuilder] a row has something inside: a chevron at its start opens a
-/// hollow under it.
+/// A table whose rows can be sorted, selected and shown in pages. A press on
+/// the name of a column sorts by it, and with [detailBuilder] a row opens to
+/// show more below it.
 ///
 /// ```dart
 /// ClayDataTable<({String name, int days})>(controller: controller, cell: (habit, column) => column == 'name' ? habit.name : '${habit.days} days')
 /// ```
 class ClayDataTable<R> extends StatelessWidget {
-  /// A table over [controller]'s rows.
+  /// A table with the rows of [controller].
   const ClayDataTable({
     super.key,
     required this.controller,
@@ -108,39 +103,35 @@ class ClayDataTable<R> extends StatelessWidget {
     this.style,
   });
 
-  /// The rows and their state.
+  /// The rows and columns, with their sorting, selection and page.
   final ClayTableController<R> controller;
 
-  /// A cell's words: the row and the column's id.
+  /// The text of a cell, for a row and the id of a column. It shows if there is
+  /// no [cellBuilder]; a screen reader always reads it.
   final String Function(R row, String columnId) cell;
 
-  /// A cell as a widget, over [cell]'s words: a tag, a glyph, a figure in a
-  /// surface of its own. It sits in the cell's padding, in the row's words and
-  /// text colour (a [Text] in it takes them), at the column's end when the column is
-  /// numeric. [cell] still gives the text a screen reader and the type-ahead
-  /// read.
+  /// Builds the content of a cell, in place of the text from [cell].
   final Widget Function(BuildContext context, R row, String columnId)?
   cellBuilder;
 
-  /// Whether rows can be chosen.
+  /// Whether rows can be selected.
   final bool selectable;
 
   /// Called with a row on Enter, or when it is pressed if rows can't be
   /// selected.
   final ValueChanged<R>? onActivate;
 
-  /// What is inside a row; null for a row with nothing inside. A chevron at the
-  /// row's start, or the right and left arrow keys, open it below the row, over
-  /// the table's whole width. The [controller] knows which rows are open.
+  /// Builds what shows below a row when it is open; null for a row that can't
+  /// be opened. The [controller] knows which rows are open.
   final Widget? Function(BuildContext context, R row)? detailBuilder;
 
-  /// What it says when no row matches.
+  /// The text when no row matches.
   final String? emptyText;
 
-  /// This table's own style, over [ClayThemeData.dataTableStyle]: `fill`
-  /// the card, a chosen row's dent under `selected`.
+  /// The style; it overrides [ClayThemeData.dataTableStyle]. `backgroundColor`
+  /// is for the card, and in the state selected for a selected row.
   ///
-  /// Doesn't use `foreground`.
+  /// Doesn't use `foregroundColor`.
   final ClayStyle? style;
 
   static const double _box = 48;
@@ -614,15 +605,14 @@ class _RowChevronState extends State<_RowChevron> {
   }
 }
 
-/// A scroll area: its own scroll bar, a white clay pill riding a soft
-/// groove, shown while it scrolls or the pointer is near; it takes the keys
-/// (arrows, Page Up and Down) once focused, glowing then.
+/// A scrolling area with a scroll bar, which shows while the area scrolls or a
+/// mouse is over it. The arrow keys, Page Up and Page Down scroll it too.
 ///
 /// ```dart
 /// ClayScrollArea(controller: controller, child: ListView(controller: controller, children: const [Text('Notes')]))
 /// ```
 class ClayScrollArea extends StatelessWidget {
-  /// A scroll area over [child], driven by [controller].
+  /// A scroll area round [child], which scrolls with [controller].
   const ClayScrollArea({
     super.key,
     required this.controller,
@@ -632,10 +622,11 @@ class ClayScrollArea extends StatelessWidget {
     this.style,
   });
 
-  /// The scroll it follows; [child]'s scroll view must take it too.
+  /// The scroll controller. Give the same one to the scroll view in [child],
+  /// and dispose it yourself.
   final ScrollController controller;
 
-  /// The scrolling content.
+  /// The scrolling widget.
   final Widget child;
 
   /// Which way it scrolls.
@@ -644,10 +635,10 @@ class ClayScrollArea extends StatelessWidget {
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// This area's own style, over [ClayThemeData.scrollAreaStyle]: `fill`
-  /// the thumb.
+  /// The style; it overrides [ClayThemeData.scrollAreaStyle]. `backgroundColor`
+  /// is for the scroll bar.
   ///
-  /// Doesn't use `foreground`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// Doesn't use `foregroundColor`, `minimumSize`, `maximumSize`, `fixedSize`,
   /// `textStyle` and `iconSize`.
   final ClayStyle? style;
 
@@ -735,15 +726,14 @@ class ClayScrollArea extends StatelessWidget {
   }
 }
 
-/// Two panes and a groove between them that a drag, or the arrows once
-/// focused, moves; a small clay grip rises on the groove under the pointer,
-/// the keys or a finger.
+/// Two panes with a line between them that can be dragged to change their
+/// sizes. The arrow keys move it too.
 ///
 /// ```dart
 /// ClaySplitView(first: const Text('Habits'), second: const Text('Drink water'))
 /// ```
 class ClaySplitView extends StatelessWidget {
-  /// [first] and [second] side by side (or one over the other).
+  /// [first] and [second] side by side, or one above the other.
   const ClaySplitView({
     super.key,
     required this.first,
@@ -757,34 +747,35 @@ class ClaySplitView extends StatelessWidget {
     this.style,
   });
 
-  /// The start (or top) pane.
+  /// The pane at the start, or at the top.
   final Widget first;
 
-  /// The end (or bottom) pane.
+  /// The other pane.
   final Widget second;
 
-  /// Which way the panes lie.
+  /// Whether they are side by side ([Axis.horizontal]) or one above the other.
   final Axis axis;
 
-  /// The first pane's share at first.
+  /// The share of the space that the first pane has at first, from 0 to 1.
   final double initialFraction;
 
-  /// The first pane's least extent.
+  /// The smallest width of the first pane, or its smallest height.
   final double minFirst;
 
-  /// The second pane's least extent.
+  /// The smallest width of the second pane, or its smallest height.
   final double minSecond;
 
-  /// The first pane's share as it moves.
+  /// Called with the new share of the first pane while the line moves.
   final ValueChanged<double>? onChanged;
 
-  /// What a screen reader calls the groove.
+  /// The name of the line for a screen reader; null uses a text in the user's
+  /// language.
   final String? semanticLabel;
 
-  /// This view's own style, over [ClayThemeData.splitViewStyle]: `fill` the
-  /// grip.
+  /// The style; it overrides [ClayThemeData.splitViewStyle]. `backgroundColor`
+  /// is for the handle on the line.
   ///
-  /// Doesn't use `foreground`, `textStyle` and `iconSize`.
+  /// Doesn't use `foregroundColor`, `textStyle` and `iconSize`.
   final ClayStyle? style;
 
   static const double _line = 2;
@@ -899,10 +890,10 @@ class ClaySplitView extends StatelessWidget {
   }
 }
 
-/// A carousel: slides set in a well, turned by a swipe, the arrows beside
-/// the dots under it, or the keys once focused. A slide lies in the well
-/// (a picture, a tinted panel casting no shadow): the well's edge would
-/// cut the shadow of anything that fills it.
+/// Slides shown one at a time, with buttons for the previous and the next one
+/// and a dot for each. A swipe or the arrow keys move it too.
+///
+/// A shadow round a slide is cut off, so use pictures or flat surfaces.
 ///
 /// ```dart
 /// ClayCarousel(itemCount: 3, itemBuilder: (context, i) => Center(child: Text('Tip ${i + 1}')))
@@ -926,19 +917,14 @@ class ClayCarousel extends StatelessWidget {
   /// Builds a slide.
   final IndexedWidgetBuilder itemBuilder;
 
-  /// The well's shape.
+  /// The width of a slide divided by its height.
   final double aspectRatio;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Drives the carousel from outside, as a [PageController] drives a
-  /// [PageView]: an app's own pager turns it ([RawCarouselController.nextPage],
-  /// [RawCarouselController.animateToPage]) and reads the slide in view from
-  /// [RawCarouselController.page], which a swipe moves too. The carousel starts
-  /// on the controller's page. The caller disposes it, as a [PageController].
-  /// ui_core's [RawCarouselController] shows a carousel with a pager of an
-  /// app's own.
+  /// Moves the carousel from outside, as a [PageController] does with a
+  /// [PageView], and tells which slide is shown. You create it and dispose it.
   ///
   /// ```dart
   /// ClayCarousel(
@@ -949,13 +935,13 @@ class ClayCarousel extends StatelessWidget {
   /// ```
   final RawCarouselController? controller;
 
-  /// A slide turned to.
+  /// Called with the index of the slide that comes into view.
   final ValueChanged<int>? onPageChanged;
 
-  /// This carousel's own style, over [ClayThemeData.carouselStyle]: `fill`
-  /// the well its slides sit in, `shape` its corners.
+  /// The style; it overrides [ClayThemeData.carouselStyle]. It is for the frame
+  /// round the slides.
   ///
-  /// Doesn't use `foreground`, `textStyle` and `iconSize`.
+  /// Doesn't use `foregroundColor`, `textStyle` and `iconSize`.
   final ClayStyle? style;
 
   @override
@@ -1078,15 +1064,14 @@ class ClayCarousel extends StatelessWidget {
   }
 }
 
-/// A list put in order by hand: rows on a clay card, each with a grip at
-/// its start; a drag lifts a row off the card and sets it down elsewhere,
-/// and the keys move it up or down (said as it moves).
+/// A list whose rows can be moved, each with a handle at its start. The arrow
+/// keys move a row too.
 ///
 /// ```dart
 /// ClayReorderableList<String>(items: const ['Walk', 'Read'], onReorder: (from, to) {}, labelOf: (s) => s, itemBuilder: (context, s) => Text(s))
 /// ```
 class ClayReorderableList<T extends Object> extends StatelessWidget {
-  /// A list of [items] put in order by hand.
+  /// A list of [items].
   const ClayReorderableList({
     super.key,
     required this.items,
@@ -1097,24 +1082,22 @@ class ClayReorderableList<T extends Object> extends StatelessWidget {
     this.style,
   });
 
-  /// The rows, in order.
+  /// The values of the rows.
   final List<T> items;
 
-  /// A row moved: its index `from`, and the index it now stands before,
-  /// `to`.
+  /// Called to move the item at `from` to before the item at `to`.
   final void Function(int from, int to) onReorder;
 
-  /// A row's content, after its grip.
+  /// Builds the content of a row.
   final Widget Function(BuildContext context, T item) itemBuilder;
 
-  /// What a screen reader calls a row.
+  /// The name of a row for a screen reader.
   final String Function(T item) labelOf;
 
-  /// Whether it sizes to its rows (inside another scroll).
+  /// Whether the list is only as high as its rows.
   final bool shrinkWrap;
 
-  /// This list's own style, over [ClayThemeData.reorderableListStyle]:
-  /// `fill` the slab, `foreground` the text, `shape` its corners.
+  /// The style; it overrides [ClayThemeData.reorderableListStyle].
   ///
   /// Doesn't use `padding`.
   final ClayStyle? style;
@@ -1237,10 +1220,10 @@ class ClayReorderableList<T extends Object> extends StatelessWidget {
   }
 }
 
-/// One action under a [ClaySwipeRow].
+/// An action behind a [ClaySwipeRow].
 @immutable
 class ClaySwipeAction {
-  /// An action named [label] that does [onPressed].
+  /// An action with [label] that calls [onPressed].
   const ClaySwipeAction({
     required this.label,
     required this.onPressed,
@@ -1248,31 +1231,27 @@ class ClaySwipeAction {
     this.isDestructiveAction = false,
   });
 
-  /// Its text.
+  /// The label.
   final Widget label;
 
-  /// What it does.
+  /// Called when it is pressed.
   final VoidCallback onPressed;
 
-  /// Its glyph, over the text: an [Icon] or any widget, drawn at the
-  /// action's icon size in its text colour.
+  /// An icon above the label.
   final Widget? icon;
 
-  /// Whether it destroys something: a danger slab.
+  /// Whether it destroys something. It is then red.
   final bool isDestructiveAction;
 }
 
-/// A row with actions under it: a swipe slides the row aside and shows
-/// them as plates of clay level with the row (coral, or the danger red); a
-/// long swipe takes the last; a scroll of the list closes it. Its rows go in
-/// a [ClayGroup] as any row does: the group's slab clips them at its round
-/// outline, and the plates keep concentric with its corners.
+/// A row with actions behind it, which a swipe shows. A long swipe runs the
+/// action at the edge. A screen reader has them as actions of the row.
 ///
 /// ```dart
 /// ClaySwipeRow(endActions: [ClaySwipeAction(label: const Text('Delete'), onPressed: () {}, isDestructiveAction: true)], child: const Text('Drink water'))
 /// ```
 class ClaySwipeRow extends StatelessWidget {
-  /// [child] with [startActions] and [endActions] under it.
+  /// [child] with actions behind it.
   const ClaySwipeRow({
     super.key,
     required this.child,
@@ -1281,17 +1260,17 @@ class ClaySwipeRow extends StatelessWidget {
     this.style,
   });
 
-  /// The row.
+  /// The row, such as a `ClayListTile`.
   final Widget child;
 
-  /// The actions a swipe toward the end shows.
+  /// The actions at the start, which a swipe toward the end shows.
   final List<ClaySwipeAction> startActions;
 
-  /// The actions a swipe toward the start shows.
+  /// The actions at the end, which a swipe toward the start shows.
   final List<ClaySwipeAction> endActions;
 
-  /// This row's own style, over [ClayThemeData.swipeRowStyle]: `fill` the
-  /// clay of an action that is not destructive, `foreground` its text colour.
+  /// The style; it overrides [ClayThemeData.swipeRowStyle]. It is for the
+  /// actions; one that destroys something keeps its red.
   ///
   /// Doesn't use `minimumSize`, `maximumSize` and `fixedSize`.
   final ClayStyle? style;
@@ -1404,8 +1383,8 @@ class ClaySwipeRow extends StatelessWidget {
   }
 }
 
-/// Pull to refresh: pulled past its mark a clay ball turns its arrow; let
-/// go, it spins until [onRefresh] ends, then shows a coral check.
+/// Refreshes a list when it is pulled down. A circle shows how far it is
+/// pulled, turns while [onRefresh] runs and ends with a check mark.
 ///
 /// ```dart
 /// ClayPullToRefresh(onRefresh: () async {}, child: ListView(children: const [Text('Today')]))
@@ -1419,14 +1398,15 @@ class ClayPullToRefresh extends StatelessWidget {
     this.style,
   });
 
-  /// Fetches again.
+  /// Refreshes the list. The circle turns until it completes.
   final Future<void> Function() onRefresh;
 
-  /// The scrolling content.
+  /// The scrolling list.
   final Widget child;
 
-  /// Its own style, over [ClayThemeData.pullToRefreshStyle]: `fill` the
-  /// ball once a release would refresh, `foreground` its glyph.
+  /// The style; it overrides [ClayThemeData.pullToRefreshStyle].
+  /// `backgroundColor` is for the circle when it is pulled far enough, and
+  /// `foregroundColor` for its icon.
   ///
   /// Doesn't use `padding` and `textStyle`.
   final ClayStyle? style;
@@ -1493,10 +1473,11 @@ class ClayPullToRefresh extends StatelessWidget {
   }
 }
 
-/// The nodes of a [ClayTree], which open, and which is chosen; the caller
-/// makes it and disposes it.
+/// The nodes of a [ClayTree], and which are open and selected. You create it
+/// and dispose it.
 class ClayTreeController<T extends Object> extends RawTreeController<T> {
-  /// A controller over [roots], each node's children by [childrenOf].
+  /// A controller for the nodes in [roots]; [childrenOf] returns the nodes
+  /// inside a node.
   ClayTreeController({
     required super.roots,
     required super.childrenOf,
@@ -1504,15 +1485,14 @@ class ClayTreeController<T extends Object> extends RawTreeController<T> {
   });
 }
 
-/// A tree: nested rows with soft grooves down their depth, a chevron that
-/// opens a node, the chosen row a pale coral dent. The arrows walk it, Right
-/// and Left open and close a node.
+/// A tree: rows that open to show the rows inside them. The arrow keys move
+/// through it and open and close the rows, and Enter calls [onActivate].
 ///
 /// ```dart
 /// ClayTree<String>(controller: controller, labelOf: (node) => node)
 /// ```
 class ClayTree<T extends Object> extends StatelessWidget {
-  /// A tree over [controller]'s nodes.
+  /// A tree over [controller].
   const ClayTree({
     super.key,
     required this.controller,
@@ -1524,30 +1504,27 @@ class ClayTree<T extends Object> extends StatelessWidget {
     this.style,
   });
 
-  /// The nodes and their state.
+  /// The nodes, and which are open and selected.
   final ClayTreeController<T> controller;
 
-  /// A node's words.
+  /// A node's text.
   final String Function(T node) labelOf;
 
-  /// A node's row content as a widget, over [labelOf]'s words: a name with a
-  /// count, a tag after it. It stands in the row's words and text colour (a [Text]
-  /// in it takes them); [labelOf] still gives the text a screen reader and
-  /// the type-ahead read.
+  /// Builds the content of a row, in place of the text from [labelOf]. A screen
+  /// reader still reads that text.
   final Widget Function(BuildContext context, T node)? itemBuilder;
 
-  /// A node's glyph: an [Icon] or any widget, drawn at the row's icon size
-  /// in its text colour; null, none.
+  /// Returns the icon of a node; null for none.
   final Widget? Function(T node)? iconOf;
 
-  /// A node opened (Enter, or a tap on a leaf).
+  /// Called with a node on Enter, or on a press on a node with nothing inside.
   final ValueChanged<T>? onActivate;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// This tree's own style, over [ClayThemeData.treeStyle]: `fill` the
-  /// chosen row's dent.
+  /// The style; it overrides [ClayThemeData.treeStyle]. `backgroundColor` is
+  /// for the chosen row.
   final ClayStyle? style;
 
   @override

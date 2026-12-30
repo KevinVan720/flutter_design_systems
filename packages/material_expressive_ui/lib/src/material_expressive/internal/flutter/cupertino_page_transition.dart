@@ -83,8 +83,8 @@ final Animatable<Offset> _kBottomUpTween = Tween<Offset>(
 /// A mixin that replaces the entire screen with an iOS transition for a
 /// Provides an iOS-style page transition animation.
 ///
-/// The page slides in from the right and exits in reverse. It also shifts to the left in
-/// a parallax motion when another page enters to cover it.
+/// The page slides in from the right and exits in reverse. It also shifts to
+/// the left in a parallax motion when another page enters to cover it.
 class CupertinoPageTransition extends StatefulWidget {
   /// Creates an iOS-style page transition.
   ///

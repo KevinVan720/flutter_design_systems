@@ -18,7 +18,7 @@ A popover is a small panel beside the thing that opened it.
 - `required Widget Function(BuildContext, void Function()) content`: What it holds; `close` puts it away.
 - `String? semanticLabel`: Its name, for a screen reader.
 - `int width = 150`: Its width, in art pixels; a narrow screen takes it in.
-- `RawPopoverAlign align = RawPopoverAlign.start`: Which edge of the control it keeps to: the end for one at the end of a page.
+- `RawPopoverAlign align = RawPopoverAlign.start`: Which side of the button it is aligned with.
 
 Used with it: [`PixelButton`](button.md), [`PixelText`](drawn-in-pixels.md).
 

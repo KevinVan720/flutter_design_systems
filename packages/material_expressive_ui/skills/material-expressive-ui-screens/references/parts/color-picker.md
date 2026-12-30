@@ -1,4 +1,4 @@
-# Color picker: `ExpressiveColorPicker`
+# Colour picker: `ExpressiveColorPicker`
 
 A colour picker takes a colour and shows its hex code.
 
@@ -15,8 +15,8 @@ A colour picker takes a colour and shows its hex code.
 - `required Color value`: The current colour.
 - `required ValueChanged<Color>? onChanged`: Receives the chosen colour.
 - `bool showAlpha = false`: Includes a control for opacity.
-- `bool showHex = true`: Whether the hex field stands under the sliders.
-- `double areaHeight = 180`: The area's height.
+- `bool showHex = true`: Whether it has a field for the hex code.
+- `double areaHeight = 180`: The height of the area.
 
 ## Choose a colour
 

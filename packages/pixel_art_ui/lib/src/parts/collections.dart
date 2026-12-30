@@ -219,9 +219,11 @@ class PixelDisclosure extends StatelessWidget {
       ),
       bodyBuilder: (context, details) {
         final look = PixelStyleOf(layers, const {});
+        // Under the heading in every density.
+        final sides = pixelRoom(theme, (left: 3, top: 3, right: 3, bottom: 3));
         final room =
             look.artPadding(grid, Directionality.of(context)) ??
-            (left: 3, top: 3, right: 3, bottom: 3);
+            (left: sides.left, top: 3, right: sides.right, bottom: 3);
         return AnimatedBuilder(
           animation: details.animation,
           builder: (context, body) => PixelReveal(

@@ -551,7 +551,7 @@ class _TalkFrame extends StatelessWidget {
                   child: IgnorePointer(
                     child: DecoratedBox(
                       decoration: BoxDecoration(
-                        gradient: LinearGradient(
+                        gradient: RawLinearGradient(
                           begin: top
                               ? Alignment.bottomCenter
                               : Alignment.topCenter,

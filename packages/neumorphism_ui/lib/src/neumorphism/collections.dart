@@ -35,8 +35,7 @@ import 'helpers/inner_shade.dart' show NeumorphicOutline;
 OutlinedBorder _rowShape(NeumorphicThemeData t) =>
     t.shapes.corner(t.shapes.control);
 
-/// A row between engraved rules: pressed in when [sunk], lifted when the keyboard is on it. The 4 px around it leave the
-/// lift space clear of the rules and of the list's edge.
+/// A row between two lines. With [sunk] it is pressed in, and with the keyboard focus it is raised.
 Widget _row(
   BuildContext context, {
   required Set<WidgetState> states,
@@ -79,15 +78,14 @@ Widget _row(
   );
 }
 
-/// A table that sorts, selects and pages: a press on a column's head sorts it (up, down, back to as given), each row
-/// has its check and the head a check for the page, and the pages step under it. Rows run between engraved rules; a
-/// chosen row is pressed in with a breath of the pigment, and the keyboard's row lifts.
+/// A table whose rows can be sorted, selected and shown in pages. A press on the name of a column sorts by it, and with
+/// [detailBuilder] a row opens to show more below it.
 ///
 /// ```dart
 /// NeumorphicDataTable<Map<String, String>>(semanticLabel: 'Bookings', controller: bookings, cell: (booking, column) => booking[column.id] ?? '')
 /// ```
 class NeumorphicDataTable<R> extends StatelessWidget {
-  /// A table of [controller]'s rows, whose text is [cell]'s.
+  /// A table with the rows of [controller].
   const NeumorphicDataTable({
     super.key,
     this.style,
@@ -100,34 +98,34 @@ class NeumorphicDataTable<R> extends StatelessWidget {
     this.semanticLabel,
   });
 
-  /// The rows, columns, sort, selection and page.
+  /// The rows and columns, with their sorting, selection and page.
   final RawDataTableController<R> controller;
 
-  /// A cell's text: what it shows unless [cellBuilder] draws it, what sets the columns' least width, and what a check
-  /// names its row by.
+  /// The text of a cell. It shows if there is no [cellBuilder]; a screen reader and the width of the columns always use
+  /// it.
   final String Function(R row, RawDataColumn<R> column) cell;
 
-  /// A cell drawn in place of [cell]'s text (a [Text] takes the table's lettering).
+  /// A widget for a cell, in place of the text from [cell].
   final Widget Function(BuildContext context, R row, RawDataColumn<R> column)?
   cellBuilder;
 
-  /// Whether the rows have checks.
+  /// Whether rows can be selected, with a checkbox in each.
   final bool selectable;
 
   /// Called with a row on Enter, or when it is pressed if rows can't be
   /// selected.
   final ValueChanged<R>? onActivate;
 
-  /// What is inside a row; null for a row with nothing inside. A chevron at the row's start, or the right and left arrow
-  /// keys, open it in a groove below the row. The [controller] knows which rows are open.
+  /// What shows below a row when it is open; null for a row that can't be opened. The [controller] knows which rows are
+  /// open.
   final Widget? Function(BuildContext context, R row)? detailBuilder;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// The part's own style, over the theme's [NeumorphicThemeData.dataTableStyle].
+  /// The style; it overrides [NeumorphicThemeData.dataTableStyle].
   ///
-  /// Doesn't use `edge` and `side`.
+  /// Doesn't use `sideColor` and `side`.
   final NeumorphicStyle? style;
   @override
   Widget build(BuildContext context) {
@@ -372,9 +370,7 @@ class NeumorphicDataTable<R> extends StatelessWidget {
     );
   }
 
-  /// The least width at which every column holds its longest word on one line, at the reader's text size: the columns
-  /// share the width by their flex, so the narrowest share sets it. Under it the table scrolls sideways; at twice the
-  /// text on a phone the shares would break text ('Hea / t', 'Bedro / om').
+  /// The smallest width at which each column has space for its longest word. In less space the table scrolls sideways.
   double _least(BuildContext context, NeumorphicThemeData t) {
     final scaler = MediaQuery.textScalerOf(context);
     final direction = Directionality.of(context);
@@ -517,7 +513,7 @@ class _RowChevron extends StatelessWidget {
   }
 }
 
-/// A table at its [least] width, scrolling sideways when its space is narrower: [builder] is given that space then.
+/// A table that scrolls sideways if there is less space than [least].
 class _Sideways extends StatelessWidget {
   const _Sideways({required this.least, required this.builder});
 
@@ -539,18 +535,14 @@ class _Sideways extends StatelessWidget {
   );
 }
 
-/// A scrolling region with the look's own bar: a capsule in the quiet text colour that shows while it scrolls or the pointer is
-/// over the region, and the keyboard's ring around the region when it has focus (arrows, Page Up and Down, Home and End
-/// scroll it).
-///
-/// With no [controller] the region makes its own and hands it to [child] as the [PrimaryScrollController], on every
-/// platform, so a scroll view along [axis] with no controller of its own scrolls on it.
+/// A scrolling area with a scroll bar, which shows while the area scrolls or a mouse is over it. The arrow keys, Page
+/// Up and Page Down scroll it too.
 ///
 /// ```dart
 /// NeumorphicScrollArea(semanticLabel: 'Notes', child: ListView(children: rows))
 /// ```
 class NeumorphicScrollArea extends StatefulWidget {
-  /// A region around [child], which scrolls by [controller].
+  /// A scroll area round [child], which scrolls with [controller].
   const NeumorphicScrollArea({
     super.key,
     this.style,
@@ -563,32 +555,32 @@ class NeumorphicScrollArea extends StatefulWidget {
     this.autofocus = false,
   });
 
-  /// The region's keyboard focus; its own when null.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
   /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// The scroll view's controller: give [child] the same one. The caller keeps it and disposes it. When null, the
-  /// region makes its own, disposes it with itself, and hands it to [child] as its [PrimaryScrollController].
+  /// The scroll controller. Give the same one to [child], and dispose it yourself. If it is null, [child] needs none
+  /// either.
   final ScrollController? controller;
 
-  /// The scroll view.
+  /// The scrolling widget.
   final Widget child;
 
-  /// The way it scrolls.
+  /// Which way it scrolls.
   final Axis axis;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Whether the bar always shows.
+  /// Whether the scroll bar always shows.
   final bool thumbVisibility;
 
-  /// The scroll bar's own style, over the theme's [NeumorphicThemeData.scrollbarStyle]: its thumb's fill, edge and
-  /// shape, the space round the thumb, and its fixed or most width the bar's thickness.
+  /// The style; it overrides [NeumorphicThemeData.scrollbarStyle]. It is for the scroll bar; `maximumSize` or
+  /// `fixedSize` sets its thickness.
   ///
-  /// Doesn't use `foreground`, `edge`, `textStyle`, `iconSize` and `depth`.
+  /// Doesn't use `foregroundColor`, `sideColor`, `textStyle`, `iconSize` and `depth`.
   final NeumorphicStyle? style;
   @override
   State<NeumorphicScrollArea> createState() => _NeumorphicScrollAreaState();
@@ -686,7 +678,7 @@ class _NeumorphicScrollAreaState extends State<NeumorphicScrollArea> {
                 own.padding(Directionality.of(context)) ??
                 const EdgeInsets.all(3),
             child: DecoratedBox(
-              decoration: ShapeDecoration(
+              decoration: RawShapeDecoration(
                 color:
                     own.backgroundColor ?? (held ? c.textSecondary : c.quiet),
                 shape: neumorphicCut(
@@ -718,14 +710,13 @@ class _NeumorphicScrollAreaState extends State<NeumorphicScrollArea> {
   }
 }
 
-/// Two panels with a groove between them and a raised knob on it, which drags (or, with the keyboard on it, arrows) to
-/// share the space.
+/// Two panes with a knob between them that shares the space. The arrow keys move it too.
 ///
 /// ```dart
 /// NeumorphicResizable(first: list, second: detail, minFirst: 240, minSecond: 320)
 /// ```
 class NeumorphicResizable extends StatelessWidget {
-  /// Two panels, [first] and [second], sharing the space.
+  /// Two panes, [first] and [second].
   const NeumorphicResizable({
     super.key,
     this.style,
@@ -740,31 +731,32 @@ class NeumorphicResizable extends StatelessWidget {
     this.autofocus = false,
   }) : assert(initialFraction >= 0 && initialFraction <= 1);
 
-  /// The knob's keyboard focus; its own when null.
+  /// The focus node of the knob; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether the knob takes focus when it first shows.
+  /// Whether the knob takes the focus when it first appears.
   final bool autofocus;
 
-  /// The panel at the start (or the top).
+  /// The pane at the start, or at the top.
   final Widget first;
 
-  /// The panel at the end (or the bottom).
+  /// The pane at the end, or at the bottom.
   final Widget second;
 
-  /// Side by side, or one over the other.
+  /// Whether the panes are beside or below each other.
   final Axis axis;
 
-  /// The first panel's share at the start.
+  /// How much of the space [first] has at the start, from 0 to 1.
   final double initialFraction;
 
-  /// The least each panel may take, in logical pixels.
+  /// The smallest width of [first] and of [second], or their smallest heights.
   final double minFirst, minSecond;
 
-  /// Called with the first panel's share as it moves.
+  /// Called with how much of the space [first] has.
   final ValueChanged<double>? onChanged;
 
-  /// The part's own style, over the theme's [NeumorphicThemeData.resizableStyle].
+  /// The style; it overrides [NeumorphicThemeData.resizableStyle]. It is for the knob and the line between the panes;
+  /// the sizes are only for the knob.
   final NeumorphicStyle? style;
   @override
   Widget build(BuildContext context) {
@@ -869,8 +861,8 @@ class NeumorphicResizable extends StatelessWidget {
   }
 }
 
-/// A list between engraved rules whose rows drag into a new order by their grip (a long press anywhere on touch); with
-/// the keyboard, the grip's menu moves a row up or down, and the move is announced.
+/// A list whose rows can be dragged into another order, by the handle at the end or, with a finger, after a long press.
+/// With the keyboard, the handle has a menu to move the row.
 ///
 /// ```dart
 /// NeumorphicReorderableListView<String>(items: stops, labelOf: (s) => s, onReorder: move, itemBuilder: (context, stop) => Text(stop))
@@ -887,22 +879,22 @@ class NeumorphicReorderableListView<T extends Object> extends StatelessWidget {
     this.shrinkWrap = true,
   });
 
-  /// The rows, in order.
+  /// The values of the rows.
   final List<T> items;
 
-  /// Moves the row at `from` to `to`.
+  /// Called when a row was moved. Take the row out at `from` first; `to` is its place after that.
   final void Function(int from, int to) onReorder;
 
-  /// What a screen reader calls a row.
+  /// The name of a row for a screen reader.
   final String Function(T item) labelOf;
 
-  /// A row's contents; the grip and the rule are the list's.
+  /// The content of a row.
   final Widget Function(BuildContext context, T item) itemBuilder;
 
-  /// Whether the list takes only its rows' height.
+  /// Whether it is only as high as its rows, and doesn't scroll.
   final bool shrinkWrap;
 
-  /// The part's own style, over the theme's [NeumorphicThemeData.listTileStyle].
+  /// The style; it overrides [NeumorphicThemeData.listTileStyle].
   ///
   /// Also uses `tapTargetSize`.
   final NeumorphicStyle? style;
@@ -1025,15 +1017,16 @@ class NeumorphicReorderableListView<T extends Object> extends StatelessWidget {
   }
 }
 
-/// A row that slides aside to show what can be done to it (Archive, Delete): drag it, and a full swipe runs the
-/// outermost action. An action is a surface in the pigment; one that destroys something is a surface in the text colour. The row is
-/// square and slides inside its own box: in a card, give the card 8 of padding so the rows clear its round corners.
+/// A row that shows actions when it is swiped. A swipe all the way runs the action nearest to the edge. A screen reader
+/// has the actions too.
+///
+/// In a card, give the card a `padding` of 8, so that the row stays clear of its round corners.
 ///
 /// ```dart
 /// NeumorphicSwipeActions(endActions: [RawSwipeAction(label: 'Delete', isDestructiveAction: true, onPressed: remove)], child: row)
 /// ```
 class NeumorphicSwipeActions extends StatelessWidget {
-  /// A row, [child], with actions behind it.
+  /// [child] with [startActions] and [endActions] behind it.
   const NeumorphicSwipeActions({
     super.key,
     this.style,
@@ -1043,22 +1036,21 @@ class NeumorphicSwipeActions extends StatelessWidget {
     this.initiallyOpen = false,
   });
 
-  /// The row.
+  /// The row, such as a `NeumorphicListTile`.
   final Widget child;
 
-  /// Actions behind the row's start edge.
+  /// The actions that a swipe towards the end shows.
   final List<RawSwipeAction> startActions;
 
-  /// Actions behind its end edge.
+  /// The actions that a swipe towards the start shows.
   final List<RawSwipeAction> endActions;
 
-  /// Whether it starts with a side open (the end's, else the start's): a preview, or a one-time hint that the row
-  /// swipes. It closes as any open row does.
+  /// Whether the actions are visible at first, to show that the row can be swiped.
   final bool initiallyOpen;
 
-  /// The part's own style, over the theme's [NeumorphicThemeData.swipeActionsStyle].
+  /// The style; it overrides [NeumorphicThemeData.swipeActionsStyle]. It is for the actions.
   ///
-  /// Doesn't use `edge`, `side` and `iconSize`.
+  /// Doesn't use `sideColor`, `side` and `iconSize`.
   final NeumorphicStyle? style;
   @override
   Widget build(BuildContext context) {
@@ -1212,19 +1204,16 @@ class NeumorphicSwipeActions extends StatelessWidget {
   }
 }
 
-/// How far an action's surface stands in from the strip the row uncovers: half the gap between two surfaces.
+/// Half the space between two actions.
 const double _bandInset = 4;
 
-/// How far the surface at the row's edge stands in from it: the row's own inset, so it ends on the text's keyline. The
-/// innermost surface stands as far in from the edge the row uncovers, past its relief's reach (6).
+/// The space between the last action and the edge of the row.
 const double _edgeInset = 8;
 
-/// How far a slid row's text takes to sink under the edge they pass: a faded scroll's edge.
+/// The width over which the text of a moved row fades out.
 const double _sinkFade = 32;
 
-/// The box a swipe row slides in, clipped at its sides only: the edges the row's text sinks under. Above and below,
-/// nothing slides past it, and an action's light and shadow (and its focus lift) reach past the strip there: clipped
-/// to the box, they would be cut flat 4 pt out.
+/// The frame in which a row moves. It cuts only the sides, so that shadows above and below stay whole.
 class _SwipeFrame extends SingleChildRenderObjectWidget {
   const _SwipeFrame({super.child});
 
@@ -1240,8 +1229,7 @@ class _RenderSwipeFrame extends RenderClipRect {
       );
 }
 
-/// A swipe row whose text fades out over [_sinkFade] where they pass under its frame's edge. The slide is the row's
-/// own place in the frame, read as it paints, so it follows the drag and the open and close without a listener.
+/// Fades out the text of a row where it leaves the frame, over [_sinkFade].
 class _SinkingEdge extends SingleChildRenderObjectWidget {
   const _SinkingEdge({super.child});
 
@@ -1277,11 +1265,11 @@ class _RenderSinkingEdge extends RenderProxyBox {
     double at(double x) => (x / w).clamp(0.0, 1.0);
     const clear = Color(0x00000000), whole = Color(0xFF000000);
     final gradient = dx < 0
-        ? LinearGradient(
+        ? RawLinearGradient(
             colors: const [clear, whole],
             stops: [at(edge), at(edge + fade)],
           )
-        : LinearGradient(
+        : RawLinearGradient(
             colors: const [whole, clear],
             stops: [at(edge - fade), at(edge)],
           );
@@ -1295,13 +1283,13 @@ class _RenderSinkingEdge extends RenderProxyBox {
   }
 }
 
-/// A swipe action's surface: [fill] moulded as a filled key's surface is, its light and shade a few pixels deep.
+/// Draws the surface of an action in [fill].
 class _ActionFace extends CustomPainter {
   _ActionFace(this.c, this.shape, this.fill, this.elevation, this.flat);
   final NeumorphicColors c;
   final OutlinedBorder shape;
 
-  /// The surface's colour; null is the wall's own surface.
+  /// The colour; null uses the background's.
   final Color? fill;
   final NeumorphicReliefDepth elevation;
   final bool flat;
@@ -1341,15 +1329,13 @@ class _ActionFace extends CustomPainter {
       o.flat != flat;
 }
 
-/// A tree of nested rows (folders, a site's pages, a menu's sections): a chevron opens a row's children, set in under
-/// it; arrows walk it (Right opens, Left closes or goes to the parent), and each row says its level and place. A chosen
-/// row is pressed in.
+/// A tree, such as folders and their files, whose branches open and close.
 ///
 /// ```dart
 /// NeumorphicTreeView<String>(controller: places, labelOf: (place) => place, onActivate: open)
 /// ```
 class NeumorphicTreeView<T extends Object> extends StatelessWidget {
-  /// A tree of [controller]'s nodes.
+  /// A tree of what [controller] holds.
   const NeumorphicTreeView({
     super.key,
     this.style,
@@ -1361,28 +1347,28 @@ class NeumorphicTreeView<T extends Object> extends StatelessWidget {
     this.semanticLabel,
   });
 
-  /// The roots, the children, and which are open and chosen.
+  /// Holds the tree, what is open and what is selected. Dispose it yourself.
   final RawTreeController<T> controller;
 
-  /// A row's text.
+  /// Returns the text of a row.
   final String Function(T node) labelOf;
 
-  /// A row's text drawn in place of [labelOf]'s (a [Text] takes the row's lettering); [labelOf] still names the row
-  /// for a screen reader and type-to-find.
+  /// A widget for a row, in place of the text from [labelOf]. A screen reader still uses [labelOf].
   final Widget Function(BuildContext context, T node)? labelBuilder;
 
-  /// Called by Enter or a press on a row.
+  /// Called when a row without children is pressed, such as to open a file, and on Enter for any row. Without it, Enter
+  /// opens and closes a row.
   final ValueChanged<T>? onActivate;
 
-  /// A row's glyph.
+  /// The icon of a row.
   final Widget? Function(T node)? iconOf;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// The part's own style, over the theme's [NeumorphicThemeData.treeViewStyle].
+  /// The style; it overrides [NeumorphicThemeData.treeViewStyle].
   ///
-  /// Doesn't use `edge` and `side`.
+  /// Doesn't use `sideColor` and `side`.
   final NeumorphicStyle? style;
   @override
   Widget build(BuildContext context) {

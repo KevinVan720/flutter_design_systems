@@ -24,10 +24,8 @@ import '../../theme.dart';
 import '../pressable/pressable.dart';
 import '../../parts/words.dart';
 
-/// A hairline across the width (or, [FrostedDivider.vertical], down the
-/// height) in the theme's hairline text colour, standing in [height] of space with
-/// [indent] off its start and [endIndent] off its end. Decoration: it says
-/// nothing.
+/// A thin line, horizontal or with [FrostedDivider.vertical] vertical, in the
+/// middle of a space of [height]. A screen reader doesn't read it.
 ///
 /// ```dart
 /// FrostedDivider()
@@ -41,7 +39,7 @@ import '../../parts/words.dart';
 /// FrostedDivider.vertical(width: 16)
 /// ```
 class FrostedDivider extends StatelessWidget {
-  /// A rule across.
+  /// A horizontal line.
   const FrostedDivider({
     this.height = 1,
     this.thickness,
@@ -52,7 +50,7 @@ class FrostedDivider extends StatelessWidget {
     super.key,
   }) : axis = Axis.horizontal;
 
-  /// A rule down, standing in [width] of space.
+  /// A vertical line in a space of [width].
   const FrostedDivider.vertical({
     double width = 1,
     this.thickness,
@@ -64,26 +62,26 @@ class FrostedDivider extends StatelessWidget {
   }) : axis = Axis.vertical,
        height = width;
 
-  /// Which way it runs.
+  /// The direction of the line.
   final Axis axis;
 
-  /// The space it stands in, across its run; the line sits in its middle.
+  /// The space round the line, across its direction.
   final double height;
 
-  /// The line's width; null is the theme's hairline stroke.
+  /// The width of the line; null uses the theme's thin line.
   final double? thickness;
 
-  /// The gap before the line starts and after it ends.
+  /// The space before the line starts.
   final double indent;
 
-  /// The space left at the line's end.
+  /// The space after the line ends.
   final double endIndent;
 
-  /// The line's colour; null is the theme's hairline text colour.
+  /// The colour of the line; null uses that of the theme's border.
   final Color? color;
 
-  /// This part's style, over the theme's `components.divider`: a plate
-  /// round the part, its text and glyphs ([FrostedStyled]).
+  /// Its style, over [FrostedComponentThemes.divider], for the surface round
+  /// it, its text and its icons.
   final FrostedStyle? style;
 
   @override
@@ -146,17 +144,15 @@ class FrostedDivider extends StatelessWidget {
   }
 }
 
-/// [outline] with a style's [side] on its edge; [outline] as it is without.
+/// The [outline] with the [side] of a style.
 ShapeBorder _withSide(OutlinedBorder outline, BorderSide? side) =>
     side == null ? outline : outline.copyWith(side: side);
 
-/// A count, or a dot, on the top end corner of [child] (a glyph, an
-/// avatar, a tab): a capsule of the unread coral, the [count] in white (past
-/// [max], `99+`), the child cut clear of it by a 2 px gap so what the child
-/// stands on shows between them (a gap is cut, never painted);
-/// [FrostedBadge.dot] the dot alone. Without a child it stands on its own
-/// in a line. A count of 0 hides it. Read aloud with the child as [label]
-/// (the count by default).
+/// A number or a dot ([FrostedBadge.dot]) in the top corner of its [child],
+/// such as an icon or an avatar. Without a child it is on its own.
+///
+/// With 0 it isn't shown, and above [max] it is "99+". A screen reader reads
+/// the child with the [label], or else with the number.
 ///
 /// ```dart
 /// FrostedBadge(3, child: Icon(FrostedGlyphs.notifications))
@@ -170,7 +166,7 @@ ShapeBorder _withSide(OutlinedBorder outline, BorderSide? side) =>
 /// FrostedBadge(12)
 /// ```
 class FrostedBadge extends StatelessWidget {
-  /// [count] on [child].
+  /// A badge with a [count].
   const FrostedBadge(
     int this.count, {
     this.child,
@@ -182,7 +178,7 @@ class FrostedBadge extends StatelessWidget {
   }) : assert(count >= 0, 'A badge counts from zero.'),
        assert(max > 0, 'A badge shows counts up to a positive max.');
 
-  /// The dot alone on [child]: something new, uncounted.
+  /// A badge with a dot.
   const FrostedBadge.dot({
     this.child,
     this.label,
@@ -192,36 +188,34 @@ class FrostedBadge extends StatelessWidget {
   }) : count = null,
        max = 99;
 
-  /// How many; null for the dot.
+  /// The number; null for the dot.
   final int? count;
 
-  /// What it stands on; null stands it alone.
+  /// What it is on; null for a badge on its own.
   final Widget? child;
 
-  /// The largest count it prints; past it, `max+`.
+  /// The highest number that is written.
   final int max;
 
-  /// Whether it shows at all.
+  /// Whether it is shown.
   final bool isLabelVisible;
 
-  /// What a screen reader adds to the child; null says the count.
+  /// What a screen reader reads with the child; null reads the number.
   final String? label;
 
-  /// This badge's own style, over `FrostedThemeData.components.badge`: its
-  /// fill, the count's colour and style, its shape (a count's capsule; the
-  /// dot stays round) and padding.
+  /// Its style, over [FrostedComponentThemes.badge].
   ///
   /// ```dart
   /// FrostedBadge(
   ///   3,
   ///   style: const FrostedStyle(
-  ///     fill: WidgetStatePropertyAll(Color(0xFF5B5BD6)),
+  ///     backgroundColor: WidgetStatePropertyAll(Color(0xFF5B5BD6)),
   ///   ),
   ///   child: inboxIcon,
   /// )
   /// ```
   ///
-  /// Doesn't use `iconColor`, `edge`, `iconSize`, `depth` and `shadows`.
+  /// Doesn't use `iconColor`, `sideColor`, `iconSize`, `depth` and `shadows`.
   final FrostedStyle? style;
 
   @override
@@ -380,16 +374,14 @@ class FrostedBadge extends StatelessWidget {
   }
 }
 
-/// A heading that opens to show what it holds: the [title] (and a quiet
-/// [meta] under it) beside a chevron that turns as it opens, over [child]
-/// once open, its height easing open and shut (a cut under Reduce Motion).
-/// One target: a press, Enter or Space opens and shuts it; a screen reader
-/// hears a button that is expanded or collapsed, a heading too in a
-/// [FrostedAccordion] or at a [headingLevel], and what it holds, open, as a
-/// region named by its title. Open by itself from [initiallyExpanded]; with
-/// [expanded] the page holds it, told by [onExpansionChanged]; in a
-/// [FrostedAccordion] its [value] names it in the accordion's open set, and
-/// the arrows move between the headings.
+/// A heading that opens and closes its [child], with an arrow that turns. Under
+/// Reduce Motion it opens at once.
+///
+/// It keeps its own state from [initiallyExpanded], or your app keeps it in
+/// [expanded]. In a [FrostedAccordion] give it a [value].
+///
+/// A press, Enter or Space opens it. A screen reader reads a button that is
+/// open or closed, and in an accordion or with a [headingLevel] also a heading.
 ///
 /// ```dart
 /// FrostedDisclosure(title: Text('What does the plan include?'), child: Text(answer))
@@ -399,7 +391,7 @@ class FrostedBadge extends StatelessWidget {
 /// FrostedDisclosure(title: Text('Advanced'), meta: Text('3 settings'), expanded: open, onExpansionChanged: (v) => setState(() => open = v), child: settings)
 /// ```
 class FrostedDisclosure extends StatefulWidget {
-  /// A heading over [child], shut until opened.
+  /// A heading with a [title] for a [child].
   const FrostedDisclosure({
     required this.title,
     required this.child,
@@ -419,25 +411,25 @@ class FrostedDisclosure extends StatefulWidget {
          'a heading level is 1 to 6',
        );
 
-  /// The heading's words.
+  /// The title.
   final Widget title;
 
-  /// A quiet line under the title.
+  /// The text below the title.
   final Widget? meta;
 
-  /// What stands before the title (a glyph).
+  /// What is before the title, such as an icon.
   final Widget? leading;
 
-  /// What it holds.
+  /// What opens.
   final Widget child;
 
-  /// Whether it starts open, when the page does not hold it.
+  /// Whether it is open at first, when your app doesn't keep the state.
   final bool initiallyExpanded;
 
-  /// Whether it is open, when the page holds it.
+  /// Whether it is open, when your app keeps the state.
   final bool? expanded;
 
-  /// Told the new state on each press.
+  /// Called with the new state at every press.
   final ValueChanged<bool>? onExpansionChanged;
 
   /// {@macro frosted.focusNode}
@@ -446,16 +438,16 @@ class FrostedDisclosure extends StatefulWidget {
   /// {@macro frosted.autofocus}
   final bool autofocus;
 
-  /// Its name in a [FrostedAccordion]'s open set; null keeps its own state.
+  /// What it is recognised by in a [FrostedAccordion]; null keeps its own
+  /// state.
   final Object? value;
 
-  /// The heading's level to a screen reader, 1 to 6, where the page's
-  /// outline places it. Null: a heading with no level in an accordion, none
-  /// alone.
+  /// The level of the heading for a screen reader, from 1 to 6. With null it is
+  /// a heading without a level in an accordion, and none elsewhere.
   final int? headingLevel;
 
-  /// This part's style, over the theme's `components.disclosure`: a plate
-  /// round the part, its text and glyphs ([FrostedStyled]).
+  /// Its style, over [FrostedComponentThemes.disclosure], for the surface round
+  /// it, its text and its icons.
   final FrostedStyle? style;
 
   @override
@@ -611,22 +603,21 @@ class _InAccordion extends InheritedWidget {
   bool updateShouldNotify(_InAccordion old) => false;
 }
 
-/// An accordion: [children] ([FrostedDisclosure]s, each with its own
-/// [FrostedDisclosure.value]) one under another, a hairline between each.
-/// One or several open at once ([multiple]); the open one shuts again when
-/// [collapsible]. Which are open is the caller's ([expanded], told through
-/// [onExpansionChanged]) or the accordion's own from [initiallyExpanded].
-/// It stands on the glass it is set on (a card's, a sheet's).
+/// A list of [FrostedDisclosure]s, each with a [FrostedDisclosure.value], and a
+/// thin line between them.
 ///
-/// Each heading is a Tab stop; while one has the focus, Down and Up move to
-/// the next and the previous heading, round the ends, and Home and End to
-/// the first and the last. Each is a heading to a screen reader.
+/// One can be open at a time, or with [multiple] several. With [collapsible]
+/// false one always stays open. It keeps its own state from
+/// [initiallyExpanded], or your app keeps it in [expanded].
+///
+/// Each heading is a Tab stop, and the up and down keys, Home and End move
+/// between them.
 ///
 /// ```dart
 /// FrostedAccordion<String>(multiple: false, initiallyExpanded: const {'plan'}, children: const [FrostedDisclosure(value: 'plan', title: Text('What does the plan include?'), child: Text('Every account, synced daily.')), FrostedDisclosure(value: 'cancel', title: Text('Can I cancel?'), child: Text('Any time, from Settings.'))])
 /// ```
 class FrostedAccordion<T> extends StatelessWidget {
-  /// An accordion of [children].
+  /// A list of [children].
   const FrostedAccordion({
     required this.children,
     this.expanded,
@@ -640,23 +631,22 @@ class FrostedAccordion<T> extends StatelessWidget {
          'every section of a multiple accordion can shut',
        );
 
-  /// The disclosures, each with a value.
+  /// The [FrostedDisclosure]s, each with a value.
   final List<Widget> children;
 
-  /// The open disclosures' values, the caller's; null: its own, from
-  /// [initiallyExpanded].
+  /// The values that are open, when your app keeps them.
   final Set<T>? expanded;
 
-  /// The disclosures open at first, by value.
+  /// The values that are open at first, when your app doesn't keep them.
   final Set<T> initiallyExpanded;
 
-  /// Called with the open disclosures' values after a press.
+  /// Called with the open values after a press.
   final ValueChanged<Set<T>>? onExpansionChanged;
 
-  /// Whether more than one may stand open.
+  /// Whether several can be open.
   final bool multiple;
 
-  /// Whether the open one may be shut again (with none open after).
+  /// Whether the open one can be closed.
   final bool collapsible;
 
   @override
@@ -710,12 +700,9 @@ class FrostedAccordion<T> extends StatelessWidget {
   }
 }
 
-/// One moment of a [FrostedTimeline]: its [title], a quiet [meta] under it,
-/// the [time] at its end, and the dot it stands on, in [hue] (the accent
-/// by default); [current] rings the dot, the moment the record stands at. A
-/// [mark] stands in the dot's place.
+/// An event of a [FrostedTimeline].
 class FrostedTimelineEntry {
-  /// A moment.
+  /// An event with a [title].
   const FrostedTimelineEntry({
     required this.title,
     this.meta,
@@ -728,39 +715,38 @@ class FrostedTimelineEntry {
   /// What happened.
   final Widget title;
 
-  /// A line under it.
+  /// The text below the title.
   final Widget? meta;
 
-  /// When, at the row's end.
+  /// The time, at the end.
   final Widget? time;
 
-  /// The dot's hue.
+  /// The colour of the dot; null uses the default.
   final FrostedHue? hue;
 
-  /// A small mark in the dot's place, 20 across at the reader's normal text
-  /// size: a `FrostedWorkMark`. What it says is read before the title.
+  /// A mark instead of the dot, 20 wide, such as a `FrostedWorkMark`. A screen
+  /// reader reads it before the title.
   final Widget? mark;
 
-  /// Whether the record stands here now.
+  /// Whether it is the current event.
   final bool current;
 }
 
-/// Moments in order down a rail: a hairline joining a dot for each, the
-/// entry's words beside it and its time at the row's end. Read aloud entry
-/// by entry, the current one said to be current.
+/// Events in a column, each beside a dot, with a line that connects the dots. A
+/// screen reader reads them one by one, and which is the current one.
 ///
 /// ```dart
 /// FrostedTimeline(entries: const [FrostedTimelineEntry(title: Text('Order placed'), time: Text('9:02')), FrostedTimelineEntry(title: Text('Packed'), time: Text('11:40'), current: true), FrostedTimelineEntry(title: Text('Out for delivery'))])
 /// ```
 class FrostedTimeline extends StatelessWidget {
-  /// The [entries], first at the top.
+  /// A timeline of [entries].
   const FrostedTimeline({required this.entries, this.style, super.key});
 
-  /// The moments, in order.
+  /// The events.
   final List<FrostedTimelineEntry> entries;
 
-  /// This part's style, over the theme's `components.timeline`: a plate
-  /// round the part, its text and glyphs ([FrostedStyled]).
+  /// Its style, over [FrostedComponentThemes.timeline], for the surface round
+  /// it, its text and its icons.
   final FrostedStyle? style;
 
   @override
@@ -826,7 +812,7 @@ class FrostedTimeline extends StatelessWidget {
                                 child: SizedBox.square(
                                   dimension: dot,
                                   child: DecoratedBox(
-                                    decoration: ShapeDecoration(
+                                    decoration: RawShapeDecoration(
                                       shape: const CircleBorder(),
                                       gradient: (e.hue ?? t.hues.iris).band,
                                       shadows: [
@@ -916,10 +902,8 @@ Widget _titleWithTime(Widget title, Widget? time) => time == null
     ? title
     : _TitleTime(title: title, time: time, gap: FrostedSpacing.s12, drop: 0);
 
-/// A timeline moment's [title] with its [time] at the end of its line, their
-/// tops level, while the title keeps room there for its longest word; when it
-/// doesn't, the time on a line of its own under the title, at its start, so a
-/// long time (a date in words, at twice the text) never runs past the row.
+/// The [title] of an event with its [time] at the end of the line, or below the
+/// title when it doesn't fit.
 class _TitleTime extends MultiChildRenderObjectWidget {
   _TitleTime({
     required Widget title,
@@ -928,10 +912,10 @@ class _TitleTime extends MultiChildRenderObjectWidget {
     required this.drop,
   }) : super(children: [title, time]);
 
-  /// The room between the two beside each other.
+  /// The space between the two side by side.
   final double gap;
 
-  /// The room between the two, one under the other.
+  /// The space between the two below each other.
   final double drop;
 
   @override
@@ -1141,35 +1125,32 @@ class _RailPainter extends CustomPainter {
       old.clear != clear;
 }
 
-/// A column of a [FrostedTable]: its [label], whether its cells are
-/// [numeric] (set to the end in figures of one width), and its share of the
-/// width ([flex]).
+/// A column of a [FrostedTable].
 class FrostedTableColumn {
-  /// A column headed [label].
+  /// A column with a [label].
   const FrostedTableColumn(this.label, {this.numeric = false, this.flex = 1});
 
-  /// The column's head.
+  /// The header.
   final Widget label;
 
-  /// Whether its cells are figures, set to the end.
+  /// Whether it has numbers, which are at the end of the column.
   final bool numeric;
 
   /// Its share of the width.
   final double flex;
 }
 
-/// Rows of cells under column heads, on a glass tile: the heads in the
-/// quiet caption, each row ruled from the next by a hairline, numeric
-/// columns set to the end in figures of one width. Where the columns do not
-/// fit their [minColumnWidth] (a phone), each row stands as its own block
-/// of label and value lines, so nothing is cut or scrolled sideways. A cell
-/// is any widget; a [String] cell is set in the body type.
+/// A table on a card, with thin lines between its rows.
+///
+/// Where the columns would be narrower than [minColumnWidth], as on a phone,
+/// each row becomes a block with a line for every cell. A cell is a [String] or
+/// a widget.
 ///
 /// ```dart
 /// FrostedTable(columns: const [FrostedTableColumn(Text('Item')), FrostedTableColumn(Text('Qty'), numeric: true), FrostedTableColumn(Text('Price'), numeric: true)], rows: const [['Notebook', '2', '\$12.00'], ['Pens', '10', '\$8.50']])
 /// ```
 class FrostedTable extends StatelessWidget {
-  /// A table of [rows] under [columns].
+  /// A table with [rows].
   const FrostedTable({
     required this.columns,
     required this.rows,
@@ -1179,23 +1160,22 @@ class FrostedTable extends StatelessWidget {
     super.key,
   });
 
-  /// The columns, start to end.
+  /// The columns.
   final List<FrostedTableColumn> columns;
 
-  /// The rows, each a cell per column: a [String] or a [Widget].
+  /// The rows, each with a [String] or a [Widget] for every column.
   final List<List<Object>> rows;
 
-  /// The narrowest a column may be before the rows stand as blocks.
+  /// The smallest width of a column, before the rows become blocks.
   final double minColumnWidth;
 
-  /// What a screen reader calls the table.
+  /// Its name for a screen reader.
   final String? semanticsLabel;
 
-  /// This part's style, over the theme's `components.table`: its own surface's
-  /// fill, edge or side, outline, shadows, depth and space
-  /// ([FrostedStyled.isSurface]), its size, and its text and glyphs.
+  /// Its style, over [FrostedComponentThemes.table], for its surface, its size,
+  /// its text and its icons.
   ///
-  /// Also uses `overlay`.
+  /// Also uses `overlayColor`.
   final FrostedStyle? style;
 
   @override

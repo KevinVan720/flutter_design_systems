@@ -14,18 +14,18 @@ A dial picker sets a number by turning a knob, as on a thermostat.
 
 `ClayDialPicker(…)`
 
-- `required double value`: The value the ball points at.
-- `required ValueChanged<double>? onChanged`: Called with each new value.
-- `double min = 0`: The scale's least value, at the arc's start.
-- `double max = 100`: The scale's greatest value, at the arc's end.
-- `double step = 1`: The values it settles on: every `step` from `min`.
+- `required double value`: The value it points to.
+- `required ValueChanged<double>? onChanged`: Called with each new value; null disables it.
+- `double min = 0`: The smallest value.
+- `double max = 100`: The largest value.
+- `double step = 1`: The distance between two values it can have, from `min` on.
 - `double? pageStep`: Page Up and Page Down's change; null: a tenth of the range.
 - `String Function(double, RawWidgetsLocalizations)? format`: How the value is written in the middle, at the arc's ends and to a screen reader: '21.5 °C'.
 - `String? label`: What it sets, under the value: Living room. A screen reader hears it as the name unless semanticLabel is given.
 - `String? semanticLabel`: The name for a screen reader; null uses `label`.
 - `double size = 200`: The dial's width and height. A groove pressed into the clay, the coral coil in it, the slider's white ball at its end.
-- `ValueChanged<double>? onChangeStart`: A press or a drag begun.
-- `ValueChanged<double>? onChangeEnd`: A press or a drag let go.
+- `ValueChanged<double>? onChangeStart`: Called when a press or a drag begins to change the value.
+- `ValueChanged<double>? onChangeEnd`: Called when a press or a drag has changed the value.
 - `FocusNode? focusNode`
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
 

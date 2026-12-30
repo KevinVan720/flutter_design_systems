@@ -22,7 +22,7 @@ A carousel shows a short series of items that people move through sideways.
 - `ValueChanged<int>? onChanged`: Reports the item that settled in view.
 - `FocusNode? focusNode`: Supplies a focus node owned and disposed by the caller.
 - `bool autofocus = false`: Whether the strip takes focus when it first shows.
-- `bool stepsBesideDots = false`: Stands the step back and on either side of the dots, at any width, with the strip across the whole width: for a strip a pointer turns where it is narrow, as in a dialog on a desktop, which has no swipe.
+- `bool stepsBesideDots = false`: Whether the two buttons are beside the dots, at any width.
 
 Used with it: [`NeumorphicButton`](button.md).
 
