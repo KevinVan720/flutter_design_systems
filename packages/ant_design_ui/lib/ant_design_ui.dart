@@ -1,6 +1,6 @@
-/// An independent Flutter version of the open-source Ant Design, with its parts
-/// for the computer and for the phone. Not affiliated with or endorsed by Ant
-/// Group.
+/// An independent Flutter version of the open-source Ant Design, with its
+/// components for the desktop and for phones. Not affiliated with or endorsed
+/// by Ant Group.
 library;
 
 export 'package:flutter/services.dart'
