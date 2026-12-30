@@ -183,6 +183,20 @@ class _StintStudioWords extends DefaultStudioLocalizations {
   String get previousSlideLabel => words.previousFile;
   @override
   String get nextSlideLabel => words.nextFile;
+  @override
+  String get comboboxEmptyLabel => shared.noResultsLabel;
+  @override
+  String get commandPaletteEmptyLabel => shared.noResultsLabel;
+  @override
+  String get datePickerHintText => shared.datePickerHelpText;
+  @override
+  String get dateRangePickerHintText => shared.dateRangePickerHelpText;
+  @override
+  String get dataTableSelectPageLabel => shared.selectAllButtonLabel;
+  @override
+  String get splitViewGripLabel => shared.splitViewHandleLabel;
+  @override
+  String get cancelLabel => shared.cancelButtonLabel;
 }
 
 final _palettes = [
