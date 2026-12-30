@@ -46,7 +46,22 @@ void main() {
         return direction == TextDirection.ltr ? box.left : box.right;
       }
 
-      final line = start(find.byType(EditableText));
+      // The words themselves: right to left the editor is wider than they are, by
+      // the caret's room.
+      final typed = tester
+          .state<EditableTextState>(find.byType(EditableText))
+          .renderEditable;
+      final words = typed
+          .getBoxesForSelection(
+            TextSelection(baseOffset: 0, extentOffset: name.text.length),
+          )
+          .map((box) => box.toRect())
+          .reduce((a, b) => a.expandToInclude(b));
+      final line = typed
+          .localToGlobal(
+            direction == TextDirection.ltr ? words.topLeft : words.topRight,
+          )
+          .dx;
       expect(start(find.text('In work')), closeTo(line, .6));
       expect(start(find.textContaining('2026').first), closeTo(line, .6));
     });

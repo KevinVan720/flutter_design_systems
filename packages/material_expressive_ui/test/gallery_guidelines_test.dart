@@ -13,6 +13,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:leak_tracker_flutter_testing/leak_tracker_flutter_testing.dart';
 import 'package:ui_core/ui_core.dart' show RawTapTargets;
+import 'package:ui_core_test/guidelines.dart';
 
 import 'flutter_test_config.dart' show pageWalkLeakTesting;
 import 'gallery_support.dart';
@@ -44,32 +45,16 @@ void main() {
   }
 }
 
-final _floor = _LaidOutTapTargetGuideline(
-  MinimumTapTargetGuideline(
-    size: RawTapTargets.fallback.touch,
-    link: (androidTapTargetGuideline as MinimumTapTargetGuideline).link,
-  ),
-);
+final _floor = _LaidOutTapTargetGuideline(size: RawTapTargets.fallback.touch);
 
-/// [of]'s guideline, except that a node drawn smaller than it is laid out (under a transform that scales it down)
+/// The guideline, except that a node drawn smaller than it is laid out (under a transform that scales it down)
 /// is held to the size in its own coordinates.
-class _LaidOutTapTargetGuideline extends MinimumTapTargetGuideline {
-  _LaidOutTapTargetGuideline(AccessibilityGuideline of)
-    : super(size: (of as MinimumTapTargetGuideline).size, link: of.link);
+class _LaidOutTapTargetGuideline extends DesignTapTargetGuideline {
+  const _LaidOutTapTargetGuideline({required super.size});
 
   @override
   bool shouldSkipNode(SemanticsNode node) {
     if (super.shouldSkipNode(node)) return true;
-    // A typed date's figures (its day, month, hour) stand the width of their
-    // digits: the keys spin them, and a finger picks the moment through the
-    // field's calendar button, which meets the floor.
-    final data = node.getSemanticsData();
-    if (data.hasAction(SemanticsAction.increase) &&
-        data.hasAction(SemanticsAction.decrease) &&
-        !data.flagsCollection.isSlider &&
-        node.rect.height < size.height) {
-      return true;
-    }
     for (SemanticsNode? n = node; n != null; n = n.parent) {
       if (_planeScale(n.transform) < 1 - precisionErrorTolerance) {
         final own = node.rect.size;

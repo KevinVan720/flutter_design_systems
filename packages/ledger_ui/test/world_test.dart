@@ -13,6 +13,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/intl.dart' show NumberFormat;
 import 'package:ledger_ui/ledger_parts.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:ui_core_test/guidelines.dart';
 import 'package:ui_core_test/ui_core_test.dart' show DesignRadioGroupCheck;
 
 import '../example/lib/gallery_pages.dart';
@@ -114,9 +115,8 @@ String _dollars(num v) => NumberFormat.simpleCurrency(
 ).format(LedgerFormat.wholeDollars(v));
 
 /// Flutter's tap-target guideline at ui_core's floor, the one Ledger stands on everywhere.
-final _floorGuideline = MinimumTapTargetGuideline(
+final _floorGuideline = DesignTapTargetGuideline(
   size: RawTapTargets.fallback.touch,
-  link: 'https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum',
 );
 
 void main() {

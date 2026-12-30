@@ -99,7 +99,16 @@ void main() {
         );
         final editor = find.byType(EditableText);
         final field = tester.getRect(find.byType(NeumorphicFieldBox));
-        final value = start(tester.getRect(editor));
+        // The words themselves: right to left the editor is wider than they are,
+        // by the caret's room.
+        final typed = tester.state<EditableTextState>(editor).renderEditable;
+        final words = typed
+            .getBoxesForSelection(
+              const TextSelection(baseOffset: 0, extentOffset: 4),
+            )
+            .map((box) => box.toRect())
+            .reduce((a, b) => a.expandToInclude(b));
+        final value = start(words.shift(typed.localToGlobal(Offset.zero)));
         await tester.tap(editor);
         await tester.pumpAndSettle();
         expect(find.byType(NeumorphicPanelRow), findsNWidgets(2));

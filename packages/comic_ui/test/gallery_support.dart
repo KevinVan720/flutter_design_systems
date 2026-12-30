@@ -6,6 +6,7 @@ import 'dart:io';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:comic_ui/comic_ui.dart';
+import 'package:ui_core_test/guidelines.dart';
 
 // The gallery is the example app; a test reads its pages from there.
 // ignore_for_file: avoid_relative_lib_imports
@@ -21,9 +22,8 @@ export '../example/lib/gallery_pages.dart';
 /// The family's finger floor as Flutter's guideline reads it: every target at least ui_core's 40 by 40
 /// (`RawTapTargets.fallback`'s touch, WCAG 2.2's target size minimum), which Comic stands under a finger and a pointer
 /// alike. Flutter's Android 48 and iOS 44 guidelines ask more than the floor.
-final touchFloorGuideline = MinimumTapTargetGuideline(
+final touchFloorGuideline = DesignTapTargetGuideline(
   size: RawTapTargets.fallback.touch,
-  link: 'https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum',
 );
 
 /// The corner scales the 0.1.x gallery offered. Comic is square and an app sets no corner scale (0.8.0 removed
