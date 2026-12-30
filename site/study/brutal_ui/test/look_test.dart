@@ -54,6 +54,31 @@ void main() {
     }
   });
 
+  testWidgets('where the ink is the signal, the main button is the darkest on '
+      'the colour', (tester) async {
+    for (final mode in ['light', 'dark']) {
+      await studio.open(
+        tester,
+        'page=today&preset=newsprint&theme=$mode',
+        width: 402,
+      );
+      double pale(String words) => tester
+          .widget<AnimatedBrutalSurface>(
+            find
+                .ancestor(
+                  of: find.text(words).first,
+                  matching: find.byType(AnimatedBrutalSurface),
+                )
+                .first,
+          )
+          .decoration
+          .fill
+          .computeLuminance();
+      expect(pale('Send now'), lessThan(.05), reason: mode);
+      expect(pale('Ask the Trust first'), greaterThan(.7), reason: mode);
+    }
+  });
+
   checkEnds(studio);
   checkFacesAtEnds(studio);
   checkBoard(studio);
