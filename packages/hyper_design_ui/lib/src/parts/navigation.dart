@@ -1432,8 +1432,9 @@ class _Place extends StatelessWidget {
       child: HyperSurface(
         states: part.states,
         feel: part.feel,
-        // The pill under the open place answers for it.
-        washes: wide && (!open || fills),
+        // The pill under the open place answers for it, and in a bar for them
+        // all.
+        washes: open ? wide && fills : _BarPlaces.of(context) == null,
         hoverBy: hyperRowHover,
         // The line of the keyboard goes round the pill's shape.
         overhang: wide

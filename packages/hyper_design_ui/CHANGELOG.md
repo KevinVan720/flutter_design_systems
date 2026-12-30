@@ -9,6 +9,8 @@
 
 - On the black page of the dark look what is under a pointer is seen: the numbers of a `HyperPagination`, a place of a
   navigation drawer, a row that stands on no card. They were as good as black.
+- A place of a slim `HyperNavigationRail`, and of the one a `HyperScaffold` brings, shows that a pointer is on it, as a
+  place of an extended one does.
 - The ring of the keyboard round a number of a `HyperPagination` lies inside it. It touched the number beside it.
 - The chosen word of a `HyperToggleGroup` can be read as well under a pointer and with the keyboard's focus as at rest.
   The grey behind it came close to its blue.

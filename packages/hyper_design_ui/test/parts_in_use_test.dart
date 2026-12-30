@@ -129,29 +129,30 @@ void main() {
             onSelectionChanged: (_) {},
           ),
         ),
-        (
-          'Studio',
-          'Guide',
-          SizedBox(
-            height: 300,
-            width: 240,
-            child: HyperNavigationRail(
-              extended: true,
-              selectedIndex: 0,
-              onDestinationSelected: (_) {},
-              destinations: const [
-                HyperDestination(
-                  icon: HyperIcon(HyperIcons.home),
-                  label: 'Studio',
-                ),
-                HyperDestination(
-                  icon: HyperIcon(HyperIcons.time),
-                  label: 'Guide',
-                ),
-              ],
+        for (final extended in [true, false])
+          (
+            'Studio',
+            'Guide',
+            SizedBox(
+              height: 300,
+              width: extended ? 240 : null,
+              child: HyperNavigationRail(
+                extended: extended,
+                selectedIndex: 0,
+                onDestinationSelected: (_) {},
+                destinations: const [
+                  HyperDestination(
+                    icon: HyperIcon(HyperIcons.home),
+                    label: 'Studio',
+                  ),
+                  HyperDestination(
+                    icon: HyperIcon(HyperIcons.time),
+                    label: 'Guide',
+                  ),
+                ],
+              ),
             ),
           ),
-        ),
       ]) {
         await show(tester, part, theme: theme);
         final place = _beside(tester, other);
