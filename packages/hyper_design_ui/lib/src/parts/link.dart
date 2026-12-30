@@ -7,7 +7,7 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 
-/// Words that lead somewhere, in the accent: in a line of text or alone.
+/// A link, in a text or alone.
 ///
 /// ```dart
 /// HyperLink(onPressed: openTerms, child: const Text('Terms'))
@@ -15,7 +15,7 @@ import 'common.dart';
 ///
 /// {@category Actions}
 class HyperLink extends StatelessWidget {
-  /// A link that reads [child].
+  /// A link with the text [child].
   const HyperLink({
     super.key,
     required this.onPressed,
@@ -27,7 +27,7 @@ class HyperLink extends StatelessWidget {
     required this.child,
   });
 
-  /// Called on a press; null turns it off.
+  /// Called when pressed; null disables it.
   final VoidCallback? onPressed;
 
   /// The focus node; null creates one.
@@ -36,17 +36,17 @@ class HyperLink extends StatelessWidget {
   /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// What a screen reader reads instead of the text.
+  /// The name for a screen reader; null reads the text.
   final String? semanticLabel;
 
   /// Its states, to read or to set.
   final WidgetStatesController? statesController;
 
-  /// Its look over [HyperThemeData.linkStyle]: the feel, the words, the
-  /// padding and the cursor.
+  /// Its style, over [HyperThemeData.linkStyle]: the text, the space around it
+  /// and the mouse cursor.
   final HyperStyle? style;
 
-  /// The words.
+  /// The text.
   final Widget child;
 
   @override
@@ -96,7 +96,7 @@ class HyperLink extends StatelessWidget {
   }
 }
 
-/// The face under a link's words: none, with a corner for what a press lays
-/// over it. Not exported.
+/// The surface below the text of a link, which shows only when it is pressed or
+/// focused.
 HyperFace hyperLinkFace(HyperPart part) =>
     HyperFace(fill: part.colors.card.withValues(alpha: 0), radius: 6);

@@ -6,11 +6,8 @@ import 'package:flutter/widgets.dart';
 import 'app_bar.dart';
 import 'common.dart' show HyperTabRun;
 
-/// What a page holds under its [HyperSliverAppBar]: a column in the middle of
-/// the page, no wider than the bar's buttons stand apart.
-///
-/// It has the page's margins, 12 on a phone and 24 in a wide window, and room
-/// at its foot for what floats there.
+/// The content of a page below its [HyperSliverAppBar]: a column in the middle,
+/// with the page's margins and space at the bottom.
 ///
 /// ```dart
 /// CustomScrollView(
@@ -23,7 +20,7 @@ import 'common.dart' show HyperTabRun;
 ///
 /// {@category Navigation}
 class HyperSliverPage extends StatelessWidget {
-  /// A column that holds [sliver].
+  /// A column with [sliver].
   const HyperSliverPage({
     super.key,
     required this.sliver,
@@ -31,15 +28,16 @@ class HyperSliverPage extends StatelessWidget {
     this.padding,
   });
 
-  /// What the column holds.
+  /// The content of the column.
   final Widget sliver;
 
-  /// How wide the column is at most, without its margins. A form reads well at
-  /// 640; [double.infinity] takes the whole page.
+  /// The largest width of the column, without its margins. Give the same to the
+  /// bar above it. Use 640 for a form, and [double.infinity] for the whole
+  /// page.
   final double maxWidth;
 
-  /// The room around it, in place of the page's margins and the room at its
-  /// foot.
+  /// The space around it; null takes the page's margins and the space at its
+  /// bottom.
   final EdgeInsetsGeometry? padding;
 
   @override

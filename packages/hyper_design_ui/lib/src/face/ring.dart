@@ -5,9 +5,9 @@ import '../theme/colors.dart';
 HyperColors? _of;
 Color? _from, _ring;
 
-/// The colour of the keyboard's line, and of the frame of a field with the
-/// caret: [accent], as much darker by day or lighter by night as it takes to
-/// stand out 3 to 1 on every ground of [colors]. Not exported.
+/// The colour of the focus ring and of the outline of a field that is typed in:
+/// [accent], darker or lighter until it is easy to see on all backgrounds in
+/// [colors].
 Color hyperRing(HyperColors colors, Color accent) {
   // On a scene the ground is a picture's, and the accent white.
   if (colors.isScene) return accent;

@@ -7,11 +7,8 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 
-/// A word or two about something: its kind, how it stands. It is not pressed;
-/// a choice is a `HyperChip`.
-///
-/// A tag is grey, and says what it means in words. A [tone] colours it:
-/// [HyperTone.accent] is for what goes on now.
+/// A word or two about something, such as its state. It can't be pressed; for
+/// that, use a `HyperChip`.
 ///
 /// ```dart
 /// const HyperTag(label: Text('Draft'))
@@ -19,7 +16,7 @@ import 'common.dart';
 ///
 /// {@category Containers}
 class HyperTag extends StatelessWidget {
-  /// A tag that says [label].
+  /// A tag with [label].
   const HyperTag({
     super.key,
     required this.label,
@@ -28,18 +25,17 @@ class HyperTag extends StatelessWidget {
     this.style,
   });
 
-  /// Its words.
+  /// The label.
   final Widget label;
 
-  /// What stands before them.
+  /// What is before the label, such as an icon.
   final Widget? icon;
 
-  /// What it says about its words, in the colour of them and of the piece
-  /// under them.
+  /// What it means; it decides the colour.
   final HyperTone tone;
 
-  /// Its look over [HyperThemeData.tagStyle]: the feel, the face, the words,
-  /// the icon, the corner and the padding.
+  /// Its style, over [HyperThemeData.tagStyle]: the background, the text, the
+  /// icon, the corners and the space inside.
   final HyperStyle? style;
 
   @override

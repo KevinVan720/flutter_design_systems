@@ -7,20 +7,20 @@ import 'package:ui_core/ui_core.dart';
 import 'glass.dart';
 import 'theme.dart';
 
-/// How a card gives way under a finger.
+/// What a card does under a finger.
 ///
 /// {@category Theme}
 enum HyperGive {
-  /// It sinks a little and tilts toward the finger.
+  /// It gets a little smaller and tilts toward the finger.
   both(sinks: true, tilts: true),
 
-  /// It only sinks.
+  /// It only gets smaller.
   sink(sinks: true, tilts: false),
 
   /// It only tilts.
   tilt(sinks: false, tilts: true),
 
-  /// It stays where it is and gets darker.
+  /// It doesn't move, and only gets darker.
   none(sinks: false, tilts: false);
 
   const HyperGive({required this.sinks, required this.tilts});
@@ -28,19 +28,17 @@ enum HyperGive {
   /// Whether it gets smaller.
   final bool sinks;
 
-  /// Whether the side under the finger goes down.
+  /// Whether it tilts toward the finger.
   final bool tilts;
 }
 
-/// Hyper's feel: the accent, the corners, how a card gives way, how much a
-/// press darkens, how deep the shadows are and how clear the glass is.
+/// The accent colour, the corners, the shadows, the glass and what a press
+/// does, for the whole app, one kind of component or a single one.
 ///
-/// The same object goes in three places, and the nearest one wins, value by
-/// value:
-///
-/// 1. the app: `HyperThemeData.light(feel: HyperFeel(corners: 0.5))`;
-/// 2. one kind of part: that part's style on the theme;
-/// 3. one part: its own `style:`.
+/// Set it for the app with `HyperThemeData.light(feel: …)`, for one kind of
+/// component in its style in the theme, and for a single one in its `style`. A
+/// value that is null comes from the next of these, and at last from
+/// [standard].
 ///
 /// ```dart
 /// HyperCard(
@@ -50,12 +48,10 @@ enum HyperGive {
 /// )
 /// ```
 ///
-/// A value left null is the next place's, and in the end [standard]'s.
-///
 /// {@category Theme}
 @immutable
 class HyperFeel with Diagnosticable {
-  /// The feel given; the rest is the next place's.
+  /// The given values; the others stay null.
   const HyperFeel({
     this.accent,
     this.onAccent,
@@ -70,7 +66,7 @@ class HyperFeel with Diagnosticable {
        assert(press == null || press >= 0),
        assert(lift == null || lift >= 0);
 
-  /// Hyper as it was designed.
+  /// The values of HyperOS.
   static const HyperFeel standard = HyperFeel(
     corners: 1,
     smooth: 1,
@@ -80,47 +76,46 @@ class HyperFeel with Diagnosticable {
     glass: HyperGlass.full,
   );
 
-  /// The key a part's style gives its own feel under ([RawStyle.slots]).
+  /// The key for these values in [RawStyle.slots].
   static const RawStyleSlot<HyperFeel> slot = RawStyleSlot<HyperFeel>(
     'hyper.feel',
     lerp: lerp,
   );
 
-  /// What is on, what is chosen and the main action; the theme's
-  /// `HyperColors.accent` when null.
+  /// The accent colour: what is on, what is chosen, and the main button. Null
+  /// takes the theme's `HyperColors.accent`.
   final Color? accent;
 
-  /// Words and icons on [accent]; when null, the theme's on its own accent,
-  /// and on one given here white or black, whichever shows better.
+  /// Text and icons on [accent]. If it is null, it is the theme's, or black or
+  /// white on an [accent] from here.
   final Color? onAccent;
 
-  /// How round the corners are, as a multiple of the look's own: 0 is square.
-  /// Pills and circles stay round until it is 0.
+  /// The corners, as a multiple of HyperOS's own: 0 is square. Round buttons
+  /// stay round until it is 0.
   final double? corners;
 
-  /// How smoothly the corners of buttons, fields, tiles and dialogs run into
-  /// their sides: 1 as designed, 0 a plain quarter circle.
+  /// How smoothly the corners of buttons, fields and dialogs go into their
+  /// sides: 1 as in HyperOS, 0 for quarter circles.
   final double? smooth;
 
-  /// How a card that is pressed gives way.
+  /// What a card does when it is pressed.
   final HyperGive? give;
 
-  /// How much darker (in the dark look, lighter) a part gets under a finger or
-  /// a pointer, as a multiple of the look's own; 0 leaves it as it is.
+  /// How much a component changes its colour when it is hovered or pressed, as
+  /// a multiple of HyperOS's own; 0 for not at all.
   final double? press;
 
-  /// How strong the shadows of what floats are, as a multiple of the look's
-  /// own; 0 for none.
+  /// How strong the shadows are, as a multiple of HyperOS's own; 0 for none.
   final double? lift;
 
-  /// The glass of what floats; [HyperGlass.off] makes it solid.
+  /// The glass of bars, menus and dialogs; [HyperGlass.off] is for none.
   final HyperGlass? glass;
 
-  /// This as a part's style: [slot] set to this in every state.
+  /// A style with these settings.
   RawStyle asStyle() =>
       RawStyle(slots: {slot: WidgetStatePropertyAll<HyperFeel>(this)});
 
-  /// This with [other]'s values over it where [other] gives them.
+  /// A copy with the values that [other] has.
   HyperFeel merge(HyperFeel? other) => other == null
       ? this
       : HyperFeel(
@@ -136,7 +131,7 @@ class HyperFeel with Diagnosticable {
           glass: glass?.merge(other.glass) ?? other.glass,
         );
 
-  /// This with the values given changed.
+  /// A copy with the given values replaced.
   HyperFeel copyWith({
     Color? accent,
     Color? onAccent,
@@ -157,7 +152,7 @@ class HyperFeel with Diagnosticable {
     glass: glass ?? this.glass,
   );
 
-  /// Between [a] and [b].
+  /// Between [a] and [b] at [t].
   static HyperFeel lerp(HyperFeel a, HyperFeel b, double t) {
     if (identical(a, b) || t == 0) return a;
     if (t == 1) return b;
@@ -210,10 +205,9 @@ class HyperFeel with Diagnosticable {
   }
 }
 
-/// The feel of a part whose style is [style], every value but the accent
-/// set: its layers' own over the theme's over [HyperFeel.standard]. [own] is
-/// nearer than all of them. Someone who asks for more contrast gets no glass.
-/// Not exported.
+/// The values of [HyperFeel] for a component with [style]: [own] first, then
+/// the style's, then the theme's, then [HyperFeel.standard]. With the system
+/// setting for more contrast there is no glass.
 HyperFeel hyperFeelOf(
   BuildContext context, {
   RawStyleOf? style,

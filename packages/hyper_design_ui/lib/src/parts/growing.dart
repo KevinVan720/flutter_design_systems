@@ -12,12 +12,10 @@ import 'common.dart';
 
 // How a menu comes out of what opened it. Not exported.
 
-/// Puts a menu over the button that opened it: their upper edges are one, and
-/// their edges at [align]. Opened from a row or another wide piece it stands a
-/// little inside, under the row's words.
-///
-/// With [beside] it stands next to the button instead, as over a bar of tools.
-/// Where the screen has no room below, it opens upwards in the same way.
+/// Where a menu opens: above the button that opened it, with the same upper
+/// edge and lined up by [align]. Opened from a row it is a little inside of it,
+/// and with [beside] it is next to the button. Where there is no space below,
+/// it opens upwards.
 Offset hyperMenuPlace(
   RawPopoverPositionContext at, {
   RawPopoverAlign align = RawPopoverAlign.end,
@@ -47,13 +45,12 @@ Offset hyperMenuPlace(
   );
 }
 
-/// Whether [button] is a row or a field, much wider than its [menu].
+/// Whether [button] is a row or a field, which is much wider than its [menu].
 bool hyperIsRow(Rect button, Size menu) => button.width > menu.width + 72;
 
-/// The piece of a menu, which grows out of what opened it and goes back into
-/// it: a button turns into the menu, and out of a row it opens like a blind.
+/// The panel of a menu, which grows out of what opened it.
 class HyperGrowing extends StatelessWidget {
-  /// Opens [child] on a piece with [face], as [info] says.
+  /// Opens [child] on a surface with [face], with the position from [info].
   const HyperGrowing({
     super.key,
     required this.part,
@@ -62,13 +59,13 @@ class HyperGrowing extends StatelessWidget {
     required this.child,
   });
 
-  /// The part it belongs to.
+  /// The component it belongs to.
   final HyperPart part;
 
-  /// Its face.
+  /// How it looks when it is open.
   final HyperFace face;
 
-  /// How open it is, where it stands and where its button does.
+  /// How far it is open, and where it and its button are.
   final RawPopoverInfo info;
 
   /// What is on it.
@@ -149,14 +146,13 @@ class _Growth {
 
   bool isRow(Size whole) => hyperIsRow(info.anchorRect, whole);
 
-  /// [isRow] of the menu as it stands; false before it does.
+  /// [isRow] for the menu at this moment; false before it has a position.
   bool get isRowNow => switch (info.surfaceRect.value) {
     final place? => isRow(place.size),
     null => false,
   };
 
-  /// How the piece and its words come: out of a row at once, out of a button
-  /// while they grow.
+  /// How the panel and its text fade in.
   static Animatable<double> fade({required bool isRow}) =>
       isRow ? const _Share(0, 0.12) : const _Share(0.08, 0.55);
 
@@ -400,8 +396,8 @@ class _RenderGrowingWords extends RenderProxyBox {
   }
 }
 
-/// What opens a menu: it knows whether the menu is open, and a small button
-/// goes away under the menu it has turned into.
+/// What opens a menu. It is told whether the menu is open, and a small button
+/// is hidden while its menu is in its place.
 class HyperMenuOpener extends StatefulWidget {
   /// [child], whose menu [isOpen].
   const HyperMenuOpener({
@@ -414,10 +410,10 @@ class HyperMenuOpener extends StatefulWidget {
   /// Whether the menu is open.
   final bool isOpen;
 
-  /// Whether the menu comes to stand over it.
+  /// Whether the menu opens above it.
   final bool goes;
 
-  /// What opens it.
+  /// What opens the menu.
   final Widget child;
 
   @override
@@ -484,8 +480,7 @@ class _HyperMenuOpenerState extends State<HyperMenuOpener>
   }
 }
 
-/// Tells a row that opens a choice whether it is open, and how much of its
-/// value shows.
+/// Tells a row that opens a menu whether it is open.
 class HyperMenuOpened extends InheritedWidget {
   /// Tells [child].
   const HyperMenuOpened({
@@ -498,10 +493,10 @@ class HyperMenuOpened extends InheritedWidget {
   /// Whether the menu is open.
   final bool isOpen;
 
-  /// How much shows of what the menu stands for.
+  /// The opacity of the value that the menu covers.
   final Animation<double> rest;
 
-  /// The menu that the row at [context] opens; null for a row that opens none.
+  /// The menu that the row at [context] opens; null if it opens none.
   static HyperMenuOpened? maybeOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<HyperMenuOpened>();
 

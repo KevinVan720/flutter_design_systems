@@ -15,13 +15,12 @@ import 'growing.dart' show HyperMenuOpened;
 import 'row_face.dart' show hyperRowChosen, hyperRowHover;
 import 'row_layout.dart';
 
-/// A row of a list: something before it, a line or two of words and something
-/// after them.
+/// A row of a list, with a title, a second line, and something at its start and
+/// its end. With [showChevron] an arrow says that it opens a page.
 ///
-/// It stands on a card ([HyperListGroup]) and gets darker from side to side
-/// under a finger. With [showChevron] an arrow at its end says that it opens a
-/// page. A [HyperListTile.choice] opens a choice, a [HyperListTile.link] does
-/// something at once, and a [HyperListTile.hint] says something about the page.
+/// Use [HyperListTile.choice] for a row that opens a menu, [HyperListTile.link]
+/// for one that does something at once, and [HyperListTile.hint] for a note
+/// about the page. For on and off, put a `HyperSwitch` at its end.
 ///
 /// ```dart
 /// HyperListTile(
@@ -34,7 +33,7 @@ import 'row_layout.dart';
 ///
 /// {@category Containers}
 class HyperListTile extends StatelessWidget {
-  /// A row that says [title].
+  /// A row with [title].
   const HyperListTile({
     super.key,
     required this.title,
@@ -52,8 +51,8 @@ class HyperListTile extends StatelessWidget {
     this.style,
   }) : _kind = _RowKind.row;
 
-  /// A row that opens a choice, with what is chosen, [value], and a double
-  /// arrow at its end.
+  /// A row that opens a menu, with the chosen [value] and a double arrow at its
+  /// end.
   const HyperListTile.choice({
     super.key,
     required this.title,
@@ -72,7 +71,7 @@ class HyperListTile extends StatelessWidget {
        selected = false,
        onLongPress = null;
 
-  /// A row that does something at once, its words in the accent.
+  /// A row that does something at once, with its text in the accent colour.
   const HyperListTile.link({
     super.key,
     required this.title,
@@ -90,8 +89,8 @@ class HyperListTile extends StatelessWidget {
        selected = false,
        onLongPress = null;
 
-  /// A line that says something about the page under it, on a grey piece of its
-  /// own and in smaller words: "Finish setting up".
+  /// A note about the page below it, on a grey background, such as "Finish
+  /// setting up".
   const HyperListTile.hint({
     super.key,
     required this.title,
@@ -111,34 +110,34 @@ class HyperListTile extends StatelessWidget {
 
   final _RowKind _kind;
 
-  /// Its first line.
+  /// The title.
   final Widget title;
 
-  /// Its second line.
+  /// The second line.
   final Widget? subtitle;
 
-  /// What stands before the words.
+  /// What is before the title, such as an icon or a picture.
   final Widget? leading;
 
-  /// What stands after them.
+  /// What is at the end, such as a switch or a value.
   final Widget? trailing;
 
-  /// Whether an arrow stands at its end: it opens a page.
+  /// Whether it has an arrow at its end, for a row that opens a page.
   final bool showChevron;
 
-  /// Called on a press; null for a row that is not pressed.
+  /// Called when pressed; null: it can't be pressed.
   final VoidCallback? onTap;
 
   /// Called on a long press.
   final VoidCallback? onLongPress;
 
-  /// Whether it is the one chosen.
+  /// Whether it is the chosen one.
   final bool selected;
 
   /// Whether it can be used.
   final bool enabled;
 
-  /// What a screen reader reads instead of the text.
+  /// The name for a screen reader; null reads the text.
   final String? semanticLabel;
 
   /// The focus node; null creates one.
@@ -147,8 +146,9 @@ class HyperListTile extends StatelessWidget {
   /// Its states, to read or to set.
   final WidgetStatesController? statesController;
 
-  /// Its look over [HyperThemeData.listTileStyle]: the feel, the face, the
-  /// words, the icons, the corner, the padding, the least size and the cursor.
+  /// Its style, over [HyperThemeData.listTileStyle]: the background, the text,
+  /// the icons, the corners, the space inside, the smallest size and the mouse
+  /// cursor.
   final HyperStyle? style;
 
   @override
@@ -351,7 +351,7 @@ class _Row extends StatelessWidget {
 }
 
 /// The arrow at the end of a row that opens a page, or the double one of a row
-/// that opens a choice. Not exported.
+/// that opens a menu.
 class HyperRowArrow extends StatelessWidget {
   /// The arrow.
   const HyperRowArrow({
@@ -363,7 +363,7 @@ class HyperRowArrow extends StatelessWidget {
   /// Whether it is the double one.
   final bool opensChoice;
 
-  /// Whether it is darker and thicker, as on a hint.
+  /// Whether it is darker and thicker, as in a note.
   final bool isFirm;
 
   @override
@@ -378,8 +378,8 @@ class HyperRowArrow extends StatelessWidget {
   );
 }
 
-/// Of [block], the corners of a place that holds several rows, those of its
-/// first and its last row. Not exported.
+/// Those of [corners] that the first and the last row of [block] have, where
+/// several rows are in one row of a group.
 HyperRoundedCorners hyperRowCorners(
   HyperRoundedCorners block, {
   required bool isFirst,
@@ -391,13 +391,12 @@ HyperRoundedCorners hyperRowCorners(
   (false, false) => HyperRoundedCorners.none,
 };
 
-/// Where a row stands in its group: the first and the last one have the
-/// card's corners. Not exported.
+/// Tells a row which corners it has in its group.
 class HyperRowPlace extends InheritedWidget {
-  /// [child] with these [corners].
+  /// [child] in a row with [corners].
   const HyperRowPlace({super.key, required this.corners, required super.child});
 
-  /// The row's round corners.
+  /// The round corners of the row.
   final HyperRoundedCorners corners;
 
   static const HyperRowPlace _alone = HyperRowPlace(
@@ -405,7 +404,7 @@ class HyperRowPlace extends InheritedWidget {
     child: SizedBox.shrink(),
   );
 
-  /// The place of the row at [context].
+  /// The position of the row at [context].
   static HyperRowPlace of(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<HyperRowPlace>() ?? _alone;
 

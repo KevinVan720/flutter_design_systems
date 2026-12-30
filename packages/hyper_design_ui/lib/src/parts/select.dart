@@ -13,32 +13,32 @@ import 'growing.dart';
 import 'kit.dart';
 import 'opening.dart';
 
-/// How a menu, a popover and a note at the foot of a page open. Not exported.
+/// How a menu, a popover and a toast open.
 const RawMotion hyperOpeningMotion = HyperMotion.pop;
 
-/// One choice of a [HyperSelect].
+/// An option of a [HyperSelect].
 ///
 /// {@category Inputs}
 @immutable
 class HyperSelectItem<T> {
-  /// The choice [value], shown as [label].
+  /// An option for [value], called [label].
   const HyperSelectItem({
     required this.value,
     required this.label,
     this.enabled = true,
   });
 
-  /// What it stands for.
+  /// The value it stands for.
   final T value;
 
-  /// Its words.
+  /// Its label.
   final String label;
 
   /// Whether it can be chosen.
   final bool enabled;
 }
 
-/// A field that opens a menu of choices and holds one.
+/// A field that opens a menu for choosing one option.
 ///
 /// ```dart
 /// HyperSelect<Role>(
@@ -54,7 +54,7 @@ class HyperSelectItem<T> {
 ///
 /// {@category Inputs}
 class HyperSelect<T extends Object> extends StatelessWidget {
-  /// The choices [items], at [value].
+  /// A field with [items], of which that of [value] is chosen.
   const HyperSelect({
     super.key,
     required this.items,
@@ -71,13 +71,13 @@ class HyperSelect<T extends Object> extends StatelessWidget {
     this.menuStyle,
   });
 
-  /// The choices, in order.
+  /// The options in their order.
   final List<HyperSelectItem<T>> items;
 
-  /// The one chosen; null for none yet.
+  /// The chosen value; null for none.
   final T? value;
 
-  /// Called with the choice made; null turns it off.
+  /// Called with the new value; null disables it.
   final ValueChanged<T>? onChanged;
 
   /// The label above it.
@@ -89,7 +89,7 @@ class HyperSelect<T extends Object> extends StatelessWidget {
   /// The help text under it.
   final String? helperText;
 
-  /// The error text under it, shown instead of [helperText].
+  /// The error text under it, in place of [helperText].
   final String? errorText;
 
   /// Whether it has to be filled in.
@@ -101,11 +101,12 @@ class HyperSelect<T extends Object> extends StatelessWidget {
   /// Its states, to read or to set.
   final WidgetStatesController? statesController;
 
-  /// The field's look over [HyperThemeData.selectStyle]: the feel, the
-  /// box, the words, the arrows, the corner, the padding and the cursor.
+  /// The style of the field, over [HyperThemeData.selectStyle]: the background,
+  /// the outline, the text, the arrow, the corners, the space inside, the
+  /// smallest size and the mouse cursor.
   final HyperStyle? style;
 
-  /// The menu's look over [HyperThemeData.menuStyle].
+  /// The style of the menu, over [HyperThemeData.menuStyle].
   final HyperStyle? menuStyle;
 
   String _label(T option) {
@@ -195,10 +196,10 @@ class HyperSelect<T extends Object> extends StatelessWidget {
   }
 }
 
-/// The piece a menu's rows stand on. Not exported.
+/// The panel of a menu.
 class HyperMenuPanel extends StatelessWidget {
-  /// A piece that grows as [info] or [animation] says; it is simply there when
-  /// both are null.
+  /// A panel that opens with [info] or [animation]; without both it is always
+  /// open.
   const HyperMenuPanel({
     super.key,
     this.info,
@@ -207,13 +208,13 @@ class HyperMenuPanel extends StatelessWidget {
     required this.child,
   });
 
-  /// How open it is, and where it opened from.
+  /// How far it is open, and what opened it.
   final RawPopoverInfo? info;
 
-  /// How open a list at a line of text is.
+  /// How far it is open, for a list at a line of text.
   final Animation<double>? animation;
 
-  /// Its look over [HyperThemeData.menuStyle].
+  /// Its style, over [HyperThemeData.menuStyle].
   final HyperStyle? style;
 
   /// The rows.
@@ -253,8 +254,7 @@ class HyperMenuPanel extends StatelessWidget {
   }
 }
 
-/// A row of a menu: darker under the pointer or the keyboard, in the accent
-/// with a tick when it is the one chosen. Not exported.
+/// A row of a menu.
 class HyperMenuRow extends StatelessWidget {
   /// A row in [states].
   const HyperMenuRow({
@@ -269,29 +269,29 @@ class HyperMenuRow extends StatelessWidget {
     this.style,
   });
 
-  /// Its words.
+  /// The label.
   final Widget label;
 
   /// Its states.
   final Set<WidgetState> states;
 
-  /// Whether it is the one chosen.
+  /// Whether it is the chosen one, which has a check mark.
   final bool chosen;
 
-  /// An icon before the words.
+  /// The icon before the label.
   final Widget? leading;
 
-  /// A key or an icon after them.
+  /// What is after the label, such as a shortcut.
   final Widget? trailing;
 
-  /// Whether it destroys something.
+  /// Whether it deletes something: its label is red.
   final bool isDestructiveAction;
 
-  /// Whether its list opens from a field: its words then stand under the
-  /// field's, and its tick under the field's icon.
+  /// Whether its list opens from a field, so that its text lines up with the
+  /// field's.
   final bool underField;
 
-  /// Its look over [HyperThemeData.menuStyle].
+  /// Its style, over [HyperThemeData.menuStyle].
   final HyperStyle? style;
 
   @override
@@ -379,16 +379,12 @@ class HyperMenuRow extends StatelessWidget {
   }
 }
 
-/// One row of a [HyperMenu]: an action, or a line between actions.
+/// An entry of a menu: an action, a menu of its own, or a line between entries.
 ///
 /// {@category Actions}
 typedef HyperMenuEntry = RawMenuEntry;
 
-/// A menu of actions that opens from what [builder] draws.
-///
-/// A button turns into its menu, which stands in its place while it is open.
-/// From a row, a `HyperListTile.choice`, it opens over the row's end, and from
-/// a [HyperToolbar] beside the bar.
+/// A menu that a button opens.
 ///
 /// ```dart
 /// HyperMenu(
@@ -411,7 +407,7 @@ typedef HyperMenuEntry = RawMenuEntry;
 ///
 /// {@category Actions}
 class HyperMenu extends StatelessWidget {
-  /// A menu of [entries].
+  /// A menu with [entries].
   const HyperMenu({
     super.key,
     required this.entries,
@@ -421,21 +417,20 @@ class HyperMenu extends StatelessWidget {
     this.style,
   });
 
-  /// The rows, in order.
+  /// The entries in their order.
   final List<HyperMenuEntry> entries;
 
-  /// Draws what opens it.
+  /// Builds the button. Open the menu with `anchor.toggle`.
   final Widget Function(BuildContext context, RawOverlayAnchor anchor) builder;
 
-  /// Which edge the menu shares with what opens it: the end, as at a button at
-  /// a bar's end, or the start, as at a button with words.
+  /// Whether it lines up with the start, the middle or the end of the button.
   final RawPopoverAlign align;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Its look over [HyperThemeData.menuStyle]: the feel, the piece, the
-  /// words and the icons.
+  /// Its style, over [HyperThemeData.menuStyle]: the panel, the text, the icons
+  /// and the space inside.
   final HyperStyle? style;
 
   @override
@@ -519,9 +514,8 @@ class HyperMenu extends StatelessWidget {
   }
 }
 
-/// The row of [entry] in a menu; one with a menu of its own ends in an arrow.
-/// With [icons] a row without an icon keeps its room, so that the words line
-/// up. Not exported.
+/// The row of [entry] in a menu. With [icons], a row without an icon leaves
+/// space for one, so that the labels line up.
 Widget hyperMenuEntryRow(
   HyperMenuEntry entry,
   Set<WidgetState> states, {
@@ -541,7 +535,7 @@ Widget hyperMenuEntryRow(
   style: style,
 );
 
-/// The piece the rows of a menu stand on. Not exported.
+/// The rows of a menu.
 Widget hyperMenuList(
   RawPopoverInfo info,
   List<Widget> rows, {
@@ -568,9 +562,9 @@ Widget hyperMenuList(
   ),
 );
 
-/// A line between two groups of a menu's rows. Not exported.
+/// The line between two groups of entries.
 class HyperMenuLine extends StatelessWidget {
-  /// The line.
+  /// A line.
   const HyperMenuLine({super.key});
 
   @override
@@ -580,8 +574,8 @@ class HyperMenuLine extends StatelessWidget {
   );
 }
 
-/// The closed field of a select or a date: what is chosen, and [icon]. Not
-/// exported.
+/// The closed field of a select or a date picker, with what is chosen and
+/// [icon].
 Widget hyperChoiceField(
   BuildContext context,
   List<HyperStyle?> layers,

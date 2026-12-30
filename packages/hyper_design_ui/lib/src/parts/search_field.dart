@@ -14,11 +14,8 @@ import 'common.dart';
 import 'text_field.dart';
 import 'well.dart';
 
-/// A field to search in: a round grey bar with a magnifier before the words and
-/// a button that empties it once there are any.
-///
-/// With [showCancel] a button slides in beside it while it is used, which
-/// empties it and leaves it, as at the top of a page.
+/// A search field, with a button that clears it. With [showCancel] there is a
+/// button beside it that ends the search.
 ///
 /// ```dart
 /// HyperSearchField(
@@ -29,7 +26,7 @@ import 'well.dart';
 ///
 /// {@category Inputs}
 class HyperSearchField extends StatefulWidget {
-  /// A field to search in.
+  /// A search field.
   const HyperSearchField({
     super.key,
     this.controller,
@@ -45,7 +42,7 @@ class HyperSearchField extends StatefulWidget {
     this.style,
   });
 
-  /// The text; null creates a controller.
+  /// The text controller; null creates one.
   final TextEditingController? controller;
 
   /// The focus node; null creates one.
@@ -57,14 +54,14 @@ class HyperSearchField extends StatefulWidget {
   /// Shown while it is empty.
   final String? hintText;
 
-  /// Its name for a screen reader, where no [labelText] shows one; "Search" in
-  /// the reader's language when null.
+  /// The name for a screen reader, if there is no [labelText]; null is "Search"
+  /// in the app's language.
   final String? semanticLabel;
 
-  /// Called with the text as it changes.
+  /// Called with the new text.
   final ValueChanged<String>? onChanged;
 
-  /// Called with the text on Enter.
+  /// Called with the text when Enter is pressed.
   final ValueChanged<String>? onSubmitted;
 
   /// Whether it can be used.
@@ -73,11 +70,12 @@ class HyperSearchField extends StatefulWidget {
   /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// Whether a button that ends the search stands beside it while it is used.
+  /// Whether there is a button beside it that ends the search, while it is
+  /// used.
   final bool showCancel;
 
-  /// Its look over [HyperThemeData.textFieldStyle]: the feel, the
-  /// face, the words, the corner and the padding.
+  /// Its style, over [HyperThemeData.textFieldStyle]: the background, the
+  /// outline, the text, the corners, the space inside and the smallest size.
   final HyperStyle? style;
 
   @override
@@ -222,9 +220,9 @@ class _HyperSearchFieldState extends State<HyperSearchField> {
   }
 }
 
-/// The small grey disc with a cross that empties a field. Not exported.
+/// The small grey button that clears a field.
 class HyperClearMark extends StatelessWidget {
-  /// The disc.
+  /// The button.
   const HyperClearMark({super.key});
 
   @override

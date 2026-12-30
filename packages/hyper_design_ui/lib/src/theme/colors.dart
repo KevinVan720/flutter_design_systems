@@ -3,7 +3,8 @@ import 'dart:ui' show Brightness, Color;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/painting.dart' show ColorProperty;
 
-/// Hyper's greys, its one accent and the colours that say something.
+/// The colours of HyperOS: greys, with one [accent] and a few colours that have
+/// a meaning, such as [danger].
 ///
 /// ```dart
 /// HyperThemeData.light().copyWith(
@@ -14,7 +15,7 @@ import 'package:flutter/painting.dart' show ColorProperty;
 /// {@category Theme}
 @immutable
 class HyperColors with Diagnosticable {
-  /// Every colour given.
+  /// All colours.
   const HyperColors({
     required this.brightness,
     required this.page,
@@ -58,7 +59,7 @@ class HyperColors with Diagnosticable {
     this.isScene = false,
   });
 
-  /// The light look: white cards on a pale grey page.
+  /// The colours of light mode.
   static const HyperColors light = HyperColors(
     brightness: Brightness.light,
     page: Color(0xFFF3F3F3),
@@ -99,7 +100,7 @@ class HyperColors with Diagnosticable {
     veil: Color(0x0F000000),
   );
 
-  /// The dark look: dark grey cards on a black page.
+  /// The colours of dark mode.
   static const HyperColors dark = HyperColors(
     brightness: Brightness.dark,
     page: Color(0xFF000000),
@@ -142,9 +143,9 @@ class HyperColors with Diagnosticable {
     veil: Color(0x25FFFFFF),
   );
 
-  /// The look on a page with a ground of its own, a picture or a colour: words
-  /// are white, and cards, bars and menus are glass tinted with [shade], a deep
-  /// colour out of the ground. `HyperScene` puts a page in it.
+  /// The colours for a page with a picture or a colour behind it: white text,
+  /// and cards, bars and menus of glass in the colour [shade]. A `HyperScene`
+  /// sets them for a page.
   factory HyperColors.scene(Color shade) {
     final deep = shade.withValues(alpha: 1);
     Color white(double share) => Color.fromRGBO(255, 255, 255, share);
@@ -192,50 +193,50 @@ class HyperColors with Diagnosticable {
     );
   }
 
-  /// Light or dark.
+  /// Whether they are for light or dark mode.
   final Brightness brightness;
 
-  /// The page under cards.
+  /// The background of a page.
   final Color page;
 
   /// A card or a group of rows on the page.
   final Color card;
 
-  /// A sheet; the cards on it are [card].
+  /// A sheet; the cards on it have the colour [cardOnSheet].
   final Color sheet;
 
   /// A card or a group of rows on a sheet.
   final Color cardOnSheet;
 
-  /// A dialog. One you can see through is glass: its opacity is how much of
-  /// what lies behind is covered, as with a menu and a bar.
+  /// A dialog and a command palette. With an opacity below 1 it is glass, and
+  /// so are [menu] and [bar].
   final Color float;
 
-  /// A menu, and the note at the foot of a page.
+  /// A menu, a popover, a tooltip and a toast.
   final Color menu;
 
-  /// The bar with an app's places: the [page]'s own colour, a little of what
-  /// passes behind seen through it, unless one is given.
+  /// The bar with an app's destinations; if it isn't given, it is the colour of
+  /// the [page], half transparent.
   Color get bar => _bar ?? page.withValues(alpha: isDark ? 0.5 : 0.58);
   final Color? _bar;
 
-  /// The pill under the open place and under the chosen segment, thinly over
-  /// what they stand on.
+  /// What is behind the open destination, the chosen segment and an option that
+  /// is on.
   final Color chosen;
 
-  /// That pill while a finger carries it.
+  /// [chosen] while a finger drags it.
   final Color held;
 
-  /// A round button on a page that has scrolled, and the list at a wide window's side.
+  /// A round button in the bar of a page that has scrolled, and the sidebar.
   final Color raised;
 
-  /// A field or a grey button on the page.
+  /// A field on the page.
   final Color fill;
 
-  /// The same on a card or in a dialog.
+  /// A field on a card or in a dialog.
   final Color fillOnCard;
 
-  /// The same on a sheet.
+  /// A field and a grey button on a sheet.
   final Color fillOnSheet;
 
   /// A grey button on the page.
@@ -244,92 +245,91 @@ class HyperColors with Diagnosticable {
   /// A grey button on a card or in a dialog.
   final Color buttonOnCard;
 
-  /// The words of a grey button.
+  /// The label of a grey button.
   final Color buttonInk;
 
-  /// A switch, a box or a ring that is off.
+  /// A switch or a checkbox that is off.
   final Color off;
 
-  /// The empty part of a slider or a progress bar.
+  /// The empty part of a slider or a progress bar on a card.
   final Color track;
 
-  /// The knob of a switch and a slider.
+  /// The knob of a switch and of a slider.
   final Color knob;
 
-  /// Words.
+  /// Text.
   final Color ink;
 
-  /// Second lines.
+  /// Text that is less important, such as a second line or a label.
   final Color inkMuted;
 
-  /// A value at the end of a row.
+  /// The value at the end of a row, and the labels of a chart.
   final Color inkFaint;
 
-  /// The words in an empty field.
+  /// The hint in an empty field.
   final Color hint;
 
-  /// The words of a part that is off.
+  /// Text of something that is disabled.
   final Color inkOff;
 
-  /// The name over a group of rows.
+  /// The title above a group of rows.
   final Color label;
 
   /// The arrow at the end of a row.
   final Color mark;
 
-  /// What is on, what is chosen and the main action.
+  /// The accent colour: what is on, what is chosen, and the main button.
   final Color accent;
 
-  /// A switch that is on, where it is another shade than the [accent]; the
-  /// accent itself when null.
+  /// A switch that is on; null takes the [accent].
   final Color? switchOn;
 
-  /// Words and icons on [accent].
+  /// Text and icons on [accent].
   final Color onAccent;
 
-  /// What is wrong, and an action that destroys something.
+  /// An error, and an action that deletes something.
   final Color danger;
 
-  /// What went well.
+  /// Something that went well.
   final Color success;
 
-  /// What needs a look before it goes wrong.
+  /// Something to be careful about.
   final Color warning;
 
-  /// A line between things that stand side by side.
+  /// A line between two things.
   final Color rule;
 
-  /// The grip at the top of a sheet.
+  /// The handle at the top of a sheet.
   final Color grip;
 
-  /// The bars of a chart that are not picked.
+  /// The bars of a chart that aren't chosen while another one is.
   final Color bars;
 
-  /// What is laid thinly over a part that is pressed.
+  /// The colour that is laid over a component when it is hovered or pressed.
   final Color wash;
 
-  /// What dims the page under a dialog or a sheet.
+  /// What dims the page behind a dialog or a sheet.
   final Color scrim;
 
-  /// A field, a grey button or a card on glass, laid thinly over it.
+  /// A field, a grey button or a card on glass.
   final Color veil;
 
-  /// Whether the page has a ground of its own, on which cards are glass.
+  /// Whether the page has a `HyperBackdrop`, on which cards are of glass.
   final bool isScene;
 
-  /// Whether this is the dark look.
+  /// Whether it is a dark theme.
   bool get isDark => brightness == Brightness.dark;
 
-  /// [accent] where the part that has it can't be used.
+  /// [accent] for something that is disabled.
   Color get accentOff => fade(accent);
 
-  /// [color] for a part that can't be used: most of it gone into the card.
+  /// [color] for something that is disabled.
   Color fade(Color color) => isScene
       ? color.withValues(alpha: color.a * 0.4)
       : Color.lerp(color, card, 0.7)!;
 
-  /// These colours on a page that lies on a picture: dialogs, menus and bars
-  /// are glass, and the picture's colours come through. One of your own stays.
+  /// These colours for a page above a picture, where dialogs, menus and bars
+  /// are of glass. Those that you changed stay.
   HyperColors get onPicture {
     final own = isDark ? dark : light;
     final (over, list, foot, thin) = isDark
@@ -356,8 +356,7 @@ class HyperColors with Diagnosticable {
     );
   }
 
-  /// These colours for someone who asks their system for more contrast: quiet
-  /// words, lines, empty parts and the colours come close to the [ink].
+  /// These colours for the system setting for more contrast.
   HyperColors get strong {
     final ground = card.withValues(alpha: 1);
     Color toInk(double share) =>
@@ -389,7 +388,7 @@ class HyperColors with Diagnosticable {
     );
   }
 
-  /// A copy with the colours given changed.
+  /// A copy with the given values replaced.
   HyperColors copyWith({
     Brightness? brightness,
     Color? page,
@@ -516,7 +515,7 @@ class HyperColors with Diagnosticable {
     veil,
   ];
 
-  /// Between [a] and [b].
+  /// Between [a] and [b] at [t].
   static HyperColors lerp(HyperColors a, HyperColors b, double t) {
     if (identical(a, b) || a == b) return a;
     Color l(Color x, Color y) => Color.lerp(x, y, t)!;
@@ -587,26 +586,26 @@ class HyperColors with Diagnosticable {
   }
 }
 
-/// What a banner, a badge or a tag says about its words.
+/// What a banner, a badge or a tag means. It decides the colour.
 ///
 /// {@category Theme}
 enum HyperTone {
-  /// Nothing more: the greys and the ink.
+  /// No special meaning.
   neutral,
 
-  /// It is what the page is about.
+  /// What matters most on the page.
   accent,
 
-  /// It went well.
+  /// Something went well.
   success,
 
-  /// It needs a look.
+  /// Something to be careful about.
   warning,
 
-  /// It is wrong, or destroys something.
+  /// Something is wrong, or deletes something.
   danger;
 
-  /// Its colour among [colors]; the ink for [neutral].
+  /// Its colour in [colors], which for [neutral] is that of text.
   Color of(HyperColors colors) => switch (this) {
     neutral => colors.ink,
     accent => colors.accent,

@@ -19,18 +19,18 @@ Sound bars draw how loud a recording is from moment to moment, fill up as it pla
 - `ValueChanged<Duration>? onSeek`: Called with the new position when someone presses or drags along the bars.
 - `String? semanticLabel`: The name of the recording, for a screen reader.
 
-`HyperSoundBars.recording(…)`: Sound coming in now, at `level`, 0 to 1: a bar comes in at the end ten times a second and the others move over. Also takes `double level`. Without `levels`, `position`, `duration`, `onSeek`.
+`HyperSoundBars.recording(…)`: A recording with the loudness `level`, from 0 to 1. Also takes `double level`. Without `levels`, `position`, `duration`, `onSeek`.
 
 ## Its pieces
 
 `HyperIcon(icon, …)`
 
 - `HyperIconData icon`: The icon.
-- `double? size`: Its size; the `IconTheme`'s when null.
-- `Color? color`: Its colour; the `IconTheme`'s when null.
-- `double? weight`: How thick its lines are, in the units of its box; 1.75 when null, and finer where a part shows it large.
+- `double? size`: Its size; null takes that of the `IconTheme`.
+- `Color? color`: Its colour; null takes that of the `IconTheme`.
+- `double? weight`: The width of its lines, in the units of its box; null takes 1.75, or less where a component shows it large.
 - `String? semanticLabel`: The name for a screen reader.
-- `bool? applyTextScaling`: Whether it grows with the reader's text size; the `IconTheme`'s when null (in Hyper's own theme, it does).
+- `bool? applyTextScaling`: Whether it grows with the text size; null takes the setting of the `IconTheme`, which is yes in HyperOS.
 
 Used with it: [`HyperIconButton`](icon-button.md), [`HyperSwap`](swap.md).
 

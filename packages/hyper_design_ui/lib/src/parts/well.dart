@@ -12,7 +12,7 @@ import '../theme/theme.dart';
 import 'common.dart';
 import 'text_field.dart' show hyperEntry, hyperWellFace;
 
-/// A small button at the end of a field: clear, show, open a calendar.
+/// A small button at the end of a field, such as one that clears it.
 ///
 /// ```dart
 /// HyperTextField(
@@ -27,7 +27,7 @@ import 'text_field.dart' show hyperEntry, hyperWellFace;
 ///
 /// {@category Inputs}
 class HyperFieldButton extends StatelessWidget {
-  /// A button that shows [icon].
+  /// A button with [icon].
   const HyperFieldButton({
     super.key,
     required this.icon,
@@ -40,17 +40,17 @@ class HyperFieldButton extends StatelessWidget {
   /// The icon.
   final Widget icon;
 
-  /// What it does, for a screen reader.
+  /// The name for a screen reader.
   final String semanticLabel;
 
-  /// Called on a press; null turns it off.
+  /// Called when pressed; null disables it.
   final VoidCallback? onPressed;
 
-  /// Whether it is on, for one that toggles; null for one that acts.
+  /// Whether it is on; null for a button that is never on or off.
   final bool? isSelected;
 
-  /// Its look over [HyperThemeData.iconButtonStyle]: the feel, the face
-  /// and the icon.
+  /// Its style, over [HyperThemeData.iconButtonStyle]: the background and the
+  /// icon.
   final HyperStyle? style;
 
   @override
@@ -85,16 +85,16 @@ class HyperFieldButton extends StatelessWidget {
   }
 }
 
-/// How high and wide a [HyperFieldButton] is to press. Not exported.
+/// The size of the area of a [HyperFieldButton] that can be pressed.
 double hyperKeyExtent(BuildContext context) =>
     RawTapTargets.of(context).inputOn() == RawInput.touch ? 44 : 30;
 
-/// The room after a [HyperFieldButton] at a field's end, so that its icon ends
-/// where the arrows of a select do. Not exported.
+/// The space after a [HyperFieldButton], so that its icon lines up with the
+/// arrows of a select.
 double hyperKeySide(BuildContext context) =>
     RawTapTargets.of(context).inputOn() == RawInput.touch ? 3 : 10;
 
-/// The face of a small button in a field. Not exported.
+/// What a small button in a field looks like.
 Widget hyperFieldKey(
   BuildContext context,
   Widget icon,
@@ -120,11 +120,9 @@ Widget hyperFieldKey(
   );
 }
 
-/// The box of a field that holds more than one line of text (a number with its
-/// buttons, tags): a line in the accent goes round it while something in it has
-/// the focus. Not exported.
+/// The box of a field with more in it than one line of text, such as tags.
 class HyperWell extends StatefulWidget {
-  /// A box round [child].
+  /// A box around [child].
   const HyperWell({
     super.key,
     required this.layers,
@@ -137,26 +135,26 @@ class HyperWell extends StatefulWidget {
     required this.child,
   });
 
-  /// Its styles, the first wins.
+  /// Its styles, of which the first wins.
   final List<HyperStyle?> layers;
 
   /// Whether it can be used.
   final bool enabled;
 
-  /// Whether what is in it is wrong.
+  /// Whether it has an error.
   final bool isError;
 
-  /// Whether it has its line without the focus: a file is held over it.
+  /// Whether it has the outline of the focus without it, as while a file is
+  /// over it.
   final bool active;
 
-  /// Whether something in it is written in: its line says that the caret is
-  /// there.
+  /// Whether something in it is typed in.
   final bool takesCaret;
 
-  /// The room inside.
+  /// The space inside.
   final EdgeInsetsGeometry padding;
 
-  /// Called on a press on its empty room.
+  /// Called when its empty space is pressed.
   final VoidCallback? onTap;
 
   /// What is in it.
@@ -247,10 +245,9 @@ class _WellScope extends InheritedWidget {
   bool updateShouldNotify(_WellScope old) => false;
 }
 
-/// A line of typed text without a box of its own, for a [HyperWell]. Not
-/// exported.
+/// A line of typed text without a box, for a [HyperWell].
 class HyperEntry extends StatefulWidget {
-  /// A line for [controller].
+  /// A line with the text of [controller].
   const HyperEntry({
     super.key,
     required this.controller,
@@ -266,37 +263,37 @@ class HyperEntry extends StatefulWidget {
     this.suffix,
   });
 
-  /// The text.
+  /// The text controller.
   final TextEditingController controller;
 
   /// The focus node.
   final FocusNode focusNode;
 
-  /// Its styles, the first wins.
+  /// Its styles, of which the first wins.
   final List<HyperStyle?> layers;
 
   /// Shown while it is empty.
   final String? hintText;
 
-  /// The on-screen keyboard.
+  /// The kind of keyboard.
   final TextInputType? keyboardType;
 
-  /// What changes the text as it is typed.
+  /// Rules for what can be typed.
   final List<TextInputFormatter>? inputFormatters;
 
-  /// Called when the keyboard's done is pressed.
+  /// Called when the keyboard's action button is pressed.
   final VoidCallback? onEditingComplete;
 
-  /// Called with the text on Enter.
+  /// Called with the text when Enter is pressed.
   final ValueChanged<String>? onSubmitted;
 
   /// Whether it can be used.
   final bool enabled;
 
-  /// The room round it that is pressed to write in it.
+  /// The space around the text, which can be pressed too.
   final EdgeInsetsGeometry padding;
 
-  /// What stands after the text; a press on it writes in the line too.
+  /// What is after the text. A press on it starts typing too.
   final Widget? suffix;
 
   @override
@@ -358,13 +355,13 @@ class _HyperEntryState extends State<HyperEntry> {
   }
 }
 
-/// A part of a [HyperWell] that is edited without a caret, a day or an hour: it
-/// lies on a pale piece of the accent while it is [active]. Not exported.
+/// A piece of a [HyperWell] that is changed without a cursor, such as a day or
+/// an hour. It has a pale background while it is [active].
 class HyperWellSpot extends StatelessWidget {
-  /// A place under [child].
+  /// Marks [child] as such a piece.
   const HyperWellSpot({super.key, required this.active, required this.child});
 
-  /// Whether it is edited now.
+  /// Whether it is the one that is being changed.
   final bool active;
 
   /// What is edited.

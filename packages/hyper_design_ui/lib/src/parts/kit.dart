@@ -7,14 +7,14 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 
-/// A hairline between two rows.
+/// A thin line between two rows.
 ///
 /// {@category Containers}
 class HyperDivider extends StatelessWidget {
-  /// A line across its place, [indent] in from both ends.
+  /// A line, [indent] shorter at both ends.
   const HyperDivider({super.key, this.indent = 0});
 
-  /// How far it stands in from both ends.
+  /// How much shorter it is at both ends.
   final double indent;
 
   @override
@@ -42,14 +42,12 @@ class HyperDivider extends StatelessWidget {
   }
 }
 
-/// A person, as a disc in their own colour with their initials, or their
-/// picture.
-///
-/// While they are [active] a green dot stands at its edge.
+/// The picture or the initials of a person. With [active] there is a green dot,
+/// for somebody who is online.
 ///
 /// {@category Display}
 class HyperAvatar extends StatelessWidget {
-  /// [initials], or [image] over them.
+  /// An avatar with [image], or with [initials] without one.
   const HyperAvatar({
     super.key,
     required this.initials,
@@ -63,19 +61,20 @@ class HyperAvatar extends StatelessWidget {
   /// One or two letters.
   final String initials;
 
-  /// Their picture, over the letters once it is there.
+  /// The picture. The initials are shown until it has loaded.
   final ImageProvider? image;
 
-  /// How wide it is; it grows with the reader's text size.
+  /// Its width. It grows with the text size.
   final double size;
 
-  /// Whether they are at something now. Say what in words beside it.
+  /// Whether the person is active now, which shows a green dot. Say it in a
+  /// text beside it too.
   final bool active;
 
-  /// Their name for a screen reader, where it does not stand beside it.
+  /// The name for a screen reader, if it isn't written beside it.
   final String? semanticLabel;
 
-  /// Its look over [HyperThemeData.avatarStyle]: the feel, the face and the
+  /// Its style, over [HyperThemeData.avatarStyle]: the background and the
   /// letters.
   final HyperStyle? style;
 
@@ -177,8 +176,8 @@ class HyperAvatar extends StatelessWidget {
   }
 }
 
-/// A small square in a colour with a white icon on it, before the words of a
-/// row that opens a page of settings.
+/// A small coloured square with a white icon, for the start of a row that opens
+/// a page of settings.
 ///
 /// ```dart
 /// HyperListTile(
@@ -206,13 +205,13 @@ class HyperTile extends StatelessWidget {
   /// The icon.
   final Widget icon;
 
-  /// The square's colour; the accent when null.
+  /// The colour of the square; null takes the accent colour.
   final Color? color;
 
-  /// How wide it is.
+  /// Its width.
   final double size;
 
-  /// What a screen reader calls it, where no words stand beside it.
+  /// The name for a screen reader, if there is no text beside it.
   final String? semanticLabel;
 
   @override

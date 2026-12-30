@@ -4,20 +4,16 @@ import 'package:ui_core/ui_core.dart';
 
 import 'colors.dart';
 
-/// The package that bundles Reddit Sans.
+/// The package with the fonts.
 const String hyperFontPackage = 'hyper_design_ui';
 
-/// Reddit Sans' family name.
+/// The name of the font Reddit Sans.
 const String hyperFontFamily = 'Reddit Sans';
 
-/// The typeface of code, bundled too.
+/// The name of the font Geist Mono.
 const String hyperCodeFontFamily = 'Geist Mono';
 
-/// Loads Reddit Sans, the typeface Hyper bundles, into a widget test.
-///
-/// An app needs no call: Flutter registers a package's fonts as it starts.
-/// `flutter_test` doesn't, and draws text in its test font until a test loads
-/// them:
+/// Loads the fonts in a widget test. An app doesn't need it.
 ///
 /// ```dart
 /// setUpAll(hyperLoadFonts);
@@ -33,13 +29,12 @@ Future<void> hyperLoadFonts() => rawLoadFonts({
   ],
 });
 
-/// Hyper's type: Reddit Sans in two weights, a light one for what is large or
-/// long and a firm one for what is read first or pressed.
+/// The text styles of HyperOS, in the font Reddit Sans.
 ///
 /// {@category Theme}
 @immutable
 class HyperTextTheme with Diagnosticable {
-  /// Every style given.
+  /// All text styles.
   const HyperTextTheme({
     required this.figure,
     required this.display,
@@ -57,14 +52,15 @@ class HyperTextTheme with Diagnosticable {
     this.typeface = redditSans,
   });
 
-  /// Reddit Sans, bundled: its capitals 0.7 of its size.
+  /// Reddit Sans, which comes with the package.
   static const RawTypeface redditSans = RawTypeface(
     family: hyperFontFamily,
     package: hyperFontPackage,
     capHeight: 0.7,
   );
 
-  /// The type in [colors]' inks, set in [typeface] (Reddit Sans when null).
+  /// The text styles in the colours of [colors] and in the font [typeface];
+  /// null takes Reddit Sans.
   factory HyperTextTheme.from(HyperColors colors, {RawTypeface? typeface}) {
     final type = typeface ?? redditSans;
     final own = type == redditSans;
@@ -124,50 +120,50 @@ class HyperTextTheme with Diagnosticable {
     );
   }
 
-  /// The face every style is set in.
+  /// The font of all styles.
   final RawTypeface typeface;
 
-  /// The one thing a page with a ground of its own is about, very large and
-  /// thin: the degrees on a weather page.
+  /// A very large and thin number, for your own text, such as the temperature
+  /// on a weather page.
   final TextStyle figure;
 
-  /// A figure shown large: a running clock.
+  /// A large number, such as that of a timer.
   final TextStyle display;
 
-  /// A page's name at the head of the page.
+  /// The large title of a page, which moves into the bar when the page scrolls.
   final TextStyle largeTitle;
 
-  /// A sheet's title, a month's name.
+  /// A title at the start of a bar, and the number of a stat tile or a chart.
   final TextStyle headline;
 
-  /// A dialog's title, and a page's name in its bar.
+  /// The title of a page in its bar, of a dialog and of a sheet.
   final TextStyle title;
 
-  /// The name over a group of rows.
+  /// The title of a section, and of a column in a table.
   final TextStyle heading;
 
-  /// Words in a field and on a card.
+  /// Text in a field, on a card and in a table.
   final TextStyle body;
 
-  /// A row's first line.
+  /// The first line of a row.
   final TextStyle bodyStrong;
 
-  /// Longer text: what a dialog says, a menu's lines.
+  /// Longer text, as in a dialog or a message.
   final TextStyle reading;
 
-  /// A second line, a value, a field's name.
+  /// A second line, a value at the end of a row, and the label of a field.
   final TextStyle secondary;
 
-  /// The words of a button.
+  /// The label of a control.
   final TextStyle label;
 
-  /// The words of a chip, a segment or a small button.
+  /// The label of a chip, a segment or a small button.
   final TextStyle control;
 
-  /// The smallest words: under an icon in a bar.
+  /// The smallest text, such as below an icon in the navigation bar.
   final TextStyle caption;
 
-  /// These styles with each one's colour changed by [ink].
+  /// These styles, each with its colour changed by [ink].
   HyperTextTheme recolored(Color? Function(Color? color) ink) {
     TextStyle of(TextStyle style) => style.copyWith(color: ink(style.color));
     return HyperTextTheme(
@@ -188,7 +184,7 @@ class HyperTextTheme with Diagnosticable {
     );
   }
 
-  /// A copy with the styles given changed.
+  /// A copy with the given values replaced.
   HyperTextTheme copyWith({
     RawTypeface? typeface,
     TextStyle? figure,
@@ -237,7 +233,7 @@ class HyperTextTheme with Diagnosticable {
     caption,
   ];
 
-  /// Between [a] and [b].
+  /// Between [a] and [b] at [t].
   static HyperTextTheme lerp(HyperTextTheme a, HyperTextTheme b, double t) {
     if (identical(a, b) || a == b) return a;
     TextStyle s(TextStyle x, TextStyle y) => TextStyle.lerp(x, y, t)!;

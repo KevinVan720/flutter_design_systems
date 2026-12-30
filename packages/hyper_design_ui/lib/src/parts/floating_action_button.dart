@@ -8,10 +8,8 @@ import '../theme/theme.dart';
 import 'button.dart';
 import 'common.dart';
 
-/// The page's main action: a round button in the accent over the page's
-/// corner, or of glass, as the bar is, beside the one at a phone's foot.
-///
-/// It sinks under a finger. Toasts stay clear of it.
+/// A round button in the corner of a page, for its main action. Toasts don't
+/// cover it.
 ///
 /// ```dart
 /// HyperFloatingActionButton(
@@ -23,7 +21,7 @@ import 'common.dart';
 ///
 /// {@category Actions}
 class HyperFloatingActionButton extends StatelessWidget {
-  /// A round button with [icon], or a longer one with a [label] too.
+  /// A round button with [icon], and with a [label] a longer one.
   const HyperFloatingActionButton({
     super.key,
     required this.icon,
@@ -42,13 +40,13 @@ class HyperFloatingActionButton extends StatelessWidget {
   /// The icon.
   final Widget icon;
 
-  /// Words beside it.
+  /// The label beside the icon.
   final Widget? label;
 
-  /// Called on a press; null turns it off.
+  /// Called when pressed; null disables it.
   final VoidCallback? onPressed;
 
-  /// What a screen reader says for it.
+  /// The name for a screen reader; null reads the [label].
   final String? semanticLabel;
 
   /// The focus node; null creates one.
@@ -60,9 +58,9 @@ class HyperFloatingActionButton extends StatelessWidget {
   /// Its states, to read or to set.
   final WidgetStatesController? statesController;
 
-  /// Its look over [HyperThemeData.floatingActionButtonStyle]: the feel, the
-  /// face, the words, the icon and its size, the corner, the padding and the
-  /// cursor.
+  /// Its style, over [HyperThemeData.floatingActionButtonStyle]: the
+  /// background, the text, the icon and its size, the corners, the space inside
+  /// and the mouse cursor.
   final HyperStyle? style;
 
   @override

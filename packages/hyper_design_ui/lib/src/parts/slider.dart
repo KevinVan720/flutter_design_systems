@@ -11,10 +11,8 @@ import '../theme/theme.dart';
 import 'choices.dart' show HyperKnob, hyperKnobOn;
 import 'common.dart';
 
-/// A slider: a thick grey bar filled with the accent as far as its value, with
-/// a white knob at the end of the filling.
-///
-/// With few [divisions] a dot marks each step.
+/// A slider for choosing a value. With a few [divisions] it has a dot for each
+/// step.
 ///
 /// ```dart
 /// HyperSlider(
@@ -29,7 +27,7 @@ import 'common.dart';
 ///
 /// {@category Inputs}
 class HyperSlider extends StatelessWidget {
-  /// A slider at [value], from [min] to [max].
+  /// A slider with [value], between [min] and [max].
   const HyperSlider({
     super.key,
     required this.value,
@@ -48,34 +46,34 @@ class HyperSlider extends StatelessWidget {
     this.style,
   }) : assert(min < max, 'min is below max');
 
-  /// Where it stands.
+  /// The value.
   final double value;
 
-  /// Called with each value a drag or a key asks for; null turns it off.
+  /// Called with the new value while it changes; null disables it.
   final ValueChanged<double>? onChanged;
 
-  /// The least value.
+  /// The lowest value.
   final double min;
 
-  /// The most.
+  /// The highest value.
   final double max;
 
-  /// How many steps it moves in; any value when null.
+  /// How many steps it has; null for none.
   final int? divisions;
 
-  /// The value in words, over the knob while it moves.
+  /// The text above the knob while it moves, such as the value.
   final String? label;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// What a screen reader says for a value; its share of the whole when null.
+  /// What a screen reader reads for a value; null reads it in percent.
   final String Function(double value)? semanticFormatterCallback;
 
-  /// Called with the value as a drag begins.
+  /// Called with the value when a drag starts.
   final ValueChanged<double>? onChangeStart;
 
-  /// Called with the value as it ends.
+  /// Called with the value when a drag ends.
   final ValueChanged<double>? onChangeEnd;
 
   /// The focus node; null creates one.
@@ -87,7 +85,7 @@ class HyperSlider extends StatelessWidget {
   /// Its states, to read or to set.
   final WidgetStatesController? statesController;
 
-  /// Its look over [HyperThemeData.sliderStyle]: the feel, the value's bar
+  /// Its style, over [HyperThemeData.sliderStyle]: the bar
   /// ([HyperStyle.backgroundColor]) and the knob ([HyperStyle.iconColor]).
   final HyperStyle? style;
 
@@ -194,10 +192,9 @@ class _Readout extends StatelessWidget {
   }
 }
 
-/// A grey bar filled as far as a value: a slider's and a progress bar's. Not
-/// exported.
+/// The bar of a slider or of a progress bar.
 class HyperValueTrack extends StatelessWidget {
-  /// A bar with [fraction] of it full.
+  /// A bar that is filled up to [fraction].
   const HyperValueTrack({
     super.key,
     required this.part,
@@ -208,23 +205,22 @@ class HyperValueTrack extends StatelessWidget {
     this.steps,
   });
 
-  /// The part it belongs to.
+  /// The component it belongs to.
   final HyperPart part;
 
-  /// Where the value ends, 0 to 1.
+  /// Where the value ends, from 0 to 1.
   final double fraction;
 
-  /// Where it begins, 0 to 1.
+  /// Where the value starts, from 0 to 1.
   final double start;
 
-  /// How far the ends of the travel stand from the bar's ends; the filling
-  /// goes that much past them.
+  /// How far from the ends of the bar the value can start and end.
   final double inset;
 
-  /// How thick it is.
+  /// Its height.
   final double thickness;
 
-  /// How many steps the value has, each marked by a dot; null for none.
+  /// How many steps there are, each with a dot; null for none.
   final int? steps;
 
   @override

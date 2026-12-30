@@ -3,13 +3,12 @@ import 'dart:math' as math;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-/// How the end of a list gives way under a finger: less and less the further it
-/// is pulled, up to a third of the page, and back on a spring that doesn't
-/// swing.
+/// How a list can be pulled past its end: at most by a third of the page, and
+/// it springs back.
 ///
 /// {@category App}
 class HyperScrollPhysics extends BouncingScrollPhysics {
-  /// The look's own end of a list.
+  /// The way HyperOS does it.
   const HyperScrollPhysics({super.parent});
 
   @override

@@ -8,15 +8,10 @@ import 'face/scene.dart';
 import 'theme/motion.dart';
 import 'theme/theme.dart';
 
-/// A page of a [HyperApp]: it comes in from the end of the line, with round
-/// corners, over the one before it, which moves a quarter of its width away
-/// into the dark.
+/// A page of a [HyperApp]. A swipe from the edge of the screen and Android's back gesture close it.
 ///
-/// It is a plain page, also where the one before stands on a picture: a page
-/// with a ground of its own is a [HyperScene].
-///
-/// A finger that pulls from the edge of the screen takes the page back with it,
-/// and so does Android's own back gesture.
+/// It is a plain page, even when the one before has a picture behind it. For a page with a picture of its own, use a
+/// [HyperScene].
 ///
 /// ```dart
 /// Navigator.push(
@@ -143,10 +138,9 @@ class HyperPageRoute<T> extends PageRoute<T> with RawPageRouteTimes<T> {
   }
 }
 
-/// A place of a scaffold with a [navigator] of its own, which hears of the pages
-/// open over its first one. Not exported.
+/// A destination of a scaffold with a [navigator] of its own, which is told of the pages opened in it.
 class HyperPlaceScope extends InheritedWidget {
-  /// The place round [child], its navigator.
+  /// The destination around [child], and its navigator.
   const HyperPlaceScope({
     super.key,
     required this.navigator,
@@ -164,8 +158,7 @@ class HyperPlaceScope extends InheritedWidget {
   bool updateShouldNotify(HyperPlaceScope old) => false;
 }
 
-/// A page of a [HyperApp] in a router's list of pages, which comes and goes as a
-/// [HyperPageRoute] does.
+/// A page for a [Navigator] with a list of pages, or for a router. It opens and closes as a [HyperPageRoute] does.
 ///
 /// ```dart
 /// Navigator(
@@ -193,7 +186,7 @@ class HyperPage<T> extends Page<T> {
     super.restorationId,
   });
 
-  /// What it shows.
+  /// The content.
   final Widget child;
 
   /// As [ModalRoute.maintainState].

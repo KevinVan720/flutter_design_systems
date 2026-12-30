@@ -4,15 +4,15 @@ import 'package:ui_core/ui_core.dart';
 
 // Not exported.
 
-/// What scrolls sideways in [child] fades out at an edge it goes on past.
+/// Fades out the edges of [child] where it can scroll further sideways.
 class HyperEdgeFade extends StatefulWidget {
-  /// Fades [child]'s edges.
+  /// Fades the edges of [child].
   const HyperEdgeFade({super.key, this.enabled = true, required this.child});
 
-  /// Whether [child] scrolls at all now.
+  /// Whether [child] can scroll.
   final bool enabled;
 
-  /// What holds the scroll view.
+  /// What has the scroll view in it.
   final Widget child;
 
   @override
@@ -118,10 +118,10 @@ class _FadeBox extends RenderProxyBox {
   }
 }
 
-/// Keeps the chosen one of [child]'s in the middle of a row that is wider than
-/// its place, as far as the row's ends let it.
+/// Scrolls a row that is too wide so that the chosen item is in the middle, as
+/// far as the ends of the row allow it.
 class HyperInView extends StatefulWidget {
-  /// Brings the chosen one into view when [index] changes.
+  /// Scrolls when [index] changes.
   const HyperInView({
     super.key,
     required this.index,
@@ -129,7 +129,7 @@ class HyperInView extends StatefulWidget {
     required this.child,
   });
 
-  /// Which is chosen.
+  /// The number of the chosen item.
   final int index;
 
   /// Whether a widget in [child] is the chosen one.

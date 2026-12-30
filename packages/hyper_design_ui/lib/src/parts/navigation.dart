@@ -26,12 +26,12 @@ import 'pill_row.dart';
 import 'places.dart';
 import 'row_face.dart' show hyperRowHover;
 
-/// One place of a [HyperScaffold].
+/// A destination of a [HyperScaffold], such as "Today".
 ///
 /// {@category Navigation}
 @immutable
 class HyperDestination {
-  /// A place shown as [icon] and [label].
+  /// A destination with [icon] and [label].
   const HyperDestination({
     required this.icon,
     required this.label,
@@ -39,17 +39,18 @@ class HyperDestination {
     this.badgeLabel,
   });
 
-  /// Its icon: a filled one.
+  /// The icon, a filled one.
   final Widget icon;
 
-  /// Its name.
+  /// The label.
   final String label;
 
-  /// A short count: on the icon in the bar, after the name in the list.
+  /// A short number: on the icon in the bar of a phone, and after the label in
+  /// the sidebar.
   final String? badge;
 
-  /// What a screen reader says for [badge]: "3 unread" for a 3. The badge
-  /// itself when null.
+  /// What a screen reader says for [badge], such as "3 unread"; null reads the
+  /// badge.
   final String? badgeLabel;
 
   // The name and the count, as a screen reader says them.
@@ -57,19 +58,17 @@ class HyperDestination {
       badge == null ? label : '$label, ${badgeLabel ?? badge}';
 }
 
-/// What a [HyperScaffold.branches] does on "back" at a place's first page.
+/// What going back does on the first page of a destination.
 ///
 /// {@category Navigation}
 typedef HyperBackBehavior = RawBranchBackBehavior;
 
-/// An app's places round its pages: a floating bar on a phone, a list at the
-/// side of a wide window.
+/// The navigation of an app around its pages: a bar at the bottom of a phone, a
+/// small bar at the top from 760 wide, and a sidebar from about 1180, which can
+/// be hidden.
 ///
-/// Give it the open page as [body], or let each place keep the pages opened in
-/// it: [HyperScaffold.branches].
-///
-/// The list can be put away; a small bar at the top takes its place then, as it
-/// does from the start on a tablet held upright.
+/// Give it the open page as [body]. With [HyperScaffold.branches] each
+/// destination keeps its own pages.
 ///
 /// ```dart
 /// HyperScaffold(
@@ -90,7 +89,7 @@ typedef HyperBackBehavior = RawBranchBackBehavior;
 ///
 /// {@category Navigation}
 class HyperScaffold extends StatefulWidget {
-  /// The [destinations] round [body].
+  /// The [destinations] around [body].
   const HyperScaffold({
     super.key,
     required this.destinations,
@@ -109,8 +108,8 @@ class HyperScaffold extends StatefulWidget {
        backBehavior = RawBranchBackBehavior.firstDestination,
        hideBarOnPush = true;
 
-  /// The [destinations] round a navigator for each of them, which begins on
-  /// its page of [branches].
+  /// The [destinations], each with a [Navigator] that starts with its page of
+  /// [branches].
   ///
   /// ```dart
   /// HyperScaffold.branches(
@@ -141,62 +140,59 @@ class HyperScaffold extends StatefulWidget {
     this.style,
   }) : body = null;
 
-  /// The places, in order.
+  /// The destinations in their order.
   final List<HyperDestination> destinations;
 
-  /// Which is open.
+  /// The number of the open one.
   final int selectedIndex;
 
-  /// Called with the place chosen.
+  /// Called with the number of the chosen one.
   final ValueChanged<int> onDestinationSelected;
 
-  /// The open page. Under a phone's bar it runs on, with the bar's height in
-  /// its [MediaQueryData.padding]. It stands over a phone's keyboard, which
-  /// covers the bar.
+  /// The open page. It goes on below the bar of a phone, whose height is in its
+  /// [MediaQueryData.padding].
   final Widget? body;
 
-  /// The first page of each place, each in a navigator of its own. A page opened
-  /// in one is plain, also where the place has a [backdrop]; a `HyperScene`
-  /// gives it a ground.
+  /// The first page of each destination. A page that is opened over it is a
+  /// plain one, even if the destination has a [backdrop]; put a `HyperScene`
+  /// into it for a picture of its own.
   final List<WidgetBuilder>? branches;
 
-  /// The keys of the places' navigators, to open a page in one from outside.
+  /// The keys of the navigators, for opening a page from outside.
   final List<GlobalKey<NavigatorState>>? navigatorKeys;
 
-  /// What going back does at a place's first page.
+  /// What going back does on the first page of a destination.
   final HyperBackBehavior backBehavior;
 
-  /// Whether a phone's bar goes away while a place has a page open over its
-  /// first.
+  /// Whether the bar of a phone is hidden while a destination has another page
+  /// open over its first one.
   final bool hideBarOnPush;
 
-  /// The app's main action, beside a phone's bar: a
-  /// `HyperFloatingActionButton`. A wide window has room for it on the page.
+  /// The main button of the app beside the bar of a phone, a
+  /// `HyperFloatingActionButton`. On a wide window put it on the page.
   final Widget? floatingAction;
 
-  /// Buttons at the top of the list at the side.
+  /// Buttons at the top of the sidebar.
   final List<Widget> sideActions;
 
-  /// What stands under the places in the list at the side: an app's projects,
-  /// its folders.
+  /// What is below the destinations in the sidebar, such as projects or
+  /// folders.
   final List<Widget> sideChildren;
 
-  /// Whether the bar shows on a phone; it goes away where a page is open over
-  /// the place.
+  /// Whether the bar of a phone is shown.
   final bool showNavigation;
 
-  /// Whether a phone's bar floats or stands at the foot;
-  /// [HyperThemeData.bar] when null.
+  /// Whether the bar of a phone is above the page or fixed at the bottom; null
+  /// takes [HyperThemeData.bar].
   final HyperBarPlace? bar;
 
-  /// The ground of the open page, behind the bar and the list at the side too;
-  /// the look's plain page when null. Everything on it is glass, as
-  /// [HyperScene] says.
+  /// What is behind the open page, the bar and the sidebar, as in a
+  /// [HyperScene]; null for a plain page.
   final HyperBackdrop? backdrop;
 
-  /// The places' look over [HyperThemeData.navigationStyle]: the feel, the
-  /// words, the icons and the cursor; [HyperStyle.backgroundColor] in
-  /// [WidgetState.selected] is the pill under the open place.
+  /// The style of the navigation, over [HyperThemeData.navigationStyle]: the
+  /// text, the icons and the mouse cursor. [HyperStyle.backgroundColor] in
+  /// [WidgetState.selected] is behind the open destination.
   final HyperStyle? style;
 
   @override
@@ -851,29 +847,30 @@ class _Branch extends StatefulWidget {
     required this.child,
   });
 
-  /// The place that is open, and the one that was before.
+  /// The number of the open destination, or of the one before.
   final int selected, before;
 
-  /// How far these pages have come, and how far they have gone.
+  /// How far these pages have come in, or gone out.
   final Animation<double> coming, going;
 
-  /// The open place's ground.
+  /// The backdrop of the open destination.
   final HyperBackdrop? backdrop;
 
   final bool wide;
 
-  /// The navigators of all places.
+  /// The navigators of all destinations.
   final List<GlobalKey<NavigatorState>> navigators;
 
-  /// Called as a page opens over the first one of a place, and as it goes.
+  /// Called when a page is opened above the first one of a destination, and
+  /// when it closes.
   final void Function(int place, Route<dynamic> page, bool isOpen) onPage;
 
-  /// Whether a page lies over the first one of a place.
+  /// Whether a page is above the first one of a destination.
   final bool Function(int place) isPlain;
 
   final Widget child;
 
-  /// [HyperMotion.places], a moment after the pill has left.
+  /// [HyperMotion.places] with a short delay.
   static const motion = RawMotion.timed(
     duration: Duration(milliseconds: 600),
     curve: Interval(1 / 6, 1, curve: HyperSpringCurve(0.92, 341, 0.5)),
@@ -964,7 +961,7 @@ class _BarPiece extends StatelessWidget {
   final ValueChanged<int>? onSelected;
   final bool fixed;
 
-  /// The room the main action takes beside it.
+  /// The space that the main button needs beside it.
   final double beside;
   final Widget Function(Widget child)? group;
 
@@ -1095,7 +1092,7 @@ class _GlassBar extends StatelessWidget {
   final HyperPart part;
   final Widget child;
 
-  /// Its colour; the bar's own when null.
+  /// Its colour; null takes that of the bar.
   final Color? fill;
 
   @override
@@ -1118,11 +1115,8 @@ class _GlassBar extends StatelessWidget {
   );
 }
 
-/// An app's places in a row, for a phone's foot: a grey pill lies under the
-/// open one, and a finger can carry it to another.
-///
-/// [HyperScaffold] brings one by itself on a narrow window. Use this where an
-/// app lays out its own frame.
+/// The navigation bar at the bottom of a phone. A [HyperScaffold] has one; use
+/// this for a layout of your own.
 ///
 /// ```dart
 /// HyperNavigationBar(
@@ -1137,7 +1131,8 @@ class _GlassBar extends StatelessWidget {
 ///
 /// {@category Navigation}
 class HyperNavigationBar extends StatelessWidget {
-  /// The [destinations], at [selectedIndex].
+  /// A bar with [destinations], of which the one numbered [selectedIndex] is
+  /// open.
   const HyperNavigationBar({
     super.key,
     required this.destinations,
@@ -1147,19 +1142,19 @@ class HyperNavigationBar extends StatelessWidget {
     this.style,
   });
 
-  /// The places, in order.
+  /// The destinations in their order.
   final List<HyperDestination> destinations;
 
-  /// Which is open.
+  /// The number of the open one.
   final int selectedIndex;
 
-  /// Called with the place chosen; null turns them off.
+  /// Called with the number of the one that is pressed; null disables it.
   final ValueChanged<int>? onDestinationSelected;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Its look over [HyperThemeData.navigationStyle], as [HyperScaffold.style].
+  /// Its style, over [HyperThemeData.navigationStyle].
   final HyperStyle? style;
 
   @override
@@ -1212,15 +1207,13 @@ class HyperNavigationBar extends StatelessWidget {
   }
 }
 
-/// An app's places under each other, for the side of a tablet or a desktop
-/// window: a grey pill lies under the open one.
-///
-/// [HyperScaffold] brings a list at the side by itself on a wide window. Use
-/// this where an app lays out its own frame, or in a [HyperSideSheet].
+/// The navigation at the side of a tablet or a desktop. A [HyperScaffold] has
+/// one; use this for a layout of your own, or in a [HyperSideSheet].
 ///
 /// {@category Navigation}
 class HyperNavigationRail extends StatelessWidget {
-  /// A rail of [destinations] with the one at [selectedIndex] open.
+  /// A rail with [destinations], of which the one numbered [selectedIndex] is
+  /// open.
   const HyperNavigationRail({
     super.key,
     required this.destinations,
@@ -1233,29 +1226,28 @@ class HyperNavigationRail extends StatelessWidget {
     this.style,
   });
 
-  /// The places, in order.
+  /// The destinations in their order.
   final List<HyperDestination> destinations;
 
-  /// Which is open.
+  /// The number of the open one.
   final int selectedIndex;
 
-  /// Called with the place chosen; null turns them off.
+  /// Called with the number of the one that is pressed; null disables it.
   final ValueChanged<int>? onDestinationSelected;
 
-  /// Whether the names stand beside the icons, as in a list, rather than
-  /// under them.
+  /// Whether the labels are beside the icons, as in a sidebar.
   final bool extended;
 
-  /// What stands over the places.
+  /// What is above the destinations.
   final Widget? header;
 
-  /// What stands at the rail's foot.
+  /// What is at the bottom.
   final Widget? footer;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Its look over [HyperThemeData.navigationStyle], as [HyperScaffold.style].
+  /// Its style, over [HyperThemeData.navigationStyle].
   final HyperStyle? style;
 
   @override
@@ -1325,12 +1317,12 @@ class HyperNavigationRail extends StatelessWidget {
   }
 }
 
-/// A row of the list at a wide window's side, under the app's places: a
-/// project, a folder.
+/// A row in the sidebar below the app's destinations, such as a project or a
+/// folder.
 ///
 /// {@category Navigation}
 class HyperSideItem extends StatelessWidget {
-  /// A row that reads [label].
+  /// A row with [label].
   const HyperSideItem({
     super.key,
     required this.label,
@@ -1341,22 +1333,22 @@ class HyperSideItem extends StatelessWidget {
     this.style,
   });
 
-  /// Its words.
+  /// Its label.
   final String label;
 
-  /// Called on a press; null turns it off.
+  /// Called when pressed; null disables it.
   final VoidCallback? onPressed;
 
-  /// An icon or a [HyperTile] before them.
+  /// An icon or a [HyperTile] before the label.
   final Widget? icon;
 
-  /// A short count after them.
+  /// A short number after the label.
   final String? badge;
 
-  /// Whether it is what is open.
+  /// Whether it is the open one.
   final bool selected;
 
-  /// Its look over [HyperThemeData.navigationStyle].
+  /// Its style, over [HyperThemeData.navigationStyle].
   final HyperStyle? style;
 
   @override
@@ -1408,10 +1400,10 @@ class _Place extends StatelessWidget {
   final HyperDestination destination;
   final bool open, wide;
 
-  /// Whether it brings its own face when it is open: no pill lies under it.
+  /// Whether it draws its own background when it is open.
   final bool fills;
 
-  /// How wide it is at least with its name under its icon.
+  /// Its smallest width with its label below its icon.
   final double least;
 
   final Set<WidgetState> states;

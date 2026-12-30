@@ -11,14 +11,11 @@ import '../theme/theme.dart';
 import 'common.dart';
 import 'route_theme.dart';
 
-/// A question or a small form over the page: a white piece that rises from the
-/// foot of a phone's screen, and stands in the middle of a wide window.
-///
-/// Open it with [showHyperDialog].
+/// A dialog, for a question or a short form. Open it with [showHyperDialog].
 ///
 /// {@category Overlays}
 class HyperDialog extends StatelessWidget {
-  /// A dialog named [title].
+  /// A dialog with the title [title].
   const HyperDialog({
     super.key,
     required this.title,
@@ -27,17 +24,17 @@ class HyperDialog extends StatelessWidget {
     this.style,
   });
 
-  /// What it asks.
+  /// The title.
   final Widget title;
 
-  /// What it says about it, or the form.
+  /// The text or the form below the title.
   final Widget? content;
 
-  /// Its buttons, the main one last.
+  /// The buttons, the main one last.
   final List<Widget> actions;
 
-  /// Its look over [HyperThemeData.dialogStyle]: the feel, the face, the
-  /// title's words, the corner, the padding and the largest size.
+  /// Its style, over [HyperThemeData.dialogStyle]: the panel, the text of the
+  /// title, the corners, the space inside and the greatest size.
   final HyperStyle? style;
 
   @override
@@ -114,11 +111,10 @@ class HyperDialog extends StatelessWidget {
 // Whether a dialog stands in the middle of the window, and not at its foot.
 bool _isWide(BuildContext context) => MediaQuery.sizeOf(context).width >= 600;
 
-/// Opens the [HyperDialog] that [builder] builds over a dimmed page, and
-/// gives what it is closed with.
+/// Opens the dialog of [builder], and returns what it was closed with.
 ///
-/// An [isAlert] dialog asks for an answer: a tap beside it does not close it
-/// unless [barrierDismissible] says so.
+/// With [isAlert] a press beside it doesn't close it, unless you set
+/// [barrierDismissible].
 ///
 /// ```dart
 /// final sure = await showHyperDialog<bool>(

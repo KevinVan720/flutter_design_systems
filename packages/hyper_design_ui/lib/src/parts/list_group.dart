@@ -12,10 +12,8 @@ import 'kit.dart';
 import 'list_tile.dart';
 import 'section_header.dart';
 
-/// Rows that belong together, on one card, with a name over it and a note
-/// under it.
-///
-/// No line stands between them: their height keeps them apart.
+/// Rows that belong together, on one card, with a title above and a note below.
+/// For a long list in a [CustomScrollView], use a [HyperSliverListGroup].
 ///
 /// ```dart
 /// HyperListGroup(
@@ -30,7 +28,7 @@ import 'section_header.dart';
 ///
 /// {@category Containers}
 class HyperListGroup extends StatelessWidget {
-  /// A card with [children] on it.
+  /// A group of [children].
   const HyperListGroup({
     super.key,
     required this.children,
@@ -40,21 +38,20 @@ class HyperListGroup extends StatelessWidget {
     this.style,
   });
 
-  /// The rows, from the top.
+  /// The rows.
   final List<Widget> children;
 
-  /// The group's name, over the card.
+  /// The title above the rows.
   final Widget? header;
 
-  /// A note under the card.
+  /// The note below the rows.
   final Widget? footer;
 
-  /// Whether a hairline stands between two rows, for rows that are not of one
-  /// height.
+  /// Whether there are lines between the rows, for rows of different heights.
   final bool divided;
 
-  /// Its look over [HyperThemeData.listGroupStyle]: the card, the corner and
-  /// the padding round the rows.
+  /// Its style, over [HyperThemeData.listGroupStyle]: the card, the corners and
+  /// the space around the rows.
   final HyperStyle? style;
 
   @override
@@ -119,8 +116,8 @@ class HyperListGroup extends StatelessWidget {
   }
 }
 
-/// A [HyperListGroup] for a long list: a sliver that builds only the rows in
-/// view.
+/// A [HyperListGroup] for a long list in a [CustomScrollView]. It builds only
+/// the rows that can be seen.
 ///
 /// ```dart
 /// CustomScrollView(
@@ -137,7 +134,7 @@ class HyperListGroup extends StatelessWidget {
 ///
 /// {@category Containers}
 class HyperSliverListGroup extends StatelessWidget {
-  /// A card with [itemCount] rows on it.
+  /// A group of [itemCount] rows.
   const HyperSliverListGroup({
     super.key,
     required this.itemCount,
@@ -149,14 +146,14 @@ class HyperSliverListGroup extends StatelessWidget {
   /// How many rows there are.
   final int itemCount;
 
-  /// Builds one row.
+  /// Builds the row at an index.
   final IndexedWidgetBuilder itemBuilder;
 
-  /// Where the row with a key is now, so that it keeps its state when the rows
+  /// The index of the row with a key, so that it keeps its state when the rows
   /// change places: the key of what [itemBuilder] builds.
   final ChildIndexGetter? findChildIndexCallback;
 
-  /// Its look over [HyperThemeData.listGroupStyle]: the card and the corner.
+  /// Its style, over [HyperThemeData.listGroupStyle]: the card and the corners.
   final HyperStyle? style;
 
   @override
@@ -212,15 +209,15 @@ class HyperSliverListGroup extends StatelessWidget {
   }
 }
 
-/// The card rows stand on. Not exported.
+/// The card below the rows of a group.
 class HyperPanel extends StatelessWidget {
-  /// [part]'s card under [children].
+  /// The card of [part] with [children].
   const HyperPanel({super.key, required this.part, required this.children});
 
-  /// The part it belongs to.
+  /// The component it belongs to.
   final HyperPart part;
 
-  /// The rows on it.
+  /// The rows.
   final List<Widget> children;
 
   @override
@@ -243,10 +240,9 @@ class HyperPanel extends StatelessWidget {
   );
 }
 
-/// The hairline between two rows of a card, as long as their words. Not
-/// exported.
+/// The line between two rows of a panel.
 class HyperPanelRule extends StatelessWidget {
-  /// A line as long as the rows' words.
+  /// A line as long as the text of the rows.
   const HyperPanelRule({super.key});
 
   @override

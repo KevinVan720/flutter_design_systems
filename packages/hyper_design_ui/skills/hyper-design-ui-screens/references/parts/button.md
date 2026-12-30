@@ -20,15 +20,15 @@ A button runs an action on the current screen.
 - `Widget? icon`: An icon before the label, usually a `HyperIcon`.
 - `bool isDestructiveAction = false`: Whether the action deletes or ends something. The label turns red.
 - `bool loading = false`: Whether the action is still running. A ring turns in the button, and presses are ignored.
-- `HyperButtonSize size = HyperButtonSize.large`: How large it is.
+- `HyperButtonSize size = HyperButtonSize.large`: Its size.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
-- `String? semanticLabel`: What a screen reader reads instead of the text.
+- `String? semanticLabel`: The name for a screen reader; null reads the label.
 - `WidgetStatesController? statesController`: Its states, to read or to set.
 
-`HyperButton.primary(…)`: The main action, in the accent.
+`HyperButton.primary(…)`: The main button of a page, in the accent colour.
 
-`HyperButton.text(…)`: Words alone, with a face under a pointer, a press or the keyboard.
+`HyperButton.text(…)`: A button without a background until it is used.
 
 ## Its pieces
 

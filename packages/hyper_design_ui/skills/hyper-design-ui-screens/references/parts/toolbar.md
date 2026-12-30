@@ -25,7 +25,7 @@ A toolbar gathers the tools that work on one thing in a single strip.
 
 `HyperToolbarDivider(…)`
 
-- `Axis direction = Axis.horizontal`: The way the bar runs.
+- `Axis direction = Axis.horizontal`: The direction of the toolbar.
 
 Used with it: [`HyperBackdrop`](page.md), [`HyperButton`](button.md), [`HyperIconButton`](icon-button.md), [`HyperScene`](page.md).
 
