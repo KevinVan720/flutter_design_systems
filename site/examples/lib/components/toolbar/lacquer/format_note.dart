@@ -51,7 +51,7 @@ class _FormatNoteState extends State<FormatNote> {
             selected: underline,
             onPressed: () => setState(() => underline = !underline),
           ),
-          LacquerButton(
+          LacquerButton.text(
             onPressed: () => setState(() => bold = italic = underline = false),
             child: const Text('Clear formatting'),
           ),

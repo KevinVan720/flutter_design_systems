@@ -47,6 +47,9 @@ import 'package:design_system_examples/components/stat-tile/lacquer/read_weekly_
 import 'package:design_system_examples/ledger/theme.dart' as ledger;
 import 'package:design_system_examples/components/stat-tile/ledger/read_weekly_figures.dart'
     as ledger_stats;
+import 'package:design_system_examples/liquid_glass/theme.dart' as liquid_glass;
+import 'package:design_system_examples/components/stat-tile/liquid_glass/read_weekly_figures.dart'
+    as liquid_glass_stats;
 import 'package:design_system_examples/material_expressive/theme.dart'
     as material_expressive;
 import 'package:design_system_examples/components/stat-tile/material_expressive/read_weekly_figures.dart'
@@ -104,6 +107,10 @@ const _looks = <String, (_Wrap, Widget)>{
   'keycap': (keycap.wrapLook, keycap_stats.ReadWeeklyFigures()),
   'lacquer': (lacquer.wrapLook, lacquer_stats.ReadWeeklyFigures()),
   'ledger': (ledger.wrapLook, ledger_stats.ReadWeeklyFigures()),
+  'liquid_glass': (
+    liquid_glass.wrapLook,
+    liquid_glass_stats.ReadWeeklyFigures(),
+  ),
   'material_expressive': (
     material_expressive.wrapLook,
     material_expressive_stats.ReadWeeklyFigures(),
