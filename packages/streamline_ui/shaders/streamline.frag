@@ -99,15 +99,23 @@ float draw(float r, float y) {
   return r - sqrt(max(r * r - k * k, 0.0));
 }
 
-vec2 erf(vec2 x) {
-  vec2 a = abs(x);
-  vec2 t = 1.0 + (0.278393 + (0.230389 + 0.078108 * (a * a)) * a) * a;
+vec4 erf(vec4 x) {
+  vec4 a = abs(x);
+  vec4 t = 1.0 + (0.278393 + (0.230389 + 0.078108 * (a * a)) * a) * a;
   t *= t;
   return sign(x) * (1.0 - 1.0 / (t * t));
 }
 
 // The shape blurred by [sigma]: exact along x, eight rows along y.
 float blurred(vec2 p, float sigma, float shape) {
+  // Where no corner is near, its sides alone say how much lies at a point.
+  float near = max(max(uCorner.x, uCorner.y), max(uCorner.z, uCorner.w)) + 3.0 * sigma;
+  if (shape < 0.5
+      && ((p.x > uBox.x + near && p.x < uBox.z - near)
+          || (p.y > uBox.y + near && p.y < uBox.w - near))) {
+    vec4 e = erf((vec4(uBox.xz, uBox.yw) - p.xxyy) / (sigma * 1.41421356));
+    return clamp((e.y - e.x) * (e.w - e.z) * 0.25, 0.0, 1.0);
+  }
   float from = max(uBox.y, p.y - 3.0 * sigma);
   float step = (min(uBox.w, p.y + 3.0 * sigma) - from) / 8.0;
   if (step <= 0.0) return 0.0;
@@ -123,11 +131,12 @@ float blurred(vec2 p, float sigma, float shape) {
       float in_ = (uBox.z - uBox.x) * 0.5 * (1.0 - flank(risen(y)));
       side = vec2(uBox.x + in_, uBox.z - in_);
     }
-    vec2 e = erf((side - p.x) / (sigma * 1.41421356));
+    vec2 e = erf(((side - p.x) / (sigma * 1.41421356)).xyxy).xy;
     float u = (y - p.y) / sigma;
     sum += exp(-0.5 * u * u) * max(e.y - e.x, 0.0) * 0.5;
   }
-  return min(sum * step / (sigma * 2.50662827), 1.0);
+  // The rows end three times [sigma] out, short of 0.27 % of the curve.
+  return min(sum * step / (sigma * 2.49986087), 1.0);
 }
 
 // The canvas's ordered dither, within half a level of 255 either way.
