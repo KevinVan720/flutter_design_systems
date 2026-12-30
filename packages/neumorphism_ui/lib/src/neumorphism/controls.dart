@@ -2859,7 +2859,7 @@ class NeumorphicRoundButton extends StatelessWidget {
     // The tap is the button's own size wherever it stands: a row that hands it its whole width still gets the lift
     // round the face, not round the room. The merge keeps the button's one spoken node at its own root.
     // Laid out at its target: the press, the spoken node and the box are one. The face stands on the start keyline
-    // unless its slot says otherwise (NeumorphicFacePlace).
+    // unless its slot says otherwise (NeumorphicSurfacePlace).
     final place = NeumorphicSurfacePlace.of(context);
     final driven = _states;
     final face = Builder(
