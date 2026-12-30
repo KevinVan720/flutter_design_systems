@@ -163,8 +163,8 @@ class MinimalLineChart extends StatelessWidget {
 
   /// The chart's style, over `components.lineChart`: `side` (or `edge`) the
   /// rules (colour and width), `foreground` and `textStyle` the scale's and
-  /// the labels' colour and text style, `fill` the background the points stand on (the
-  /// surface unless given: set it on a tinted card), `shape`,
+  /// the labels' colour and text style, `fill` the inside of the picked
+  /// points (open to the ground unless given), `shape`,
   /// `borderRadius` and `corners` the focus ring's and the skeleton's
   /// outline, `minimumSize`, `maximumSize` and `fixedSize` the plot's
   /// height, and `padding` the space round the chart (none unless given).
@@ -275,8 +275,8 @@ class MinimalAreaChart extends StatelessWidget {
 
   /// The chart's style, over `components.areaChart`: `side` (or `edge`) the
   /// rules (colour and width), `foreground` and `textStyle` the scale's and
-  /// the labels' colour and text style, `fill` the background the points stand on (the
-  /// surface unless given: set it on a tinted card), `shape`,
+  /// the labels' colour and text style, `fill` the inside of the picked
+  /// points (open to the ground unless given), `shape`,
   /// `borderRadius` and `corners` the focus ring's and the skeleton's
   /// outline, `minimumSize`, `maximumSize` and `fixedSize` the plot's
   /// height, and `padding` the space round the chart (none unless given).
@@ -616,7 +616,7 @@ class _SeriesChartState extends State<_SeriesChart> {
                         format: _say,
                         rule: ruleColour,
                         guide: t.textTertiary,
-                        ground: so.backgroundColor ?? t.card,
+                        ground: so.backgroundColor,
                         figure: figure,
                         stroke: ruleWidth,
                         axis: axis,
@@ -862,7 +862,10 @@ class _SeriesPainter extends CustomPainter {
   final String Function(double) format;
   final Color rule;
   final Color guide;
-  final Color ground;
+
+  /// The inside of the picked points; null leaves it open to what the chart
+  /// stands on.
+  final Color? ground;
   final TextStyle figure;
   final double stroke;
   final double axis;
@@ -900,6 +903,23 @@ class _SeriesPainter extends CustomPainter {
       final along = n <= 1 ? plotW / 2 : plotW * i / (n - 1);
       return rtl ? size.width - axis - along : axis + along;
     }
+
+    // The picked points, open to what the chart stands on: all that is under one is
+    // left out within it.
+    final a = at;
+    final open = [
+      if (ground == null && a != null)
+        for (final values in series)
+          Path()..addOval(
+            a < values.length
+                ? Rect.fromCircle(center: Offset(x(a), y(values[a])), radius: 4)
+                : Rect.zero,
+          ),
+    ];
+    void clear(int from) =>
+        clipOut(canvas, (Offset.zero & size).inflate(12), open.skip(from));
+    canvas.save();
+    clear(0);
 
     // The scale: a hairline at each step across the plot, from the first
     // point to the last, where an area's fill ends too; its figure in the
@@ -952,7 +972,6 @@ class _SeriesPainter extends CustomPainter {
     }
 
     // The guide under the readout.
-    final a = at;
     if (a != null) {
       canvas.drawLine(
         Offset(x(a), head),
@@ -962,11 +981,14 @@ class _SeriesPainter extends CustomPainter {
           ..strokeWidth = stroke,
       );
     }
+    canvas.restore();
 
     for (var s = 0; s < series.length; s++) {
       final values = series[s];
       if (values.isEmpty) continue;
       final colour = colours[s];
+      canvas.save();
+      clear(s);
       final path = Path()..moveTo(x(0), y(values[0]));
       for (var i = 1; i < values.length; i++) {
         path.lineTo(x(i), y(values[i]));
@@ -988,18 +1010,22 @@ class _SeriesPainter extends CustomPainter {
           ..strokeCap = StrokeCap.round
           ..color = colour,
       );
+      canvas.restore();
       if (a != null && a < values.length) {
         final c = Offset(x(a), y(values[a]));
-        canvas
-          ..drawCircle(c, 4, Paint()..color = ground)
-          ..drawCircle(
-            c,
-            4,
-            Paint()
-              ..style = PaintingStyle.stroke
-              ..strokeWidth = 2
-              ..color = colour,
-          );
+        if (ground case final ground?) {
+          canvas.drawCircle(c, 4, Paint()..color = ground);
+        }
+        canvas.save();
+        clear(s + 1);
+        canvas.drawCircle(
+          c,
+          4,
+          Paint()
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 2
+            ..color = colour,
+        );
         if (focus case final ink? when focusWidth > 0) {
           canvas.drawCircle(
             c,
@@ -1010,12 +1036,14 @@ class _SeriesPainter extends CustomPainter {
               ..color = ink,
           );
         }
+        canvas.restore();
       }
     }
   }
 
   @override
   bool shouldRepaint(_SeriesPainter old) =>
+      old.ground != ground ||
       old.series != series ||
       old.colours.length != colours.length ||
       old.at != at ||
@@ -1061,8 +1089,8 @@ List<int> _evenLabels(
 }
 
 /// Parts of a whole — spend by category, plans by count, a disk by kind:
-/// a donut of the [slices] in the chart palette with a 2 px gap of the
-/// surface between them, and in its hole the total (or [centerValue] and
+/// a donut of the [slices] in the chart palette with a 2 px gap
+/// between them, and in its hole the total (or [centerValue] and
 /// [centerLabel]); beside it (under it when narrow) a legend of each
 /// slice's swatch, label, value and share. Keep it to five or six slices;
 /// fold the rest into "Other".
@@ -1125,8 +1153,8 @@ class MinimalPieChart extends StatefulWidget {
   final String Function(double value)? format;
 
   /// The chart's style, over `components.pieChart`: `edge` the ring's
-  /// track, `fill` the gaps between parts (the surface unless given: set it
-  /// on a tinted card), `foreground` and `textStyle` the figure in the
+  /// track, `fill` the gaps between parts (open to the ground unless
+  /// given), `foreground` and `textStyle` the figure in the
   /// hole, `minimumSize`, `maximumSize` and `fixedSize` the diameter, and
   /// `padding` the space round the chart (none unless given). Each part
   /// keeps its own colour and the ring stays round: `side`, `shape`,
@@ -1220,7 +1248,7 @@ class _MinimalPieChartState extends State<MinimalPieChart> {
     final t = context.minimalTheme;
     final so = RawStyleOf([widget.style, t.components.pieChart], const {});
     final size = widget.size ?? so.boxSize(const Size.square(168)).shortestSide;
-    final gap = so.backgroundColor ?? t.card;
+    final gap = so.backgroundColor;
     final l = MinimalLocalizations.of(context);
     final format = widget.format ?? (v) => minimalChartFigure(context, v);
     final palette = minimalChartPalette(t);
@@ -1553,7 +1581,10 @@ class _DonutPainter extends CustomPainter {
   final List<Color> colours;
   final double thickness;
   final Color track;
-  final Color gap;
+
+  /// The gaps between the parts; null leaves them open to what the chart stands on.
+  final Color? gap;
+
   final int? at;
 
   /// Counter-clockwise from twelve o'clock, as ui_core lays a pie out
@@ -1572,6 +1603,32 @@ class _DonutPainter extends CustomPainter {
       canvas.drawArc(rect, 0, 2 * math.pi, false, ring..color = track);
       return;
     }
+    // A 2 px gap at each boundary: from the middle of the ring's hole outward.
+    final c = size.center(Offset.zero), r = size.width / 2;
+    final gaps = <(Offset, Offset)>[];
+    if (values.where((v) => v > 0).length > 1) {
+      var a = -math.pi / 2;
+      for (final v in values) {
+        if (v <= 0) continue;
+        final dir = Offset(math.cos(a), math.sin(a));
+        gaps.add((c + dir * (r - thickness - 1), c + dir * (r + 1)));
+        a += sign * v / total * 2 * math.pi;
+      }
+    }
+    canvas.save();
+    if (gap == null) {
+      clipOut(canvas, (Offset.zero & size).inflate(1), [
+        for (final (from, to) in gaps)
+          if (Offset(from.dy - to.dy, to.dx - from.dx) / (to - from).distance
+              case final side)
+            Path()..addPolygon([
+              from + side,
+              to + side,
+              to - side,
+              from - side,
+            ], true),
+      ]);
+    }
     var start = -math.pi / 2;
     Path? outline;
     for (var i = 0; i < values.length; i++) {
@@ -1586,7 +1643,6 @@ class _DonutPainter extends CustomPainter {
         ring..color = colours[i].withValues(alpha: faded ? 0.3 : 1),
       );
       if (i == at && focus != null && focusWidth > 0) {
-        final c = size.center(Offset.zero);
         final out = size.width / 2 + 2 + focusWidth / 2;
         final inner = math.max(
           0.0,
@@ -1604,19 +1660,13 @@ class _DonutPainter extends CustomPainter {
       }
       start += sweep;
     }
-    // A 2 px gap of the surface at each boundary.
-    if (values.where((v) => v > 0).length > 1) {
-      final r = size.width / 2;
-      final c = size.center(Offset.zero);
+    canvas.restore();
+    if (gap case final gap?) {
       final cut = Paint()
         ..color = gap
         ..strokeWidth = 2;
-      var a = -math.pi / 2;
-      for (final v in values) {
-        if (v <= 0) continue;
-        final dir = Offset(math.cos(a), math.sin(a));
-        canvas.drawLine(c + dir * (r - thickness - 1), c + dir * (r + 1), cut);
-        a += sign * v / total * 2 * math.pi;
+      for (final (from, to) in gaps) {
+        canvas.drawLine(from, to, cut);
       }
     }
     // The ring round the slice the keys are on, over the gaps.
