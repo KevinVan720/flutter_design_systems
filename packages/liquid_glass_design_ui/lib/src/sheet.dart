@@ -44,6 +44,7 @@ import 'status_bar.dart';
 import 'stays_under.dart';
 import 'tone.dart';
 import 'traversal.dart';
+import 'under_keyboard.dart';
 import 'unfold.dart' show UnfoldMotion, UnfoldPool;
 import 'web_focus.dart';
 import 'zoom.dart';
@@ -1050,7 +1051,8 @@ class GlassSheet extends StatefulWidget {
   /// opaque, it is then the grouped page colour under the cards rather than white, as Apple's sheet is under a Form.
   final bool grouped;
 
-  /// What lies on it. It is as wide as the sheet, which is as high as this wants to be, up to the room there is. While the sheet is open, a tap
+  /// What lies on it. It is as wide as the sheet, which is as high as this wants to be, up to the room there is, and ends at an on-screen
+  /// keyboard. Put a form or a longer list in a [GlassList], which scrolls there and goes on under the keyboard. While the sheet is open, a tap
   /// on an iPhone's status bar takes a list on it to its top, one with no controller of its own.
   final WidgetBuilder content;
 
@@ -2741,8 +2743,14 @@ class _Above extends SingleChildRenderObjectWidget {
         ..padding = padding;
 }
 
-class _RenderAbove extends RenderPadding {
+class _RenderAbove extends RenderPadding implements KeyboardRoom {
   _RenderAbove(this._least, EdgeInsets padding) : super(padding: padding);
+
+  @override
+  double get end => size.height - under;
+
+  @override
+  double get under => (padding as EdgeInsets).bottom;
 
   double _least;
   set least(double value) {

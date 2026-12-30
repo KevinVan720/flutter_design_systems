@@ -1,3 +1,12 @@
+## 1.1.0
+
+- **A form in a `GlassList` goes on under an iPhone's keyboard**, in a `GlassSheet` and on a page that ends at the keyboard: its rows shine through
+  the keyboard's glass and between its round corners. They stopped there in a line. The field one types in and the last row come over the
+  keyboard, as before. A `GlassTable` and a `GlassColumnList` do the same.
+- **New: `GlassList.shrinkWrap`**, for a sheet that is no higher than the form on it.
+- **On a sheet a `GlassList` has the sheet's ground.** On a grouped one short of its full height the glass shows between the cards, and in the
+  dark the list was black on the sheet's grey.
+
 ## 1.0.1
 
 - **Words on clear glass can be read with Reduce Transparency and Increase Contrast**, which make it dark on a light page too: on the button of a

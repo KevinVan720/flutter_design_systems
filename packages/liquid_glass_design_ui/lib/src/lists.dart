@@ -33,6 +33,7 @@ import 'tab_bar.dart' show GlassTabBar;
 import 'thumb.dart';
 import 'tone.dart';
 import 'tones.dart';
+import 'under_keyboard.dart';
 
 // Apple's inset grouped list, as iOS 26 draws it (every number is measured on Apple's).
 
@@ -327,10 +328,22 @@ const _page = Tones(
   Color(0xFF000000),
 );
 
+// On a sheet: raised in the dark, as its cards are.
+const _sheetPage = Tones(
+  Color(0xFFF2F2F7),
+  Color(0xFF1C1C1E),
+  Color(0xFFEBEBF0),
+  Color(0xFF1C1C1E),
+);
+
 /// An inset grouped list, as iOS draws SwiftUI's List: [GlassListSection]s one under another on the grouped page colour, scrolling.
 ///
 /// The list keeps clear of the system's bars (the [MediaQuery]'s padding), as a [ListView] does. With [background] false the page shows
 /// through, as SwiftUI's `.scrollContentBackground(.hidden)` lets a picture show behind the cards.
+///
+/// It is the list for a form, too, on a page and in a [GlassSheet]. Where it ends at an on-screen keyboard, the field one types in and the
+/// last row come over that, and the rows go on under it and shine through, as an iPhone's do. In a sheet that is no higher than the form,
+/// take [shrinkWrap].
 ///
 /// ```dart
 /// GlassList(
@@ -353,13 +366,15 @@ class GlassList extends StatelessWidget {
     this.background = true,
     this.controller,
     this.padding,
+    this.shrinkWrap = false,
     this.brightness,
   });
 
   /// The sections.
   final List<Widget> children;
 
-  /// Whether it paints the grouped page colour under the cards.
+  /// Whether it paints the grouped page colour under the cards. On a sheet that is [GlassSheet.grouped] it never does: that has the colour
+  /// itself.
   final bool background;
 
   /// Scrolls it from outside.
@@ -368,21 +383,33 @@ class GlassList extends StatelessWidget {
   /// Room round the sections; the system bars' when null.
   final EdgeInsetsGeometry? padding;
 
+  /// Whether it is as high as its sections, up to the room there is, as a [ListView.shrinkWrap]: for a [GlassSheet] that is no higher than
+  /// the form on it.
+  final bool shrinkWrap;
+
   /// Light or dark; the platform's when null.
   final Brightness? brightness;
 
   @override
   Widget build(BuildContext context) {
-    final list = ListView(
+    Widget list([Color? ground]) => KeyboardList(
       controller: controller,
       padding: padding,
+      shrinkWrap: shrinkWrap,
+      ground: ground,
       children: children,
     );
-    if (!background) return list;
+    // A grouped sheet has that colour itself, and is glass short of its full height.
+    if (!background || OnSheet.groundOf(context) != null) return list();
     return TonesChange(
       brightness: brightness,
-      builder: (context, dark, strong) =>
-          ColoredBox(color: _page.at(dark, strong), child: list),
+      builder: (context, dark, strong) {
+        final ground = (OnSheet.of(context) ? _sheetPage : _page).at(
+          dark,
+          strong,
+        );
+        return ColoredBox(color: ground, child: list(ground));
+      },
     );
   }
 }
@@ -3837,7 +3864,7 @@ class GlassTable extends StatelessWidget {
               controller == null && Scrollable.maybeOf(context) != null;
           // Given no height, it is as tall as its rows.
           final fits = !box.hasBoundedHeight;
-          final list = ListView.builder(
+          final list = KeyboardList.builder(
             controller: controller,
             primary: nested || fits ? false : null,
             shrinkWrap: fits,
