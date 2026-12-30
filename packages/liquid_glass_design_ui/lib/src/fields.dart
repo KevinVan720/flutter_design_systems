@@ -635,11 +635,14 @@ class _GlassTextFieldState extends State<GlassTextField> with _KeyRing {
                                 child: SystemLine(
                                   child: RawTextFieldHint(
                                     field: details,
-                                    // As wide as the words' room, which ends by the caret and 1 before the field's right edge, so that it stands where they will.
+                                    // As wide as the words' room, so that it stands where they will: left to right that ends by the caret and 1
+                                    // before the field's right edge, right to left at the edge.
                                     hint: Container(
                                       width: double.infinity,
-                                      padding: const EdgeInsets.only(
-                                        right: _caret + 1,
+                                      padding: EdgeInsets.only(
+                                        right: way == TextDirection.rtl
+                                            ? 0
+                                            : _caret + 1,
                                       ),
                                       child: Text(
                                         widget.hintText ?? '',

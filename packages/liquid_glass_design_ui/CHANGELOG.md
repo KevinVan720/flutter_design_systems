@@ -5,6 +5,11 @@
 - `RawStatGroup` round `GlassStat`s that stand beside each other draws their figures in one size. Each shrank to its
   own tile, so the longer figure was the smaller one.
 
+### Fixed
+
+- Right to left a field's words and its hint begin at its edge, in line with what stands over it. Both began 3 px further
+  in.
+
 ## 1.0.1
 
 - **Words on clear glass can be read with Reduce Transparency and Increase Contrast**, which make it dark on a light page too: on the button of a

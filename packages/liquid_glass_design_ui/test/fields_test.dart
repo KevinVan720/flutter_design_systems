@@ -638,8 +638,8 @@ void main() {
         );
         final field = t.getRect(find.byType(GlassTextField)),
             hint = t.getRect(find.text('שם'));
-        // Where words typed there begin: the caret's room is at the right in both ways of writing.
-        expect(hint.right, closeTo(field.right - 16 - 3, 1));
+        // Where words typed there begin, the caret past the edge.
+        expect(hint.right, closeTo(field.right - 16, 1));
       },
     );
 
