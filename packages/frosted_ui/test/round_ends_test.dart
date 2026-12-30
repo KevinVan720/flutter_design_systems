@@ -29,6 +29,7 @@ void main() {
       home: home,
     ),
     ends: {
+      'the disc in a toast': () => const FrostedSnackBar(Text('Saved')),
       'a button': () =>
           const FrostedButton(onPressed: _tap, child: Text('Save')),
       'an icon button': () => const FrostedIconButton(

@@ -9,8 +9,8 @@
 ### Fixed
 
 - A corner scale's `fullMaxRadius` is the most a round end reaches, in buttons, icon buttons, chips, tags, counts,
-  segments, toggles, tabs, search fields, composers, checkboxes, days and rows. It did nothing in Frosted. A switch, a
-  slider, a progress bar, a radio button and a person's picture stay round.
+  segments, toggles, tabs, search fields, composers, checkboxes, days, rows and the disc in a toast. It did nothing in
+  Frosted. A switch, a slider, a progress bar, a radio button and a person's picture stay round.
 - The cards of a `FrostedBoard`, a `FrostedThumbnail` and the small pictures under a `FrostedImageViewer`'s take their
   corners from the theme's scale. They had the same corner in every theme.
 - What a shadow draws outside a square corner is square. It was rounded by the shadow's spread.

@@ -215,8 +215,8 @@ class FrostedSnackBar extends StatelessWidget {
                   SizedBox.square(
                     dimension: mark,
                     child: DecoratedBox(
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
+                      decoration: ShapeDecoration(
+                        shape: t.heldRoundEnds ?? const CircleBorder(),
                         color: markFill,
                       ),
                       child: Center(
