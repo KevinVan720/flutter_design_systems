@@ -1,6 +1,4 @@
-/// Carbon's lists and cards: a group of rows on a plane, hairlines between
-/// them, section heads under a rule in the text colour, and cards on the next plane
-/// up.
+/// Lists, list tiles, cards and statistics.
 library;
 
 import 'dart:math' as math;
@@ -21,8 +19,7 @@ import 'theme.dart';
 
 export 'package:ui_core/ui_core.dart' show RawStatGroup, RawStatTrend;
 
-/// A section's head: a 1 px rule in the text colour over its name in the section
-/// type, with an optional [trailing] key at its end. A screen reader hears a heading.
+/// The heading of a section, with room for something at its end.
 ///
 /// ```dart
 /// const CarbonSectionHeader(Text('Reading now'))
@@ -30,24 +27,20 @@ export 'package:ui_core/ui_core.dart' show RawStatGroup, RawStatTrend;
 ///
 /// {@category Lists and data}
 class CarbonSectionHeader extends StatelessWidget {
-  /// A section head.
+  /// A heading that says [title].
   const CarbonSectionHeader(this.title, {super.key, this.trailing, this.style});
 
-  /// The section's name (a [Text] takes the section hand).
+  /// The title, usually a [Text].
   final Widget title;
 
-  /// A key at its end ("See all").
+  /// Something at its end, such as a "See all" button.
   final Widget? trailing;
 
-  /// Overrides, over [CarbonThemeData.sectionHeaderStyle]: the name's words
-  /// ([RawStyle.foregroundColor], [RawStyle.textStyle]), the rule's text colour and
-  /// weight ([RawStyle.side], else [RawStyle.sideColor]), the space under it
-  /// ([RawStyle.padding]), its box's size and where the name stands in it
-  /// ([RawStyle.alignment]). `fill`, `shape`, `borderRadius`, `corners`,
-  /// `depth` and `shadows` don't apply: a heading has no surface of its own.
+  /// Its style, over [CarbonThemeData.sectionHeaderStyle]. `side` and
+  /// `sideColor` are the line below it, `alignment` is where the title is.
   ///
-  /// Doesn't use `iconColor`, `overlay`, `iconSize`, `mouseCursor`, `motion`,
-  /// `backgroundBuilder` and `foregroundBuilder`. Also uses `alignment`.
+  /// Uses only `foregroundColor`, `sideColor`, `side`, `padding`,
+  /// `minimumSize`, `maximumSize`, `fixedSize`, `textStyle` and `alignment`.
   final CarbonStyle? style;
 
   @override
@@ -110,7 +103,7 @@ class CarbonSectionHeader extends StatelessWidget {
   }
 }
 
-/// A hairline between rows, [indent] from its start.
+/// A thin line between rows.
 ///
 /// ```dart
 /// const CarbonDivider(indent: 16)
@@ -118,7 +111,7 @@ class CarbonSectionHeader extends StatelessWidget {
 ///
 /// {@category Lists and data}
 class CarbonDivider extends StatelessWidget {
-  /// A hairline.
+  /// A line.
   const CarbonDivider({
     super.key,
     this.indent = 0,
@@ -126,19 +119,16 @@ class CarbonDivider extends StatelessWidget {
     this.style,
   });
 
-  /// Its start's inset.
+  /// The space before it.
   final double indent;
 
-  /// Its end's inset.
+  /// The space after it.
   final double endIndent;
 
-  /// Overrides, over [CarbonThemeData.dividerStyle]: the line's text colour and
-  /// weight ([RawStyle.side], else [RawStyle.sideColor]), the space at its ends
-  /// ([RawStyle.padding], when no [indent] or [endIndent] is given) and its
-  /// box's height. `fill`, `shape`, `borderRadius`, `corners`, `depth`
-  /// and `shadows` don't apply: a rule has no surface.
+  /// Its style, over [CarbonThemeData.dividerStyle]. `padding` only counts
+  /// without [indent] and [endIndent].
   ///
-  /// Uses only `edge`, `side`, `padding`, `minimumSize`, `maximumSize` and
+  /// Uses only `sideColor`, `side`, `padding`, `minimumSize`, `maximumSize` and
   /// `fixedSize`.
   final CarbonStyle? style;
 
@@ -170,10 +160,7 @@ class CarbonDivider extends StatelessWidget {
   }
 }
 
-/// Carbon's contained list: rows on the next layer up, `border-subtle`
-/// lines between them, an optional [header] over it and a [footer] note
-/// under it. A [CarbonSwipeRow] slides inside the group, its
-/// actions cut at its edge.
+/// A group of rows with lines between them, such as [CarbonListTile]s.
 ///
 /// ```dart
 /// CarbonListGroup(header: const Text('Reading'), children: [CarbonSwitchListTile(title: const Text('Reminders'), value: on, onChanged: setOn)])
@@ -181,7 +168,7 @@ class CarbonDivider extends StatelessWidget {
 ///
 /// {@category Lists and data}
 class CarbonListGroup extends StatelessWidget {
-  /// A group of rows.
+  /// A group with the rows in [children].
   const CarbonListGroup({
     super.key,
     required this.children,
@@ -193,21 +180,16 @@ class CarbonListGroup extends StatelessWidget {
   /// The rows.
   final List<Widget> children;
 
-  /// The group's name, as a section head over it.
+  /// The heading above it.
   final Widget? header;
 
-  /// A note under it (a [Text] takes the small reading hand).
+  /// A text below it.
   final Widget? footer;
 
-  /// Overrides, over [CarbonThemeData.listGroupStyle]: its fill
-  /// ([RawStyle.backgroundColor]), its line ([RawStyle.side], else [RawStyle.sideColor]),
-  /// its outline ([RawStyle.shape], [RawStyle.borderRadius] or
-  /// [RawStyle.corners]), [RawStyle.shadows], the space round its rows
-  /// ([RawStyle.padding]), its size, and its note's words
-  /// ([RawStyle.foregroundColor], [RawStyle.textStyle]).
+  /// Its style, over [CarbonThemeData.listGroupStyle]. `foregroundColor` and
+  /// `textStyle` are for the [footer].
   ///
-  /// Doesn't use `iconColor`, `overlay`, `iconSize`, `mouseCursor`, `motion`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// Doesn't use `iconColor`, `iconSize` and `overlayColor`.
   final CarbonStyle? style;
 
   @override
@@ -351,11 +333,8 @@ class _RenderPullUp extends RenderProxyBox {
       transform.translateByDouble(_shift.dx, _shift.dy, 0, 1);
 }
 
-/// A row: an optional [leading] glyph, its [title] and [subtitle], and a
-/// [trailing] widget or [value] words at its end. With [onTap] the whole
-/// row is a key, a chevron at its end (unless [trailing] stands there);
-/// focus after a key lays the hover overlay and the focus rule along its foot. [selected]
-/// lays the selected overlay under it.
+/// A row of a list: a title, with an icon before it and a value or a widget at
+/// its end. With [onTap] the whole row is a button.
 ///
 /// ```dart
 /// CarbonListTile(leading: const CarbonIcon(CarbonIcons.book), title: const Text('The Overstory'), subtitle: const Text('Richard Powers'), onTap: open)
@@ -363,7 +342,7 @@ class _RenderPullUp extends RenderProxyBox {
 ///
 /// {@category Lists and data}
 class CarbonListTile extends StatelessWidget {
-  /// A row.
+  /// A row that says [title].
   const CarbonListTile({
     super.key,
     required this.title,
@@ -378,49 +357,46 @@ class CarbonListTile extends StatelessWidget {
     this.style,
   });
 
-  /// What the row is.
+  /// The title, usually a [Text].
   final Widget title;
 
-  /// A line under it.
+  /// A second line below the title.
   final Widget? subtitle;
 
-  /// A glyph (or a small picture) at its start.
+  /// Something at the start, such as an icon or an avatar.
   final Widget? leading;
 
-  /// A widget at its end.
+  /// Something at the end, such as a button.
   final Widget? trailing;
 
-  /// Words at its end, before the chevron ("Daily"), or under the title where
-  /// they leave it no room for its longest word.
+  /// A short text at the end, such as "Daily"; below the title when there is
+  /// little room.
   final String? value;
 
-  /// Below this many dp per unit of text scale, [value] stands under the
-  /// title instead of at the row's end.
+  /// The width below which [value] goes below the title, at the normal text
+  /// size.
   static const double valueBesideWidth = 300;
 
-  /// Called on a press; the row is a key when given.
+  /// Called when pressed; null for a row that isn't a button.
   final VoidCallback? onTap;
 
-  /// Whether it is the chosen row.
+  /// Whether it is the selected row.
   final bool selected;
 
-  /// Whether it can be used.
+  /// Whether it is enabled.
   final bool enabled;
 
-  /// Whether a chevron stands at its end; a row that opens a page shows
-  /// one by default.
+  /// Whether there is an arrow at the end; null shows one when it has [onTap]
+  /// and no [trailing].
   final bool? showChevron;
 
-  /// Overrides, over [CarbonThemeData.listTileStyle]: the row's fill
-  /// ([RawStyle.backgroundColor]) and its overlay under a pointer, a press or a choice
-  /// ([RawStyle.overlayColor]), the title's words ([RawStyle.foregroundColor],
-  /// [RawStyle.textStyle]), the leading glyph and the chevron
-  /// ([RawStyle.iconColor], [RawStyle.iconSize]), the space inside it, its
-  /// size, its cursor and the layers under and over it. `side`, `shape`,
-  /// `borderRadius`, `corners`, `depth` and `shadows` don't apply: a row
-  /// has no line of its own (its group's wall draws it).
+  /// Its style, over [CarbonThemeData.listTileStyle]. `foregroundColor` and
+  /// `textStyle` are the title's, `iconColor` and `iconSize` are for [leading]
+  /// and the arrow.
   ///
-  /// Doesn't use `edge` and `motion`.
+  /// Doesn't use `sideColor`, `side`, `shape`, `borderRadius`, `corners` and
+  /// `shadows`. Also uses `mouseCursor`, `backgroundBuilder` and
+  /// `foregroundBuilder`.
   final CarbonStyle? style;
 
   Widget _face(BuildContext context, Set<WidgetState> states) {
@@ -613,8 +589,8 @@ class CarbonListTile extends StatelessWidget {
   }
 }
 
-/// A row with a switch at its end; the whole row is the switch. Focus
-/// after a key: the hover overlay and the focus rule along its foot.
+/// A row of a list with a switch at its end. Pressing anywhere on the row turns
+/// it on or off.
 ///
 /// ```dart
 /// CarbonSwitchListTile(title: const Text('Reminders'), value: on, onChanged: (v) => setState(() => on = v))
@@ -622,7 +598,7 @@ class CarbonListTile extends StatelessWidget {
 ///
 /// {@category Forms}
 class CarbonSwitchListTile extends StatelessWidget {
-  /// A switch row.
+  /// A row that says [title], with a switch.
   const CarbonSwitchListTile({
     super.key,
     required this.title,
@@ -634,33 +610,31 @@ class CarbonSwitchListTile extends StatelessWidget {
     this.switchStyle,
   });
 
-  /// What it turns on.
+  /// The title, usually a [Text].
   final Widget title;
 
-  /// On or off.
+  /// Whether it is on.
   final bool value;
 
-  /// Called with the next value; null turns it off.
+  /// Called with the new value; null disables it.
   final ValueChanged<bool>? onChanged;
 
-  /// A line under the title.
+  /// A second line below the title.
   final Widget? subtitle;
 
-  /// A glyph at its start.
+  /// Something at the start, such as an icon.
   final Widget? leading;
 
-  /// Overrides, over [CarbonThemeData.listTileStyle]: the row's fill
-  /// ([RawStyle.backgroundColor]) and its overlay under a pointer or a press
-  /// ([RawStyle.overlayColor]), the title's words ([RawStyle.foregroundColor],
-  /// [RawStyle.textStyle]), the leading glyph ([RawStyle.iconColor],
-  /// [RawStyle.iconSize]), the space inside it, its size, its cursor and the
-  /// layers under and over it. The switch at its end takes [switchStyle].
-  /// `side`, `shape`, `borderRadius`, `corners`, `depth` and `shadows`
-  /// don't apply: a row has no line of its own.
+  /// Its style, over [CarbonThemeData.listTileStyle], as
+  /// [CarbonListTile.style]. The switch has [switchStyle].
+  ///
+  /// Doesn't use `sideColor`, `side`, `shape`, `borderRadius`, `corners` and
+  /// `shadows`. Also uses `mouseCursor`, `backgroundBuilder` and
+  /// `foregroundBuilder`.
   final CarbonStyle? style;
 
-  /// Overrides for the switch at its end, over
-  /// [CarbonThemeData.switchStyle], as [CarbonSwitchIndicator.style] reads them.
+  /// The style of the switch, over [CarbonThemeData.switchStyle], as
+  /// [CarbonSwitch.style].
   final CarbonStyle? switchStyle;
 
   @override
@@ -788,11 +762,8 @@ class CarbonSwitchListTile extends StatelessWidget {
   }
 }
 
-/// Carbon's tile (`Tile`, `ClickableTile`): its [child] in
-/// `body-compact-01` on `layer`, 16 in, no frame and no shadow, at least
-/// 64 high. [featured] lays a 2 px `interactive` rule along its top. With
-/// [onTap] it is Carbon's clickable tile: `layer-hover` under a pointer,
-/// Carbon's 2 px inset `focus` border on the keyboard.
+/// A box for content that belongs together; Carbon calls it a tile. With
+/// [onTap] the whole card is a button.
 ///
 /// ```dart
 /// CarbonCard(child: Text('Started Nov 12, 2026', style: CarbonTheme.of(context).textTheme.helperText01))
@@ -800,7 +771,7 @@ class CarbonSwitchListTile extends StatelessWidget {
 ///
 /// {@category Lists and data}
 class CarbonCard extends StatelessWidget {
-  /// A card.
+  /// A card with [child].
   const CarbonCard({
     super.key,
     required this.child,
@@ -811,32 +782,25 @@ class CarbonCard extends StatelessWidget {
     this.style,
   });
 
-  /// What it holds.
+  /// What is inside.
   final Widget child;
 
-  /// The space inside its line; [RawStyle.padding], else 16 on each side,
-  /// when null.
+  /// The space inside; null uses the style's `padding`, or 16.
   final EdgeInsetsGeometry? padding;
 
-  /// Called on a press; it is a key when given.
+  /// Called when pressed; null for a card that isn't a button.
   final VoidCallback? onTap;
 
-  /// Whether it is the one to look at first.
+  /// Whether it stands out, with a line in the accent colour along its top.
   final bool featured;
 
-  /// The name for a screen reader.
+  /// The name for a screen reader, when it has [onTap].
   final String? semanticLabel;
 
-  /// Overrides, over [CarbonThemeData.cardStyle]: its plane
-  /// ([RawStyle.backgroundColor]) and its overlay under a pointer or a press
-  /// ([RawStyle.overlayColor]), its line ([RawStyle.side], else
-  /// [RawStyle.sideColor]), its outline ([RawStyle.shape], [RawStyle.borderRadius],
-  /// or [RawStyle.corners], each corner's step: the two top corners rounder
-  /// than the foot, say), [RawStyle.shadows], the text and glyphs in it,
-  /// the space inside its line, its size, its cursor, the spring its overlay
-  /// runs on and the layers under and over it.
+  /// Its style, over [CarbonThemeData.cardStyle].
   ///
-  /// Also uses `alignment`.
+  /// Also uses `mouseCursor`, `motion`, `backgroundBuilder`,
+  /// `foregroundBuilder` and `alignment`.
   final CarbonStyle? style;
 
   Widget _face(BuildContext context, Set<WidgetState> states) {
@@ -927,31 +891,12 @@ class CarbonCard extends StatelessWidget {
   }
 }
 
-/// A number with its name over it, in a card: a figure for an overview.
+/// A number with its label in a card, for an overview. It can show how the
+/// number changed, compared to what, and a small chart of its [history].
 ///
-/// The [label] in `helper-text-01` over the [value] in a large tabular
-/// figure; with a [change] and its [trend], a row under it: Carbon's
-/// `arrow--up` or `arrow--down` in `support-success` for good news or
-/// `support-error` for bad (whichever way a rise counts:
-/// [increaseIsPositive]; `subtract` in `icon-secondary` when it held),
-/// the signed change, and the [comparison] in `text-secondary`. A
-/// [history] draws a [CarbonSparkline] under them, a [note] a line under
-/// all. With [onPressed] the card is a clickable tile.
-///
-/// A screen reader hears one node: the label, then the figure, the change
-/// in words, the comparison, [historySummary] and the note's words
-/// ("Revenue: \$12,400, up 12%, vs last month"). The words come from
-/// [label], [value] and [note] when they are [Text]s; give [semanticLabel]
-/// and [semanticValue] when the first two are not (without them such a
-/// card reads its texts merged, as before 5.2.0, and draws no change).
-///
-/// A figure too long for the card shrinks to fit (its baseline with it):
-/// cards in a [Row] with `crossAxisAlignment: CrossAxisAlignment.baseline`
-/// line up on their figures. Units smaller than the figure go in a
-/// [Text.rich] of [value].
-///
-/// Stats beside each other go in a [RawStatGroup]: their figures are drawn in
-/// one size, where each alone shrinks to its own tile.
+/// Put several of them in a [RawStatGroup], so that their numbers have the same
+/// size: a number that is too long for its card gets smaller. When [label] or
+/// [value] isn't a [Text], give it a [semanticLabel] and a [semanticValue].
 ///
 /// ```dart
 /// const CarbonStat(value: Text(r'$12,400'), label: Text('Revenue'), change: '12%', trend: RawStatTrend.up, comparison: 'vs last month')
@@ -959,7 +904,7 @@ class CarbonCard extends StatelessWidget {
 ///
 /// {@category Lists and data}
 class CarbonStat extends StatelessWidget {
-  /// A figure.
+  /// A statistic of [value], labelled [label].
   const CarbonStat({
     super.key,
     required this.value,
@@ -977,53 +922,49 @@ class CarbonStat extends StatelessWidget {
     this.onPressed,
   }) : assert(change == null || trend != null, 'A change needs its trend');
 
-  /// The figure (a [Text] takes the figure hand, large).
+  /// The number, usually a [Text].
   final Widget value;
 
-  /// What it counts.
+  /// What the number is, usually a [Text].
   final Widget label;
 
-  /// A line under it ("4 more than last year").
+  /// A line below everything, such as "4 more than last year".
   final Widget? note;
 
-  /// Overrides, over [CarbonThemeData.statStyle] (then
-  /// [CarbonThemeData.cardStyle]): its card's plane, frame, outline,
-  /// shadows, space and size, as [CarbonCard.style] reads them, and the
-  /// figure's words ([RawStyle.foregroundColor], [RawStyle.textStyle]).
+  /// Its style, over [CarbonThemeData.statStyle] and
+  /// [CarbonThemeData.cardStyle], as [CarbonCard.style]. `foregroundColor` and
+  /// `textStyle` are the number's.
   ///
-  /// Also uses `alignment`.
+  /// Also uses `mouseCursor`, `motion`, `backgroundBuilder`,
+  /// `foregroundBuilder` and `alignment`.
   final CarbonStyle? style;
 
-  /// What a screen reader calls it; null: [label]'s words when it is a
-  /// [Text].
+  /// The name for a screen reader; null uses the text of [label].
   final String? semanticLabel;
 
-  /// The figure as a screen reader says it ("\$12,400"); null: [value]'s
-  /// words when it is a [Text].
+  /// The number for a screen reader; null uses the text of [value].
   final String? semanticValue;
 
-  /// How much it moved, without a sign ("12%"); null shows no change.
+  /// How much it changed, without a sign, such as "12%". It needs a [trend].
   final String? change;
 
-  /// Which way it moved; given with [change].
+  /// Whether it went up, down or stayed the same.
   final RawStatTrend? trend;
 
-  /// Whether a rise is good news; false for a figure where less is better
-  /// (refunds, minutes late).
+  /// Whether going up is good. Set it to false where less is better, such as
+  /// for refunds.
   final bool increaseIsPositive;
 
-  /// What it is measured against ("vs last month").
+  /// What it is compared to, such as "vs last month".
   final String? comparison;
 
-  /// Recent values for a sparkline, oldest first, the last one now; null
-  /// draws none.
+  /// Earlier values for a small chart, the oldest first; null for no chart.
   final List<double>? history;
 
-  /// The sparkline in one phrase ("rising for 6 weeks"), heard in its
-  /// place.
+  /// What a screen reader reads for the chart, such as "rising for 6 weeks".
   final String? historySummary;
 
-  /// Opens what it counts; null: it is not a button.
+  /// Called when pressed; null for a card that isn't a button.
   final VoidCallback? onPressed;
 
   static String? _words(Widget widget) => switch (widget) {

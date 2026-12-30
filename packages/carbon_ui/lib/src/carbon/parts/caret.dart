@@ -1,17 +1,15 @@
-/// The caret of Carbon's popover, tooltip and definition note. Not exported.
+/// The arrow of a popover or a tooltip.
 library;
 
 import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart' show RawPopoverInfo, RawPopoverSide;
 
-/// [child] in [color] with a 12 by 6 caret on the edge that faces what it is
-/// about, over the middle of that wherever [child] stands: a popover makes way
-/// for the window's edge, and its caret stays with its key.
+/// [child] with a small arrow that points at what it is about. The arrow stays
+/// there when the window's edge pushes [child] aside.
 class CarbonCaret extends StatelessWidget {
-  /// A caret on the top of [child] where it stands [below], else at its foot.
-  /// [key] is the middle of what it points at in [child]'s own coordinates;
-  /// null, or null in it: the middle of [child].
+  /// An arrow above [child] when that is [below] its target, otherwise under
+  /// it. [at] is where the target is from [child]; null uses the middle.
   const CarbonCaret({
     super.key,
     required this.color,
@@ -20,7 +18,7 @@ class CarbonCaret extends StatelessWidget {
     required this.child,
   }) : info = null;
 
-  /// The caret of a popover placed as [info] says.
+  /// The arrow of a popover at [info].
   CarbonCaret.of(
     RawPopoverInfo this.info, {
     super.key,
@@ -29,16 +27,16 @@ class CarbonCaret extends StatelessWidget {
   }) : below = info.side == RawPopoverSide.below,
        at = null;
 
-  /// [child]'s own fill.
+  /// The colour of the arrow, the same as the background of [child].
   final Color color;
 
-  /// Whether [child] stands under what it is about.
+  /// Whether [child] is below its target.
   final bool below;
 
-  /// Where that is.
+  /// Where the target is.
   final ValueListenable<Offset?>? at;
 
-  /// Where a popover and its key are.
+  /// Where the popover and its button are.
   final RawPopoverInfo? info;
 
   /// The panel.

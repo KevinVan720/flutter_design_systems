@@ -1,8 +1,5 @@
-/// Carbon's buttons (`Button`, `IconButton`): primary, secondary,
-/// tertiary and ghost, each with its danger kind, at Carbon's `lg` (48)
-/// or `sm` (32). Words sit at the start in `body-compact-01`; an icon
-/// stands 16 from the end; the end keeps Carbon's 64 of space on every kind
-/// but ghost.
+/// Carbon's buttons: primary, secondary, tertiary and ghost, and the icon
+/// button.
 library;
 
 import 'dart:math' as math;
@@ -144,16 +141,11 @@ _Face _faceOf(
   };
 }
 
-/// Carbon's button: [child] (its text) at the start, [icon] 16 from the
-/// end. [CarbonButton.new] is Carbon's `secondary` kind (`button-secondary`,
-/// a dark grey), [CarbonButton.primary] the screen's main action
-/// (`button-primary`), [CarbonButton.tertiary] an outlined one and
-/// [CarbonButton.text] Carbon's `ghost`: words alone in the link colour.
-/// With [isDestructiveAction] it takes Carbon's danger kind: `danger` when
-/// primary, `danger--tertiary` when secondary or tertiary, `danger--ghost`
-/// when ghost. It stands at Carbon's `lg` (48), or `sm` (32) when
-/// [small], with a 40 target. Keyboard focus draws Carbon's focus: a 2 px
-/// border in `focus` with a 1 px `background` ring inside.
+/// A button with a label and an optional [icon].
+///
+/// Use one [CarbonButton.primary] for the main action on a screen, this one
+/// (Carbon's secondary) beside it, and [CarbonButton.tertiary] or
+/// [CarbonButton.text] for the rest.
 ///
 /// ```dart
 /// CarbonButton.primary(onPressed: save, child: const Text('Save'))
@@ -161,7 +153,7 @@ _Face _faceOf(
 ///
 /// {@category Forms}
 class CarbonButton extends StatelessWidget {
-  /// Carbon's `secondary` button: any action beside the main one.
+  /// Carbon's secondary button, for an action beside the main one.
   const CarbonButton({
     super.key,
     required this.onPressed,
@@ -176,7 +168,7 @@ class CarbonButton extends StatelessWidget {
     this.style,
   }) : _kind = _Kind.secondary;
 
-  /// Carbon's `primary` button: the screen's main action.
+  /// Carbon's primary button, for the main action on a screen.
   const CarbonButton.primary({
     super.key,
     required this.onPressed,
@@ -191,9 +183,8 @@ class CarbonButton extends StatelessWidget {
     this.style,
   }) : _kind = _Kind.primary;
 
-  /// Carbon's `tertiary` button: outlined in `button-tertiary`, filled
-  /// under a pointer; a third action, or one standing alone. Its theme
-  /// slot is [CarbonThemeData.buttonStyle].
+  /// Carbon's tertiary button, which has only a border: for a third action, or
+  /// one that stands alone.
   const CarbonButton.tertiary({
     super.key,
     required this.onPressed,
@@ -208,8 +199,8 @@ class CarbonButton extends StatelessWidget {
     this.style,
   }) : _kind = _Kind.tertiary;
 
-  /// Carbon's `ghost` button: words alone in `link-primary`, a quiet
-  /// action in a row, a toolbar or a notification.
+  /// Carbon's ghost button, which is only text: for a small action in a row, a
+  /// toolbar or a notification.
   const CarbonButton.text({
     super.key,
     required this.onPressed,
@@ -226,25 +217,24 @@ class CarbonButton extends StatelessWidget {
 
   final _Kind _kind;
 
-  /// Called on a press; null turns the button off.
+  /// Called when pressed; null disables the button.
   final VoidCallback? onPressed;
 
-  /// Its text.
+  /// The label, usually a [Text].
   final Widget child;
 
-  /// An icon 16 from its end (16 px; [CarbonIcon] draws Carbon's 16 px
-  /// drawing). On a ghost button it follows the text, 8 after them.
+  /// An icon at its end, usually a [CarbonIcon]; on [CarbonButton.text] right after the
+  /// label.
   final Widget? icon;
 
-  /// Whether it confirms a loss: Carbon's danger kind.
+  /// Whether it deletes something: it is red. A secondary one then has only a
+  /// border, as a tertiary one.
   final bool isDestructiveAction;
 
-  /// Carbon's `sm` button (32 high, a 40 target) for a row, a toolbar
-  /// or a tile's foot.
+  /// Whether it is 32 high in place of 48.
   final bool small;
 
-  /// Whether it takes the width it is given, as a button in a fluid
-  /// button set.
+  /// Whether it fills the width. Otherwise it is at most 320 wide.
   final bool expand;
 
   /// The focus node; null creates one.
@@ -253,27 +243,15 @@ class CarbonButton extends StatelessWidget {
   /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// Its name for a screen reader, when its text is not.
+  /// The name for a screen reader; null uses the label.
   final String? semanticLabel;
 
-  /// Overrides, over the theme's style for its kind
-  /// ([CarbonThemeData.buttonStyle] for secondary and tertiary,
-  /// [CarbonThemeData.primaryButtonStyle],
-  /// [CarbonThemeData.textButtonStyle] for ghost), for its state: its
-  /// fill ([RawStyle.backgroundColor]), a frame ([RawStyle.side], else
-  /// [RawStyle.sideColor]), its outline ([RawStyle.shape],
-  /// [RawStyle.borderRadius] or [RawStyle.corners]), [RawStyle.shadows],
-  /// an overlay ([RawStyle.overlayColor]), its text ([RawStyle.foregroundColor],
-  /// [RawStyle.textStyle]) and icon ([RawStyle.iconColor],
-  /// [RawStyle.iconSize]), its space ([RawStyle.padding]), its size
-  /// ([RawStyle.minimumSize], [RawStyle.maximumSize], [RawStyle.fixedSize]),
-  /// where its surface stands ([RawStyle.alignment]), its target
-  /// ([RawStyle.tapTargetSize], never under a finger's), its pointer
-  /// ([RawStyle.mouseCursor]), its motion ([RawStyle.motion]) and what
-  /// stands under and over it ([RawStyle.backgroundBuilder],
-  /// [RawStyle.foregroundBuilder]).
+  /// Its style, over the theme's for its kind:
+  /// [CarbonThemeData.primaryButtonStyle], [CarbonThemeData.textButtonStyle],
+  /// or [CarbonThemeData.buttonStyle] for a secondary and a tertiary one.
   ///
-  /// Also uses `alignment` and `tapTargetSize`.
+  /// Also uses `mouseCursor`, `motion`, `backgroundBuilder`,
+  /// `foregroundBuilder`, `alignment` and `tapTargetSize`.
   final CarbonStyle? style;
 
   RawStyle? _themed(CarbonThemeData theme) => switch (_kind) {
@@ -445,11 +423,8 @@ class CarbonButton extends StatelessWidget {
   }
 }
 
-/// Carbon's icon-only button in its ghost kind, the one toolbars and
-/// headers use: a 16 px icon centred in a square at Carbon's `lg` (48),
-/// no fill at rest, `background-hover` under a pointer and
-/// `background-active` pressed; with [selected] it is held in
-/// `background-selected`. Focus draws Carbon's 2 px focus border.
+/// A square button with an icon, Carbon's ghost button. With [selected] it
+/// switches something on and off, as `IconButton.isSelected` does.
 ///
 /// ```dart
 /// CarbonIconButton(icon: const CarbonIcon(CarbonIcons.share), semanticLabel: 'Share', onPressed: share)
@@ -457,7 +432,7 @@ class CarbonButton extends StatelessWidget {
 ///
 /// {@category Forms}
 class CarbonIconButton extends StatelessWidget {
-  /// A ghost icon button.
+  /// A button with [icon].
   const CarbonIconButton({
     super.key,
     required this.icon,
@@ -471,33 +446,22 @@ class CarbonIconButton extends StatelessWidget {
   /// The icon.
   final Widget icon;
 
-  /// The name for a screen reader.
+  /// What the button does, as its name for a screen reader.
   final String semanticLabel;
 
-  /// Called on a press; null turns it off.
+  /// Called when pressed; null disables the button.
   final VoidCallback? onPressed;
 
-  /// Whether it is held down (a toggle), or null when it is not a toggle.
+  /// Whether a button that switches something is on; null when it isn't one.
   final bool? selected;
 
   /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Overrides, over [CarbonThemeData.iconButtonStyle], for its state
-  /// (selected while held down): its fill ([RawStyle.backgroundColor]), a frame
-  /// ([RawStyle.side], else [RawStyle.sideColor]), its outline (square unless
-  /// [RawStyle.shape], [RawStyle.borderRadius] or [RawStyle.corners] give
-  /// another), [RawStyle.shadows], its overlay ([RawStyle.overlayColor]), the
-  /// icon's colour ([RawStyle.iconColor], else [RawStyle.foregroundColor]) and
-  /// size ([RawStyle.iconSize]), its side ([RawStyle.minimumSize]'s
-  /// shortest; [RawStyle.fixedSize], [RawStyle.maximumSize]), its target
-  /// ([RawStyle.tapTargetSize], never under a finger's), its pointer
-  /// ([RawStyle.mouseCursor]), its motion ([RawStyle.motion]) and what
-  /// stands under and over it ([RawStyle.backgroundBuilder],
-  /// [RawStyle.foregroundBuilder]). `padding` and `textStyle` don't apply:
-  /// an icon stands alone in its square.
+  /// Its style, over [CarbonThemeData.iconButtonStyle].
   ///
-  /// Also uses `tapTargetSize`.
+  /// Doesn't use `padding` and `textStyle`. Also uses `mouseCursor`, `motion`,
+  /// `backgroundBuilder`, `foregroundBuilder` and `tapTargetSize`.
   final CarbonStyle? style;
 
   @override

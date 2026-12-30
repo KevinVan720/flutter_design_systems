@@ -1,23 +1,21 @@
-/// Where the keys stand in the list under a field that is typed in. Not
-/// exported.
+/// Which row of a field's list the keyboard is on.
 library;
 
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart' show RawComboboxField;
 
-/// The keys' place in a combobox's or a tag input's list, as Carbon's has it:
-/// on the value as the list opens, on the first match once something is typed,
-/// and with neither nowhere, until an arrow key goes to a row. Enter then takes
-/// nothing nobody saw.
+/// Decides whether a combobox or a field for tags marks a row for the keyboard.
+/// In an empty field it marks none until an arrow key is pressed, so that Enter
+/// doesn't choose something by accident.
 class CarbonListKeys {
   bool _moved = false, _typed = false;
 
-  /// Whether the keys' row shows in a list with a value ([hasValue]) or none.
+  /// Whether the row is marked. [hasValue] is whether the field has a value.
   bool isShown({required bool hasValue}) => hasValue || _typed || _moved;
 
-  /// [builder]'s editable line for [field], with what its Enter does.
-  /// [onMoved] builds the list again: a first Down shows the first row.
+  /// The text line of [field] from [builder], with what Enter does in it.
+  /// [onMoved] is called when the first row gets marked.
   Widget line(
     RawComboboxField field, {
     required bool hasValue,

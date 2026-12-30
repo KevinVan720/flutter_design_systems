@@ -3,7 +3,7 @@ look: carbon
 topic: screens
 description: >-
   Builds, changes and checks Flutter screens with the carbon_ui package, IBM's Carbon Design System for Flutter: which
-  part to use for what, its exact names and parameters, how a page is put together on a phone and a desktop, in the White
+  component to use for what, its exact names and parameters, how a page is laid out on a phone and a desktop, in the White
   and the Gray 100 theme, and a checklist to finish with. Use it whenever a Flutter app depends on carbon_ui or imports
   package:carbon_ui/carbon_ui.dart and any screen, form, table, list, settings page, dialog, menu, chart, dashboard,
   navigation or theme is to be made, changed or reviewed, or when a page has to follow IBM Carbon.
@@ -21,8 +21,8 @@ width: >-
 
 ## Intro
 
-Carbon is IBM's system for work software: square planes of grey that stand apart by a step of shade, thin lines, IBM Plex,
-and one blue for what can be done. Its names here are Carbon's own, so what you know of Carbon v11 holds.
+Carbon is IBM's design system for work software: square backgrounds, each one step of grey from the one below it, thin lines,
+IBM Plex, and one blue for what can be pressed. Its names here are Carbon's own, so what you know of Carbon v11 is true here.
 
 ## Set up
 
@@ -42,11 +42,11 @@ void main() => runApp(
 );
 ```
 
-`CarbonApp` is the whole app: Carbon's White theme in light mode and Gray 100 in dark mode, page motion, toasts, the words of every
-part. Put no other app widget around it. For Carbon's other two themes give it `CarbonThemeData.g10()` as `theme:` and
-`CarbonThemeData.g90()` as `darkTheme:`; for a brand `CarbonThemeData.from(brightness: …, primary: …)` as both.
+`CarbonApp` is the whole app: Carbon's White theme in light mode and Gray 100 in dark mode, page transitions, toasts and
+ui_core's texts. Put no other app widget around it. For Carbon's other two themes give it `CarbonThemeData.g10()` as `theme:` and
+`CarbonThemeData.g90()` as `darkTheme:`; for your own accent colour `CarbonThemeData.from(brightness: …, primary: …)` as both.
 
-Icons are `CarbonIcon(CarbonIcons.add)`, 16 at first, 20 with `size: 20`.
+Icons are `CarbonIcon(CarbonIcons.add)`, 16 wide and high unless they have a `size:`.
 
 ## A page
 
@@ -235,61 +235,61 @@ class _BackupsPageState extends State<BackupsPage> {
 }
 ```
 
-- `CarbonScaffold` is the app's frame: its places are a bar at a phone's foot, a rail from 600 wide and Carbon's side
-  navigation from 1024. `CarbonScaffold.branches` keeps each place's own pages.
-- `CarbonScreen` is every page. Its body scrolls by itself, in the page's margins, and starts at the side navigation, as
-  Carbon's grid does: put no `ListView` and no `Expanded` round it. A page that is one form takes `maxWidth: 760` on its
+- `CarbonScaffold` is the app's navigation: a bar at the bottom of a phone, a rail from 600 wide and a sidebar from 1024.
+  `CarbonScaffold.branches` gives each destination pages of its own.
+- `CarbonScreen` is every page. Its body scrolls by itself, in the page's margins, and starts at the sidebar, as
+  Carbon's grid does: put no `ListView` and no `Expanded` around it. A page that is one form takes `maxWidth: 760` on its
   `CarbonScreen`. For a long list set `scroll: false` on it and give it a `ListView.builder`.
-- The page's name stands in a `CarbonAppBar` on a phone; on a wide window it is the first line of the page, in
+- The page's title is in a `CarbonAppBar` on a phone; on a wide window it is the first line of the page, in
   `theme.textTheme.heading04`.
-- A table stands straight on the page with its `CarbonToolbar` on it; the toolbar's main button is the page's. In a form
-  the buttons stand under the last field, on a wide window at its start.
+- A table is directly on the page with its `CarbonToolbar` above it; the toolbar's main button is the page's. In a form
+  the buttons are below the last field, in a wide window at its start.
 - Another page: `Navigator.of(context).push(CarbonPageRoute<void>(builder: (context) => const BackupsPage()))`. Its
   `CarbonAppBar` takes `onBack: () => Navigator.of(context).pop()`.
 
 ## Choices
 
 | The same facts of several records | `CarbonDataTable` with its `CarbonTableController`, under a `CarbonToolbar`; on a phone a `CarbonListGroup` | a `CarbonCard` for each record |
-| How something stands (done, failed) | `CarbonTag` with a `tone:` | coloured text |
+| The status of something (done, failed) | `CarbonTag` with a `tone:` | coloured text |
 | What kind of thing it is (a region, a team) | `CarbonTag` with a `type:`, one colour for each kind | `CarbonTag` with a `tone:`: green says that something is well |
-| Something that stays true for now (offline, unpaid) | `CarbonBanner` with `lowContrast: true`, over what it is about | `showCarbonToast`: it is gone in seconds |
-| Where the reader is, three pages down or more | `CarbonBreadcrumb` over the page's name | a row of `CarbonLink` |
-| A headline figure | `CarbonStat`; two to four of them in a `Row` | large text in a `CarbonCard` |
+| Something that stays true for now (offline, unpaid) | `CarbonBanner` with `lowContrast: true`, above what it is about | `showCarbonToast`: it is gone in seconds |
+| Where a page is, three levels down or more | `CarbonBreadcrumb` above the page's title | a row of `CarbonLink` |
+| A main number | `CarbonStat`; two to four of them in a `Row` | large text in a `CarbonCard` |
 | A setting with its switch | `CarbonSwitchListTile` in a `CarbonListGroup` | `CarbonSwitch` set beside a text by hand |
-| Fields of a form | Flutter's `Form` round a `Column` with `CarbonSpacing.spacing07` between them; `CarbonTextField` checks its text, `CarbonField` goes round a control without a name | labels written by hand |
+| Fields of a form | Flutter's `Form` around a `Column` with `CarbonSpacing.spacing07` between them; `CarbonTextField` checks its text, `CarbonField` goes around a control without a label | labels written by hand |
 | An answer that is needed before going on (delete, discard) | `showCarbonDialog` with a `CarbonDialog`; `isDestructiveAction: true` on its last `CarbonButton.primary` where something is lost | `showCarbonBottomSheet`, `showCarbonToast` |
 
 ## Rules
 
 Each rule has a way to check it.
 
-1. **One primary button.** `CarbonButton.primary` is the page's one main act. `CarbonButton` stands beside a primary one as
-   its other choice, `CarbonButton.tertiary` alone where an act matters less, `CarbonButton.text` in rows and bars. An open
+1. **One primary button.** `CarbonButton.primary` is the page's main action. `CarbonButton` is beside a primary one as the
+   other choice, `CarbonButton.tertiary` alone for a less important action, `CarbonButton.text` in rows and bars. An open
    dialog counts as a page. *Check: at most one `CarbonButton.primary` can be seen at a time.*
-2. **Layers, not shadows.** What lies on something is one step of grey away from it: `CarbonCard`, `CarbonListGroup` and
-   `CarbonLayer` take that step. Only what floats over the page (a menu, a dialog) has a shadow, its own.
-   *Check: no `BoxShadow`, and no part's colour set by hand to set it apart.*
+2. **Layers, not shadows.** What is on something is one step of grey away from it: `CarbonCard`, `CarbonListGroup` and
+   `CarbonLayer` take that step. Only what floats over the page (a menu, a toast) has a shadow, its own.
+   *Check: no `BoxShadow`, and no background colour set by hand to set something apart.*
 3. **Square.** Boxes, fields and buttons have square corners; only a tag, a switch and a radio button are round.
    *Check: no `BorderRadius` in the app.*
-4. **Blue is for doing.** Blue is what can be pressed or what is chosen. Titles, figures and icons are
+4. **Blue can be pressed.** Blue is what can be pressed or what is selected. Titles, numbers and icons are
    `theme.colors.textPrimary` and `theme.colors.textSecondary`. *Check: press each blue thing; something happens.*
-5. **A state has its sign.** Red, yellow and green come with words, in a `CarbonTag`, a `CarbonBanner` or a toast.
-   *Check: in a grey copy of the picture one still knows what failed.*
-6. **Words at the start, icon at the end.** The words of a `CarbonButton` begin at its start and its `icon:` stands at its
-   end: the part does so. A button names the act (Back up, not OK). *Check: no centred text in a button, no button called Yes or OK.*
-7. **A dialog's buttons fill its foot.** Two halves, the main one last. The title asks the question, the text says what
+5. **A state is said in words.** Red, yellow and green come with a text, in a `CarbonTag`, a `CarbonBanner` or a toast.
+   *Check: in a grey copy of the picture one can still see what failed.*
+6. **Label at the start, icon at the end.** A `CarbonButton` puts its label at the start and its `icon:` at the end by
+   itself. A button names the action (Back up, not OK). *Check: no centred text in a button, no button called Yes or OK.*
+7. **A dialog's buttons fill its bottom.** Two halves, the main action last. The title asks the question, the text says what
    follows. *Check: the last of `actions:` of a `CarbonDialog` is the `CarbonButton.primary`.*
 8. **Small and even type.** `theme.textTheme.bodyCompact01` for rows and labels of controls, `theme.textTheme.body01` for
-   text to read, `theme.textTheme.label01` for what is over a value, `theme.textTheme.headingCompact01` for a group's name.
-   *Check: no `TextStyle`, and no size over `theme.textTheme.heading04` but in a figure.*
-9. **Carbon's steps.** `CarbonSpacing.spacing05` inside a box, `CarbonSpacing.spacing06` between the parts of a page,
-   `CarbonSpacing.spacing07` between fields and between sections; a table touches its toolbar.
+   text to read, `theme.textTheme.label01` for the label above a value, `theme.textTheme.headingCompact01` for the heading of a group.
+   *Check: no `TextStyle`, and no size above `theme.textTheme.heading04` except for a number.*
+9. **Carbon's spacing.** `CarbonSpacing.spacing05` inside a box, `CarbonSpacing.spacing06` between the sections of a page,
+   `CarbonSpacing.spacing07` between fields and between large sections; a table touches its toolbar.
    *Check: no other number in a `SizedBox`, a `Padding` or the `spacing:` of a `Row` or `Column`.*
 
 ## Never
 
-- No round button that floats over the page: the main act stands in the page.
-- No box round a table and no zebra stripes with rules: one of them is enough.
+- No round button that floats over the page: the main action is in the page.
+- No box around a table, and no striped rows together with lines: one of them is enough.
 - No illustration to fill an empty corner; space is part of the grid.
 
 ## Check
@@ -305,16 +305,16 @@ CarbonTheme.of(context)
 ## More parts
 
 ### Page
-- CarbonApp: The app itself: theme, dark theme, toasts, page motion.
+- CarbonApp: The app itself: light and dark theme, toasts, page transitions.
 - CarbonScreen: Every page: its bar, its scrolling body, its footer.
 - CarbonPageRoute: Pushes a page.
-- CarbonLayer: One step of grey for a region of your own; the parts on it follow.
+- CarbonLayer: One step of grey for a section of your own; the components on it follow.
 
 ### Tables and forms
 - CarbonTableController: Holds a CarbonDataTable's rows, its order, its filter and its pages.
-- CarbonField: A name, a help text and an error round a control that has none.
+- CarbonField: A label, a help text and an error text around a control that has none.
 - CarbonSwitchListTile: A setting in one row with its switch.
 
 ### Over the page
-- showCarbonDialog: Shows a dialog and gives back its answer.
+- showCarbonDialog: Shows a dialog and returns its answer.
 - CarbonContextMenu: Commands on a right click or a long press.

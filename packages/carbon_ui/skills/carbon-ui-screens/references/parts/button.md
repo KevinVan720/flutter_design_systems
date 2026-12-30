@@ -24,11 +24,11 @@ A button runs an action on the current screen.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `String? semanticLabel`: Its name for a screen reader, when its text is not.
 
-`CarbonButton.primary(…)`: Carbon's `primary` button: the screen's main action.
+`CarbonButton.primary(…)`: Carbon's primary button, for the main action on a screen.
 
-`CarbonButton.tertiary(…)`: Carbon's `tertiary` button: outlined in `button-tertiary`, filled under a pointer; a third action, or one standing alone.
+`CarbonButton.tertiary(…)`: Carbon's tertiary button, which has only a border: for a third action, or one that stands alone.
 
-`CarbonButton.text(…)`: Carbon's `ghost` button: words alone in `link-primary`, a quiet action in a row, a toolbar or a notification.
+`CarbonButton.text(…)`: Carbon's ghost button, which is only text: for a small action in a row, a toolbar or a notification.
 
 ## Save a draft
 

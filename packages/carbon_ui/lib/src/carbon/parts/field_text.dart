@@ -2,8 +2,7 @@ import 'package:flutter/widgets.dart';
 
 import '../theme.dart';
 
-/// The text style a field's words start from before Carbon's own: the body size
-/// and spacing Flutter's text fields have, in Carbon's text face and colour.
+/// The text style that a field starts from, before the theme's and its own.
 TextStyle carbonFieldBaseStyle(CarbonThemeData theme) => TextStyle(
   inherit: false,
   fontFamily: theme.textTheme.body01.fontFamily,

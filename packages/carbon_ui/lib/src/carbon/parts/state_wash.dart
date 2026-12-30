@@ -1,16 +1,14 @@
-/// The plate a pointer or a finger lays round a small control.
+/// The background that a small control gets for hover and press.
 library;
 
 import 'package:flutter/widgets.dart';
 
 import '../theme.dart';
 
-/// A [color] on a square plate [extent] across round [child]'s middle, where
-/// Material's state layer stands: a pointer's or a finger's, under 3:1. The
-/// keyboard's focus shows here too, as the same quiet plate: a small
-/// control carries no rule.
+/// A square of [color] behind [child], larger than it, for hover, press and
+/// focus.
 class CarbonStateLayer extends StatelessWidget {
-  /// A plate round [child].
+  /// A background behind [child].
   const CarbonStateLayer({
     super.key,
     required this.color,
@@ -19,17 +17,16 @@ class CarbonStateLayer extends StatelessWidget {
     this.size,
   });
 
-  /// The overlay; null draws none.
+  /// The colour; null for none.
   final Color? color;
 
   /// The control.
   final Widget child;
 
-  /// The plate's side; [CarbonMetrics.stateLayerSize] when null.
+  /// The width and height; null uses [CarbonMetrics.stateLayerSize].
   final double? extent;
 
-  /// The plate's size, for a control longer than it is tall (a switch);
-  /// overrides [extent].
+  /// A size in place of [extent], for a control that isn't square.
   final Size? size;
 
   @override

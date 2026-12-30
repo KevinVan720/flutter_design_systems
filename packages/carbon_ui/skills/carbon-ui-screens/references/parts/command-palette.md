@@ -24,12 +24,12 @@ A command palette finds a command by its name and runs it.
 
 `CarbonCommand(…)`
 
-- `required String label`: Its name.
-- `required VoidCallback? onPressed`: What it does; null shows it off.
-- `String? group`: The heading it is listed under.
-- `Widget? icon`: Its glyph.
-- `String? shortcut`: Its keys, as the reader's keyboard writes them (⌘N).
-- `List<String> keywords = const []`: Other words it is found by.
+- `required String label`: Its label.
+- `required VoidCallback? onPressed`: Called when it is chosen; null disables it.
+- `String? group`: The heading it is listed below.
+- `Widget? icon`: An icon before the label.
+- `String? shortcut`: Its keyboard shortcut as a text, such as "⌘N".
+- `List<String> keywords = const []`: Other words that find it.
 
 Used with it: [`CarbonButton`](button.md).
 

@@ -1,23 +1,22 @@
-/// The column a [CarbonScreen] holds its page to, for the top bar over it.
+/// The width of a page's content, for the bar above it.
 library;
 
 import 'package:flutter/widgets.dart';
 
-/// The widest a page's content stands ([maxWidth], inside the page's
-/// margins), told to the top bar over it so its title and its keys keep to
-/// the same column.
+/// Tells the bar at the top how wide the page's content is, so that its title
+/// and buttons align with it.
 class CarbonPageColumn extends InheritedWidget {
-  /// A page held to [maxWidth].
+  /// A page whose content is at most [maxWidth] wide.
   const CarbonPageColumn({
     super.key,
     required this.maxWidth,
     required super.child,
   });
 
-  /// The widest the page's content stands.
+  /// The greatest width of the content.
   final double maxWidth;
 
-  /// The column of the page at [context], or null outside a page.
+  /// The greatest width of the content at [context], or null outside a page.
   static double? maybeOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<CarbonPageColumn>()?.maxWidth;
 

@@ -1,6 +1,4 @@
-/// Carbon's typefaces: IBM Plex Sans for every word and number, IBM Plex Mono
-/// for code and IBM Plex Sans Arabic for Arabic, all bundled (OFL 1.1), and
-/// Carbon's icon font.
+/// Carbon's typefaces, IBM Plex, and loading them in tests.
 library;
 
 import 'package:ui_core/ui_core.dart' show rawLoadFonts;
@@ -22,18 +20,15 @@ const Map<String, Map<int, String>> _faces = {
   },
 };
 
-/// Loads the typefaces Carbon bundles into a widget test.
+/// Loads Carbon's typefaces and icons in a widget test, which otherwise draws
+/// its test font.
 ///
-/// An app needs no call: Flutter registers a package's fonts as it starts, and
-/// on the web before the first frame. `flutter_test` doesn't, and draws text in
-/// its test font until a test loads them, as a golden does:
+/// An app doesn't need it: Flutter loads a package's fonts by itself. A file
+/// that can't be loaded is reported, and the others still load.
 ///
 /// ```dart
 /// setUpAll(carbonLoadFonts);
 /// ```
-///
-/// A font file that can't be loaded is reported by name, and the rest still
-/// load: an app that waits for this before `runApp` always starts.
 ///
 /// {@category Theme}
 Future<void> carbonLoadFonts() => rawLoadFonts({

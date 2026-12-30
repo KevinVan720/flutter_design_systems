@@ -1,16 +1,11 @@
-/// How Carbon sets the text and glyphs an app hands a part as widgets: a
-/// [Text] takes the part's type, lines and overflow through the
-/// `DefaultTextStyle` round it; an [Icon] whose glyph Carbon draws is
-/// redrawn with Carbon's square caps.
+/// How a component shows a text or an icon that an app gives it as a widget.
 library;
 
 import 'package:flutter/widgets.dart';
 
 import '../icons.dart';
 
-/// [child] set as the part sets its text: a [Text] with no style of its
-/// own takes [style], [maxLines], [overflow] and [textAlign]; a [Text] with
-/// its own keeps what it sets; another widget is laid out as given.
+/// [child] with a default text style. A [Text] with its own style keeps that.
 Widget carbonText(
   Widget child, {
   TextStyle? style,
@@ -27,17 +22,13 @@ Widget carbonText(
   child: child,
 );
 
-/// The text [slot] holds when it is a [Text] (its data, or its span as
-/// plain text), else null: what seeds a part's line, or names it to a
-/// screen reader when the part speaks for its text.
+/// The text of [slot] when it is a [Text], or null.
 String? carbonTextOf(Widget? slot) => slot is Text
     ? (slot.data ?? slot.textSpan?.toPlainText(includeSemanticsLabels: false))
     : null;
 
-/// The direction [text] read in, by their first strong letter (Latin
-/// and the like left to right, Arabic and Hebrew right to left), else
-/// [fallback]: an English name in a right-to-left app ends in its
-/// ellipsis at its own end.
+/// The reading direction of [text], by its first letter; [fallback] when that
+/// has none.
 TextDirection carbonTextDirection(String text, TextDirection fallback) {
   for (final rune in text.runes) {
     if ((rune >= 0x41 && rune <= 0x5A) ||
@@ -56,17 +47,15 @@ TextDirection carbonTextDirection(String text, TextDirection fallback) {
   return fallback;
 }
 
-/// [icon] drawn as a glyph slot at [size] in [color] ([carbonIconSlot]),
-/// unless it sets its own.
+/// [icon] with a default size and colour.
 Widget carbonIconAt(Widget icon, {double? size, Color? color}) =>
     IconTheme.merge(
       data: IconThemeData(size: size, color: color),
       child: carbonIconSlot(icon),
     );
 
-/// [slot] as Carbon draws a glyph: an [Icon] is redrawn with square caps
-/// ([CarbonIcon], at its own size and colour when it sets them); any other
-/// widget as given. Size and colour come from the `IconTheme` round it.
+/// [slot] as a [CarbonIcon] when it is an [Icon], so that a small one has
+/// Carbon's drawing for its size; any other widget stays as it is.
 Widget carbonIconSlot(Widget slot) =>
     slot is Icon && slot is! CarbonIcon && slot.icon != null
     ? CarbonIcon(
