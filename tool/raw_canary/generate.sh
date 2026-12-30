@@ -7,16 +7,17 @@ here=$(cd "$(dirname "$0")" && pwd)
 lib="$here/../../packages/ui_core/lib"
 out="$here/lib/raw_types.dart"
 
-files=$(sed -nE "s#^export '([^']+)';#\1#p" "$lib/ui_core.dart")
-# What an export with `show` lets out of its file, also over several lines.
-shown=$(tr '\n' ' ' < "$lib/ui_core.dart" | tr ';' '\n' | sed -nE "s#^ *export '[^']+' +show (.*)#\1#p" | tr -d ' ' | tr ',' '\n')
+# Every export of ui_core.dart on a line of its own, what it shows or hides behind it.
+exports=$(sed 's#^ *//.*##' "$lib/ui_core.dart" | tr '\n' ' ' | tr ';' '\n' | sed -nE "s#^ *export (.*)#\1#p")
+listed() { echo "$exports" | sed -nE "s#^'[^']+' +$1 (.*)#\1#p" | tr -d ' ' | tr ',' '\n'; }
+files=$(echo "$exports" | grep -vE "^'[^']+' +show " | sed -nE "s#^'([^']+)'.*#\1#p")
 names=$(
   {
     for f in $files; do
       grep -hoE '^(abstract |sealed |final |base |interface |mixin )*(class|mixin|enum|typedef|extension type) Raw[A-Za-z0-9_]*' "$lib/$f" || true
     done
-    echo "$shown"
-  } | grep -oE 'Raw[A-Za-z0-9_]*$' | LC_ALL=C sort -u
+    listed show
+  } | grep -oE 'Raw[A-Za-z0-9_]*$' | grep -vxF -f <(listed hide; echo -) | LC_ALL=C sort -u
 )
 
 mkdir -p "$here/lib"
