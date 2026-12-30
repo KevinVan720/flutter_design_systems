@@ -1230,7 +1230,7 @@ class AntTheme extends StatelessWidget {
   /// the app's own:
   ///
   /// ```dart
-  /// RawTapTargetScope(targets: RawTapTargets.material, child: AntApp(...))
+  /// RawTapTargetScope(targets: RawTapTargets.material, child: AntApp(home: home))
   /// ```
   static const RawTapTargets tapTargets = RawTapTargets.fallback;
 
