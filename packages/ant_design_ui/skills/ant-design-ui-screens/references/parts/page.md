@@ -68,10 +68,10 @@ A page in a router's list of pages.
 
 `AntPage<T>(…)`
 
-- `required Widget child`: The screen the page shows.
-- `bool maintainState = true`: Whether the route keeps its screen's state while another covers it (`ModalRoute.maintainState`).
-- `bool fullscreenDialog = false`: Whether the page is a full-screen dialog: it takes no swipe back, and the page under it does not move as it comes in (`PageRoute.fullscreenDialog`).
-- `bool allowSnapshotting = true`: Whether the route may be drawn from a snapshot while it transitions (`ModalRoute.allowSnapshotting`).
+- `required Widget child`: The content.
+- `bool maintainState = true`: Whether the page keeps its state while another one covers it.
+- `bool fullscreenDialog = false`: Whether it is a full-screen dialog: it has no swipe back, and the page below doesn't move when it opens.
+- `bool allowSnapshotting = true`: Whether it may be drawn from a snapshot during a transition (`ModalRoute.allowSnapshotting`).
 - `bool canPop = true`: When false, blocks the associated route from being popped.
 - `PopInvokedWithResultCallback<T> onPopInvoked = _defaultPopInvokedHandler`: Called after a pop on the associated route was handled.
 - `String? name`: The name of the route (e.g., "/settings").
