@@ -290,41 +290,43 @@ class _Fluent2ComposerState extends State<Fluent2Composer> {
             onPressed: canSend ? _send : null,
           );
     if (assistant) {
-      return Fluent2FieldFrame(
-        appearance: Fluent2InputAppearance.outline,
-        focused: _focus.hasFocus,
-        enabled: live,
-        textNode: true,
-        minHeight: 0,
-        radius: t.radiusXLarge,
-        padding: EdgeInsetsDirectional.fromSTEB(
-          t.spacing.m,
-          t.spacing.m,
-          t.spacing.s,
-          t.spacing.s,
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Padding(
-              padding: EdgeInsetsDirectional.only(end: t.spacing.xs),
-              child: field,
-            ),
-            SizedBox(height: t.spacing.s),
-            Row(
-              children: [
-                Expanded(
-                  child: Wrap(
-                    spacing: t.spacing.xs,
-                    runSpacing: t.spacing.xs,
-                    children: commands,
+      return _WholeInSight(
+        child: Fluent2FieldFrame(
+          appearance: Fluent2InputAppearance.outline,
+          focused: _focus.hasFocus,
+          enabled: live,
+          textNode: true,
+          minHeight: 0,
+          radius: t.radiusXLarge,
+          padding: EdgeInsetsDirectional.fromSTEB(
+            t.spacing.m,
+            t.spacing.m,
+            t.spacing.s,
+            t.spacing.s,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Padding(
+                padding: EdgeInsetsDirectional.only(end: t.spacing.xs),
+                child: field,
+              ),
+              SizedBox(height: t.spacing.s),
+              Row(
+                children: [
+                  Expanded(
+                    child: Wrap(
+                      spacing: t.spacing.xs,
+                      runSpacing: t.spacing.xs,
+                      children: commands,
+                    ),
                   ),
-                ),
-                send,
-              ],
-            ),
-          ],
+                  send,
+                ],
+              ),
+            ],
+          ),
         ),
       );
     }
@@ -349,38 +351,82 @@ class _Fluent2ComposerState extends State<Fluent2Composer> {
         child: child,
       ),
     );
-    return Fluent2FieldFrame(
-      appearance: Fluent2InputAppearance.outline,
-      focused: _focus.hasFocus,
-      enabled: live,
-      textNode: true,
-      minHeight: 0,
-      padding: EdgeInsetsDirectional.only(
-        start: t.spacing.m,
-        end: t.spacing.xs,
-      ),
-      child: _ComposerRow(
-        // Past one line by half a line of text: the words run to a second.
-        fold: line + lineHeight / 2,
-        gap: t.spacing.xs,
-        textDirection: Directionality.of(context),
-        children: [
-          level(
-            Padding(
-              padding: EdgeInsets.symmetric(vertical: lead),
-              child: field,
+    return _WholeInSight(
+      child: Fluent2FieldFrame(
+        appearance: Fluent2InputAppearance.outline,
+        focused: _focus.hasFocus,
+        enabled: live,
+        textNode: true,
+        minHeight: 0,
+        padding: EdgeInsetsDirectional.only(
+          start: t.spacing.m,
+          end: t.spacing.xs,
+        ),
+        child: _ComposerRow(
+          // Past one line by half a line of text: the words run to a second.
+          fold: line + lineHeight / 2,
+          gap: t.spacing.xs,
+          textDirection: Directionality.of(context),
+          children: [
+            level(
+              Padding(
+                padding: EdgeInsets.symmetric(vertical: lead),
+                child: field,
+              ),
+              AlignmentDirectional.centerStart,
             ),
-            AlignmentDirectional.centerStart,
-          ),
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              for (final command in commands) level(command, Alignment.center),
-            ],
-          ),
-          level(send, Alignment.center),
-        ],
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                for (final command in commands)
+                  level(command, Alignment.center),
+              ],
+            ),
+            level(send, Alignment.center),
+          ],
+        ),
       ),
+    );
+  }
+}
+
+/// Where a page scrolls to keep the caret in sight, it keeps all of [child]
+/// there: the send button stands under the words, and scrolling to the caret
+/// alone left it under the window's foot. A page lower than the composer still
+/// goes by the caret.
+class _WholeInSight extends SingleChildRenderObjectWidget {
+  const _WholeInSight({required Widget super.child});
+
+  @override
+  RenderObject createRenderObject(BuildContext context) =>
+      _RenderWholeInSight();
+}
+
+class _RenderWholeInSight extends RenderProxyBox {
+  @override
+  void showOnScreen({
+    RenderObject? descendant,
+    Rect? rect,
+    Duration duration = Duration.zero,
+    Curve curve = Curves.ease,
+  }) {
+    final asked = descendant ?? this;
+    final part = MatrixUtils.transformRect(
+      asked.getTransformTo(this),
+      rect ?? asked.paintBounds,
+    );
+    // With a little of the page under it.
+    final whole = part.expandToInclude(
+      Rect.fromLTRB(0, 0, size.width, size.height + 8),
+    );
+    final page = RenderAbstractViewport.maybeOf(this);
+    final fits =
+        page is RenderBox && whole.height <= (page! as RenderBox).size.height;
+    super.showOnScreen(
+      descendant: this,
+      rect: fits ? whole : part,
+      duration: duration,
+      curve: curve,
     );
   }
 }

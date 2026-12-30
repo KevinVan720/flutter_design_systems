@@ -586,9 +586,11 @@ Widget frostedChartAxisDirection(Widget axis) =>
 
 /// A chart's row of month words (`.x12`): a grid of one column per month,
 /// 8 under the plot (and a [FrostedChartAxisSpace]'s extra), its end inset by
-/// [endInset] (the plot's gutter), each word centred in 12/1 in the third text colour; on a phone each month's initial,
-/// from 1024 its short name (`<b class="desk">`); the [current] month in
-/// the page text colour, semibold (`.now`). Plumbing of the charts.
+/// [endInset] (the plot's gutter), each word centred in 12/1 in the third text
+/// colour; on a phone each month's initial (its number, where the name is one:
+/// Chinese's 11月), from 1024 its short name (`<b class="desk">`); the
+/// [current] month in the page text colour, semibold (`.now`). Plumbing of
+/// the charts.
 class FrostedMonthsAxis extends StatelessWidget {
   /// Creates a [FrostedMonthsAxis].
   const FrostedMonthsAxis({
@@ -606,6 +608,12 @@ class FrostedMonthsAxis extends StatelessWidget {
 
   /// The month that is now, from 0.
   final int? current;
+
+  static final _number = RegExp(r'^\p{Nd}+', unicode: true);
+
+  // Cut to one character, 10月, 11月 and 12月 all read 1.
+  static String _initial(String name) =>
+      _number.stringMatch(name) ?? name.characters.first;
 
   @override
   Widget build(BuildContext context) {
@@ -628,7 +636,7 @@ class FrostedMonthsAxis extends StatelessWidget {
             for (final (i, m) in months.indexed)
               Expanded(
                 child: Text(
-                  wide || m.isEmpty ? m : m.characters.first,
+                  wide || m.isEmpty ? m : _initial(m),
                   textAlign: TextAlign.center,
                   maxLines: 1,
                   softWrap: false,

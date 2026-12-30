@@ -21,6 +21,8 @@
 - In a theme with wider spacing (`Fluent2SpacingRamp.scaled`) a `Fluent2BarChart` keeps to its height. Its names ran a few
   pixels out of it.
 - A tap on an iPhone's status bar leads the page to its top, as in the phone's own apps.
+- A page scrolls with a growing message until the whole `Fluent2Composer` is in sight. From two lines on its send button
+  stands under the words, and near a window's foot it was cut off.
 
 ## 5.9.1
 

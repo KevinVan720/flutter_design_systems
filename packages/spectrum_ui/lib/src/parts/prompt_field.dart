@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
@@ -202,101 +203,105 @@ class _SpectrumPromptFieldState extends State<SpectrumPromptField> {
     final compact = widget.isCompact;
     final layers = [widget.style, SpectrumTheme.of(context).promptFieldStyle];
     final enabled = widget.onSubmitted != null;
-    return ListenableBuilder(
-      listenable: Listenable.merge([_text, _focus]),
-      builder: (context, _) {
-        final part = SpectrumPart(context, layers, {
-          if (!enabled) WidgetState.disabled,
-          if (_isHovered) WidgetState.hovered,
-          if (_focus.hasFocus) WidgetState.focused,
-        }, size: compact ? SpectrumSize.s : SpectrumSize.m);
-        final c = part.colors;
-        final written = _focus.hasFocus || _text.text.isNotEmpty;
-        final type = part.type.body;
-        final words = part.text(
-          compact ? type.s : type.m,
-          part.ink(enabled ? c.body : c.disabled),
-        );
-        final line =
-            MediaQuery.textScalerOf(context).scale(words.fontSize!) *
-            words.height!;
-        // A finger finds one line as well.
-        final finger = RawTapTargets.of(context).sizeOn().height;
-        final under = (finger - line).clamp(0.0, 20.0);
-        // What a finger needs round the buttons lies in the field's own room.
-        final round = ((finger - part.height) / 2).clamp(0.0, 8.0);
-        return MouseRegion(
-          onEnter: (_) => setState(() => _isHovered = true),
-          onExit: (_) => setState(() => _isHovered = false),
-          cursor: enabled ? SystemMouseCursors.text : MouseCursor.defer,
-          child: GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            excludeFromSemantics: true,
-            onTap: enabled ? _focus.requestFocus : null,
-            child: SpectrumPromptGlow(
-              isBusy: widget.isGenerating,
-              hasRing: !compact,
-              radius: part.corners.panel * (compact ? 1 : 1.5),
-              outline: _focus.hasFocus && MediaQuery.highContrastOf(context)
-                  ? c.body
-                  : null,
-              light: SpectrumPromptLight.of(
-                isDark: c.isDark,
+    return _WholeInSight(
+      child: ListenableBuilder(
+        listenable: Listenable.merge([_text, _focus]),
+        builder: (context, _) {
+          final part = SpectrumPart(context, layers, {
+            if (!enabled) WidgetState.disabled,
+            if (_isHovered) WidgetState.hovered,
+            if (_focus.hasFocus) WidgetState.focused,
+          }, size: compact ? SpectrumSize.s : SpectrumSize.m);
+          final c = part.colors;
+          final written = _focus.hasFocus || _text.text.isNotEmpty;
+          final type = part.type.body;
+          final words = part.text(
+            compact ? type.s : type.m,
+            part.ink(enabled ? c.body : c.disabled),
+          );
+          final line =
+              MediaQuery.textScalerOf(context).scale(words.fontSize!) *
+              words.height!;
+          // A finger finds one line as well.
+          final finger = RawTapTargets.of(context).sizeOn().height;
+          final under = (finger - line).clamp(0.0, 20.0);
+          // What a finger needs round the buttons lies in the field's own room.
+          final round = ((finger - part.height) / 2).clamp(0.0, 8.0);
+          return MouseRegion(
+            onEnter: (_) => setState(() => _isHovered = true),
+            onExit: (_) => setState(() => _isHovered = false),
+            cursor: enabled ? SystemMouseCursors.text : MouseCursor.defer,
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              excludeFromSemantics: true,
+              onTap: enabled ? _focus.requestFocus : null,
+              child: SpectrumPromptGlow(
                 isBusy: widget.isGenerating,
-                isFocused: _focus.hasFocus,
-                isHovered: _isHovered && enabled,
-              ),
-              child: Padding(
-                padding: EdgeInsets.only(top: 14, bottom: 16 - round),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    if (widget.attachments case final more?)
+                hasRing: !compact,
+                radius: part.corners.panel * (compact ? 1 : 1.5),
+                outline: _focus.hasFocus && MediaQuery.highContrastOf(context)
+                    ? c.body
+                    : null,
+                light: SpectrumPromptLight.of(
+                  isDark: c.isDark,
+                  isBusy: widget.isGenerating,
+                  isFocused: _focus.hasFocus,
+                  isHovered: _isHovered && enabled,
+                ),
+                child: Padding(
+                  padding: EdgeInsets.only(top: 14, bottom: 16 - round),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      if (widget.attachments case final more?)
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                          child: more,
+                        ),
                       Padding(
-                        padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-                        child: more,
-                      ),
-                    Padding(
-                      padding: EdgeInsetsDirectional.only(
-                        start: compact ? 18 : 21,
-                        end: 16,
-                      ),
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          if (widget.leading case final mark?) ...[
-                            SizedBox(
-                              height: line,
-                              child: Center(
-                                widthFactor: 1,
-                                child: IconTheme.merge(
-                                  data: IconThemeData(
-                                    color: _over(c, written ? 1 : 0.64),
-                                    size: 21,
+                        padding: EdgeInsetsDirectional.only(
+                          start: compact ? 18 : 21,
+                          end: 16,
+                        ),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            if (widget.leading case final mark?) ...[
+                              SizedBox(
+                                height: line,
+                                child: Center(
+                                  widthFactor: 1,
+                                  child: IconTheme.merge(
+                                    data: IconThemeData(
+                                      color: _over(c, written ? 1 : 0.64),
+                                      size: 21,
+                                    ),
+                                    child: mark,
                                   ),
-                                  child: mark,
                                 ),
                               ),
+                              SizedBox(width: compact ? 8 : 12),
+                            ],
+                            Expanded(
+                              child: _entry(part, words, enabled, under),
                             ),
-                            SizedBox(width: compact ? 8 : 12),
                           ],
-                          Expanded(child: _entry(part, words, enabled, under)),
-                        ],
+                        ),
                       ),
-                    ),
-                    SizedBox(height: (compact ? 31 : 30) - under - round),
-                    Padding(
-                      padding: EdgeInsets.symmetric(horizontal: 16 - round),
-                      child: _foot(part, enabled, round),
-                    ),
-                  ],
+                      SizedBox(height: (compact ? 31 : 30) - under - round),
+                      Padding(
+                        padding: EdgeInsets.symmetric(horizontal: 16 - round),
+                        child: _foot(part, enabled, round),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),
-          ),
-        );
-      },
+          );
+        },
+      ),
     );
   }
 
@@ -384,6 +389,47 @@ class _SpectrumPromptFieldState extends State<SpectrumPromptField> {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// Where a page scrolls to keep the caret in sight, it keeps all of [child]
+/// there: the send button stands under the words, and scrolling to the caret
+/// alone left it under the window's foot. A page lower than the field still
+/// goes by the caret.
+class _WholeInSight extends SingleChildRenderObjectWidget {
+  const _WholeInSight({required Widget super.child});
+
+  @override
+  RenderObject createRenderObject(BuildContext context) =>
+      _RenderWholeInSight();
+}
+
+class _RenderWholeInSight extends RenderProxyBox {
+  @override
+  void showOnScreen({
+    RenderObject? descendant,
+    Rect? rect,
+    Duration duration = Duration.zero,
+    Curve curve = Curves.ease,
+  }) {
+    final asked = descendant ?? this;
+    final part = MatrixUtils.transformRect(
+      asked.getTransformTo(this),
+      rect ?? asked.paintBounds,
+    );
+    // With a little of the page under it.
+    final whole = part.expandToInclude(
+      Rect.fromLTRB(0, 0, size.width, size.height + 8),
+    );
+    final page = RenderAbstractViewport.maybeOf(this);
+    final fits =
+        page is RenderBox && whole.height <= (page! as RenderBox).size.height;
+    super.showOnScreen(
+      descendant: this,
+      rect: fits ? whole : part,
+      duration: duration,
+      curve: curve,
     );
   }
 }
