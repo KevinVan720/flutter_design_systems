@@ -195,6 +195,8 @@ void main() {
         ),
       ),
     );
+    // The first page of an app has its glass a moment later.
+    await t.pumpAndSettle();
     await t.tap(find.bySemanticsLabel('More'));
     await t.pumpAndSettle();
     expect(list.positions, hasLength(1));
