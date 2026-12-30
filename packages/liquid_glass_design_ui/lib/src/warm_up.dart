@@ -2,7 +2,7 @@ import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/widgets.dart' show Matrix4;
+import 'package:flutter/widgets.dart' show Matrix4, WidgetsBinding;
 
 import 'programs.dart';
 import 'squircle.dart';
@@ -375,7 +375,16 @@ abstract final class WarmUp {
     void Function(ui.Canvas) glass(GlassProgram program) =>
         (c) => _shaded(c, program, image, it);
 
-    // Cut to round corners, a card's or a sheet's: up to 64 pixels, and more. What lies clear of the corners isn't cut, so these begin at one.
+    // Cut to round corners. Skia has a program for those of up to 64 pixels and another for larger ones. In the small picture of the page that
+    // glass reads they are small. A card's are large where a point has three pixels and small where it has two, a sheet's are large on both.
+    // What lies clear of the corners isn't cut, so these begin at one.
+    final dpr =
+        WidgetsBinding
+            .instance
+            .platformDispatcher
+            .implicitView
+            ?.devicePixelRatio ??
+        _scale;
     void Function(ui.Canvas) within(
       double corner,
       void Function(ui.Canvas) draw,
@@ -393,10 +402,12 @@ abstract final class WarmUp {
       draw(c);
       c.restore();
     };
-    void Function(ui.Canvas) card(void Function(ui.Canvas) draw) =>
+    void Function(ui.Canvas) small(void Function(ui.Canvas) draw) =>
         within(40, draw);
+    void Function(ui.Canvas) card(void Function(ui.Canvas) draw) =>
+        within(26 * dpr, draw);
     void Function(ui.Canvas) sheet(void Function(ui.Canvas) draw) =>
-        within(90, draw);
+        within(38 * dpr, draw);
     // A round picture or button.
     void Function(ui.Canvas) round(void Function(ui.Canvas) draw) => (c) {
       c
@@ -428,10 +439,7 @@ abstract final class WarmUp {
     // The loupe over a field, an oval: its shadow, which is outside it alone, its ring, and what it shows, larger, on a layer cut to it. It is
     // Flutter's own, whose corners Skia finds all alike, as it does where they are given in pixels; and of more than 64 of them, or not, by the
     // screen.
-    final dpr =
-            ui.PlatformDispatcher.instance.implicitView?.devicePixelRatio ??
-            _scale,
-        loupe = ui.RRect.fromRectAndRadius(
+    final loupe = ui.RRect.fromRectAndRadius(
           ui.Rect.fromLTWH(30, 30, 80 * dpr, 47.5 * dpr),
           ui.Radius.elliptical(28.5 * dpr, 23.75 * dpr),
         ),
@@ -544,17 +552,27 @@ abstract final class WarmUp {
       // What takes its tone from the page, in the light.
       for (final draw in [tonedShape, tonedWords, tonedDisc, hued])
         onPage(draw),
-      // A sheet, and what it cuts.
+      // A sheet, its cards, and what they cut.
       beside(oval),
-      beside(sheet((c) => layer(c, faint))),
-      beside(sheet(glass(.lens))),
-      for (final draw in [shape, _words, box]) beside(sheet(draw)),
+      beside(sheet((c) => layer(c, whole))),
+      beside(card((c) => layer(c, faint))),
+      beside(card(glass(.lens))),
+      for (final draw in [shape, _words, box]) beside(card(draw)),
       onPage(sheet(tonedShape)),
-      // A page and its cards, and the edge under its bar as it goes. A row on a colour of its own is cut as a sheet is, and as a card is in
-      // the small picture of the page that glass over it reads.
-      for (final draw in [box, disc, row, shape, shaded, signs, _words, thin])
-        beside(card(draw)),
-      onPage(card(tonedWords)),
+      // A page and its cards as glass over them reads them, and the edge under its bar as it goes. Where a point has two pixels, a thin curve is
+      // less than one wide and has a program of its own.
+      for (final draw in [
+        box,
+        disc,
+        row,
+        shape,
+        shaded,
+        signs,
+        _words,
+        dpr > 2 ? thin : graph,
+      ])
+        beside(small(draw)),
+      onPage(small(tonedWords)),
       for (final draw in [disc, row, box]) beside(round(draw)),
       beside(stretched),
       for (final color in const [_black, _half])
@@ -575,14 +593,14 @@ abstract final class WarmUp {
       beside(larger),
       // What comes out of a blur by itself, and on glass that opens from a button.
       beside(captured),
-      beside(sheet(captured)),
+      beside(card(captured)),
       // The wheel of a date.
       for (final draw in [_words, sign, signs, box]) beside(drum(draw)),
       beside((c) => c.drawRect(it, shade(ui.BlendMode.dstIn))),
       // On glass that is held or grows, and what is cut there.
       for (final draw in [tonedShape, tonedWords]) beside(draw),
       beside(sheet(glass(.glass))),
-      beside(card((c) => layer(c, whole))),
+      beside(small((c) => layer(c, whole))),
       // A popover with its tail, and a bar.
       pane(.tail),
       pane(.bar),

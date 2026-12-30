@@ -10,11 +10,12 @@ import 'package:liquid_glass_design_ui/src/warm_up.dart';
 
 import 'scene.dart';
 
-// A canvas that only notes how many pixels far the blurs reach that are drawn on it: three times their strength.
-class _Blurs implements Canvas {
-  _Blurs(this.reaches);
+// A canvas that only notes, in pixels, how far the blurs reach that are drawn on it, three times their strength, and how large the corners are
+// that it is cut to.
+class _Notes implements Canvas {
+  _Notes(this.reaches, this.corners);
 
-  final Set<int> reaches;
+  final Set<int> reaches, corners;
   double _scale = 1;
 
   @override
@@ -26,6 +27,10 @@ class _Blurs implements Canvas {
     if (sigma == null) return;
     reaches.add((3 * double.parse(sigma[1]!) * _scale).ceil());
   }
+
+  @override
+  void clipRRect(RRect rrect, {bool doAntiAlias = true}) =>
+      corners.add((rrect.blRadiusX * _scale).round());
 
   @override
   void noSuchMethod(Invocation invocation) {}
@@ -86,7 +91,7 @@ void main() {
       await tester.runAsync(() async {
         final reaches = <int>{};
         for (final (program: _, :draw, onPage: _) in await all()) {
-          draw(_Blurs(reaches));
+          draw(_Notes(reaches, {}));
         }
         for (final (from, to) in const [
           (1, 1),
@@ -103,6 +108,27 @@ void main() {
           );
         }
       });
+    },
+  );
+
+  testWidgets(
+    'a browser has the corners of a card and of a sheet as large as its screen',
+    (tester) async {
+      addTearDown(tester.view.resetDevicePixelRatio);
+      // Skia has a program for those of up to 64 pixels, and one for larger ones.
+      for (final (ratio, card, sheet) in const [
+        (2.0, 52, 76),
+        (3.0, 78, 114),
+      ]) {
+        tester.view.devicePixelRatio = ratio;
+        await tester.runAsync(() async {
+          final corners = <int>{};
+          for (final (program: _, :draw, onPage: _) in await all()) {
+            draw(_Notes({}, corners));
+          }
+          expect(corners, containsAll([card, sheet]), reason: 'at $ratio');
+        });
+      }
     },
   );
 
