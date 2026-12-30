@@ -179,7 +179,8 @@ Widget weTray(
   );
 }
 
-/// One piece of that block: its words, its icon or both. Not exported.
+/// One piece of that block: its words, its icon or both. A button of its own
+/// [acts], and a pointer over it shows. Not exported.
 Widget weTrayPiece(
   WePart part, {
   required bool on,
@@ -187,6 +188,7 @@ Widget weTrayPiece(
   required String label,
   required Widget? icon,
   bool iconOnly = false,
+  bool acts = false,
 }) {
   final c = part.colors;
   final alone = iconOnly && icon != null;
@@ -201,8 +203,8 @@ Widget weTrayPiece(
   return WeSurface(
     face: WeFace(
       fill: on ? part.look.backgroundColor ?? c.line : const Color(0x00000000),
-      // No tone under a pointer: such choices have none.
-      veil: !on && part.isPressed && !part.isDisabled ? c.line : null,
+      // No tone under a pointer over a choice: such choices have none.
+      veil: !on && (acts || part.isPressed) ? part.veil : null,
       radius: expanded ? part.corners.control : part.corners.small,
       corners: BorderRadius.zero,
       focus: part.isFocused,

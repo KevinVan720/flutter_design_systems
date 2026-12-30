@@ -12,6 +12,8 @@ import 'support.dart';
 
 void _nothing() {}
 
+void _any(Object _) {}
+
 // A mouse that rests on [at].
 Future<TestGesture> _over(WidgetTester tester, Finder at) async {
   final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
@@ -698,6 +700,88 @@ void main() {
         reason: '$colors',
       );
     }
+  });
+
+  testWidgets(
+    'the row the arrow keys are at is greyer than one under a pointer',
+    (tester) async {
+      for (final theme in [WeThemeData.light(), WeThemeData.dark()]) {
+        Future<Color> row(Set<WidgetState> states) async {
+          await show(
+            tester,
+            theme: theme,
+            ColoredBox(
+              color: theme.colors.raised,
+              child: WeMenuRow(states: states, label: const Text('Lima')),
+            ),
+          );
+          return pixel(
+            tester,
+            tester.getRect(find.byType(WeMenuRow)).centerRight -
+                const Offset(8, 0),
+          );
+        }
+
+        final rest = await row({});
+        final over = _apart(await row({WidgetState.hovered}), rest);
+        final keys = _apart(await row({WidgetState.focused}), rest);
+        expect(over, greaterThan(0.03));
+        expect(keys, greaterThan(over + 0.03));
+      }
+    },
+  );
+
+  testWidgets('a button of a group answers a pointer as a button does', (
+    tester,
+  ) async {
+    for (final theme in [WeThemeData.light(), WeThemeData.dark()]) {
+      await show(
+        tester,
+        theme: theme,
+        Padding(
+          padding: const EdgeInsets.all(20),
+          child: WeButtonGroup(
+            items: [
+              for (final label in ['Copy', 'Paste'])
+                WeButtonGroupItem(label: label, onPressed: _nothing),
+            ],
+          ),
+        ),
+      );
+      Offset beside(String words) =>
+          tester.getRect(find.text(words)).centerLeft - const Offset(6, 0);
+      final rest = await pixel(tester, beside('Copy'));
+      final mouse = await _over(tester, find.text('Copy'));
+      // The group is shown alone, on nothing: its tones are opacities.
+      expect(
+        (await pixel(tester, beside('Copy'))).a,
+        greaterThan(rest.a + 0.01),
+      );
+      expect(await pixel(tester, beside('Paste')), rest);
+      await mouse.removePointer();
+    }
+  });
+
+  testWidgets("a dial's marks are as dark as the long ones of a ruler", (
+    tester,
+  ) async {
+    await show(
+      tester,
+      theme: WeThemeData.dark(),
+      const WeDialPicker(value: 40, semanticLabel: 'Heat', onChanged: _any),
+    );
+    expect(
+      find
+          .descendant(
+            of: find.byType(WeDialPicker),
+            matching: find.byType(CustomPaint),
+          )
+          .first,
+      paints
+        ..arc()
+        ..arc()
+        ..line(color: WeColors.dark.inkFaint),
+    );
   });
 
   testWidgets('the line of focus round a square corner is square', (
