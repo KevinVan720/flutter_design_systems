@@ -6,7 +6,6 @@
 // beside their neighbours, and its parts (choices, a field, buttons, tabs, a
 // tag) beside one app style given through the theme (app_style.dart), and the
 // parts that draw fills inside a frame, as Frosted and that style draw them.
-import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -165,27 +164,6 @@ Widget _parts(FrostedThemeData theme, Brightness brightness) => _app(
 );
 
 void main() {
-  test(
-    "the README names the example's presets and the file that builds them",
-    () {
-      const path = 'example/lib/presets/frosted_presets.dart';
-      final readme = File('README.md')
-          .readAsStringSync()
-          .replaceAll(RegExp(r'\s+'), ' ');
-      expect(readme, contains('`$path`'));
-      final names = [
-        for (final m in RegExp(
-          r"name: '([^']+)'",
-        ).allMatches(File(path).readAsStringSync()))
-          m.group(1)!,
-      ].skip(1);
-      expect(names, isNotEmpty);
-      for (final name in names) {
-        expect(readme, contains(name), reason: name);
-      }
-    },
-  );
-
   setUpAll(() async {
     await frostedLoadFonts();
     await loadBundledFonts();

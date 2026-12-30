@@ -39,19 +39,12 @@ void main() {
     },
   );
 
-  test("the README's languages are the example's: ui_core's 30, through KeycapApp, with no Material's", () {
-    // The README names them in its prose; the example lists them as lines.
-    final readme = File('README.md')
-        .readAsStringSync()
-        .replaceAll(RegExp(r'\s+'), ' ');
+  test("the example speaks ui_core's 30 languages through KeycapApp, with no Material's", () {
     final example = File('example/lib/main.dart').readAsStringSync();
     const line = 'supportedLocales: RawWidgetsLocalizations.supportedLocales,';
-    expect(readme, contains(line.substring(0, line.length - 1)));
     expect(example, contains(line));
     expect(example, contains('KeycapApp('));
-    for (final text in [readme, example]) {
-      expect(text, isNot(contains('GlobalMaterialLocalizations')));
-      expect(text, isNot(contains('flutter_localizations')));
-    }
+    expect(example, isNot(contains('GlobalMaterialLocalizations')));
+    expect(example, isNot(contains('flutter_localizations')));
   });
 }

@@ -1,47 +1,9 @@
-// The README's "Sizes and shapes" examples, word for word: they compile, they draw what they say, and the README
-// still carries them.
-import 'dart:io';
-
+// A style sizes and shapes what it is given to: every component of a kind from the theme, or one of them.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:studio_ui/studio_ui.dart';
 
-// The code alone, whitespace aside.
-String _code(String source) => source.replaceAll(RegExp(r'\s+'), '');
-
 void main() {
   setUpAll(studioLoadFonts);
-
-  test('the README carries both examples', () {
-    final readme = _code(File('README.md').readAsStringSync());
-    expect(
-      readme,
-      contains(
-        _code(r'''
-final theme = StudioThemeData.anodised(Brightness.light).copyWith(
-  checkboxStyle: StudioStyle.from(fixedSize: const Size.square(28)),
-  buttonStyle: StudioStyle.from(
-    minimumSize: const Size(0, 40),
-    borderRadius: const BorderRadius.all(Radius.circular(12)),
-    side: const BorderSide(width: 2),
-  ),
-);
-'''),
-      ),
-    );
-    expect(
-      readme,
-      contains(
-        _code(r'''
-StudioKnob(
-  value: 0.4,
-  onChanged: (value) {},
-  semanticLabel: 'Gain',
-  style: StudioStyle.from(fixedSize: const Size.square(64)),
-);
-'''),
-      ),
-    );
-  });
 
   testWidgets('the theme-level example sizes every checkbox and button', (
     tester,

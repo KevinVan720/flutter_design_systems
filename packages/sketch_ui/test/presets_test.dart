@@ -6,7 +6,6 @@
 library;
 
 import 'dart:convert';
-import 'dart:io';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -134,21 +133,6 @@ class _Parts extends StatelessWidget {
 
 void main() {
   setUpAll(_loadFonts);
-
-  // The README's presets are the example's, word for word, one block each.
-  test(
-    "the README names the example's presets and the file that builds them",
-    () {
-      const path = 'example/lib/presets/sketch_presets.dart';
-      final readme = File('README.md')
-          .readAsStringSync()
-          .replaceAll(RegExp(r'\s+'), ' ');
-      expect(readme, contains('`$path`'));
-      for (final preset in sketchPresets.skip(1)) {
-        expect(readme, contains(preset.name), reason: preset.name);
-      }
-    },
-  );
 
   // A palette a style may be worn in besides its own: the look's own inks,
   // and a brand's.

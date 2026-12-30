@@ -22,7 +22,7 @@ TermApp(
 
 | Value | What it changes |
 | --- | --- |
-| `brackets` | Round buttons, checkboxes and switches: `TermBracketSet.square`, `round`, `angle` or `none`. |
+| `brackets` | Round buttons, checkboxes and the like, as in `TermBracketSet(button: TermBrackets.angle)`: `square`, `round`, `angle` or `none`. |
 | `cursor` | The focus: a block, a bar, an underline or an outline, blinking or not. |
 | `spinner` | What turns while something loads: `TermSpinnerFrames.braille`, `dots`, `line` or `pulse`. |
 | `bars` | What meters and bar charts are drawn with: `TermBarGlyphs.blocks`, `shades`, `ascii`, `braille` or `dots`. |

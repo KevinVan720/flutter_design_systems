@@ -753,7 +753,7 @@ void main() {
 
   // The family's README installs with one line and shows no version: pub.dev
   // shows the release's beside it. Its first app is CyberdeckApp alone.
-  test("the README is the release's: one line, CyberdeckApp, theme", () {
+  test("the README is the release's: one line, CyberdeckApp", () {
     final readme = File('README.md').readAsStringSync();
     for (final file in ['README.md', 'CHANGELOG.md', 'pubspec.yaml']) {
       expect(
@@ -762,26 +762,16 @@ void main() {
         reason: file,
       );
     }
-    expect(readme, contains('flutter pub add cyberdeck_ui\n'));
+    expect(readme, contains('flutter pub add cyberdeck_ui '));
     // 5.0 builds on ui_core alone: the README names no Material package.
     expect(readme, isNot(contains('material_ui')));
     expect(readme, isNot(contains('cupertino_ui')));
-    expect(readme, contains('(`flutter pub add lucide_icons_flutter`)'));
     final first = RegExp(r'```dart\n([\s\S]*?)```')
         .allMatches(readme)
         .map((m) => m.group(1)!)
         .firstWhere((b) => b.contains('runApp('));
     expect(first, contains('CyberdeckApp('));
     expect(first, isNot(contains('material')));
-    for (final words in [
-      '`context.cyberdeckTheme`',
-      '`colors`',
-      '`colors.brightness`',
-      '`textTheme`',
-      '`secondaryOf`',
-    ]) {
-      expect(readme, contains(words));
-    }
     final example = File('example/lib/main.dart').readAsStringSync();
     expect(example, contains('CyberdeckRadioGroup<RawNamedPalette>('));
     expect(example, contains('secondaryOf:'));

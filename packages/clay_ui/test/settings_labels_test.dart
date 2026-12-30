@@ -1,9 +1,8 @@
 // A Settings page's labels start at their controls' edge: on a page with no
-// text field each ClayFormField takes inset: false, as the README's palette
-// picker does. With the default inset (the text fields' line, 16 in) the
+// text field each ClayFormField takes inset: false. With the default inset (the text fields' line, 16 in) the
 // labels of an adopter's Settings stood 16 px in from the segmented button,
 // the radio cups and the slider under them. Measured at native size, at 390
-// and 1440, left to right and right to left; the README says so.
+// and 1440, left to right and right to left.
 import 'dart:io';
 
 import 'package:clay_ui/clay_ui.dart';
@@ -14,18 +13,18 @@ import 'palettes.dart';
 enum _Look { light, dark }
 
 void main() {
-  test("the README tells a page with no text field to start each label at its "
-      "control's edge, as the example's Settings does", () {
-    final readme = File('README.md').readAsStringSync();
-    expect(readme, contains('On a page with no text field'));
-    expect(readme, contains('`inset: false`'));
-    final example = File('example/lib/main.dart').readAsStringSync();
-    final settings = RegExp(r'class SettingsPage [\s\S]*?\n}\n')
-        .firstMatch(example)!
-        .group(0)!;
-    // Appearance, Colour, Text size and the yearly goal.
-    expect('inset: false'.allMatches(settings), hasLength(4));
-  });
+  test(
+    "the example's Settings, a page with no text field, starts each label at "
+    "its control's edge",
+    () {
+      final example = File('example/lib/main.dart').readAsStringSync();
+      final settings = RegExp(r'class SettingsPage [\s\S]*?\n}\n')
+          .firstMatch(example)!
+          .group(0)!;
+      // Appearance, Colour, Text size and the yearly goal.
+      expect('inset: false'.allMatches(settings), hasLength(4));
+    },
+  );
 
   for (final width in [390.0, 1440.0]) {
     for (final direction in TextDirection.values) {

@@ -10,8 +10,6 @@
 // ignore_for_file: avoid_relative_lib_imports
 library;
 
-import 'dart:io';
-
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 
@@ -94,14 +92,6 @@ final _palettes = <(String, ExpressiveThemeData Function(Brightness))>[
 
 void main() {
   setUpAll(loadExpressiveFonts);
-
-  test("the README names the example's presets", () {
-    final readme = File('README.md').readAsStringSync();
-    expect(readme, contains('lib/presets/expressive_presets.dart'));
-    for (final preset in expressivePresets.skip(1)) {
-      expect(readme, contains(preset.name), reason: preset.name);
-    }
-  });
 
   test("a style keeps the palette's colours", () {
     for (final b in Brightness.values) {

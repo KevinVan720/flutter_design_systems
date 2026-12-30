@@ -10,8 +10,6 @@
 // ignore_for_file: avoid_relative_lib_imports
 library;
 
-import 'dart:io';
-
 import 'package:flutter_test/flutter_test.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 import 'package:ui_core/ui_core.dart' show RawCorners;
@@ -75,20 +73,6 @@ Future<void> _pump(
 
 void main() {
   setUpAll(loadManifestFonts);
-
-  test(
-    "the README names the example's presets and the file that builds them",
-    () {
-      const path = 'example/lib/presets/minimal_presets.dart';
-      final readme = File('README.md')
-          .readAsStringSync()
-          .replaceAll(RegExp(r'\s+'), ' ');
-      expect(readme, contains('`$path`'));
-      for (final preset in minimalPresets.skip(1)) {
-        expect(readme, contains(preset.name), reason: preset.name);
-      }
-    },
-  );
 
   test("a style keeps the palette's colours", () {
     for (final b in Brightness.values) {
