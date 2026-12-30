@@ -151,8 +151,8 @@ stands in the middle of its field, that a button beside it has the same middle, 
 lines it keeps to the last one, at 100 % and at 200 % text size, and at a finger's sizes as at a pointer's.
 
 `package:ui_core_test/even_gaps.dart` tests what stands between two words of one line: `testCrumbGaps` holds that the
-arrow between two steps of a breadcrumb is in the middle, as far from a short step as from a long one, and
-`testTypedGaps` that the colon of a time and the strokes of a date are as close to the figures before as after, and that
+arrow between two steps of a breadcrumb is in the middle, as far from a short step as from a long one, and that they
+stand on one line, and `testTypedGaps` that the colon of a time and the strokes of a date are as close to the figures before as after, and that
 such a field is as high as a text field and starts where its words do.
 
 `package:ui_core_test/message_in_view.dart` tests every part a message is written in: `testMessageInView` holds that a

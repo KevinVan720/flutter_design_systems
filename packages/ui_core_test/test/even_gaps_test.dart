@@ -64,7 +64,7 @@ void main() {
                 onPressed: () {},
                 builder: (context, states, child) =>
                     RawTapTargetPadding(child: child!),
-                child: Text(word),
+                child: RawCapCenter(child: Text(word)),
               ),
             ],
           ],

@@ -4,7 +4,9 @@ import 'package:sketch_ui/sketch_ui.dart';
 import 'package:ui_core_test/even_gaps.dart';
 
 void main() {
+  // Each slash is drawn by hand, a little higher or lower than the last.
   testCrumbGaps(
+    within: .7,
     loadFonts: sketchLoadFonts,
     app: (child) => SketchApp(home: child),
     breadcrumb: (words) => SketchBreadcrumb(

@@ -54,6 +54,9 @@ typedef DateFieldOf = Widget Function(DateTime day);
 /// with a pointer, left to right and right to left, at 200 % text size too (and twice
 /// [within], as an arrow that is a letter has more room on one side).
 ///
+/// The steps stand on one line, the last one as the links before it, and an arrow is in the
+/// middle of their capitals, [within] as many. A slash that is text stands as the font has it.
+///
 /// [loadFonts] loads the design system's own fonts first
 /// (`loadFontManifest(package: …)`).
 void testCrumbGaps({
@@ -66,41 +69,51 @@ void testCrumbGaps({
   setUpAll(loadFonts);
   for (final direction in TextDirection.values) {
     for (final letters in const [1.0, 2.0]) {
-      testWidgets(
-        'breadcrumb: its arrows stand in the middle, ${direction.name}'
-        '${letters == 1 ? '' : ', letters twice as large'}',
-        (tester) async {
-          await _show(
-            tester,
-            app(
-              Directionality(
-                textDirection: direction,
-                child: Center(child: breadcrumb(words)),
-              ),
+      testWidgets('breadcrumb: its arrows stand in the middle, ${direction.name}'
+          '${letters == 1 ? '' : ', letters twice as large'}', (tester) async {
+        await _show(
+          tester,
+          app(
+            Directionality(
+              textDirection: direction,
+              child: Center(child: breadcrumb(words)),
             ),
-            letters: letters,
-          );
-          final steps = [
-            for (final word in words) _box(tester, _paragraphs(tester, word)),
-          ]..sort((a, b) => a.left.compareTo(b.left));
-          final gaps = await _gaps(tester, steps);
-          final room = [for (final gap in gaps) (gap.before + gap.after) / 2];
-          final drawn = gaps.join(', ');
-          for (final (i, gap) in gaps.indexed) {
-            expect(
-              (gap.before - gap.after).abs() / 2,
-              lessThanOrEqualTo(within * letters + .05),
-              reason: 'arrow ${i + 1} is out of the middle: $drawn',
-            );
-          }
+          ),
+          letters: letters,
+        );
+        final steps = [
+          for (final word in words) _box(tester, _paragraphs(tester, word)),
+        ]..sort((a, b) => a.left.compareTo(b.left));
+        final gaps = await _gaps(tester, steps);
+        final room = [for (final gap in gaps) (gap.before + gap.after) / 2];
+        final drawn = gaps.join(', ');
+        for (final (i, gap) in gaps.indexed) {
           expect(
-            room.reduce(math.max) - room.reduce(math.min),
-            lessThanOrEqualTo(2 * within * letters + .05),
-            reason: 'one arrow has more room than another: $drawn',
+            (gap.before - gap.after).abs() / 2,
+            lessThanOrEqualTo(within * letters + .05),
+            reason: 'arrow ${i + 1} is out of the middle: $drawn',
           );
-        },
-        variant: _hands,
-      );
+        }
+        expect(
+          room.reduce(math.max) - room.reduce(math.min),
+          lessThanOrEqualTo(2 * within * letters + .05),
+          reason: 'one arrow has more room than another: $drawn',
+        );
+        final feet = [for (final step in steps) step.bottom];
+        expect(
+          feet.reduce(math.max) - feet.reduce(math.min),
+          lessThanOrEqualTo(within * letters + .05),
+          reason: 'the steps stand on different lines: $feet',
+        );
+        for (final (i, gap) in gaps.indexed) {
+          expect(
+            gap.low?.abs() ?? 0,
+            lessThanOrEqualTo(within * letters + .05),
+            reason:
+                'arrow ${i + 1} is over or under the middle of the words: ${gap.low}',
+          );
+        }
+      }, variant: _hands);
     }
   }
 }
@@ -300,13 +313,15 @@ Rect _box(WidgetTester tester, Iterable<RenderParagraph> words) {
   );
 }
 
-// The room before what stands between two words, and after it.
+// The room before what stands between two words, and after it, and how far it is under the
+// middle of their capitals: null for a sign that is text.
 @immutable
 class _Gap {
-  const _Gap(this.before, this.after);
+  const _Gap(this.before, this.after, this.low);
 
   final double before;
   final double after;
+  final double? low;
 
   @override
   String toString() =>
@@ -332,13 +347,29 @@ Future<List<_Gap>> _gaps(WidgetTester tester, List<Rect> words) async {
   );
   return [
     for (var i = 0; i + 1 < words.length; i++)
-      _gap(bytes, width, drawn(words[i]), drawn(words[i + 1])),
+      _gap(
+        bytes,
+        width,
+        drawn(words[i]),
+        drawn(words[i + 1]),
+        isText:
+            _paragraphs(
+              tester,
+              RegExp(r'^[\x00-\u{dfff}]+$', unicode: true),
+            ).any((p) {
+              final at = MatrixUtils.transformRect(
+                p.getTransformTo(null),
+                Offset.zero & p.size,
+              ).center.dx;
+              return at > words[i].right && at < words[i + 1].left;
+            }),
+      ),
   ];
 }
 
 // The gap between the words in [a] and [b], each read in its own rows. The ground of a row
 // is what is right beside them: a letter keeps a little room in its own box.
-_Gap _gap(ByteData bytes, int width, Rect a, Rect b) {
+_Gap _gap(ByteData bytes, int width, Rect a, Rect b, {required bool isText}) {
   int at(int x, int y) => bytes.getUint32((y * width + x) * 4);
   int apart(int one, int other) {
     var sum = 0;
@@ -354,30 +385,34 @@ _Gap _gap(ByteData bytes, int width, Rect a, Rect b) {
   final beside = [
     for (final x in [from, from + 2, to - 1, to - 3]) x.clamp(from, to - 1),
   ];
-  // The columns inked in [area], against the strongest of them.
-  (int, int) ink(Rect area) {
-    final start = area.left.floor(), end = area.right.ceil();
-    final strong = List.filled(end - start, 0);
-    for (var y = area.top.floor(); y < area.bottom.ceil(); y++) {
-      for (var x = start; x < end; x++) {
+  // What is inked in [area], against the strongest column and row of it.
+  ({int left, int top, int right, int bottom}) ink(Rect area) {
+    final left = area.left.floor(), top = area.top.floor();
+    final columns = List.filled(area.right.ceil() - left, 0);
+    final rows = List.filled(area.bottom.ceil() - top, 0);
+    for (var y = 0; y < rows.length; y++) {
+      for (var x = 0; x < columns.length; x++) {
         final least = [
-          for (final ground in beside) apart(at(x, y), at(ground, y)),
+          for (final ground in beside)
+            apart(at(left + x, top + y), at(ground, top + y)),
         ].reduce(math.min);
-        strong[x - start] = math.max(strong[x - start], least);
+        columns[x] = math.max(columns[x], least);
+        rows[y] = math.max(rows[y], least);
       }
     }
-    final most = strong.reduce(math.max);
+    final most = columns.reduce(math.max);
     if (most < 16) fail('Nothing is drawn between two words');
     bool inked(int v) => v > most / 2;
     return (
-      start + strong.indexWhere(inked),
-      start + strong.lastIndexWhere(inked) + 1,
+      left: left + columns.indexWhere(inked),
+      top: top + rows.indexWhere(inked),
+      right: left + columns.lastIndexWhere(inked) + 1,
+      bottom: top + rows.lastIndexWhere(inked) + 1,
     );
   }
 
-  final (_, wordEnds) = ink(a);
-  final (wordStarts, _) = ink(b);
-  final (signStarts, signEnds) = ink(
+  final word = ink(a);
+  final sign = ink(
     Rect.fromLTRB(
       from.toDouble(),
       math.min(a.top, b.top),
@@ -385,8 +420,22 @@ _Gap _gap(ByteData bytes, int width, Rect a, Rect b) {
       math.max(a.bottom, b.bottom),
     ),
   );
+  double? low;
+  if (!isText) {
+    // An arrow may reach under the line the words stand on.
+    final whole = ink(
+      Rect.fromLTRB(
+        sign.left.toDouble(),
+        a.top - 6,
+        sign.right.toDouble(),
+        a.bottom + a.height / 2,
+      ),
+    );
+    low = ((whole.top + whole.bottom) - (word.top + a.bottom)) / 2 / _ratio;
+  }
   return _Gap(
-    (signStarts - wordEnds) / _ratio,
-    (wordStarts - signEnds) / _ratio,
+    (sign.left - word.right) / _ratio,
+    (ink(b).left - sign.right) / _ratio,
+    low,
   );
 }
