@@ -12,6 +12,8 @@
 - A button at the end of a field has the ring of focus alone. The field turned black round it too.
 - With a finger, one line of words stands in the middle of a field for several that ends in a button. It stood 2.5 too
   low.
+- What is at the end of a field for several lines keeps to the last line, a `NothingIconButton` or a widget of your own,
+  too, and one line of words has its middle beside it. It stayed at the top, and the words stood 8.5 too high.
 - An hour of one figure stands at its colon on a phone too, and a date's parts as close as in a written one.
 - The ring of focus is whole and seen on every part: on a chosen row, which is as dark as it was, on a board's first
   card, whose column cut it, round a pie chart, where it lay on the edge, and on pieces side by side, where it lay over

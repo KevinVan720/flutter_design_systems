@@ -339,14 +339,20 @@ class _NothingTextFieldState extends State<NothingTextField> {
         EdgeInsetsDirectional.fromSTEB(side, 8, button ? 8 : side, 8),
       ),
     );
+    final end = widget.trailing;
     // Each of several lines has the room that a button beside the last one needs:
     // a higher button would push the words out of the middle.
     final oneHigh =
         MediaQuery.textScalerOf(context).scale(words.fontSize!) * words.height!;
-    final more = button && !oneLine
+    final more = end != null && !oneLine
         ? math.max(
             0.0,
-            (nothingFieldKeyTarget(context) - oneHigh) / 2 - given.bottom,
+            ((button
+                            ? nothingFieldKeyTarget(context)
+                            : nothingWellHeight(context, part)) -
+                        oneHigh) /
+                    2 -
+                given.bottom,
           )
         : 0.0;
     final room = given + EdgeInsets.symmetric(vertical: more);
@@ -385,35 +391,37 @@ class _NothingTextFieldState extends State<NothingTextField> {
           const SizedBox(width: 6),
           beside(Text(_apart(after), style: quiet)),
         ],
-        if (widget.trailing case final end? when !button) ...[
-          const SizedBox(width: 10),
-          beside(IconTheme.merge(data: glyphs, child: end)),
-        ],
       ],
     );
-    // A button stands on the last line of several, where the text goes on.
+    // What is at the end stands on the last line of several, where the text goes
+    // on.
     final line = oneHigh + room.vertical;
     final row = Padding(
       padding: EdgeInsets.only(left: room.left, right: room.right),
-      child: button
-          ? Row(
+      child: end == null
+          ? text
+          : Row(
               crossAxisAlignment: oneLine
                   ? CrossAxisAlignment.center
                   : CrossAxisAlignment.end,
               children: [
                 Expanded(child: text),
-                const SizedBox(width: 4),
-                ConstrainedBox(
-                  constraints: BoxConstraints(minHeight: line),
-                  child: Center(
-                    widthFactor: 1,
-                    heightFactor: 1,
-                    child: widget.trailing,
+                SizedBox(width: button ? 4 : 10),
+                if (!button && oneLine)
+                  beside(IconTheme.merge(data: glyphs, child: end))
+                else
+                  ConstrainedBox(
+                    constraints: BoxConstraints(minHeight: line),
+                    child: Center(
+                      widthFactor: 1,
+                      heightFactor: 1,
+                      child: button
+                          ? end
+                          : IconTheme.merge(data: glyphs, child: end),
+                    ),
                   ),
-                ),
               ],
-            )
-          : text,
+            ),
     );
     final size = BoxConstraints(
       minWidth: least?.width ?? 0,
