@@ -23,6 +23,7 @@ import 'lists.dart' show CyberdeckTagTone;
 import 'theme.dart';
 import 'touched.dart';
 import 'wayfinding.dart' show CyberdeckPageDots;
+import 'whole_words.dart';
 
 /// A collapsible section on a cut panel, with a crisp chevron: a press on
 /// its header opens it at once (no motion: the deck switches, it does not
@@ -2228,34 +2229,42 @@ class CyberdeckMedia extends StatelessWidget {
     );
     final fallback = ColoredBox(
       color: layered.backgroundColor ?? c.well,
+      // Large words on a small plate: the whole of it is set smaller.
       child: Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            cyberdeckGlyph(
-              context,
-              CyberdeckGlyph.image,
-              size: layered.iconSize ?? 24,
-              color: c.textFaint,
-            ),
-            const SizedBox(height: CyberdeckSpacing.tight),
-            Text(
-              theme.textTheme.lettering.capitals
-                  ? upperCaseFor(
-                      semanticLabel,
-                      Localizations.maybeLocaleOf(context),
-                    )
-                  : semanticLabel,
-              semanticsLabel: semanticLabel,
-              style: cyberdeckTextOf(
-                theme.textTheme.mono.copyWith(
-                  fontSize: 11,
-                  color: layered.foregroundColor ?? c.textMuted,
+        child: Padding(
+          padding: const EdgeInsets.all(CyberdeckSpacing.tight),
+          child: CyberdeckWholeWords(
+            fitsHeight: true,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                cyberdeckGlyph(
+                  context,
+                  CyberdeckGlyph.image,
+                  size: layered.iconSize ?? 24,
+                  color: c.textFaint,
                 ),
-                layered.textStyle,
-              ),
+                const SizedBox(height: CyberdeckSpacing.tight),
+                Text(
+                  theme.textTheme.lettering.capitals
+                      ? upperCaseFor(
+                          semanticLabel,
+                          Localizations.maybeLocaleOf(context),
+                        )
+                      : semanticLabel,
+                  semanticsLabel: semanticLabel,
+                  textAlign: TextAlign.center,
+                  style: cyberdeckTextOf(
+                    theme.textTheme.mono.copyWith(
+                      fontSize: 11,
+                      color: layered.foregroundColor ?? c.textMuted,
+                    ),
+                    layered.textStyle,
+                  ),
+                ),
+              ],
             ),
-          ],
+          ),
         ),
       ),
     );
