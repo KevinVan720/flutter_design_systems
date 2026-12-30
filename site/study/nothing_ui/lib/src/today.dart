@@ -395,7 +395,7 @@ class _AtWork extends StatelessWidget {
                   corner: ValueListenableBuilder(
                     valueListenable: crew.seconds,
                     builder: (context, _, _) => Text(
-                      since(now.since),
+                      since(now.since).onOneLine,
                       style: NothingTextTheme.sized(type.figure, 20),
                     ),
                   ),

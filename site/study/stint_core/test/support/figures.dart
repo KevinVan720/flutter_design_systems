@@ -8,13 +8,26 @@ final _counted = RegExp(
   unicode: true,
 );
 
+// Word joiners, isolates and the marks of a direction.
+final _unseen = RegExp(
+  r'[\u{200b}-\u{200f}\u{2060}\u{2066}-\u{2069}]',
+  unicode: true,
+);
+
 /// The lines on the page now that count something and are cut, with dots or
 /// without: the figure or what it counts is gone.
+///
+/// A mark that shows nothing splits a line for the text engine: it cuts what
+/// follows by as much as the letters are set closer, the last stroke of "钟".
 Iterable<String> cutFigures(WidgetTester tester) sync* {
   for (final words in tester.allRenderObjects.whereType<RenderParagraph>()) {
     if (!words.attached || !words.hasSize) continue;
     final said = words.text.toPlainText();
     if (!said.contains(_counted)) continue;
+    if (said.contains(_unseen) && _closer(words.text) > .025) {
+      yield '"$said", its last letter';
+      continue;
+    }
     final one = words.maxLines == 1 || !words.softWrap;
     final wide = one ? words.getMaxIntrinsicWidth(double.infinity) : 0;
     if (words.didExceedMaxLines ||
@@ -22,6 +35,12 @@ Iterable<String> cutFigures(WidgetTester tester) sync* {
       yield '"$said", in ${words.size.width.round()}';
     }
   }
+}
+
+// How much closer than usual the letters of [text] are set, of their size.
+double _closer(InlineSpan text) {
+  final style = text.style;
+  return -(style?.letterSpacing ?? 0) / (style?.fontSize ?? 14);
 }
 
 /// How high the first letter of [said] is drawn, wherever that stands alone, from

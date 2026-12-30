@@ -1624,3 +1624,10 @@ class StintWords {
     'En ${names.join(listSeparator)}',
   );
 }
+
+/// Words that stand on one line.
+extension OnOneLine on String {
+  /// These without the joiners that keep a word whole where a line may break:
+  /// before one the text engine cuts letters that are set close together.
+  String get onOneLine => replaceAll('\u2060', '');
+}

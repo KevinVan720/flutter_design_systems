@@ -1224,7 +1224,7 @@ class _SheetKit extends StudioKit {
       for (final figure in figures)
         NeumorphicStatTile(
           label: figure.label,
-          value: figure.value ?? w.duration(figure.minutes!),
+          value: (figure.value ?? w.duration(figure.minutes!)).onOneLine,
           delta: figure.change == 0 ? null : w.duration(figure.change.abs()),
           deltaUp: figure.change > 0,
           detail: figure.change == 0 ? figure.note : figure.beside,
