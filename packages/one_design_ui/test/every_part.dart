@@ -494,8 +494,8 @@ final Map<String, Widget Function()> everyPart = {
     duration: Duration(seconds: 9),
     onSeek: _any,
   ),
-  'data table': () => OneDataTable<(String, int)>(
-    controller: OneDataTableController<(String, int)>(
+  'data table': () => _Owned<OneDataTableController<(String, int)>>(
+    create: () => OneDataTableController<(String, int)>(
       columns: [
         OneDataColumn(id: 'name', label: 'Paper', sortKey: (row) => row.$1),
         OneDataColumn(
@@ -507,9 +507,12 @@ final Map<String, Widget Function()> everyPart = {
       ],
       rows: const [('Matt, heavy', 420), ('Matt, light', 1200), ('Linen', 80)],
     ),
-    onActivate: _any,
-    cellBuilder: (context, row, column) =>
-        Text(column.id == 'name' ? row.$1 : '${row.$2}'),
+    builder: (controller) => OneDataTable<(String, int)>(
+      controller: controller,
+      onActivate: _any,
+      cellBuilder: (context, row, column) =>
+          Text(column.id == 'name' ? row.$1 : '${row.$2}'),
+    ),
   ),
   'table': () => const OneTable(
     semanticLabel: 'Plans',
@@ -697,16 +700,19 @@ final Map<String, Widget Function()> everyPart = {
     caption: Text('The studio from the yard'),
   ),
   'arriving text': () => OneArrivingText('The prints are ready.', done: true),
-  'tree': () => OneTree<String>(
-    semanticLabel: 'Folders',
-    controller: OneTreeController<String>(
+  'tree': () => _Owned<OneTreeController<String>>(
+    create: () => OneTreeController<String>(
       roots: const ['Maps', 'Prints'],
       childrenOf: (folder) =>
           folder == 'Maps' ? const ['Old town', 'Harbour'] : const [],
       expanded: const ['Maps'],
     ),
-    labelOf: (folder) => folder,
-    iconOf: (folder, {required expanded}) => const OneIcon(OneIcons.folder),
+    builder: (controller) => OneTree<String>(
+      semanticLabel: 'Folders',
+      controller: controller,
+      labelOf: (folder) => folder,
+      iconOf: (folder, {required expanded}) => const OneIcon(OneIcons.folder),
+    ),
   ),
 };
 
