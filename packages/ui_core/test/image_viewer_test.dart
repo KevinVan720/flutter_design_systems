@@ -345,6 +345,27 @@ void main() {
       expect(find.byType(RawImage), findsNWidgets(5));
     });
 
+    testWidgets('a finger that the system takes away neither closes it nor '
+        'turns it', (tester) async {
+      await tester.pumpWidget(page());
+      await open(tester, 1);
+      final at = tester.getCenter(find.byType(RawGestureDetector).last);
+      for (final by in const [Offset(0, 20), Offset(-40, 0)]) {
+        final finger = await tester.startGesture(at);
+        for (var i = 0; i < 12; i++) {
+          await finger.moveBy(by);
+          await tester.pump(const Duration(milliseconds: 16));
+        }
+        expect(picture(tester), isNot(whole));
+        await finger.cancel();
+        await tester.pumpAndSettle();
+        expect(picture(tester), whole);
+        expect(details.presence.value, 1);
+        expect(details.showsControls, isTrue);
+        expect(turned, isEmpty);
+      }
+    });
+
     testWidgets('pulled as a route comes over it, that route stays', (
       tester,
     ) async {

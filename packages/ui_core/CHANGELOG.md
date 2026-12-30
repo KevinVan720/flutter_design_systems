@@ -67,6 +67,9 @@
 
 ### Fixed
 
+- A `RawBottomSheetRoute`, a `RawSideSheetRoute`, a `RawImageViewerRoute` and a page swiped back stay open when the
+  system takes the finger away, such as for a call. A sheet goes back to the size it had, and the viewer to its picture.
+  They closed or moved on, as if the user had let go there.
 - A full swipe on a `RawSwipeActions` runs no action when the system takes the finger away, such as for a call. The row
   goes back to where it was. It ran the action at the edge, a delete too.
 - A `RawSlideToConfirm` confirms nothing when the system takes the finger away, such as for a call, while the knob is at

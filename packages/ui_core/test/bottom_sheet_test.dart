@@ -364,6 +364,71 @@ void main() {
     expect(_rect(tester).top, 0, reason: 'nearer where it was: back');
   });
 
+  testWidgets('a drag whose finger the system takes away puts it back where it '
+      'was', (tester) async {
+    await tester.pumpWidget(
+      _app(
+        () => RawBottomSheetRoute<void>(
+          snapSizes: const [0.5, 1],
+          builder: (context, d) => _panelOf(d, rows: 40),
+        ),
+      ),
+    );
+    await _open(tester);
+    expect(_rect(tester).top, 300);
+    // By its top, by its handle and by the list in it; far down and far up.
+    for (final from in [
+      _rect(tester).topLeft + const Offset(20, 2),
+      tester.getCenter(find.byKey(const ValueKey('handle'))),
+      const Offset(400, 500),
+    ]) {
+      for (final by in const [24.0, -24.0]) {
+        final finger = await tester.startGesture(from);
+        for (var i = 0; i < 10; i++) {
+          await finger.moveBy(Offset(0, by));
+          await tester.pump(const Duration(milliseconds: 16));
+        }
+        expect((_rect(tester).top - 300).abs(), greaterThan(150));
+        await finger.cancel();
+        await tester.pumpAndSettle();
+        expect(find.byKey(_panel), findsOneWidget, reason: '$from by $by');
+        expect(_rect(tester).top, 300, reason: '$from by $by');
+      }
+    }
+    // Hardly moved, it is no press on the handle either.
+    final finger = await tester.startGesture(
+      tester.getCenter(find.byKey(const ValueKey('handle'))),
+    );
+    await finger.moveBy(const Offset(0, 2));
+    await tester.pump(const Duration(milliseconds: 100));
+    await finger.cancel();
+    await tester.pumpAndSettle();
+    expect(_rect(tester).top, 300);
+  });
+
+  testWidgets('taken away over a part that paints nothing, it stays too', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _app(
+        () => RawBottomSheetRoute<void>(
+          builder: (context, d) =>
+              const SizedBox(key: _panel, width: double.infinity, height: 300),
+        ),
+      ),
+    );
+    await _open(tester);
+    final finger = await tester.startGesture(const Offset(400, 400));
+    for (var i = 0; i < 10; i++) {
+      await finger.moveBy(const Offset(0, 24));
+      await tester.pump(const Duration(milliseconds: 16));
+    }
+    expect(_rect(tester).top, greaterThan(450));
+    await finger.cancel();
+    await tester.pumpAndSettle();
+    expect(_rect(tester).top, 300);
+  });
+
   testWidgets('a fling settles on the next size it points to; flung down '
       'from its smallest, it closes', (tester) async {
     await tester.pumpWidget(

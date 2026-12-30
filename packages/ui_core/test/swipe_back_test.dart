@@ -191,18 +191,22 @@ void main() {
     inner.requestFocus();
     await tester.pump();
 
-    Future<void> swipe(double by) async {
+    Future<void> swipe(double by, {bool isTaken = false}) async {
       final gesture = await tester.startGesture(const Offset(4, 300));
       for (var i = 0; i < 10; i++) {
         await gesture.moveBy(Offset(by / 10, 0));
         await tester.pump(const Duration(milliseconds: 50));
       }
-      await gesture.up();
+      await (isTaken ? gesture.cancel() : gesture.up());
       await tester.pumpAndSettle();
     }
 
     await swipe(100);
     expect(find.text('Second'), findsOneWidget, reason: 'short: back');
+    expect(inner.hasPrimaryFocus, isTrue, reason: 'kept through the swipe');
+
+    await swipe(600, isTaken: true);
+    expect(find.text('Second'), findsOneWidget, reason: 'nobody let go');
     expect(inner.hasPrimaryFocus, isTrue, reason: 'kept through the swipe');
 
     await swipe(600);

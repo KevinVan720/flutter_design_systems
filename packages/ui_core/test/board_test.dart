@@ -184,6 +184,26 @@ void main() {
       expect(columns.values.any((c) => c.isTarget), isFalse);
     });
 
+    testWidgets('a finger that the system takes away moves nothing', (
+      tester,
+    ) async {
+      await tester.pumpWidget(board());
+      for (final kind in [PointerDeviceKind.mouse, PointerDeviceKind.touch]) {
+        final finger = await drag(
+          tester,
+          'a',
+          const Offset(210, 0),
+          kind: kind,
+        );
+        expect(columns['doing']!.isTarget, isTrue);
+        await finger.cancel();
+        await tester.pumpAndSettle();
+        expect(moves, isEmpty);
+        expect(tester.getTopLeft(card('a')), const Offset(0, 20));
+        expect(columns['doing']!.isTarget, isFalse);
+      }
+    });
+
     testWidgets('the copy goes with the pointer and lands on its place', (
       tester,
     ) async {
