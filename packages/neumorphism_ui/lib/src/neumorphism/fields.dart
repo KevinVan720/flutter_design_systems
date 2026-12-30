@@ -1051,15 +1051,24 @@ class _NeumorphicMultiSelectState<T extends Object>
     final local = NeumorphicLocalizations.of(context);
     final words =
         widget.displayStringForOption ?? (T value) => value.toString();
-    final shape = t.shapes.corner(t.shapes.well);
     final off = widget.onChanged == null;
-    Widget chip(T value, VoidCallback? onDeleted) => NeumorphicChip(
-      label: Text(words(value)),
-      dense: true,
-      isEnabled: !off,
-      onDeleted: onDeleted,
-      deleteLabel: local.remove(words(value)),
+    // A chip follows the corner of the well it stands in.
+    OutlinedBorder inWell(BuildContext context) => NeumorphicShapes.inset(
+      neumorphicStyleOf([widget.style, t.textFieldStyle], const {}).shape ??
+          t.shapes.corner(t.shapes.control),
+      _chipAir(context),
     );
+    Widget chip(BuildContext context, T value, VoidCallback? onDeleted) =>
+        NeumorphicChip(
+          style: t.chipStyle?.shape == null
+              ? NeumorphicStyle(shape: WidgetStatePropertyAll(inWell(context)))
+              : null,
+          label: Text(words(value)),
+          dense: true,
+          isEnabled: !off,
+          onDeleted: onDeleted,
+          deleteLabel: local.remove(words(value)),
+        );
     // Its list stands clear of the well, and while it is up the well rests.
     return NeumorphicFieldListOwner(
       builder: (context, open, surface) => Column(
@@ -1111,51 +1120,74 @@ class _NeumorphicMultiSelectState<T extends Object>
                   expanded: field.isOpen,
                 ),
               ),
-              layoutBuilder: (context, tags, field) => NeumorphicOutOfUse(
-                off: off,
-                child: NeumorphicFieldBox(
-                  style: widget.style,
-                  multiline: true,
-                  shape: shape,
-                  states: {
-                    if (_editing && !open) WidgetState.focused,
-                    if (widget.errorText != null ||
-                        RawInputDecorator.isErrorOf(context))
-                      WidgetState.error,
-                    if (off) WidgetState.disabled,
-                  },
-                  // The chips start where the words of any field start, and the words line goes on after the last chip,
-                  // on its line while there is room, as one flow. With chips the flow stands further in above and
-                  // below, 9 less the air its line leaves above a chip's face, so the first chip's face stands as far
-                  // in from the well's top as from its side, square in its corner.
-                  padding: EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: tags.isEmpty
-                        ? 0
-                        : math.max(0, 9 - _chipAir(context)),
-                  ),
-                  // Out of use, each chip is shown alone: no ✕, and no remove action for a screen reader.
-                  child: _TagFlow(
-                    line: NeumorphicChromeMetrics.lineOf(context),
-                    children: [
-                      if (off) ...[
-                        for (final value in widget.values)
-                          KeyedSubtree(
-                            key: ValueKey<Object>(value),
-                            child: chip(value, null),
+              layoutBuilder: (context, tags, field) {
+                // A line of the flow is as high as any other field, and the first chip stands as far in from the box's side
+                // as from its top. The words line goes on after the last chip, on its line while there is room; on a line
+                // of its own it starts where the words of any field start.
+                final line = NeumorphicChromeMetrics.lineOf(context);
+                final start = tags.isEmpty ? 0.0 : _chipAir(context);
+                return NeumorphicOutOfUse(
+                  off: off,
+                  child: NeumorphicFieldBox(
+                    style: widget.style,
+                    multiline: true,
+                    states: {
+                      if (_editing && !open) WidgetState.focused,
+                      if (widget.errorText != null ||
+                          RawInputDecorator.isErrorOf(context))
+                        WidgetState.error,
+                      if (off) WidgetState.disabled,
+                    },
+                    padding: tags.isEmpty
+                        ? const EdgeInsets.symmetric(horizontal: 14)
+                        : EdgeInsets.zero,
+                    child: Padding(
+                      padding: EdgeInsets.symmetric(horizontal: start),
+                      child: ConstrainedBox(
+                        constraints: BoxConstraints(minHeight: line),
+                        child: Align(
+                          alignment: AlignmentDirectional.centerStart,
+                          heightFactor: 1,
+                          // Out of use, each chip is shown alone: no ✕, and no remove action for a screen reader.
+                          // Tab comes to the words first, then to each chip's ✕, wherever they stand.
+                          child: FocusTraversalGroup(
+                            policy: OrderedTraversalPolicy(),
+                            child: _TagFlow(
+                              line: line,
+                              children: [
+                                if (off) ...[
+                                  for (final value in widget.values)
+                                    KeyedSubtree(
+                                      key: ValueKey<Object>(value),
+                                      child: chip(context, value, null),
+                                    ),
+                                ] else
+                                  ...tags,
+                                Padding(
+                                  padding: EdgeInsets.symmetric(
+                                    horizontal: tags.isEmpty
+                                        ? 0
+                                        : math.max(0, 14 - start),
+                                  ),
+                                  child: FocusTraversalOrder(
+                                    order: const NumericFocusOrder(0),
+                                    child: field,
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
-                      ] else
-                        ...tags,
-                      field,
-                    ],
+                        ),
+                      ),
+                    ),
                   ),
-                ),
-              ),
+                );
+              },
               tagBuilder: (context, value, tag) {
-                final face = chip(value, tag.onDeleted);
+                final face = chip(context, value, tag.onDeleted);
                 if (!tag.focused) return face;
                 return CustomPaint(
-                  foregroundPainter: neumorphicFocusLift(t, t.shapes.capsule),
+                  foregroundPainter: neumorphicFocusLift(t, inWell(context)),
                   child: face,
                 );
               },
@@ -2252,11 +2284,9 @@ class _RenderTagFlow extends RenderBox
       defaultPaint(context, offset);
 }
 
-/// The space a line of a field's flow leaves above and below a chip's surface: the medium line
-/// ([NeumorphicChromeMetrics.lineOf]) less the chip's surface (its 36 at the density), halved; none where the surface is the
-/// taller.
+/// The space a line of a field's flow leaves above and below a chip's surface.
 double _chipAir(BuildContext context) {
-  final face = NeumorphicTheme.of(context).density.height(36);
+  final face = NeumorphicTheme.of(context).density.height(32);
   return math.max(0.0, NeumorphicChromeMetrics.lineOf(context) - face) / 2;
 }
 

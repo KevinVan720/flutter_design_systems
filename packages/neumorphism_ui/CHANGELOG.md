@@ -11,6 +11,9 @@
   the width of a tap target round it, which moved them away. It is as easy to press as before, beside its word too.
 - A button at the end of a `NeumorphicAppBar` or a `NeumorphicPageHead` stands on the middle of the title, where the
   head is that one line. It stood 7 px over it.
+- A `NeumorphicMultiSelect` is as high as a `NeumorphicTextField`, with a chip as without one: 48 under a finger, 40
+  under a pointer. It was 8 to 14 px higher. Its corner is the text field's, and its chips follow that corner.
+- A `NeumorphicChip` with a `shape` of an app's own is as high as one without. It was up to 9 px lower.
 - The count of a place in a `NeumorphicNavigationBar` or a `NeumorphicNavigationRail` lies on its icon's corner. It
   covered half of the icon.
 - The figure of a `NeumorphicNumberField` stands in the middle. It stood 1.25 px to the left.

@@ -3406,7 +3406,9 @@ class NeumorphicChip extends StatelessWidget {
           minHeight: math.max(
             0.0,
             t.density.height(dense ? 32 : 36) -
-                (shape?.dimensions.resolve(Directionality.of(context)) ??
+                ((rest.shape ?? shape)?.dimensions.resolve(
+                          Directionality.of(context),
+                        ) ??
                         EdgeInsets.zero)
                     .vertical,
           ),
@@ -3447,7 +3449,9 @@ class NeumorphicChip extends StatelessWidget {
       // One row, one height: a removable chip's face is as tall as any chip's. Its two keys (the chip's own press and
       // the cross) keep the platform's target in the reach round the face, as a plain chip's does, not by growing it.
       final dims =
-          shape?.dimensions.resolve(Directionality.of(context)) ??
+          (rest.shape ?? shape)?.dimensions.resolve(
+            Directionality.of(context),
+          ) ??
           EdgeInsets.zero;
       // The words as laid out beside the cross: in a narrow room they may wrap, and the band then grows to hold them.
       final words = TextPainter(
