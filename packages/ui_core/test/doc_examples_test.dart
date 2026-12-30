@@ -1232,6 +1232,17 @@ final Map<String, DocExample> _examples = {
     typefaces: const [RawTypeface(family: 'Mine', capHeight: 0.7)],
     child: const Text('Save'),
   ),
+  'rangeWords': (context) {
+    final range = RawDateRange(DateTime(2026, 11, 23), DateTime(2026, 12, 18));
+    final words = RawWidgetsLocalizations.of(context);
+    return Text(
+      rangeWords(
+        context,
+        words.formatMediumDate(range.start),
+        words.formatMediumDate(range.end!),
+      ),
+    );
+  },
   'upperCaseFor': (context) {
     const label = 'Bilgi';
     return Text(

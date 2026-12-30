@@ -7,6 +7,13 @@
   With this the text changes at the moment the background is as far from the one colour as from the other.
 - `RawTapTargets.inLine`: tap targets for controls in a line of text, such as the steps of a breadcrumb: as high as ever
   and no wider than the text, so that what stands between two of them is as far from a short word as from a long one.
+- `RawPalette.lerpForeground`: `Color.lerp` for words whose background changes with them, a chip's as it is chosen
+  say. Fading together, dark words on a light part that turns dark are the same colour as it half way; they change at
+  the moment the background is as far from the one colour as from the other.
+- `rangeWords`: the words of a field that shows a range, of two dates say. With letters half as large again they need a
+  second line in a phone's field, and this one's ends between the two dates, not in one.
+- `RawTapTargets.inLine`: tap targets for controls in a line of words, the steps of a breadcrumb say: as high as ever
+  and no wider than the words, so that what stands between two of them is as far from a short word as from a long one.
   A tap beside a short word reaches its `RawButton` all the same, as far as the least width goes
   (`RawTapTargets.reachOn`), and half way to the next target at most.
 - `RawWholeInView` keeps all of a message field in view as it grows. A page that scrolls goes to the caret alone, and

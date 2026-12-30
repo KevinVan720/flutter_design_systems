@@ -82,6 +82,7 @@ export 'src/progress.dart';
 export 'src/pull_to_refresh.dart';
 export 'src/radio_group_traversal.dart';
 export 'src/range_slider.dart';
+export 'src/range_words.dart';
 export 'src/rating.dart';
 export 'src/reorderable_list.dart';
 export 'src/route_presentation.dart';
