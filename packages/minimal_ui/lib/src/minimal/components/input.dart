@@ -586,13 +586,23 @@ class _MinimalTextFieldState extends State<MinimalTextField>
           )
           .height;
       // Several lines start where one line stands, centred in [height].
-      final air = multiline
+      final padded = so.paddingIn(context) != null;
+      final air = multiline && !padded
           ? minimalLinePadding(
               height: height,
               borderWidth: t.borderWidth,
               line: minimalLineHeight(context, valueStyle),
             )
           : 0.0;
+      // Beside several lines it has the middle of a field of one line.
+      Widget beside(Widget child) => multiline && !padded
+          ? ConstrainedBox(
+              constraints: BoxConstraints(
+                minHeight: height - 2 * t.borderWidth,
+              ),
+              child: Center(widthFactor: 1, heightFactor: 1, child: child),
+            )
+          : child;
       final inset = t.density.padding(
         EdgeInsets.only(
           left: MinimalFieldMetrics.inset,
@@ -606,12 +616,7 @@ class _MinimalTextFieldState extends State<MinimalTextField>
         constraints: so.boxConstraints(BoxConstraints(minHeight: height)),
         padding:
             so.paddingIn(context) ??
-            EdgeInsetsDirectional.only(
-              start: inset.left,
-              end: inset.right,
-              top: air,
-              bottom: air,
-            ),
+            EdgeInsetsDirectional.only(start: inset.left, end: inset.right),
         decoration: minimalFrame(
           shape,
           fill: so.backgroundColor ?? (muted ? t.sunken : t.card),
@@ -625,36 +630,58 @@ class _MinimalTextFieldState extends State<MinimalTextField>
           shape: shape,
         ),
         builder: (context, _) => Row(
+          // Beside several lines the icon keeps to the first, and what stands
+          // at the end to the last.
           crossAxisAlignment: multiline
-              ? CrossAxisAlignment.start
+              ? CrossAxisAlignment.end
               : CrossAxisAlignment.center,
           children: [
-            if (icon != null) ...[
-              Padding(
-                padding: EdgeInsets.only(
-                  top: multiline ? MinimalSpacing.s2 : 0,
-                ),
-                child: minimalGlyph(
-                  icon,
-                  size: so.iconSize ?? MinimalIconSize.i16,
-                  // Beside a label or a hint the glyph only decorates; alone,
-                  // it is what names the field, so it reads at 3:1.
-                  color: named ? t.textTertiary : t.mutedForeground,
-                ),
+            Expanded(
+              child: Row(
+                crossAxisAlignment: multiline
+                    ? CrossAxisAlignment.start
+                    : CrossAxisAlignment.center,
+                children: [
+                  if (icon != null) ...[
+                    Padding(
+                      // Under a style's own padding, the first line's middle.
+                      padding: EdgeInsets.only(
+                        top: multiline && padded ? MinimalSpacing.s2 : 0,
+                      ),
+                      child: beside(
+                        minimalGlyph(
+                          icon,
+                          size: so.iconSize ?? MinimalIconSize.i16,
+                          // Beside a label or a hint the glyph only decorates;
+                          // alone, it is what names the field, so it reads at
+                          // 3:1.
+                          color: named ? t.textTertiary : t.mutedForeground,
+                        ),
+                      ),
+                    ),
+                    const SizedBox.square(dimension: MinimalSpacing.s8),
+                  ],
+                  // The decorator gives the input its node, beside a clear glyph
+                  // or an eye too, so the field's words are read with the input.
+                  Expanded(
+                    child: Padding(
+                      padding: EdgeInsets.symmetric(vertical: air),
+                      child: MinimalFieldTarget(node: false, child: field),
+                    ),
+                  ),
+                ],
               ),
-              const SizedBox.square(dimension: MinimalSpacing.s8),
-            ],
-            // The decorator gives the input its node, beside a clear glyph or
-            // an eye too, so the field's words are read with the input.
-            Expanded(child: MinimalFieldTarget(node: false, child: field)),
+            ),
             if (suffix != null) ...[
               const SizedBox.square(dimension: MinimalSpacing.s8),
-              DefaultTextStyle.merge(
-                style: t.body.copyWith(
-                  fontSize: t.monoValue.fontSize,
-                  color: t.mutedForeground,
+              beside(
+                DefaultTextStyle.merge(
+                  style: t.body.copyWith(
+                    fontSize: t.monoValue.fontSize,
+                    color: t.mutedForeground,
+                  ),
+                  child: suffix,
                 ),
-                child: suffix,
               ),
             ],
             if (showClear) ...[
@@ -690,12 +717,14 @@ class _MinimalTextFieldState extends State<MinimalTextField>
             ],
             if (trailing != null) ...[
               const SizedBox.square(dimension: MinimalSpacing.s4),
-              minimalInlineTargets(
-                context,
-                height: height - 2 * t.borderWidth,
-                MinimalTapAlignment(
-                  alignment: AlignmentDirectional.centerEnd,
-                  child: trailing,
+              beside(
+                minimalInlineTargets(
+                  context,
+                  height: height - 2 * t.borderWidth,
+                  MinimalTapAlignment(
+                    alignment: AlignmentDirectional.centerEnd,
+                    child: trailing,
+                  ),
                 ),
               ),
             ],

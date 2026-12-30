@@ -8,6 +8,8 @@
   It took the theme's.
 - No corner of a `MinimalMessageBubble` is rounder than the bubble, and none of a `MinimalPaletteSwatch` rounder than a
   small control's: in a square theme both are square.
+- What stands at the end of a `MinimalTextField` with several lines, a send button say, keeps to the last line, and its
+  middle is the line's. It stayed at the top while the field grew.
 - What stands outside an edge follows its corner: the keyboard's ring round a square button, and the rim of a square
   `MinimalBadge`, are square, and round a cut corner the ring runs along the cut. They were rounded, or cut deeper, by
   their distance.
