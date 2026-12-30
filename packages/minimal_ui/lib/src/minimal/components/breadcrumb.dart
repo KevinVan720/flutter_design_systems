@@ -191,7 +191,11 @@ class MinimalBreadcrumb extends StatelessWidget {
                 : label,
           );
         }
-        Widget line = Row(mainAxisSize: MainAxisSize.min, children: children);
+        Widget line = RawTapTargetScope(
+          // A slash stands as far from a short step as from a long one.
+          targets: RawTapTargets.of(context).inLine,
+          child: Row(mainAxisSize: MainAxisSize.min, children: children),
+        );
         // A path with a way back stands in a band at the tap floor, so a
         // crumb's tap area reaches the full minimum above and below its text.
         line = so.sized(
