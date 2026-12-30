@@ -1,5 +1,4 @@
-/// Fluent's ruler picker: [Fluent2RulerPicker], a scale slid along an
-/// input's frame under a fixed mark.
+/// A scale that slides under a mark, for a number.
 library;
 
 import 'dart:math' as math;
@@ -15,25 +14,13 @@ import '../input/field_core.dart';
 
 export 'package:ui_core/ui_core.dart' show RawRulerDetails, RawRulerTickDetails;
 
-/// A number set by sliding a scale along a field under a fixed mark: a
-/// weight, a length, a long range where each step counts. Fluent has no
-/// ruler; this one is drawn from its slider and its input: the scale stands
-/// in an outline input's frame (its accessible bottom stroke), the ticks in
-/// the neutral strokes, a figure under each long one in Caption 1, the mark
-/// the brand's selection pill, and the value over the frame in Title 3
-/// figures of one width.
+/// A scale that the user slides under a mark to choose a number, such as a
+/// weight. It suits a long range in which every step counts; for a short one,
+/// use [Fluent2Slider].
 ///
-/// Drag the scale, or fling it and let it settle on a step. Focused by the
-/// keyboard, the frame takes Fluent's focus ring; the arrow keys move a step,
-/// Page Up and Page Down [majorEvery] steps, Home and End to the ends. A
-/// screen reader hears a slider named [semanticLabel] with the value as
-/// [format] writes it ("68 kg"). Right to left the values grow to the left.
-/// Inside a field in error the frame takes the danger stroke, and the mark
-/// and the value the danger red.
-///
-/// It fills its width; its height follows the text size.
+/// It fills the width.
 class Fluent2RulerPicker extends StatelessWidget {
-  /// A ruler picker at [value].
+  /// A ruler with [value].
   const Fluent2RulerPicker({
     super.key,
     required this.value,
@@ -50,35 +37,35 @@ class Fluent2RulerPicker extends StatelessWidget {
     this.autofocus = false,
   });
 
-  /// The value, between [min] and [max].
+  /// The current value.
   final double value;
 
-  /// Called with each new value; null turns the ruler off.
+  /// Called with the new value while it changes; null disables it.
   final ValueChanged<double>? onChanged;
 
-  /// The scale's lowest value.
+  /// The lowest value.
   final double min;
 
-  /// The scale's highest value.
+  /// The highest value.
   final double max;
 
-  /// The scale's step: a tick each, and what a drag settles on.
+  /// The distance between two values it can take, one for each line of the
+  /// scale.
   final double step;
 
-  /// How many steps between two numbered ticks.
+  /// How many steps there are from one long line to the next.
   final int majorEvery;
 
-  /// The value in words, written over the scale, under its numbered ticks
-  /// and read to a screen reader; null writes the figure alone.
+  /// Writes a value as text, such as "68 kg"; the plain number when null.
   final String Function(double value, RawWidgetsLocalizations words)? format;
 
   /// What the value is, for a screen reader.
   final String? semanticLabel;
 
-  /// Called when a drag or a key starts to change the value.
+  /// Called with the value when the user starts to change it.
   final ValueChanged<double>? onChangeStart;
 
-  /// Called when the value settles.
+  /// Called with the value when the user is done.
   final ValueChanged<double>? onChangeEnd;
 
   /// The focus node; null creates one.

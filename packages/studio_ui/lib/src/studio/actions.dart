@@ -1,9 +1,5 @@
-/// Studio's other actions: [StudioFloatingKey] (a large graphite key that
-/// stands over the page), [StudioKeyRow] (a toolbar: momentary keys in one
-/// recessed bank), [StudioToggleBank] (latching keys in a bank, each with its
-/// own lamp), [StudioSplitKey] (a key and a narrow key beside it that opens
-/// its other actions), [StudioLink] (printed text with an engraved rule)
-/// and [StudioKbd] (keyboard keys as small caps).
+/// More buttons: floating buttons, toolbars, toggle buttons, split buttons,
+/// links and keyboard keys.
 library;
 
 import 'dart:math' as math;
@@ -87,21 +83,14 @@ Color _litRing(StudioColors c, Set<WidgetState> states) {
 List<Shadow>? _glow(Color light, bool on) =>
     on ? [Shadow(color: light.withValues(alpha: 0.45), blurRadius: 6)] : null;
 
-/// A floating key: the graphite main key made large and set over the page,
-/// with a shadow under it so it reads as standing above the content; its
-/// glyph and lamp lit. [StudioFloatingKey.extended] adds its legend.
-///
-/// Use one per screen, for its main action (record, a new episode). A null
-/// [onPressed] disables it and puts its light out.
-///
-/// Reads [style]'s `fill`, `foreground` and `minimumSize`, then
-/// [StudioComponentThemes.floatingKey].
+/// A floating action button that looks as the main button does. Use one on a page,
+/// for its main action. [StudioFloatingKey.extended] has a label too.
 ///
 /// ```dart
 /// StudioFloatingKey(icon: const Icon(LucideIcons.mic), tooltip: 'New recording', onPressed: record)
 /// ```
 class StudioFloatingKey extends StatelessWidget {
-  /// A round floating key showing [icon].
+  /// A round button with [icon].
   const StudioFloatingKey({
     super.key,
     required this.icon,
@@ -111,7 +100,7 @@ class StudioFloatingKey extends StatelessWidget {
     this.focusNode,
   }) : label = null;
 
-  /// A floating key with [icon] and [label].
+  /// A button with [icon] and [label].
   const StudioFloatingKey.extended({
     super.key,
     required this.icon,
@@ -122,17 +111,17 @@ class StudioFloatingKey extends StatelessWidget {
     this.focusNode,
   });
 
-  /// Its glyph.
+  /// Its icon.
   final Widget icon;
 
-  /// Its legend, for an extended key.
+  /// Its label, in [StudioFloatingKey.extended].
   final Widget? label;
 
-  /// What it does, for a screen reader, and shown in a [StudioTooltip] over a round key; an extended key's label reads
-  /// itself when null.
+  /// What it does, for a screen reader; on a round button it also shows in a
+  /// [StudioTooltip]. Null uses the text of [label].
   final String? tooltip;
 
-  /// What a press does; null disables it.
+  /// Called when pressed; null disables the button.
   final VoidCallback? onPressed;
 
   /// Its style, over [StudioComponentThemes.floatingKey].
@@ -258,10 +247,10 @@ class StudioFloatingKey extends StatelessWidget {
   }
 }
 
-/// One key of a [StudioKeyRow]: a legend, a glyph, or both.
+/// One button of a [StudioKeyRow].
 @immutable
 class StudioKeyRowItem {
-  /// A key reading [label] (or showing [icon], [label] naming it).
+  /// A button with [label], or with [icon] alone when [iconOnly] is true.
   const StudioKeyRowItem({
     required this.label,
     required this.onPressed,
@@ -269,38 +258,31 @@ class StudioKeyRowItem {
     this.iconOnly = false,
   });
 
-  /// Its legend, and its name to a screen reader.
+  /// Its label, which is also its name for a screen reader.
   final Widget label;
 
-  /// What a press does; null disables this key.
+  /// Called when pressed; null disables this button.
   final VoidCallback? onPressed;
 
-  /// A glyph before the legend, or in its place with [iconOnly].
+  /// An icon before the label, or in its place with [iconOnly].
   final Widget? icon;
 
-  /// Whether the key shows only its [icon].
+  /// Whether the button shows only its [icon].
   final bool iconOnly;
 }
 
-/// A toolbar: momentary keys side by side in one recessed bank, each inset
-/// from the recess so their corners are concentric with it. A key sinks
-/// while pressed and springs back; it never latches (that is
-/// [StudioToggleBank]). For other controls in the bank (latching keys, a
-/// text key) use [StudioToolbar].
+/// A toolbar of buttons side by side in one recess. The buttons don't stay
+/// pressed: for that use [StudioToggleBank], and for other controls in a
+/// toolbar [StudioToolbar].
 ///
-/// The bank is one tab stop: Tab lands on the key used last (the first at
-/// first), the next Tab leaves; Left and Right move along it (mirrored right
-/// to left) and wrap, Home and End go to the ends. Built on ui_core's
-/// RawToolbar.
-///
-/// Reads [style]'s `fill`, `foreground`, `minimumSize` and `textStyle` for
-/// each key, then [StudioComponentThemes.keyRow].
+/// Tab goes to the button used last, and the next Tab leaves the toolbar. Left
+/// and right, Home and End move between the buttons.
 ///
 /// ```dart
 /// StudioKeyRow(semanticLabel: 'Clip', items: [StudioKeyRowItem(label: Text('Cut'), icon: const Icon(LucideIcons.scissors), onPressed: cut), StudioKeyRowItem(label: Text('Split'), onPressed: split)])
 /// ```
 class StudioKeyRow extends StatelessWidget {
-  /// A bank of [items].
+  /// A toolbar with [items].
   const StudioKeyRow({
     super.key,
     required this.items,
@@ -308,13 +290,13 @@ class StudioKeyRow extends StatelessWidget {
     this.style,
   });
 
-  /// The keys, in order.
+  /// The buttons, in order.
   final List<StudioKeyRowItem> items;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Each key's style, over [StudioComponentThemes.keyRow].
+  /// The style of each button, over [StudioComponentThemes.keyRow].
   ///
   /// Also uses `motion`.
   final StudioStyle? style;
@@ -466,24 +448,19 @@ class StudioKeyRow extends StatelessWidget {
   }
 }
 
-/// The controls that act on one thing (an editor's formatting, a clip's
-/// edits) in one recessed bank, as [StudioKeyRow] sets its keys: put
-/// [StudioIconButton]s (latching with `selected`), [StudioButton]s and a
-/// [StudioToggleBank] in it, a small gap between them.
+/// A toolbar for controls that belong together, as those for the format of a
+/// text. Put [StudioIconButton]s, [StudioButton]s and a [StudioToggleBank] in
+/// it.
 ///
-/// The bank is one tab stop: Tab lands on the control used last (the first
-/// at first), the next Tab leaves. Left and Right ([direction]'s arrows,
-/// mirrored right to left) move between the controls and wrap, Home and End
-/// go to the ends, turned-off controls are passed over and a text field
-/// keeps its own arrows. Each control lights its own edge amber when the
-/// keys reach it. A screen reader hears a group named [semanticLabel] round
-/// the controls' own nodes. Built on ui_core's RawToolbar.
+/// Tab goes to the control used last, and the next Tab leaves the toolbar. The
+/// arrow keys of its [direction], Home and End move between the controls and
+/// skip disabled ones; a text field keeps its own arrow keys.
 ///
 /// ```dart
 /// StudioToolbar(semanticLabel: 'Text formatting', children: [StudioIconButton(icon: const Icon(LucideIcons.bold), tooltip: 'Bold', selected: bold, onPressed: toggleBold)])
 /// ```
 class StudioToolbar extends StatelessWidget {
-  /// A toolbar of [children].
+  /// A toolbar with [children].
   const StudioToolbar({
     super.key,
     required this.children,
@@ -495,15 +472,14 @@ class StudioToolbar extends StatelessWidget {
   /// The controls, in order.
   final List<Widget> children;
 
-  /// What a screen reader calls the bank ("Text formatting").
+  /// The name for a screen reader, as "Text formatting".
   final String? semanticLabel;
 
-  /// Along (the default) or down.
+  /// Whether the controls stand side by side or one above the other.
   final Axis direction;
 
-  /// Builds a "More" control for the controls that do not fit (a
-  /// [StudioMenu] of them, say), given the indexes of the hidden
-  /// [children]; null: the bank scrolls along instead.
+  /// Builds a control for those that don't fit, as a [StudioMenu], from the
+  /// indexes of the hidden [children]. Null lets the toolbar scroll.
   final RawToolbarOverflowBuilder? overflowBuilder;
 
   @override
@@ -566,25 +542,17 @@ class StudioToolbar extends StatelessWidget {
   }
 }
 
-/// Toggle buttons.
-/// Latching keys in a recessed bank: a key pressed stays down with its own
-/// lamp lit until it is pressed again. Several may be in at once unless
-/// [multiSelectionEnabled] is false; then the bank is one choice, read as a
-/// radio group. Given [iconOf], each key shows its glyph and [labelOf]
-/// names it to a screen reader.
+/// Toggle buttons side by side, each with a light. Several can be on at once,
+/// unless [multiSelectionEnabled] is false; then a screen reader reads them as
+/// radio buttons.
 ///
-/// Built on ui_core's RawSegmentedButton: the arrows move along the bank,
-/// Space and Enter press. A null [onSelectionChanged] disables it.
-///
-/// Reads [style]'s `fill`, `foreground`, `minimumSize` and `textStyle` for
-/// each key, in its states (selected while latched), then
-/// [StudioComponentThemes.toggleBank].
+/// The arrow keys move between them, and Space or Enter presses one.
 ///
 /// ```dart
 /// StudioToggleBank<String>(options: const ['Mute', 'Solo'], selected: on, labelOf: (s) => s, onSelectionChanged: (next) => setState(() => on = next))
 /// ```
 class StudioToggleBank<T> extends StatelessWidget {
-  /// A bank over [options], [selected] latched in.
+  /// Buttons for [options], of which [selected] are on.
   const StudioToggleBank({
     super.key,
     required this.options,
@@ -600,38 +568,39 @@ class StudioToggleBank<T> extends StatelessWidget {
     this.style,
   });
 
-  /// The keys' values, in order.
+  /// The values of the buttons, in order.
   final List<T> options;
 
-  /// The values latched in.
+  /// The values that are on.
   final Set<T> selected;
 
-  /// Called with the next set; null disables the bank.
+  /// Called with the new set; null disables all buttons.
   final ValueChanged<Set<T>>? onSelectionChanged;
 
-  /// Each key's legend (its name, when it shows a glyph).
+  /// The label of a button, or its name for a screen reader when it shows an
+  /// icon.
   final String Function(T value) labelOf;
 
-  /// Each key's legend as a widget, in place of [labelOf]'s text (which stay its name): a `Text` is drawn in the
-  /// key's lettering, its own style merged over it.
+  /// Builds the label of a button, in place of the text of [labelOf], which
+  /// stays its name. A `Text` in it gets the button's text style.
   final Widget Function(BuildContext context, T value)? labelBuilder;
 
-  /// Each key's glyph; null shows legends.
+  /// The icon of a button; null shows labels.
   final Widget Function(T value)? iconOf;
 
-  /// Whether several keys may be in at once.
+  /// Whether several buttons can be on at once.
   final bool multiSelectionEnabled;
 
-  /// Whether every key may be out.
+  /// Whether all buttons can be off.
   final bool emptySelectionAllowed;
 
-  /// Whether `value`'s key may be pressed.
+  /// Whether the button of a value can be pressed; null allows all.
   final bool Function(T value)? isEnabled;
 
-  /// What a screen reader calls the bank.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Each key's style, over [StudioComponentThemes.toggleBank].
+  /// The style of each button, over [StudioComponentThemes.toggleBank].
   ///
   /// Also uses `motion`.
   final StudioStyle? style;
@@ -783,22 +752,15 @@ class StudioToggleBank<T> extends StatelessWidget {
   }
 }
 
-/// A split key: a key for the usual action and, butted against it, a
-/// narrow key with a chevron that opens the others in a glass list. The
-/// narrow key stays down while its list is open; Down on the main key opens
-/// it too. [lit] makes both halves the graphite main key.
-///
-/// Built on ui_core's RawSplitButton. A null [onPressed] disables the
-/// main half; the list stays.
-///
-/// Reads [style] for both halves, then the main key's theme slot
-/// ([StudioComponentThemes.button] or [StudioComponentThemes.litButton]).
+/// A split button: one button for the usual action and a narrow one beside it
+/// that opens a menu with the others. The down arrow key on the first opens it
+/// too.
 ///
 /// ```dart
 /// StudioSplitKey(label: Text('Export'), onPressed: exportMp3, actions: [StudioMenuItem(label: Text('Export WAV'), onPressed: exportWav)])
 /// ```
 class StudioSplitKey extends StatelessWidget {
-  /// A split key whose main action is [onPressed].
+  /// A split button that calls [onPressed].
   const StudioSplitKey({
     super.key,
     required this.label,
@@ -809,22 +771,24 @@ class StudioSplitKey extends StatelessWidget {
     this.style,
   });
 
-  /// The main action's legend.
+  /// The label of the first button.
   final Widget label;
 
-  /// The main action; null disables the main half.
+  /// Called when the first button is pressed; null disables it. The menu still
+  /// opens.
   final VoidCallback? onPressed;
 
-  /// The other actions.
+  /// The actions in the menu.
   final List<StudioMenuItem> actions;
 
-  /// Whether it is the screen's main action (graphite, lit).
+  /// Whether both look as the main button does.
   final bool lit;
 
-  /// What a screen reader calls the narrow key; null: "More options".
+  /// The name of the narrow button for a screen reader; null says "More
+  /// options" in the user's language.
   final String? menuLabel;
 
-  /// Both halves' style.
+  /// The style of both buttons.
   ///
   /// Also uses `tapTargetSize` and `motion`.
   final StudioStyle? style;
@@ -1001,18 +965,14 @@ class StudioSplitKey extends StatelessWidget {
   }
 }
 
-/// Words that go somewhere, printed in the legend's colour over a fine
-/// engraved rule. A press sinks a recess under them; the keyboard's link
-/// has the focus ring round it. A null [onPressed] greys it.
-///
-/// Reads [style]'s `foreground` and `textStyle` in its states, then
-/// [StudioComponentThemes.link].
+/// A link: underlined text. In a paragraph, as a `WidgetSpan`, it stands on the
+/// line of the text.
 ///
 /// ```dart
 /// StudioLink(Text('Show notes'), onPressed: () => open(notes))
 /// ```
 class StudioLink extends StatelessWidget {
-  /// A link reading [label].
+  /// A link with [label].
   const StudioLink(
     this.label, {
     super.key,
@@ -1023,13 +983,13 @@ class StudioLink extends StatelessWidget {
   /// Its text.
   final Widget label;
 
-  /// Where it goes; null greys it.
+  /// Called when pressed; null disables the link.
   final VoidCallback? onPressed;
 
   /// Its style, over [StudioComponentThemes.link].
   ///
-  /// Doesn't use `fill`, `iconColor`, `minimumSize`, `maximumSize`, `fixedSize`
-  /// and `iconSize`. Also uses `tapTargetSize` and `motion`.
+  /// Doesn't use `backgroundColor`, `iconColor`, `minimumSize`, `maximumSize`,
+  /// `fixedSize` and `iconSize`. Also uses `tapTargetSize` and `motion`.
   final StudioStyle? style;
 
   @override
@@ -1101,26 +1061,20 @@ class StudioLink extends StatelessWidget {
   }
 }
 
-/// Keys to press together, each a small raised cap with its legend
-/// engraved: `StudioKbd(['Ctrl', 'K'])`. A screen reader hears
-/// [semanticLabel], or the keys one after another. [StudioKbd.shortcut]
-/// shows a whole shortcut, a cap a key, in the platform's order and the
-/// reader's text (ui_core's), and says it as a menu does.
-///
-/// Reads [style]'s `fill`, `foreground`, `minimumSize` and `textStyle` for
-/// each cap, then [StudioComponentThemes.kbd].
+/// Keys of a keyboard to press together, each on a small raised surface.
+/// [StudioKbd.shortcut] shows a shortcut as the platform writes it.
 ///
 /// ```dart
 /// const StudioKbd(['Ctrl', 'K'], semanticLabel: 'Control K')
 /// ```
 class StudioKbd extends StatelessWidget {
-  /// Caps for [keys].
+  /// The keys [keys].
   const StudioKbd(this.keys, {super.key, this.semanticLabel, this.style})
     : shortcut = null;
 
-  /// A cap for each key of [shortcut], in the platform's order and the
-  /// reader's text; a screen reader hears it as a menu says it ("Ctrl+K").
-  /// Apple's keys are text (Command, Option): Barlow draws no ⌘ ⌥ ⇧ ⌃.
+  /// The keys of [shortcut], in the platform's order and the user's language. A
+  /// screen reader reads it as in a menu, as "Ctrl+K". Apple's keys are written
+  /// as words, because the font Barlow has no signs for them.
   ///
   /// ```dart
   /// const StudioKbd.shortcut(SingleActivator(LogicalKeyboardKey.keyK, control: true))
@@ -1132,16 +1086,16 @@ class StudioKbd extends StatelessWidget {
     this.style,
   }) : keys = const [];
 
-  /// The keys' legends, in order; empty for a [shortcut].
+  /// The names of the keys, in order; empty for a [shortcut].
   final List<String> keys;
 
-  /// The shortcut shown, a cap a key; null for [keys].
+  /// The shortcut; null with [keys].
   final MenuSerializableShortcut? shortcut;
 
-  /// What a screen reader says.
+  /// The name for a screen reader; null reads the keys.
   final String? semanticLabel;
 
-  /// Each cap's style, over [StudioComponentThemes.kbd].
+  /// The style of each button, over [StudioComponentThemes.kbd].
   ///
   /// Doesn't use `alignment`, `iconSize`, `mouseCursor`, `backgroundBuilder`
   /// and `foregroundBuilder`.

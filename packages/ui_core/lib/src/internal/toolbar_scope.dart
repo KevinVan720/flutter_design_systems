@@ -3,12 +3,12 @@
 // toolbar instead of going round.
 import 'package:flutter/widgets.dart';
 
-/// Marks the controls a RawToolbar holds.
+/// Marks the controls in a RawToolbar.
 class ToolbarScope extends InheritedWidget {
-  /// Marks [child] as inside a toolbar.
+  /// Marks [child].
   const ToolbarScope({super.key, required super.child});
 
-  /// Whether a RawToolbar holds [context].
+  /// Whether [context] is in a RawToolbar.
   static bool isIn(BuildContext context) =>
       context.getInheritedWidgetOfExactType<ToolbarScope>() != null;
 

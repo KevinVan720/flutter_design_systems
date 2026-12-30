@@ -1,4 +1,4 @@
-/// Single-choice rows and the hairline group that holds them.
+/// Rows of which one can be chosen.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -15,22 +15,14 @@ import '../helpers/slots.dart';
 import '../theme.dart';
 import 'pressable.dart';
 
-/// One option of a single choice: a 44 px hairline row — an optional
-/// leading glyph or mark, the title (and a quiet subtitle), and the check at
-/// the end when it is its group's value, its title then in the full text colour at
-/// medium weight (once the group has a choice, the other titles stay muted).
-/// The row draws its own bottom rule, like every Minimal row: it stands in a
-/// [MinimalSelectionGroup] of the same type, never in a `MinimalListSection`.
-///
-/// It is a radio of its group's [RadioGroup] and announces itself as one of
-/// a mutually exclusive set, checked or not. [enabled] false, or the group's
-/// null `onChanged`, disables it.
+/// A row in a [MinimalSelectionGroup], with a check mark when it is the chosen
+/// one.
 ///
 /// ```dart
 /// MinimalSelectionGroup(value: repeat, onChanged: setRepeat, children: const [MinimalChoiceRow(value: 'daily', title: Text('Every day')), MinimalChoiceRow(value: 'weekly', title: Text('Once a week'))])
 /// ```
 class MinimalChoiceRow<T> extends StatelessWidget {
-  /// A row that can be chosen.
+  /// A row of [value], titled [title].
   const MinimalChoiceRow({
     super.key,
     required this.value,
@@ -43,26 +35,23 @@ class MinimalChoiceRow<T> extends StatelessWidget {
     this.autofocus = false,
   });
 
-  /// What choosing it hands the group's `onChanged`; the row is checked when
-  /// it equals the group's `value`.
+  /// Its value; the row is chosen when the group has the same.
   final T value;
 
-  /// What it is.
+  /// The title.
   final Widget title;
 
-  /// A line under the title.
+  /// A second line.
   final Widget? subtitle;
 
-  /// A glyph, a swatch or an avatar before the title.
+  /// Something at the start: an icon or an avatar.
   final Widget? leading;
 
-  /// Replaces the title and subtitle with richer content; the row keeps its
-  /// padding, its check and its hit target, and [title] stays what a
-  /// screen reader hears.
+  /// Your own content in place of [title] and [subtitle]; a screen reader still
+  /// reads [title].
   final Widget? content;
 
-  /// Whether it can be chosen; the group's null `onChanged` disables every
-  /// row.
+  /// Whether it can be chosen.
   final bool enabled;
 
   /// {@macro minimal.focusNode}
@@ -181,28 +170,17 @@ class MinimalChoiceRow<T> extends StatelessWidget {
   }
 }
 
-/// A single choice set out as hairline rows: a rule over the first
-/// [MinimalChoiceRow], each row's own rule under it, no card and no inset of
-/// its own (the page's gutter is the inset). Where the group runs edge to
-/// edge (a phone page's lists do), [padding] insets the rows' words and
-/// checks while the rules still span the screen. Once a row is chosen the
-/// others' titles stay muted, so the choice reads at a glance.
+/// A list of rows of which one can be chosen, with lines between them.
 ///
-/// It is Flutter's [RadioGroup] over its rows, as a `RadioGroup` of
-/// `RadioListTile`s is: [value] checks the row whose value it is, and
-/// [onChanged] hears the value of the row chosen. ui_core's
-/// [RawRadioGroupTraversal] goes round the rows: Tab lands on the checked row
-/// (the first row Tab can reach while there is none) and leaves the group
-/// next; the arrow keys choose the next or the previous row, skipping
-/// disabled ones and wrapping at the ends, and Space chooses the focused row.
-/// A tap, Enter or Space on the checked row calls [onChanged] with its value
-/// again, so a sheet that closes on a choice closes on the checked row too.
+/// It is one Tab stop; the arrow keys choose the next or previous row. Pressing
+/// the chosen row calls [onChanged] again, so that a sheet can close on any
+/// row.
 ///
 /// ```dart
 /// MinimalSelectionGroup(value: part, onChanged: setPart, children: [MinimalChoiceRow(value: 'am', title: Text('Morning')), MinimalChoiceRow(value: 'pm', title: Text('Evening'))])
 /// ```
 class MinimalSelectionGroup<T> extends StatelessWidget {
-  /// A group of choice rows.
+  /// A group with the rows [children].
   const MinimalSelectionGroup({
     super.key,
     required this.value,
@@ -211,18 +189,17 @@ class MinimalSelectionGroup<T> extends StatelessWidget {
     this.padding = EdgeInsets.zero,
   });
 
-  /// The checked row's value; null, or a value no row has, checks none.
+  /// The value of the chosen row; null when there is none.
   final T? value;
 
-  /// Called with the value of the row chosen; null disables every row.
+  /// Called with the value of the row pressed; null disables all of them.
   final ValueChanged<T>? onChanged;
 
   /// The rows.
   final List<MinimalChoiceRow<T>> children;
 
-  /// The side padding of every row's words and check; the rules run the
-  /// group's whole width. None by default: pass the screen's gutter when the
-  /// group runs edge to edge.
+  /// The side padding of the rows; the lines still reach the edges. Pass the
+  /// page margin ([MinimalInsets.gutter]) for a group from edge to edge.
   final EdgeInsetsGeometry padding;
 
   @override
@@ -279,8 +256,7 @@ class MinimalSelectionGroup<T> extends StatelessWidget {
   }
 }
 
-/// What a [MinimalSelectionGroup] hands its rows: its value, whether it takes
-/// a choice, and the rows' side padding.
+/// What a [MinimalSelectionGroup] tells its rows.
 class _ChoiceScope<T> extends InheritedWidget {
   const _ChoiceScope({
     required this.value,
@@ -294,8 +270,7 @@ class _ChoiceScope<T> extends InheritedWidget {
   final bool enabled;
   final EdgeInsetsGeometry padding;
 
-  /// Whether one of the group's rows is chosen: the others' words then stay
-  /// in the muted text colour.
+  /// Whether one of the rows is chosen; the text of the others is then grey.
   final bool choosing;
 
   @override
@@ -306,8 +281,7 @@ class _ChoiceScope<T> extends InheritedWidget {
       choosing != old.choosing;
 }
 
-/// A [MinimalChoiceRow] in its [MinimalSelectionGroup]: a radio of the group,
-/// drawn as a row press draws, its overlay and ring over the row's reach.
+/// The radio of a [MinimalChoiceRow].
 class _ChoiceRadio<T> extends StatefulWidget {
   const _ChoiceRadio({
     required this.value,

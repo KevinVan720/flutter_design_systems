@@ -234,7 +234,7 @@ class _Plan extends StatelessWidget {
                   _Pane(floats: true, padding: EdgeInsets.zero, child: child),
               itemBuilder: (context, task, place) => StintRow(
                 key: ValueKey('plan-${task.id}'),
-                reach: const EdgeInsets.symmetric(horizontal: 12),
+                reach: const EdgeInsets.symmetric(horizontal: _Line.side),
                 row: _PlanLine(task),
                 control: place.buildHandle(
                   (context, states, _) => MouseRegion(
@@ -277,6 +277,7 @@ class _PlanLine extends StatelessWidget {
       child: Semantics(
         checked: task.done,
         child: HologramListRow(
+          padding: _Line.paddingOf(context),
           onTap: () => c.changeTasks([task.id], done: !task.done),
           leading: ExcludeSemantics(
             child: IgnorePointer(

@@ -18,7 +18,7 @@ A text area takes an answer of several lines.
 - `String? labelText`: The label above the field.
 - `Widget? label`: What the field is, drawn over it in place of `labelText`.
 - `String? hintText`: The hint shown while the field is empty.
-- `String? suggestion`: How the text could go on, whole, from its first letter: while the caret is at the end, what it adds stands after it, fainter.
+- `String? suggestion`: How the text could go on, given whole, from its first letter.
 - `Widget? hint`: Shown while it is empty, in place of `hintText`.
 - `String? helperText`: Help under the field.
 - `Widget? helper`: Help under it, in place of `helperText`.

@@ -1,31 +1,23 @@
 part of '../checks.dart';
 
-/// Loads every font family the package's `FontManifest.json` lists (its own
-/// fonts and its packages'), so a check that reads pixels sees the real
-/// glyphs.
-///
-/// Under `flutter test` a family that is not loaded is drawn in the test's
-/// own font, whose letters are solid boxes of one width, standing on the
-/// baseline: [DesignLabelCheck] then fails the screen once, with that reason,
-/// and [DesignContrastCheck] and [DesignClipCheck] read boxes for words. Load
-/// the fonts once, before the checks:
+/// Loads the fonts of the app and its packages, for the checks that read the
+/// drawn pixels. Call it once, before them:
 ///
 /// ```dart
 /// setUpAll(loadFontManifest);
 /// ```
 ///
-/// Under `flutter test` a package's own families are listed by their bare names,
-/// while its text styles name them `packages/<package>/<family>`. A design
-/// system's own tests give their [package], and its families are loaded under
-/// that name too:
+/// Without it, a widget test draws letters as boxes: [DesignLabelCheck] fails,
+/// and [DesignContrastCheck] and [DesignClipCheck] are wrong.
+///
+/// In the tests of a package with fonts of its own, give the name of the
+/// [package], which its text styles use:
 ///
 /// ```dart
 /// setUpAll(() => loadFontManifest(package: 'planner_ui'));
 /// ```
 ///
-/// [bundle] is the asset bundle to read from; null reads [rootBundle], which a
-/// test reads the package's own assets from. A package with no fonts has an
-/// empty manifest, and nothing is loaded.
+/// [bundle] has the fonts; null uses [rootBundle].
 Future<void> loadFontManifest({AssetBundle? bundle, String? package}) async {
   final assets = bundle ?? rootBundle;
   final manifest = jsonDecode(await assets.loadString('FontManifest.json'));

@@ -21,27 +21,22 @@ import '../theme.dart';
 import 'button.dart';
 import 'icon_button.dart';
 
-/// One action in a sheet's footer row — `Cancel` beside `Create habit`.
-///
-/// [isDefaultAction] is the confirming one: the accent button. The other is the
-/// bordered secondary. A null [onPressed] turns the action off (a Create that
-/// waits for a name): it dims and takes no press, as a Flutter button does.
-/// [MinimalSheetAction.cancel] dismisses the sheet.
+/// A button at the bottom of a sheet. [MinimalSheetAction.cancel] is one that
+/// closes the sheet.
 ///
 /// ```dart
 /// MinimalSheetAction(Text('Create habit'), onPressed: create, isDefaultAction: true)
 /// ```
 @immutable
 class MinimalSheetAction {
-  /// An action saying [label].
+  /// A button labelled [label].
   const MinimalSheetAction(
     this.label, {
     required this.onPressed,
     this.isDefaultAction = false,
   }) : _dismisses = false;
 
-  /// The dismissive action, saying [label]: it closes the sheet, as
-  /// `Navigator.maybePop` does.
+  /// A button labelled [label] that closes the sheet.
   ///
   /// ```dart
   /// MinimalSheetAction.cancel(Text('Cancel'))
@@ -51,34 +46,27 @@ class MinimalSheetAction {
       isDefaultAction = false,
       _dismisses = true;
 
-  /// What it says.
+  /// The label.
   final Widget label;
 
-  /// What the button performs; null turns it off.
+  /// Called when pressed; null disables it. The sheet stays open unless you
+  /// close it.
   final VoidCallback? onPressed;
 
-  /// The confirming register: the accent button rather than the bordered
-  /// one.
+  /// Whether it is the main button, in the accent colour.
   final bool isDefaultAction;
 
   final bool _dismisses;
 }
 
-/// A sheet card's footer line — what [MinimalBottomSheet] prints under its
-/// hairline, for a sheet PAGE (a [MinimalScaffold] in a [MinimalSheetPage]) to
-/// pass as its `footer:`: the [accessory] (a "create another"
-/// `MinimalSwitch(showLabel: true)`, a hint) at the leading edge, the
-/// [leading] secondary and [trailing] confirming actions at the trailing
-/// one. When the two do not share a line (a long label, a larger text
-/// scale) they stack in one column of one width, the confirming action on
-/// top, as ui_core's [RawActionBar] lays out every look's actions.
-/// [MinimalSheetAction.cancel] dismisses the sheet.
+/// The buttons at the bottom of a page in a [MinimalSheetPage]: pass it as the
+/// `footer` of its [MinimalScaffold]. A [MinimalBottomSheet] has them already.
 ///
 /// ```dart
 /// MinimalScaffold(topBar: const MinimalAppBar(title: 'New habit'), footer: MinimalSheetFooter(accessory: MinimalSwitch(value: another, onChanged: setAnother, label: Text('Create another'), showLabel: true), leading: const MinimalSheetAction.cancel(Text('Cancel')), trailing: MinimalSheetAction(Text('Create habit'), onPressed: create, isDefaultAction: true)), body: form)
 /// ```
 class MinimalSheetFooter extends StatelessWidget {
-  /// A sheet's footer line.
+  /// A row with [accessory], [leading] and [trailing].
   const MinimalSheetFooter({
     super.key,
     this.accessory,
@@ -86,13 +74,13 @@ class MinimalSheetFooter extends StatelessWidget {
     this.trailing,
   });
 
-  /// What stands at its leading edge: a "create another" switch.
+  /// Something at the start, such as a switch.
   final Widget? accessory;
 
-  /// The secondary action.
+  /// The second button, such as one to cancel.
   final MinimalSheetAction? leading;
 
-  /// The confirming action.
+  /// The main button.
   final MinimalSheetAction? trailing;
 
   @override
@@ -123,11 +111,8 @@ class MinimalSheetFooter extends StatelessWidget {
     );
   }
 
-  /// The footer line: the accessory at the leading edge and the actions at
-  /// the trailing one, or, when both do not fit, the two stacked — the
-  /// accessory keeping the leading edge, the actions under it at the
-  /// trailing one. The line hugs its 32 px buttons, so it hands their (and
-  /// a switch's) minimum tap targets on.
+  /// [accessory] at the start and [actions] at the end, below each other when
+  /// there is no room.
   static Widget _footer({required Widget? accessory, required Widget actions}) {
     if (accessory == null) {
       return Align(alignment: AlignmentDirectional.centerEnd, child: actions);
@@ -156,26 +141,15 @@ class MinimalSheetFooter extends StatelessWidget {
   }
 }
 
-/// The sheet card itself — Minimal's compact modal card: the surface on a
-/// 1 px border at the theme's sheet radius, a large soft shadow, a header
-/// band (the context pill, the title, the close `x`), the content, and a
-/// footer row of actions over a hairline. [showMinimalBottomSheet] presents
-/// the same widget modally. It can also be used as an anchored panel.
-///
-/// `floating: true` is the modal card's register (inset from the screen by
-/// [MinimalChromeMetrics.sheetInset], rounded on every corner); the default is
-/// the edge-attached drawer, full width and rounded at the top. In a wide
-/// window either stands in the middle, at most [centredWidth] wide.
-///
-/// [style] dresses one card, `components.bottomSheet` every one: fill, edge
-/// or side and shape (else `shapes.large`; the drawer keeps its top
-/// corners only). The header, the actions and the content keep their own.
+/// A sheet from the bottom of the screen, with a title and up to two buttons.
+/// Open it with [showMinimalBottomSheet]. For a whole page in a sheet use a
+/// [MinimalSheetPage].
 ///
 /// ```dart
 /// MinimalBottomSheet(title: Text('New habit'), subtitle: Text('Habits'), floating: true, trailing: MinimalSheetAction(Text('Create habit'), onPressed: create, isDefaultAction: true), child: form)
 /// ```
 class MinimalBottomSheet extends StatelessWidget {
-  /// A sheet card around [child].
+  /// A sheet with [child].
   const MinimalBottomSheet({
     super.key,
     this.title,
@@ -190,51 +164,44 @@ class MinimalBottomSheet extends StatelessWidget {
     this.style,
   });
 
-  /// What the sheet is: after a [subtitle] pill, the header's quiet crumb;
-  /// alone, in the text colour at medium weight.
+  /// The title.
   final Widget? title;
 
-  /// What the sheet acts in (a project, a team), printed as the header's
-  /// pill before the title.
+  /// A text before the title, such as the name of a project.
   final Widget? subtitle;
 
-  /// The sheet's content.
+  /// What it holds.
   final Widget child;
 
-  /// Apply the bottom safe-area inset inside the card: the drawer's, which
-  /// stands on the screen's own bottom edge.
+  /// Whether it keeps clear of the bar at the bottom of a phone, for a sheet
+  /// that reaches the edge.
   final bool safe;
 
-  /// Whether it is the inset modal card, rather than the full-width drawer.
+  /// Whether there is a gap around it. Otherwise it reaches the edges of the
+  /// screen.
   final bool floating;
 
-  /// Draw the header's close `x`, which pops the route the card stands in.
+  /// Whether it has a close button.
   final bool closable;
 
-  /// The footer's actions, right-aligned in reading order: the secondary
-  /// [leading] then the confirming [trailing]. A card with neither and no
-  /// [accessory] keeps no footer.
+  /// The second button, such as one to cancel.
   final MinimalSheetAction? leading;
 
-  /// The footer's confirming action.
+  /// The main button.
   final MinimalSheetAction? trailing;
 
-  /// The footer's leading-edge slot, beside the actions: a "create another"
-  /// toggle (`MinimalSwitch(showLabel: true)`), a hint, at its own width.
-  /// When it and the actions do not fit one line — a long label, a larger
-  /// text scale — the actions drop under it rather than squeezing either,
-  /// the accessory keeping the leading edge.
+  /// Something at the bottom before the buttons, such as a switch.
   final Widget? accessory;
 
-  /// This card's style, over `components.bottomSheet`.
-  /// It reads `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `depth` and
-  /// `shadows`.
+  /// Its style, over [MinimalComponentThemes.bottomSheet]. `padding` is around
+  /// [child].
+  ///
+  /// Doesn't use `foregroundColor`, `textStyle`, `iconSize`, `overlayColor` and
+  /// `tapTargetSize`.
   final MinimalStyle? style;
 
-  /// The card's outline: [style]'s, else `components.bottomSheet`'s, else
-  /// `shapes.large`; the drawer ([floating] false) keeps its top corners
-  /// only.
+  /// The shape of a sheet with [style]. When [floating] is false, only its top
+  /// corners are round.
   static OutlinedBorder shapeOf(
     MinimalThemeData t, {
     required bool floating,
@@ -255,9 +222,7 @@ class MinimalBottomSheet extends StatelessWidget {
     return floating ? shape : _topOnly(shape);
   }
 
-  /// The card's decoration, shared by the shell and a sheet page's card:
-  /// the surface, a border all round, [shapeOf]'s outline and the large
-  /// shadow.
+  /// The background, the border and the shadow of a sheet with [style].
   static Decoration card(
     MinimalThemeData t, {
     required bool floating,
@@ -272,8 +237,7 @@ class MinimalBottomSheet extends StatelessWidget {
     );
   }
 
-  /// [child] in the card: [card]'s decoration, clipped to [shapeOf]'s
-  /// outline. What a sheet page and an action sheet stand in.
+  /// [child] in the card of a sheet with [style], for a sheet of your own.
   static Widget frame(
     MinimalThemeData t, {
     required bool floating,
@@ -295,8 +259,7 @@ class MinimalBottomSheet extends StatelessWidget {
     ),
   );
 
-  /// [shape] with its bottom corners squared: the drawer's, which stands on
-  /// the screen's bottom edge.
+  /// [shape] with square corners at the bottom.
   static OutlinedBorder _topOnly(OutlinedBorder shape) {
     BorderRadius top(BorderRadiusGeometry r) {
       final c = r.resolve(TextDirection.ltr);
@@ -321,12 +284,8 @@ class MinimalBottomSheet extends StatelessWidget {
     };
   }
 
-  /// The timed motion for a sheet an app raises on material_ui's
-  /// `ModalBottomSheetRoute` (its `sheetAnimationStyle`): a hard decelerate up, a
-  /// quick accelerate away — and, through [motionOf], nothing at all under
-  /// the platform's reduce-motion setting. Minimal's own sheets ([showMinimalBottomSheet], [pageRoute],
-  /// [showMinimalActionSheet]) move on ui_core's spring instead
-  /// ([MinimalChromeMetrics.sheetStiffness]), settling in about as long.
+  /// The animation for a sheet opened with Material's `showModalBottomSheet`,
+  /// as its `sheetAnimationStyle`. Minimal's own sheets don't need it.
   static const AnimationStyle motion = AnimationStyle(
     duration: MinimalChromeMetrics.sheetIn,
     curve: Curves.easeOutCubic,
@@ -334,39 +293,28 @@ class MinimalBottomSheet extends StatelessWidget {
     reverseCurve: Curves.easeInCubic,
   );
 
-  /// [motion] as the presenting [context] sees it: nothing at all under the
-  /// platform's reduce-motion setting too.
+  /// [motion], or no animation when the device reduces motion.
   static AnimationStyle motionOf(BuildContext context) =>
       context.minimalStill ? AnimationStyle.noAnimation : motion;
 
-  /// Where a floating card stands above the bottom edge: the sheet margin,
-  /// or the home indicator's band when that is taller.
+  /// The gap below a sheet that is [floating].
   static double bottomGap(BuildContext context) => math.max(
     MinimalChromeMetrics.sheetInset,
     MediaQuery.paddingOf(context).bottom,
   );
 
-  /// The tallest a card may grow on the presenting screen: everything
-  /// below the status bar's band and [MinimalChromeMetrics.sheetTopGap], less
-  /// the gap it stands on.
+  /// The most the height of a sheet can be.
   static double cap(BuildContext context, {required bool floating}) =>
       MediaQuery.sizeOf(context).height -
       MediaQuery.paddingOf(context).top -
       MinimalChromeMetrics.sheetTopGap -
       (floating ? bottomGap(context) : 0);
 
-  /// The modal route a declared sheet page rides: the same card
-  /// [showMinimalBottomSheet] presents, carrying one whole page — a
-  /// [MinimalScaffold], whose derived bar
-  /// prints the card's header and whose close pops this route. The card
-  /// rides as low as the page is tall, up to [cap], and no wider than
-  /// [widthCap], centred; in a window [dialogFrom] wide it stands in the middle,
-  /// as a dialog (null keeps it at the foot there too). It is ui_core's route
-  /// ([RawBottomSheetRoute]):
-  /// it rises on a spring, a drag moves it with the finger and, let go low
-  /// enough or flung down, closes it, and the keyboard lifts it.
-  /// Model-authored code presents its own pickers with
-  /// [showMinimalBottomSheet] and never builds this route.
+  /// The route of a [MinimalSheetPage]. To open a sheet from a button use
+  /// [showMinimalBottomSheet].
+  ///
+  /// In a window at least [dialogFrom] wide it stands in the middle; null keeps
+  /// it at the bottom.
   static ModalRoute<T> pageRoute<T>({
     required BuildContext context,
     required WidgetBuilder builder,
@@ -404,10 +352,8 @@ class MinimalBottomSheet extends StatelessWidget {
     );
   }
 
-  /// [child], a card rising from the bottom edge, where it stands: inset
-  /// from the screen's sides and [gap] above its foot when [floating], and
-  /// centred under [widthCap] on a wide window. Round a [dialog] the route leaves
-  /// the room.
+  /// Places [child] at the bottom of the screen, with a gap around it when
+  /// [floating]. A [dialog] has its place already.
   static Widget _rising({
     required bool floating,
     required bool dialog,
@@ -429,31 +375,21 @@ class MinimalBottomSheet extends StatelessWidget {
     ),
   );
 
-  /// The widest a sheet card stands: in the middle of a wide window, and rising
-  /// from the bottom of one ([widthCap]). A dialog (340) and a side sheet (380) stay narrower; a
-  /// sheet carries a form.
+  /// The most the width of a sheet can be.
   static const double centredWidth = 560;
 
-  /// The width a card rising from the bottom edge may take: [centredWidth],
-  /// plus the floating card's side margins. Its route centres it under
-  /// that, so on a wide window the card stands in the middle rather than
-  /// spanning the window; a phone is narrower and sees no change.
+  /// The most the width of a sheet can be, with the gap around one that is
+  /// [floating].
   static BoxConstraints widthCap({required bool floating}) => BoxConstraints(
     maxWidth:
         centredWidth + (floating ? 2 * MinimalChromeMetrics.sheetInset : 0),
   );
 
-  /// Whether a window is [MinimalLayout.expanded] wide, where the shell stands
-  /// its places in a sidebar.
+  /// Whether [width] is at least [MinimalLayout.expanded].
   @Deprecated('pageRoute stands in the middle by itself, from dialogFrom.')
   static bool centresAt(double width) => width >= MinimalLayout.expanded;
 
-  /// The route a declared sheet page rides in a wide window: [pageRoute]'s
-  /// card, every corner rounded, centred over the dimmed page at most
-  /// [centredWidth] wide, fading in and out as a dialog does (a short fade
-  /// under Reduce Motion). The scrim and Escape dismiss it; focus stays
-  /// inside it and goes back to what raised it as it closes. It is
-  /// ui_core's dialog route ([RawModalDialogRoute]).
+  /// A route for a sheet in the middle of a wide window.
   @Deprecated('pageRoute stands in the middle by itself, from dialogFrom.')
   static Route<T> centredRoute<T>({
     required BuildContext context,
@@ -605,22 +541,12 @@ class MinimalBottomSheet extends StatelessWidget {
   }
 }
 
-/// Present a transient modal sheet from a control — a picker, a filter, a
-/// short create form — over the whole app, on the root navigator. A page
-/// declared as a sheet is raised by [MinimalSheetPage] instead, and its close
-/// is derived.
+/// Opens a [MinimalBottomSheet] over the app, such as a short form. A tap
+/// outside, a drag, Escape or its button closes it. Returns what it was closed
+/// with.
 ///
-/// The card rises from the bottom on a spring with no overshoot (settling
-/// in about [MinimalChromeMetrics.sheetIn]) over a dimmed page, rides as
-/// low as its content is tall, and lifts with the keyboard so a sheet that
-/// edits never hides its own field. In a window [dialogFrom] wide it stands in
-/// the middle, as a dialog, [MinimalBottomSheet.centredWidth] wide at most; null
-/// keeps it at the foot there too. A drag moves it with the
-/// finger (its content, scrolled to its top, hands the drag on), and let go
-/// low enough or flung down it closes; a tap on the scrim or Escape closes
-/// it too, and focus goes back to the control that raised it.
-/// `floating: false` presents the edge-attached drawer instead. The route
-/// is ui_core's ([RawBottomSheetRoute]); Minimal paints the card.
+/// In a window at least [dialogFrom] wide it stands in the middle; null keeps
+/// it at the bottom. With [floating] false it reaches the edges of the screen.
 ///
 /// ```dart
 /// await showMinimalBottomSheet<void>(context, title: const Text('New habit'), subtitle: const Text('Habits'), trailing: MinimalSheetAction(const Text('Create habit'), onPressed: create, isDefaultAction: true), builder: (context) => form);
@@ -687,10 +613,7 @@ Future<T?> showMinimalBottomSheet<T>(
   );
 }
 
-/// The card a sheet page stands in: [MinimalBottomSheet.card]'s decoration,
-/// clipped to its corners, with the page drawing its own header. The
-/// floating card has already stood clear of the home indicator, so the page
-/// inside sees no bottom inset; the drawer keeps it.
+/// The card around a page in a sheet.
 class _PageCard extends StatelessWidget {
   const _PageCard({required this.floating, required this.child});
 
@@ -712,9 +635,8 @@ class _PageCard extends StatelessWidget {
   }
 }
 
-/// The sheet footer's two slots — the accessory and the actions — on one
-/// line, the accessory at the leading edge and the actions at the trailing
-/// one; when both do not fit, stacked, each keeping its own edge.
+/// The row of a [MinimalSheetFooter]: on one line, or below each other when
+/// there is no room.
 class _FooterLine extends MultiChildRenderObjectWidget {
   const _FooterLine({required super.children});
 

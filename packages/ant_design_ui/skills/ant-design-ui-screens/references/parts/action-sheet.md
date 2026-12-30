@@ -12,7 +12,7 @@ An action sheet lists a few commands for one item, with a way to cancel.
 
 ## How it is made
 
-`showAntActionSheet(…)` gives `Future<void>`: Shows an `AntActionSheet` of `actions` at a phone's foot, and in the middle of a window `dialogFrom` wide (null: at the foot there too).
+`showAntActionSheet(…)` gives `Future<void>`: Opens an `AntActionSheet` with `actions` at the bottom of the screen.
 
 - `required BuildContext context`: The context of the page it opens over.
 - `required List<AntAction> actions`: What it offers, each an `AntAction`.
@@ -25,11 +25,11 @@ An action sheet lists a few commands for one item, with a way to cancel.
 
 `AntAction(label, …)`
 
-- `String label`: Its words.
-- `required VoidCallback? onPressed`: What it does, once the sheet has closed; null turns it off.
-- `String? description`: A line under its words.
-- `bool danger = false`: Whether it destroys something: its words are red.
-- `bool chosen = false`: Whether it is what holds now: its words are strong.
+- `String label`: The label.
+- `required VoidCallback? onPressed`: Called when the action is pressed, after the sheet has closed; null disables it.
+- `String? description`: A second line below the label.
+- `bool danger = false`: Whether the action is destructive, such as deleting.
+- `bool chosen = false`: Whether it is the current choice.
 
 Used with it: [`AntButton`](icon-button.md).
 

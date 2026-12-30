@@ -7,10 +7,10 @@ import '../../parts/frame_scope.dart';
 import '../../parts/places.dart';
 import '../../theme.dart';
 
-/// One place a [CivicNavigationBar] or a [CivicSideNavigation] goes.
+/// An item of a [CivicNavigationBar], a [CivicSideNavigation] or a [CivicAppShell].
 @immutable
 class CivicNavigationDestination {
-  /// A destination called [label].
+  /// An item with [label].
   const CivicNavigationDestination({
     required this.icon,
     required this.label,
@@ -19,39 +19,26 @@ class CivicNavigationDestination {
     this.key,
   });
 
-  /// Its glyph, in the [CivicNavigationBar] (the side navigation is words
-  /// alone).
+  /// The icon. The wide navigation at the side doesn't show it.
   final Widget icon;
 
-  /// Its glyph while it is the current place; null keeps [icon].
+  /// The icon while it is the current page; [icon] when null.
   final Widget? selectedIcon;
 
-  /// Its name, always shown.
+  /// The label.
   final String label;
 
-  /// What stands in place of [label]'s words (a label with a count, words in
-  /// two styles); null shows [label], which stays its name to a screen
-  /// reader.
+  /// Shown instead of [label], which still names it for a screen reader.
   final Widget? labelWidget;
 
-  /// The key its control carries, so a test can find it and press it.
+  /// The key of the item.
   final Key? key;
 }
 
-/// The places of a service in an app, along the bottom under a hairline:
-/// each a glyph over its name (always shown: a glyph alone says too
-/// little), the current one in bold text colour under a bar in the action colour,
-/// the rest in the secondary text colour. A [CivicScaffold] from
-/// [CivicLayout.medium] wide (a tablet) stands the same places down the
-/// start as a rail, on the card's surface beside a hairline, the current
-/// one's bar at its start. On the site (from [CivicLayout.expanded] wide) a
-/// page stands a [CivicSideNavigation] instead.
+/// The navigation of an app, at the bottom of the screen. In a [CivicScaffold] it moves to the side from a window width
+/// of [CivicLayout.medium].
 ///
-/// Reads [CivicStyle]'s fill (the band's background), foreground (a place's
-/// glyph and name, by its states: selected for the current one), edge (the
-/// current place's bar) and textStyle (the names): its `style:`, then
-/// [CivicThemeData.navigationStyle]. The names always show, and the focus
-/// plate is the look's.
+/// From [CivicLayout.expanded] use a [CivicSideNavigation]; a [CivicAppShell] does all three by itself.
 ///
 /// ```dart
 /// CivicNavigationBar(
@@ -64,7 +51,7 @@ class CivicNavigationDestination {
 /// )
 /// ```
 class CivicNavigationBar extends StatelessWidget {
-  /// The bottom navigation.
+  /// The navigation with [destinations].
   const CivicNavigationBar({
     super.key,
     required this.destinations,
@@ -73,21 +60,21 @@ class CivicNavigationBar extends StatelessWidget {
     this.style,
   });
 
-  /// The places.
+  /// The items, in order.
   final List<CivicNavigationDestination> destinations;
 
-  /// The current place.
+  /// The index of the current item.
   final int selectedIndex;
 
-  /// Called with a place's index when it is pressed.
+  /// Called with the index of the pressed item; null disables them.
   final ValueChanged<int>? onDestinationSelected;
 
-  /// Overrides for these places' look.
+  /// Its style, over [CivicThemeData.navigationStyle].
   ///
   /// Uses only `fill`, `foreground`, `edge` and `textStyle`.
   final CivicStyle? style;
 
-  /// Minimum height of a destination row, excluding the safe area.
+  /// The least height, without the device's safe area.
   static const double height = CivicChromeMetrics.navigationBar;
 
   @override
@@ -148,20 +135,9 @@ class CivicNavigationBar extends StatelessWidget {
   }
 }
 
-/// The places of a service's site, down the start of the page on its
-/// background: each a row of words in the text colour, the current one bold on a white surface
-/// (in dark mode, slate) with the inset rule in the action colour at its start;
-/// a pointer over a place lays a paler surface under it. Words alone: beside
-/// a name this size a place's glyph would only decorate (the bar along a
-/// phone's foot keeps them, over its small names). A [header] and a
-/// [footer] may stand above and below the places.
+/// The navigation of a wide window, at the side. It shows labels without icons.
 ///
-/// Reads [CivicStyle]'s fill (the band's background), foreground (a place's
-/// name, by its states: selected for the current one), edge (the
-/// current place's rule), textStyle (the names) and corners (or shape, a
-/// place's surface): its `style:`, then
-/// [CivicThemeData.navigationStyle]. The names always show, and the focus
-/// plate is the look's.
+/// Give it to [CivicScaffold.sideNavigation].
 ///
 /// ```dart
 /// CivicSideNavigation(
@@ -171,7 +147,7 @@ class CivicNavigationBar extends StatelessWidget {
 /// )
 /// ```
 class CivicSideNavigation extends StatelessWidget {
-  /// The side navigation.
+  /// The navigation with [destinations].
   const CivicSideNavigation({
     super.key,
     required this.destinations,
@@ -182,24 +158,24 @@ class CivicSideNavigation extends StatelessWidget {
     this.style,
   });
 
-  /// The places.
+  /// The items, in order.
   final List<CivicNavigationDestination> destinations;
 
-  /// The current place.
+  /// The index of the current item.
   final int selectedIndex;
 
-  /// Called with a place's index when it is pressed.
+  /// Called with the index of the pressed item; null disables them.
   final ValueChanged<int>? onDestinationSelected;
 
-  /// Overrides for these places' look.
+  /// Its style, over [CivicThemeData.navigationStyle].
   ///
   /// Uses only `fill`, `foreground`, `edge`, `shape`, `borderRadius`, `corners` and `textStyle`.
   final CivicStyle? style;
 
-  /// What stands above the places.
+  /// Shown above the items.
   final Widget? header;
 
-  /// What stands below them.
+  /// Shown below the items.
   final Widget? footer;
 
   @override

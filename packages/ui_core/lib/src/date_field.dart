@@ -1,13 +1,5 @@
-/// Date and time fields, headless: a date or a time typed segment by segment
-/// (month, day, year; hour, minute, AM/PM) in the reader's order, digits and
-/// words, the segments and the text between them the design system's.
-///
-/// [RawDateField] and [RawTimeField] lay their segments out in the locale's
-/// pattern (CLDR's: `M/d/y`, `d.M.y`, `y/M/d`; `h:mm a`, `HH:mm`, `a h:mm`),
-/// each segment a tab stop and an adjustable node a screen reader steps. Digits
-/// fill a segment and move on when no further digit fits; a physical keyboard's
-/// keys step, clear and move between segments; a phone's keyboard types into
-/// them through one text input the field holds.
+/// Fields for a date or a time, typed in segments: month, day and year, or hour
+/// and minute.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -27,10 +19,7 @@ import 'localizations.dart';
 import 'tap_target.dart'
     show RawTapTargetPadding, RawTapTargetScope, RawTapTargets;
 
-/// A time of day with no date: an hour (0–23), a minute and a second.
-///
-/// ui_core's own, as Flutter's `TimeOfDay` is Material's; a time field
-/// ([RawTimeField]) takes and gives one.
+/// A time of day without a date, such as 14:30. A [RawTimeField] uses it.
 ///
 /// ```dart
 /// Text(
@@ -51,38 +40,38 @@ class RawTimeOfDay implements Comparable<RawTimeOfDay> {
        assert(minute >= 0 && minute < 60, 'a minute is 0 to 59'),
        assert(second >= 0 && second < 60, 'a second is 0 to 59');
 
-  /// [time]'s hour, minute and second.
+  /// The time of day of [time].
   RawTimeOfDay.fromDateTime(DateTime time)
     : hour = time.hour,
       minute = time.minute,
       second = time.second;
 
-  /// The hour, 0 to 23.
+  /// The hour, from 0 to 23.
   final int hour;
 
-  /// The minute, 0 to 59.
+  /// The minute, from 0 to 59.
   final int minute;
 
-  /// The second, 0 to 59.
+  /// The second, from 0 to 59.
   final int second;
 
-  /// The hour on a 12-hour clock, 1 to 12.
+  /// The hour on a 12-hour clock, from 1 to 12.
   int get hourOfPeriod => hour % 12 == 0 ? 12 : hour % 12;
 
-  /// Whether it is after noon (12:00 to 23:59).
+  /// Whether it is noon or later.
   bool get isPm => hour >= 12;
 
-  /// This time with the given parts changed.
+  /// A copy with the given fields replaced.
   RawTimeOfDay replacing({int? hour, int? minute, int? second}) => RawTimeOfDay(
     hour: hour ?? this.hour,
     minute: minute ?? this.minute,
     second: second ?? this.second,
   );
 
-  /// Whether it comes before [other] in the day.
+  /// Whether it is earlier than [other].
   bool isBefore(RawTimeOfDay other) => compareTo(other) < 0;
 
-  /// Whether it comes after [other] in the day.
+  /// Whether it is later than [other].
   bool isAfter(RawTimeOfDay other) => compareTo(other) > 0;
 
   int get _seconds => (hour * 60 + minute) * 60 + second;
@@ -104,20 +93,20 @@ class RawTimeOfDay implements Comparable<RawTimeOfDay> {
   }
 }
 
-/// The kinds of segment a date or a time field is typed in.
+/// What a segment of a date or time field can hold.
 ///
 /// {@category Forms & fields}
 enum RawDateSegmentType {
   /// The year.
   year,
 
-  /// The month, typed as its number.
+  /// The month, as a number.
   month,
 
   /// The day of the month.
   day,
 
-  /// The hour, on the field's clock (1–12, or 0–23).
+  /// The hour: 1 to 12, or 0 to 23.
   hour,
 
   /// The minute.
@@ -130,13 +119,12 @@ enum RawDateSegmentType {
   dayPeriod,
 }
 
-/// One segment of a [RawDateField] or [RawTimeField], as the design system
-/// paints it.
+/// What a [RawDateSegmentBuilder] gets to draw one segment.
 ///
 /// {@category Forms & fields}
 @immutable
 class RawDateSegmentDetails {
-  /// A segment's details.
+  /// Made by the field.
   const RawDateSegmentDetails({
     required this.type,
     required this.text,
@@ -144,31 +132,26 @@ class RawDateSegmentDetails {
     required this.states,
   });
 
-  /// What it holds.
+  /// What the segment holds.
   final RawDateSegmentType type;
 
-  /// Its text: the value in the reader's digits ("07", "2026", "PM"), what
-  /// has been typed so far, or, when [isPlaceholder], the empty segment's
-  /// letters ("mm", "dd", "yyyy"; "––" for a time's).
+  /// The text to show: the value in the user's digits, such as "07" or "PM", or
+  /// a placeholder such as "mm" with [isPlaceholder].
   final String text;
 
-  /// Whether it holds nothing yet, and [text] is its placeholder.
+  /// Whether the segment is empty and [text] is a placeholder.
   final bool isPlaceholder;
 
-  /// Its states: [WidgetState.focused] while it has the focus,
-  /// [WidgetState.disabled] when the field takes no input,
-  /// [WidgetState.error] when the field's value is out of range or a field
-  /// round it is in error (`RawInputDecorator.isErrorOf`).
+  /// The segment's states: [WidgetState.focused], [WidgetState.disabled], and
+  /// [WidgetState.error] when the date is out of range or a `RawInputDecorator`
+  /// round the field has an error.
   final Set<WidgetState> states;
 }
 
-/// Paints one segment of a date or time field.
+/// Builds one segment of a date or time field.
 ///
-/// The field is one tap target that its segments share: a press beside them
-/// goes to the nearest. So the least size a builder reads
-/// ([RawTapTargets.of], [RawTapTargetPadding]) has the height of a tap target
-/// and no width ([RawTapTargets.inLine]), and the segments of a date stand as
-/// close as its text is written.
+/// The whole field is one tap target. A [RawTapTargetPadding] in here therefore
+/// adds only height, no width.
 ///
 /// {@category Forms & fields}
 typedef RawDateSegmentBuilder = Widget Function(
@@ -176,8 +159,7 @@ typedef RawDateSegmentBuilder = Widget Function(
   RawDateSegmentDetails details,
 );
 
-/// Paints the text between a field's segments ("/", ".", ":", Japanese's
-/// year mark U+5E74).
+/// Builds the text between two segments, such as "/" or ":".
 ///
 /// {@category Forms & fields}
 typedef RawDateLiteralBuilder = Widget Function(
@@ -185,9 +167,8 @@ typedef RawDateLiteralBuilder = Widget Function(
   String literal,
 );
 
-/// Frames a date or time field's laid-out [segments] (its box, its focus
-/// ring); [states] are the field's: focused (a segment has the focus),
-/// hovered, disabled, error.
+/// Builds the box round the laid-out [segments]. [states] are the field's:
+/// focused, hovered, disabled or error.
 ///
 /// {@category Forms & fields}
 typedef RawDateFieldFrameBuilder = Widget Function(
@@ -196,41 +177,13 @@ typedef RawDateFieldFrameBuilder = Widget Function(
   Widget segments,
 );
 
-/// A date typed in segments, in the reader's order: [value] is a calendar
-/// day (its time ignored), null when empty; [onChanged] gets the day once
-/// every segment holds one, and null when one is cleared.
+/// A field for a date that the user types: month, day and year, in the order of
+/// the user's language.
 ///
-/// The segments follow [RawWidgetsLocalizations.dateFieldPattern] (month, day,
-/// year in English; day, month, year in German; year first in Japanese),
-/// the text between them the locale's. A day past the month's end moves
-/// back to its last day when the month or the year changes. Outside
-/// [firstDate] and [lastDate] the segments carry [WidgetState.error], the
-/// field reads as invalid and says so ([RawWidgetsLocalizations.dateOutOfRangeLabel]),
-/// and the value still comes through. Inside a field in error
-/// ([RawInputDecorator.isErrorOf]) the segments and the frame carry
-/// [WidgetState.error] too and the field reads as invalid; the message is the
-/// field's.
-///
-/// Keys, on a segment (each a tab stop): digits type, Up and Down step it
-/// (wrapping 12 on to 1), Home and End its least and greatest, Backspace
-/// clears it and then moves back, Left and Right move as drawn, a typed
-/// separator moves on, Enter calls [onEditingComplete].
-///
-/// Typing goes on by itself after a segment's last digit, and the separator
-/// or the Tab pressed next belongs to that segment: "06/20/2026", "06202026"
-/// and 06 Tab 20 Tab 2026 are the same day. [onChanged] hears of nothing half
-/// typed: no month 0, no year 202, and no 31 April on the way from 30 April to
-/// 31 March where the day comes first. A pasted date is taken where all of it
-/// fits the segments, else not at all.
-///
-/// A year typed in two digits is the one within 80 years back and 19 ahead of
-/// [currentDate] as the segment is left: "6/20/27" is in 2027 and "6/20/64" in
-/// 1964 (in 2026). Where only another century lies between [firstDate] and
-/// [lastDate], it is that one. Typed in four digits, 0027 is the year 27.
-///
-/// A pointer over the field shows the text cursor while it takes input, as over
-/// Material's date field (a text field); a segment's visible box that wants
-/// another wraps itself in a [MouseRegion] of its own.
+/// [onChanged] gets the date when it is complete, and null when a segment is
+/// cleared. A date before [firstDate] or after [lastDate] is shown as an error,
+/// but [onChanged] gets it too. Up and Down change a segment, Left and Right
+/// move between them.
 ///
 /// ```dart
 /// RawDateField(
@@ -243,7 +196,7 @@ typedef RawDateFieldFrameBuilder = Widget Function(
 /// {@category Recipes}
 /// {@category Forms & fields}
 class RawDateField extends StatefulWidget {
-  /// A date field showing [value].
+  /// A date field with [value].
   const RawDateField({
     super.key,
     required this.value,
@@ -260,46 +213,46 @@ class RawDateField extends StatefulWidget {
     this.mouseCursor,
   });
 
-  /// The day shown; null, empty.
+  /// The date, without its time; null for an empty field.
   final DateTime? value;
 
-  /// Called with the day once every segment holds one, and with null when a
-  /// segment is cleared.
+  /// Called with the date when it is complete, and with null when a segment is
+  /// cleared.
   ///
   /// {@macro design.nullDisables}
   final ValueChanged<DateTime?>? onChanged;
 
-  /// The cursor over the field; a [WidgetStateMouseCursor] resolves per state.
-  /// Null: a text cursor while it takes input, the one under it while it does not.
+  /// The mouse cursor; a [WidgetStateMouseCursor] can differ by state. Null
+  /// uses the text cursor.
   final MouseCursor? mouseCursor;
 
-  /// Paints a segment.
+  /// Builds a segment.
   final RawDateSegmentBuilder segmentBuilder;
 
-  /// Paints the text between segments; null: a [Text].
+  /// Builds the text between segments; null uses a plain [Text].
   final RawDateLiteralBuilder? literalBuilder;
 
-  /// Frames the laid-out segments; null: the segments alone.
+  /// Builds the box round the segments; null draws none.
   final RawDateFieldFrameBuilder? frameBuilder;
 
-  /// The first day in range; null: none before is out of range.
+  /// The first date that is right; null for no limit.
   final DateTime? firstDate;
 
-  /// The last day in range; null: none after is out of range.
+  /// The last date that is right; null for no limit.
   final DateTime? lastDate;
 
-  /// Today, which a year typed in two digits is read from; null:
-  /// [DateTime.now].
+  /// Today; null uses [DateTime.now]. A year typed with two digits is from 80
+  /// years back to 19 years ahead of it, or in the century that [firstDate] and
+  /// [lastDate] allow.
   final DateTime? currentDate;
 
-  /// What a screen reader calls the field ("Date of birth"); null: nothing.
+  /// The name for a screen reader, such as "Date of birth".
   final String? semanticLabel;
 
-  /// Whether the first segment takes focus when it first shows.
+  /// Whether the first segment takes the focus when the field first appears.
   final bool autofocus;
 
-  /// Called on Enter (and a phone keyboard's Done), never on a submit:
-  /// a field commits as the web's Enter keeps typing.
+  /// Called on Enter, or on Done of a phone's keyboard.
   final VoidCallback? onEditingComplete;
 
   @override
@@ -373,20 +326,11 @@ class RawDateField extends StatefulWidget {
   }
 }
 
-/// A time of day typed in segments, on the reader's clock: [value] the
-/// time, null when empty; [onChanged] gets it once every segment holds one,
-/// and null when one is cleared.
+/// A field for a time that the user types: hour, minute and, on a 12-hour
+/// clock, AM or PM.
 ///
-/// The segments follow [RawWidgetsLocalizations.timeFieldPattern]: hour, minute
-/// and AM/PM in English; a 24-hour clock in German, or wherever
-/// [alwaysUse24HourFormat] (by default the platform's setting,
-/// `MediaQuery.alwaysUse24HourFormatOf`) says so; seconds when [showSeconds].
-/// AM/PM takes the first letter of either word, and Up and Down swap it; on the
-/// hour they swap it between 11 and 12, so Up from 11 AM is 12 PM. A 12-hour
-/// clock takes the hours 13 to 23 and 00 too: "18:30" is 6:30 PM. The rest of
-/// the keyboard works as in [RawDateField]. Inside a field in error
-/// ([RawInputDecorator.isErrorOf]) the segments and the frame carry
-/// [WidgetState.error] and the field reads as invalid, as a date field's do.
+/// [onChanged] gets the time when it is complete, and null when a segment is
+/// cleared. A 12-hour clock takes 24-hour times too: "18:30" becomes 6:30 PM.
 ///
 /// ```dart
 /// RawTimeField(
@@ -398,7 +342,7 @@ class RawDateField extends StatefulWidget {
 ///
 /// {@category Forms & fields}
 class RawTimeField extends StatefulWidget {
-  /// A time field showing [value].
+  /// A time field with [value].
   const RawTimeField({
     super.key,
     required this.value,
@@ -414,42 +358,42 @@ class RawTimeField extends StatefulWidget {
     this.mouseCursor,
   });
 
-  /// The time shown; null, empty.
+  /// The time; null for an empty field.
   final RawTimeOfDay? value;
 
-  /// Called with the time once every segment holds one, and with null when
-  /// a segment is cleared.
+  /// Called with the time when it is complete, and with null when a segment is
+  /// cleared.
   ///
   /// {@macro design.nullDisables}
   final ValueChanged<RawTimeOfDay?>? onChanged;
 
-  /// The cursor over the field; a [WidgetStateMouseCursor] resolves per state.
-  /// Null: a text cursor while it takes input, the one under it while it does not.
+  /// The mouse cursor; a [WidgetStateMouseCursor] can differ by state. Null
+  /// uses the text cursor.
   final MouseCursor? mouseCursor;
 
-  /// Paints a segment.
+  /// Builds a segment.
   final RawDateSegmentBuilder segmentBuilder;
 
-  /// Paints the text between segments; null: a [Text].
+  /// Builds the text between segments; null uses a plain [Text].
   final RawDateLiteralBuilder? literalBuilder;
 
-  /// Frames the laid-out segments; null: the segments alone.
+  /// Builds the box round the segments; null draws none.
   final RawDateFieldFrameBuilder? frameBuilder;
 
-  /// Whether it has a seconds segment. Defaults to false.
+  /// Whether it has seconds.
   final bool showSeconds;
 
-  /// Whether the clock runs 0–23 with no AM/PM; null: the platform's
-  /// setting where it is on, else the locale's clock.
+  /// Whether to use a 24-hour clock. Null does when the platform's setting or
+  /// the user's language says so.
   final bool? alwaysUse24HourFormat;
 
-  /// What a screen reader calls the field ("Start time"); null: nothing.
+  /// The name for a screen reader, such as "Start time".
   final String? semanticLabel;
 
-  /// Whether the first segment takes focus when it first shows.
+  /// Whether the first segment takes the focus when the field first appears.
   final bool autofocus;
 
-  /// Called on Enter (and a phone keyboard's Done).
+  /// Called on Enter, or on Done of a phone's keyboard.
   final VoidCallback? onEditingComplete;
 
   @override
@@ -899,10 +843,10 @@ typedef _Typed = ({RawDateSegmentType? changed, bool anew});
 abstract class _SegmentedFieldState<W extends StatefulWidget> extends State<W>
     with AutomaticKeepAliveClientMixin<W>
     implements TextInputClient, SegmentedField {
-  /// Each segment's value, on its own scale (a 12-hour hour 1–12, AM 0).
+  /// The value of each segment; AM is 0 and PM is 1.
   final Map<RawDateSegmentType, int?> values = {};
 
-  /// The value last sent to (or taken from) the parent.
+  /// The value the parent last gave or got.
   Object? sent;
 
   final Map<RawDateSegmentType, FocusNode> _nodes = {};
@@ -968,26 +912,28 @@ abstract class _SegmentedFieldState<W extends StatefulWidget> extends State<W>
   Object? compose();
   void send(Object? value);
 
-  /// The year meant by two [digits].
+  /// The year that two [digits] stand for.
   int yearOf(int digits) => digits;
   int maxOf(PatternPart part);
   int stepFrom(PatternPart part, int delta);
 
-  /// The most the digits typed into [part] may make.
+  /// The largest number that can be typed into [part].
   int typedMax(PatternPart part) => segmentMax(part.letter);
 
-  /// The most typing into [part] waits for before it goes on.
+  /// The largest number that typing into [part] waits for before it goes on to
+  /// the next segment.
   int typedReach(PatternPart part) => typedMax(part);
 
-  /// Puts the typed [value] into [part]; [whole] once it has all its digits.
+  /// Puts the typed [value] into [part]. [whole] is true when all its digits
+  /// are typed.
   void take(PatternPart part, int value, {required bool whole}) =>
       values[part.type!] = value;
 
-  /// Fits the other segments to [changed]; with [more], typing may go on to
-  /// those after it.
+  /// Adjusts the other segments to [changed]. With [more], those after it may
+  /// still be typed.
   void settle(RawDateSegmentType changed, {bool more = false}) {}
 
-  /// Whether the segments hold no value to tell the parent of yet.
+  /// Whether the value isn't complete yet.
   bool get waits => _halfTyped;
 
   void afterChange() {}

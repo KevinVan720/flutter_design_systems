@@ -17,8 +17,8 @@ Tabs switch between the sections of one page.
 - `required List<Widget> tabs`: Ordered list of tab labels.
 - `int? selectedIndex`: Index of the current tab.
 - `ValueChanged<int>? onChanged`: Receives the chosen index.
-- `RawTabController? controller`: The choice the strip shares with a `RawTabBarView` of the panels; the caller's, who disposes it.
-- `List<Widget?>? icons`: One glyph per tab (null for a tab without one), before its name.
+- `RawTabController? controller`: Keeps the selected tab, shared with a `RawTabBarView`.
+- `List<Widget?>? icons`: An icon before the label of each tab; null for a tab without one.
 - `List<int?>? counts`: Optional count alongside each label.
 - `EdgeInsetsGeometry? padding`: Insets the tab bar.
 

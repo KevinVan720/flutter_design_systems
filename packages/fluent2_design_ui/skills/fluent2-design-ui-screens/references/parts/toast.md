@@ -12,7 +12,7 @@ A toast says that something is done, and goes away by itself.
 
 ## How it is made
 
-`showFluent2Toast(context, message, …)` gives `Fluent2Raised`: Raises a short notice over the page, Fluent 2's Toast.
+`showFluent2Toast(context, message, …)` gives `Fluent2Raised`: Shows a short message at the bottom for 4 seconds, or for 10 with a button (`actionLabel`).
 
 - `BuildContext context`
 - `String message`: The confirmation shown after a save.
@@ -29,7 +29,7 @@ A toast says that something is done, and goes away by itself.
 `Fluent2Toaster(…)`
 
 - `required Widget child`: The app.
-- `int maxVisible = 3`: How many show at once; the rest wait their turn.
+- `int maxVisible = 3`: How many toasts show at once.
 
 Used with it: [`Fluent2Button`](button.md).
 

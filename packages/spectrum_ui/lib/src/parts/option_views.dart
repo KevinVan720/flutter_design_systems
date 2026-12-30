@@ -12,7 +12,7 @@ import 'progress.dart';
 // What a list of choices shows while they are looked for, and where they did
 // not come or there are none. Not exported.
 
-/// Words in place of the choices.
+/// A text instead of the options.
 Widget spectrumOptionsWords(
   BuildContext context,
   String words, {
@@ -39,7 +39,7 @@ Widget spectrumOptionsWords(
   );
 }
 
-/// While they are looked for.
+/// Shown while the options are loading.
 Widget spectrumOptionsLoading(BuildContext context) => spectrumOptionsWords(
   context,
   RawWidgetsLocalizations.of(context).loadingLabel,
@@ -48,13 +48,13 @@ Widget spectrumOptionsLoading(BuildContext context) => spectrumOptionsWords(
   ),
 );
 
-/// Where there are none.
+/// Shown when there are no options.
 Widget spectrumOptionsNone(BuildContext context) => spectrumOptionsWords(
   context,
   RawWidgetsLocalizations.of(context).noResultsLabel,
 );
 
-/// Where they did not come, with a row that asks again.
+/// Shown when the options couldn't be loaded, with a row to try again.
 Widget spectrumOptionsFailed(
   BuildContext context,
   RawSearchError error, {
@@ -88,12 +88,12 @@ Widget spectrumOptionsFailed(
   );
 }
 
-/// The piece such a list stands on, a little under its field.
+/// The background of a list of options below a text field.
 class SpectrumOptionsPiece extends StatelessWidget {
-  /// The piece round [child].
+  /// A background for [child].
   const SpectrumOptionsPiece({super.key, this.style, required this.child});
 
-  /// Its look over [SpectrumThemeData.menuStyle].
+  /// Its style, over [SpectrumThemeData.menuStyle].
   final SpectrumStyle? style;
 
   /// The list.

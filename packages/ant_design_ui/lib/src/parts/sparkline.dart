@@ -8,7 +8,7 @@ import '../theme/theme.dart';
 import 'chart_parts.dart';
 import 'common.dart';
 
-/// A small line without axes, beside a figure or in a row: which way it went.
+/// A small line chart without axes and names, beside a number or in a table.
 ///
 /// ```dart
 /// const AntSparkline(
@@ -19,7 +19,7 @@ import 'common.dart';
 ///
 /// {@category Charts}
 class AntSparkline extends StatelessWidget {
-  /// A line through [values].
+  /// A line for [values].
   const AntSparkline({
     super.key,
     required this.values,
@@ -30,24 +30,24 @@ class AntSparkline extends StatelessWidget {
     this.style,
   });
 
-  /// The values, the oldest first.
+  /// The values, with the oldest first.
   final List<double> values;
 
-  /// What the line says, for a screen reader; null, nothing: where words
-  /// beside it say it already.
+  /// The name for a screen reader; null when a text beside it says the same.
   final String? semanticLabel;
 
-  /// How wide it is; null fills the room.
+  /// The width; all the available space when null.
   final double? width;
 
-  /// How high it is.
+  /// The height.
   final double height;
 
-  /// Whether the field under the line is full.
+  /// Whether the area below the line is filled.
   final bool filled;
 
-  /// Its look over [AntThemeData.sparklineStyle]: the line
-  /// ([AntStyle.foregroundColor]).
+  /// Its style, over [AntThemeData.sparklineStyle].
+  ///
+  /// Uses only `foregroundColor`.
   final AntStyle? style;
 
   @override

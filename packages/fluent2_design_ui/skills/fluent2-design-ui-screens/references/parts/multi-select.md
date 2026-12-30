@@ -18,15 +18,15 @@ A multi-select is a field that holds several answers from a list.
 - `required List<T> selected`: Labels already on the draft.
 - `required ValueChanged<List<T>>? onChanged`: Receives the updated collection after an addition or removal.
 - `String? semanticLabel`: Names the collection of selected tags.
-- `String? hintText`: The input's empty words; null is "Add people" in the app's language.
-- `Widget? hint`: `hintText` as a widget of the app's own, drawn in its place in the placeholder's type and text colour; `hintText` (or a `Text`'s words) still names the field to a screen reader.
+- `String? hintText`: Shown while nothing is chosen; "Add people" in the app's language when null.
+- `Widget? hint`: Shown instead of `hintText`, which still names the field for a screen reader.
 - `Fluent2InputAppearance appearance = Fluent2InputAppearance.outline`
-- `Fluent2MultiSelectSize size = Fluent2MultiSelectSize.medium`: Fluent's `size`: how large it is drawn.
+- `Fluent2MultiSelectSize size = Fluent2MultiSelectSize.medium`: The size.
 - `bool invalid = false`
 - `FocusNode? focusNode`
 - `bool autofocus = false`
-- `FutureOr<Iterable<Fluent2Option<T>>> Function(String)? search`: Finds the options for the typed words, in place of filtering `options`: an app's own search, at once or on its way.
-- `Duration? debounceDuration`: How long typing rests before `search` runs: one search a pause, not one a letter.
+- `FutureOr<Iterable<Fluent2Option<T>>> Function(String)? search`: Finds the options for the typed text, instead of filtering `options`.
+- `Duration? debounceDuration`: How long to wait after the last key before `search` runs; null runs it on every change.
 
 ## Its pieces
 
@@ -36,12 +36,12 @@ A multi-select is a field that holds several answers from a list.
 
 `Fluent2Option<T>(value, label, …)`
 
-- `T value`: The value the option stands for.
-- `String label`: The option's words.
-- `Widget? labelWidget`: `label` as a widget of the app's own, drawn in its place; `label` still names it (for a screen reader, search and type-ahead).
-- `Widget? icon`: The glyph before `label`; null shows none.
-- `String? secondary`: Quieter words at the option's end; null shows none.
-- `bool enabled = true`: False draws the option disabled; it cannot be chosen.
+- `T value`: The value it stands for.
+- `String label`: The label.
+- `Widget? labelWidget`: Shown instead of `label`, which still names it for a screen reader.
+- `Widget? icon`: An icon before `label`.
+- `String? secondary`: A second, grey text at the end.
+- `bool enabled = true`: Whether it can be selected.
 
 ## Tag a draft
 

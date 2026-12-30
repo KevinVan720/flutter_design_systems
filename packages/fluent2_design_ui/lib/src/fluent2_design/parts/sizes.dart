@@ -7,11 +7,8 @@ import 'package:ui_core/ui_core.dart' show RawControlBox;
 import '../styled.dart';
 import '../theme.dart';
 
-/// A part's box as [look] sizes it, as Material's `ButtonStyle` does: its
-/// `fixedSize` on each side it gives (an infinite side keeps the part's),
-/// else at least its `minimumSize` (else [minWidth] and [minHeight], the
-/// part's own, which yield to a `maximumSize` under them) and at most its
-/// `maximumSize` (else [maxWidth] and [maxHeight]).
+/// A component's size limits: the style's `fixedSize`, `minimumSize` and
+/// `maximumSize`, or else the given ones.
 BoxConstraints fluent2Constraints(
   Fluent2StyleOf look, {
   double minWidth = 0,
@@ -35,9 +32,7 @@ BoxConstraints fluent2Constraints(
   ).normalize();
 }
 
-/// [child] in the box [look] gives it ([fluent2Constraints] over the
-/// part's own least and most); [child] as it is when [look] names no size
-/// and the part has none of its own.
+/// [child] with the limits of [fluent2Constraints].
 Widget fluent2Sized(
   Fluent2StyleOf look,
   Widget child, {
@@ -67,15 +62,13 @@ Widget fluent2Sized(
   );
 }
 
-/// How tall a control [height] tall stands at the reader's text size: every
-/// control grows by the body line, so a field, a select and a button side by
-/// side stay one height and large text stays clear of their edges.
+/// The height of a control that is [height] tall at normal text size, at the
+/// current one.
 double fluent2GrownHeight(BuildContext context, double height) =>
     RawControlBox.grownHeight(context, height, context.fluent2Theme.body1);
 
-/// The least tap area round a part: [minimum] (the platform's: 40 under a
-/// finger), raised on either side by [look]'s `tapTargetSize`, never
-/// lowered under [minimum].
+/// The tap area: [minimum], or the style's `tapTargetSize` where that is
+/// larger.
 Size fluent2TapArea(Size minimum, Fluent2StyleOf look) {
   final asked = look.tapTargetSize;
   if (asked == null) return minimum;
@@ -85,10 +78,8 @@ Size fluent2TapArea(Size minimum, Fluent2StyleOf look) {
   );
 }
 
-/// A drawn surface's size ([own]: a check box's box, a radio's ring, a
-/// switch's track, an avatar's disc) as [look] gives it: its `fixedSize` on
-/// each side it gives, else [own]; at least its `minimumSize` (unless
-/// [least] is false, where the part's row takes it) and at most its
+/// The size of a small mark, such as a check box: the style's `fixedSize`, or
+/// else [own], within the style's `minimumSize` (unless [least] is false) and
 /// `maximumSize`.
 Size fluent2IndicatorSize(Fluent2StyleOf look, Size own, {bool least = true}) {
   final fixed = look.fixedSize;

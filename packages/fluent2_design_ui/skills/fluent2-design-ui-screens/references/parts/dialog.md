@@ -19,7 +19,7 @@ A dialog puts one message or decision in front of the screen, which waits until 
 - `Widget? content`: Places custom content below the heading.
 - `List<Widget> actions = const []`: Widgets in the action row.
 
-`Fluent2Dialog.show<T>(context, dialog, …)` gives `Future<T?>`: Raises `dialog` over the whole app; completes with the value it pops with (null when the overlay is tapped or Escape pressed).
+`Fluent2Dialog.show<T>(context, dialog, …)` gives `Future<T?>`: Opens `dialog` over the whole app and returns the value it was closed with; null when the user taps outside or presses Escape.
 
 - `BuildContext context`
 - `Widget Function(BuildContext) dialog`

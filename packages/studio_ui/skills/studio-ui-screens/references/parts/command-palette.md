@@ -14,21 +14,21 @@ A command palette finds a command by its name and runs it.
 `StudioCommandPalette(…)`
 
 - `required List<StudioCommand> commands`: Searchable action names and callbacks.
-- `ValueChanged<StudioCommand>? onSelected`: Called with the command taken.
+- `ValueChanged<StudioCommand>? onSelected`: Called with the command the user chose.
 - `String? hint`: Prompt in the search field.
-- `String? emptyText`: What the list says when nothing matches; when null, the localized `StudioLocalizations.commandPaletteEmptyLabel` ("No commands match").
+- `String? emptyText`: The text of the list when nothing matches; null says "No commands match" in the user's language.
 - `bool autofocus = false`
 
 ## Its pieces
 
 `StudioCommand(…)`
 
-- `required String label`: Its text.
-- `required VoidCallback? onPressed`: What it does; null disables it.
-- `String? group`: The heading it lists under.
-- `Widget? icon`: A glyph before its text.
-- `String? shortcut`: The keys that do it too.
-- `List<String> keywords = const []`: Other text that find it.
+- `required String label`: The label.
+- `required VoidCallback? onPressed`: Called when it is chosen; null disables it.
+- `String? group`: The heading it stands below.
+- `Widget? icon`: An icon before the label.
+- `String? shortcut`: The keyboard shortcut to show at the end.
+- `List<String> keywords = const []`: Other words that find it too.
 
 Used with it: [`StudioButton`](button.md).
 

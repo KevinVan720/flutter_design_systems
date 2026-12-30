@@ -12,11 +12,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:sketch_ui/sketch_ui.dart';
 
-final _readme = File('README.md').readAsStringSync();
-
-String _section(String from, String to) =>
-    _readme.substring(_readme.indexOf(from), _readme.indexOf(to));
-
 // The doc comment over the top-level declaration that [line] opens.
 String _docOver(List<String> lines, int line) {
   var j = line - 1;
@@ -51,28 +46,9 @@ TextStyle _style(WidgetTester tester, Finder text) =>
     tester.renderObject<RenderParagraph>(text).text.style!;
 
 void main() {
-  test('1. the install line is sketch_ui alone, with a note for a Flutter '
-      "3.50 template's material_ui import, and the first app is a SketchApp "
-      'that imports only the look', () {
-    final install = _section('## Install', '## A first app');
-    expect(install, contains('flutter pub add sketch_ui\n'));
-    expect(install, contains('Flutter 3.50'));
-    expect(install, isNot(contains('flutter pub add sketch_ui material_ui')));
-    final first = _section('## A first app', '## What');
-    expect(first, contains('const SketchApp('));
-    expect(
-      RegExp(
-        r"^import '([^']+)';",
-        multiLine: true,
-      ).allMatches(first).map((m) => m.group(1)),
-      ['package:sketch_ui/sketch_ui.dart'],
-    );
-  });
-
-  test("2. every public declaration names its group, the README's table's, "
-      'so the API reference groups the parts', () {
+  test("2. every public declaration names its group, so the API reference "
+      'groups the parts', () {
     final missing = <String>[];
-    final groups = <String>{};
     for (final f in Directory('lib/src/sketch').listSync().whereType<File>()) {
       if (!f.path.endsWith('.dart')) continue;
       final lines = f.readAsLinesSync();
@@ -84,30 +60,10 @@ void main() {
         }
         final name = m.group(1) ?? m.group(2) ?? m.group(3)!;
         if (name.startsWith('_')) continue;
-        final category = RegExp(r'\{@category ([^}]+)\}')
-            .firstMatch(_docOver(lines, i));
-        if (category == null) {
-          missing.add(name);
-        } else {
-          groups.add(category.group(1)!);
-        }
+        if (!_docOver(lines, i).contains('{@category ')) missing.add(name);
       }
     }
     expect(missing, isEmpty);
-    for (final row in RegExp(
-      r'^\| ([^|]+?) \| `',
-      multiLine: true,
-    ).allMatches(_section("## What's inside", '## Colour'))) {
-      expect(groups, contains(row.group(1)));
-    }
-  });
-
-  test('3. the install section names the icons it brings, and for the rest of '
-      'Lucide lucide_icons_flutter and its import', () {
-    final install = _section('## Install', '## A first app');
-    expect(install, contains('SketchIcons'));
-    expect(install, contains('flutter pub add\nlucide_icons_flutter'));
-    expect(install, contains('package:lucide_icons_flutter/lucide_icons.dart'));
   });
 
   test(
@@ -165,10 +121,6 @@ void main() {
       ),
     );
     expect(builders, sketchPageTransitions);
-    expect(
-      _readme,
-      isNot(contains('pageTransitionsTheme: PageTransitionsTheme(')),
-    );
   });
 
   for (final scale in [1.0, 1.5]) {

@@ -26,16 +26,16 @@ A table sets the same facts of several items side by side.
 
 `LedgerTransactionRow(…)`
 
-- `required Widget title`: The merchant or the payer.
-- `required Widget category`: The transaction's category.
-- `required Widget when`: When it happened.
-- `required Widget account`: The account it was on, in its column on the desktop.
-- `required num amount`: The amount, signed.
-- `String? initials`: The monogram's letters, when not the title's own.
-- `Widget? glyph`: A move's glyph (a transfer's arrows, a card's payment): drawn dashed, its amount quiet.
-- `bool pending = false`: Whether it has not settled yet, tagged.
-- `Widget? pendingLabel`: The pending tag's text.
-- `VoidCallback? onTap`: Opens the transaction's record.
+- `required Widget title`: The shop or the person.
+- `required Widget category`: The category.
+- `required Widget when`: When it was.
+- `required Widget account`: The account; it is only shown on a desktop.
+- `required num amount`: The amount, negative for money that was spent.
+- `String? initials`: The letters at its start; null takes those of the `title`.
+- `Widget? glyph`: An icon in place of the letters, for money moved between one's own accounts.
+- `bool pending = false`: Whether it isn't booked yet: it has a tag.
+- `Widget? pendingLabel`: The text of that tag; null takes `LedgerLocalizations.pending`.
+- `VoidCallback? onTap`: Called when pressed.
 - `FocusNode? focusNode`
 - `bool autofocus = false`
 

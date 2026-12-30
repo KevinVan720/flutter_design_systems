@@ -1,8 +1,7 @@
-/// Tests a design system runs on its tooltip: it shows under a resting mouse,
-/// whatever it holds, and goes when the mouse leaves and as a menu or a dialog
-/// opens over its page; round an icon button of
-/// the same name it shows for the keyboard's focus too, once, and a screen
-/// reader hears the name once.
+/// Tests for a design system's tooltip: it must open on hover and close when
+/// the pointer leaves or something opens over the page. For an icon button, it
+/// must also open on keyboard focus, and a screen reader must say the name only
+/// once.
 ///
 /// ```dart
 /// testTooltip(
@@ -27,27 +26,17 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-/// Tests that the design system's tooltip shows its words while a mouse rests
-/// on its child, and no longer once the mouse has left; and that an icon button
-/// and its tooltip say the button's name once.
+/// Tests when a tooltip opens and closes, and that a screen reader says the
+/// name of an icon button with a tooltip only once.
 ///
-/// [app] makes the design system's app with a home. [tooltip] puts a tooltip
-/// with a message round a child, and [richTooltip] one that shows a widget or a
-/// span in place of the message; null where the tooltip takes only a message.
-/// [iconButton] makes an icon button whose tooltip says the button's own name.
+/// [iconButton] builds an icon button with its name as the tooltip, [menu] one
+/// that opens a menu, and [richTooltip] a tooltip with a widget or a span.
 ///
-/// Set [iconButtonShowsName] where [iconButton] gives a bare button, one that
-/// shows its name by itself. An app may have put a tooltip of its own round it:
-/// that one shows then, and the button's does not.
+/// Set [iconButtonShowsName] to true if the button shows its name by itself; a
+/// tooltip of the app must then replace that.
 ///
-/// [menu] makes a menu with one item, opened by an icon button whose tooltip
-/// says the button's name: the tooltip goes as the menu opens, and Escape then
-/// closes the menu. Null leaves these tests out.
-///
-/// Flutter's `RawTooltip` shows nothing when its `semanticsTooltip` is an empty
-/// string. A rich tooltip that has nothing to add for a screen reader has to
-/// give it null. ui_core's `RawTooltipSemantics` round it leaves out a message
-/// that repeats the button's name.
+/// A rich tooltip needs null, not an empty string, as its `semanticsTooltip` if
+/// a screen reader must say nothing.
 void testTooltip({
   required Widget Function(Widget home) app,
   required Widget Function(String message, Widget child) tooltip,

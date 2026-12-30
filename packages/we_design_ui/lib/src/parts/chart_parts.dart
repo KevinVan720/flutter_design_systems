@@ -10,7 +10,7 @@ import 'scroll_area.dart';
 
 // What the charts share. Not exported.
 
-/// The colour of series [index] of [count]: green, then WeUI's others.
+/// The colour of the series at [index].
 Color weSeriesColor(WeColors c, int index, int count) {
   final green = c.isDark && c.accent == WeColors.dark.accent
       ? const Color(0xFF2AAE67)
@@ -19,7 +19,7 @@ Color weSeriesColor(WeColors c, int index, int count) {
   return all[index % all.length];
 }
 
-/// The small figures and names round a plot.
+/// The style of the small texts around a chart.
 TextStyle weChartLabels(WePart part) => part.text(
   part.type.caption.copyWith(
     fontFeatures: const [FontFeature.tabularFigures()],
@@ -27,32 +27,31 @@ TextStyle weChartLabels(WePart part) => part.text(
   part.ink(part.colors.inkMuted),
 );
 
-/// One line of a readout: a mark, a name and a value.
+/// A row of the box with the values.
 @immutable
 class WeReadoutRow {
-  /// [value] of [label], with [mark] before it.
+  /// A row with [value].
   const WeReadoutRow({this.mark, this.label, required this.value});
 
-  /// The mark of its series.
+  /// The colour sample of the series.
   final Widget? mark;
 
-  /// Its name.
+  /// The name of the series.
   final String? label;
 
-  /// Its value in words.
+  /// The value as text.
   final String value;
 }
 
-/// The line round a plot that has the keyboard's focus, clear of the words
-/// round it.
+/// The focus ring around the area of a chart.
 class WePlotFocus extends StatelessWidget {
-  /// A line round [plot] while [part] has the focus.
+  /// A focus ring around [plot] while [part] has the focus.
   const WePlotFocus({super.key, required this.part, required this.plot});
 
   /// The chart, with its states.
   final WePart part;
 
-  /// Where the marks stand in the chart's stack.
+  /// The area of the chart without the texts.
   final Rect plot;
 
   @override
@@ -68,11 +67,10 @@ class WePlotFocus extends StatelessWidget {
   );
 }
 
-/// The words of a picked point on a small panel over the chart, which lets
-/// the pointer through.
+/// The box with the values of the picked point, over a chart.
 class WeReadout extends StatelessWidget {
-  /// [rows] under [title], over [anchor] in the chart's stack, or beside it
-  /// where there is no room over it.
+  /// A box with [title] and [rows], above [anchor], or beside it when there is
+  /// no space.
   const WeReadout({
     super.key,
     required this.part,
@@ -85,16 +83,16 @@ class WeReadout extends StatelessWidget {
   /// The chart.
   final WePart part;
 
-  /// The mark it speaks of.
+  /// Where the picked point is.
   final Rect anchor;
 
-  /// How far from [anchor] it stands.
+  /// The space between [anchor] and the box.
   final double gap;
 
-  /// The point's place along x.
+  /// The value of x as text.
   final String title;
 
-  /// Its values.
+  /// The values.
   final List<WeReadoutRow> rows;
 
   @override
@@ -196,7 +194,7 @@ class _Over extends SingleChildLayoutDelegate {
       old.anchor != anchor || old.gap != gap || old.direction != direction;
 }
 
-/// The names of a chart's series under it, each after its mark.
+/// The names of the series, below a chart.
 class WeChartLegend extends StatelessWidget {
   /// The names in [entries].
   const WeChartLegend({super.key, required this.part, required this.entries});
@@ -204,7 +202,7 @@ class WeChartLegend extends StatelessWidget {
   /// The chart.
   final WePart part;
 
-  /// A mark and a name for each series.
+  /// A colour sample and a name for each series.
   final List<(Widget, String)> entries;
 
   @override
@@ -235,12 +233,12 @@ class WeChartLegend extends StatelessWidget {
   );
 }
 
-/// The mark of a column, a slice or a cell: a dot in its colour.
+/// The colour sample of a bar, a slice or a cell.
 class WeSwatch extends StatelessWidget {
-  /// A dot of [color].
+  /// A dot in [color].
   const WeSwatch(this.color, {super.key});
 
-  /// Its colour.
+  /// The colour.
   final Color color;
 
   @override
@@ -255,8 +253,8 @@ class WeSwatch extends StatelessWidget {
   );
 }
 
-/// Writes [words] in [style] at [at]: [along] and [across] say which part of
-/// the words stands there, 0 their start and 1 their end.
+/// Paints [words] at [at]. With [along] and [across] at 0 this is their start,
+/// at 1 their end.
 void weDrawWords(
   Canvas canvas,
   TextPainter words,

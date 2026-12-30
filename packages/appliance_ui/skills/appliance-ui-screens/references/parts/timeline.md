@@ -19,11 +19,11 @@ A timeline lists events in the order they happened.
 
 `ApplianceTimelineEntry(…)`
 
-- `required Widget title`: Its heading: a `Text` in Appliance's print, or any widget as given.
-- `Widget? detail`: A line under it.
-- `Widget? time`: When ("Mon 16 Nov, 09:40"), set at the heading's end.
-- `ApplianceTimelineState state = ApplianceTimelineState.done`: Where it stands.
-- `Widget? mark`: A small mark on the rail in the ring's place, 20 across at the reader's normal text size: an `ApplianceWorkMark`.
+- `required Widget title`: The title: a `Text` or any widget.
+- `Widget? detail`: A line under the title.
+- `Widget? time`: When it happened, as "Mon 16 Nov, 09:40", after the title.
+- `ApplianceTimelineState state = ApplianceTimelineState.done`: Whether it is done, current or still to come.
+- `Widget? mark`: A small widget in place of the light, 20 wide, as an `ApplianceWorkMark`.
 
 Used with it: [`ApplianceButton`](button.md).
 

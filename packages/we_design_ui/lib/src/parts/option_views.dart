@@ -7,7 +7,7 @@ import 'common.dart' show weSide;
 import 'ring.dart';
 import 'select.dart';
 
-/// What a list says while its choices are on their way. Not exported.
+/// Shown in a list while its options are loading.
 Widget weOptionsLoading(BuildContext context) {
   final theme = WeTheme.of(context);
   return Padding(
@@ -27,8 +27,7 @@ Widget weOptionsLoading(BuildContext context) {
   );
 }
 
-/// What a list says when its choices did not come, with a row that asks for
-/// them again. Not exported.
+/// Shown in a list when loading has failed, with a button to try again.
 Widget weOptionsFailed(
   BuildContext context,
   RawSearchError error, {

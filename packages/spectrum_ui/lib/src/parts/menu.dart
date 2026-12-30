@@ -12,13 +12,12 @@ import '../theme/theme.dart';
 import 'common.dart';
 import 'opening.dart';
 
-/// One row of a [SpectrumMenu]: an action, a menu of its own, a name over some
-/// actions, or a line between them.
+/// A row of a [SpectrumMenu]: an action, a submenu, a title or a line.
 ///
 /// {@category Actions}
 @immutable
 class SpectrumMenuEntry extends RawMenuEntry {
-  /// An action called [label], or a menu of [children].
+  /// An action with [label], or a submenu with [children].
   const SpectrumMenuEntry({
     required super.label,
     this.description,
@@ -32,7 +31,7 @@ class SpectrumMenuEntry extends RawMenuEntry {
   }) : isHeader = false,
        _divider = false;
 
-  /// The name of the actions under it.
+  /// A title above some actions.
   const SpectrumMenuEntry.header(String label)
     : description = null,
       closesMenu = true,
@@ -48,14 +47,14 @@ class SpectrumMenuEntry extends RawMenuEntry {
       _divider = true,
       super(label: '');
 
-  /// A line under the label that says more.
+  /// A second line below the label.
   final String? description;
 
-  /// Whether the menu closes as the action is chosen. Leave it open where
-  /// several may be ticked.
+  /// Whether the menu closes when it is pressed. Set it to false when several
+  /// can be checked.
   final bool closesMenu;
 
-  /// Whether it is the name of the actions under it.
+  /// Whether it is a title.
   final bool isHeader;
 
   final bool _divider;
@@ -64,7 +63,9 @@ class SpectrumMenuEntry extends RawMenuEntry {
   bool get divider => _divider;
 }
 
-/// A menu of actions that opens from what [builder] draws.
+/// A menu of actions that opens from a button.
+///
+/// [builder] builds the button and opens the menu with `anchor.toggle`.
 ///
 /// ```dart
 /// SpectrumMenu(
@@ -91,7 +92,7 @@ class SpectrumMenuEntry extends RawMenuEntry {
 ///
 /// {@category Actions}
 class SpectrumMenu extends StatelessWidget {
-  /// A menu of [entries].
+  /// A menu with [entries].
   const SpectrumMenu({
     super.key,
     required this.entries,
@@ -105,21 +106,21 @@ class SpectrumMenu extends StatelessWidget {
   /// The rows, in order.
   final List<SpectrumMenuEntry> entries;
 
-  /// Draws what opens it.
+  /// Builds the button. Call `toggle` of the anchor when it is pressed.
   final Widget Function(BuildContext context, RawOverlayAnchor anchor) builder;
 
-  /// How large its rows are.
+  /// The size of the rows.
   final SpectrumSize size;
 
-  /// Whether its end stands under the end of what opened it, for a button at
-  /// the end of a row.
+  /// Whether it is aligned with the end of the button instead of the start.
   final bool alignEnd;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Its look over [SpectrumThemeData.menuStyle]: the piece, the words and the
-  /// icons.
+  /// Its style, over [SpectrumThemeData.menuStyle].
+  ///
+  /// Doesn't use `minimumSize` and `mouseCursor`.
   final SpectrumStyle? style;
 
   @override
@@ -158,17 +159,15 @@ class SpectrumMenu extends StatelessWidget {
   }
 }
 
-/// The room at the sides of a menu's rows, the same for a finger as for a
-/// pointer. Not exported.
+/// The space at the sides of a row.
 double spectrumMenuEdge(SpectrumSize size) => size.height * 3 / 8;
 
-/// How wide a menu is at most. Not exported.
+/// The greatest width of a menu.
 const double spectrumMenuWidth = 320;
 
-/// The rows of a menu on their piece; a row with rows of its own opens them
-/// beside it. Not exported.
+/// The rows of an open menu.
 class SpectrumMenuList extends StatelessWidget {
-  /// The rows [entries].
+  /// The rows for [entries].
   const SpectrumMenuList({
     super.key,
     required this.entries,
@@ -181,16 +180,16 @@ class SpectrumMenuList extends StatelessWidget {
   /// The rows.
   final List<RawMenuEntry> entries;
 
-  /// Where the piece stands.
+  /// Where the menu is.
   final RawPopoverInfo info;
 
-  /// Closes every menu that is open.
+  /// Closes the menu and those that it was opened from.
   final ValueChanged<RawOpenChangeReason> close;
 
-  /// How large the rows are.
+  /// The size of the rows.
   final SpectrumSize size;
 
-  /// The menu's look.
+  /// The style of the menu.
   final SpectrumStyle? style;
 
   @override
@@ -243,9 +242,9 @@ class SpectrumMenuList extends StatelessWidget {
   );
 }
 
-/// The piece [rows] stand on. Not exported.
+/// The background of a menu, with its [rows].
 class SpectrumMenuPiece extends StatelessWidget {
-  /// The piece.
+  /// A background for [rows].
   const SpectrumMenuPiece({
     super.key,
     required this.info,
@@ -255,16 +254,16 @@ class SpectrumMenuPiece extends StatelessWidget {
     required this.rows,
   });
 
-  /// Where it stands.
+  /// Where the menu is.
   final RawPopoverInfo info;
 
-  /// The menu's look.
+  /// The style of the menu.
   final SpectrumStyle? style;
 
-  /// How wide it is at least and at most.
+  /// The least and the greatest width.
   final double minWidth, maxWidth;
 
-  /// What is on it.
+  /// The rows.
   final List<Widget> rows;
 
   @override
@@ -458,29 +457,28 @@ class _SubmenuState extends State<_Submenu> {
   );
 }
 
-/// Which columns a menu's rows share, so that their words line up. Not
-/// exported.
+/// Whether the rows of a menu keep space for a check mark and an icon, so that
+/// their labels are aligned.
 @immutable
 class SpectrumMenuColumns {
-  /// Room for a tick and for an icon.
+  /// Space for check marks and icons.
   const SpectrumMenuColumns({this.ticks = false, this.icons = false});
 
-  /// The columns [entries] need.
+  /// The space that [entries] need.
   SpectrumMenuColumns.of(Iterable<RawMenuEntry> entries)
     : ticks = entries.any((entry) => entry.checked != null),
       icons = entries.any((entry) => entry.leading != null);
 
-  /// Whether one of them can be ticked.
+  /// Whether a row can be checked.
   final bool ticks;
 
-  /// Whether one of them has an icon.
+  /// Whether a row has an icon.
   final bool icons;
 }
 
-/// One row: a tick, an icon, its words with a line under them, what stands at
-/// its end. Not exported.
+/// A row of a menu or a list, without the pressing.
 class SpectrumMenuRow extends StatelessWidget {
-  /// A row that says [label].
+  /// A row with [label].
   const SpectrumMenuRow({
     super.key,
     required this.label,
@@ -496,7 +494,7 @@ class SpectrumMenuRow extends StatelessWidget {
     this.isRingInside = false,
   });
 
-  /// The row of [entry].
+  /// The row for [entry].
   SpectrumMenuRow.entry(
     RawMenuEntry entry, {
     super.key,
@@ -516,38 +514,39 @@ class SpectrumMenuRow extends StatelessWidget {
        chosen = entry.checked ?? false,
        isDestructiveAction = entry.isDestructiveAction;
 
-  /// Its words.
+  /// The label.
   final Widget label;
 
-  /// A line under them.
+  /// A second line below the label.
   final String? description;
 
-  /// An icon before them.
+  /// An icon before the label.
   final Widget? leading;
 
-  /// What stands at the end.
+  /// Something at the end, such as a keyboard shortcut.
   final Widget? trailing;
 
-  /// Whether it is ticked.
+  /// Whether it has a check mark.
   final bool chosen;
 
-  /// Whether it destroys something.
+  /// Whether the action is destructive, such as deleting. It is then red.
   final bool isDestructiveAction;
 
-  /// Its states.
+  /// The states to show.
   final Set<WidgetState> states;
 
-  /// The columns of its menu.
+  /// What the rows of the menu keep space for.
   final SpectrumMenuColumns columns;
 
-  /// How large it is.
+  /// The size.
   final SpectrumSize size;
 
-  /// The menu's look over [SpectrumThemeData.menuStyle].
+  /// Its style, over [SpectrumThemeData.menuStyle].
+  ///
+  /// Uses only `foregroundColor`, `textStyle`, `iconColor` and `iconSize`.
   final SpectrumStyle? style;
 
-  /// Whether the ring of focus is inside its edge: in a list that is cut at its
-  /// rows' edges.
+  /// Whether the focus ring is inside the row, for a list that is clipped.
   final bool isRingInside;
 
   @override
@@ -686,9 +685,9 @@ class SpectrumMenuRow extends StatelessWidget {
 }
 
 // The arrow of a row that opens a menu beside it.
-/// The mark of a row that leads to more rows. Not exported.
+/// The arrow of a row with a submenu.
 class SpectrumMenuBeside extends StatelessWidget {
-  /// The mark.
+  /// The arrow.
   const SpectrumMenuBeside({super.key});
 
   @override
@@ -707,15 +706,15 @@ class SpectrumMenuBeside extends StatelessWidget {
   );
 }
 
-/// The name of the rows under it. Not exported.
+/// A title above some rows.
 class SpectrumMenuHeader extends StatelessWidget {
-  /// The name [text].
+  /// The title [text].
   const SpectrumMenuHeader(this.text, {super.key, required this.size});
 
-  /// The name.
+  /// The title.
   final String text;
 
-  /// How large the rows are.
+  /// The size of the rows.
   final SpectrumSize size;
 
   @override
@@ -743,12 +742,12 @@ class SpectrumMenuHeader extends StatelessWidget {
   }
 }
 
-/// A line between two groups of rows. Not exported.
+/// A line between two groups of rows.
 class SpectrumMenuLine extends StatelessWidget {
-  /// The line.
+  /// A line.
   const SpectrumMenuLine({super.key, required this.size});
 
-  /// How large the rows are.
+  /// The size of the rows.
   final SpectrumSize size;
 
   @override

@@ -17,10 +17,10 @@ typedef WeChooserFieldBuilder = Widget Function(
   required VoidCallback open,
 });
 
-/// What a field gives to choose from: beside the field in a popover, and in a
-/// sheet under a finger on a phone. Not exported.
+/// A field that opens something to choose from: a popover, or on a phone a
+/// sheet.
 class WeChooser extends StatefulWidget {
-  /// The field of [fieldBuilder], which opens what [builder] builds.
+  /// A field that opens what [builder] builds.
   const WeChooser({
     super.key,
     required this.title,
@@ -30,21 +30,20 @@ class WeChooser extends StatefulWidget {
     this.spreads = false,
   });
 
-  /// The sheet's heading.
+  /// The title of the sheet.
   final String title;
 
-  /// The popover's name for a screen reader; [title] when null.
+  /// The name of the popover for a screen reader; [title] when null.
   final String? semanticLabel;
 
-  /// The field.
+  /// Builds the field.
   final WeChooserFieldBuilder fieldBuilder;
 
-  /// What there is to choose from. It closes what it stands on with its second
-  /// argument.
+  /// Builds the content. Call `close` to close the popover or the sheet.
   final Widget Function(BuildContext context, VoidCallback close) builder;
 
-  /// Whether it is as wide as its field, on a phone and under a field about as
-  /// wide as a month is, or as its sheet.
+  /// Whether the content is as wide as the sheet, or as a field that isn't much
+  /// wider than a month.
   final bool spreads;
 
   @override

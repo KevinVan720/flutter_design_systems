@@ -12,21 +12,21 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'status.dart';
 
-/// Where an entry of a [StreamlineTimeline] stands.
+/// The state of an entry in a [StreamlineTimeline].
 ///
 /// {@category Lists}
 enum StreamlineTimelineStatus {
-  /// Done: its lamp is lit.
+  /// Done, with its light on.
   done,
 
-  /// Under way: a larger lamp, cut as a jewel.
+  /// The current one, with a larger light.
   current,
 
-  /// Held up by something wrong: a larger lamp, red, with the sign of an
-  /// error on it. The entry's words say what.
+  /// Stopped by a problem, with a larger red light and an error icon. Say in
+  /// the entry's text what is wrong.
   problem,
 
-  /// Still to come: its lamp is dark.
+  /// Still to come, with its light off.
   upcoming,
 }
 
@@ -35,7 +35,7 @@ enum StreamlineTimelineStatus {
 /// {@category Lists}
 @immutable
 class StreamlineTimelineEntry {
-  /// An entry titled [title].
+  /// An entry with [title].
   const StreamlineTimelineEntry({
     required this.title,
     this.subtitle,
@@ -45,29 +45,28 @@ class StreamlineTimelineEntry {
     this.mark,
   });
 
-  /// What happened.
+  /// What happens.
   final String title;
 
-  /// A line under it.
+  /// A line under the title.
   final String? subtitle;
 
-  /// When, as words ("09:40", "Yesterday").
+  /// The time, as "09:40" or "Yesterday".
   final String? time;
 
-  /// Where it stands.
+  /// Its state.
   final StreamlineTimelineStatus status;
 
-  /// More under it: a card, a key.
+  /// More content below it, as a card or a button.
   final Widget? child;
 
-  /// A small mark in the lamp's place, 20 across at the reader's normal text
-  /// size: a `StreamlineWorkMark`. [status] lights no lamp then.
+  /// A small widget in place of the light, as a `StreamlineWorkMark`. It should
+  /// be 20 wide at the normal text size. [status] shows no light then.
   final Widget? mark;
 }
 
-/// Events in order down an engraved line, a pilot lamp at each: lit once it
-/// is done, a larger jewel while it is under way, dark while it is still to
-/// come. One held up by a problem has a red lamp with an error's sign.
+/// Events in order along a line, each with a light that shows its
+/// [StreamlineTimelineEntry.status].
 ///
 /// ```dart
 /// StreamlineTimeline(
@@ -90,14 +89,14 @@ class StreamlineTimelineEntry {
 ///
 /// {@category Lists}
 class StreamlineTimeline extends StatelessWidget {
-  /// A timeline of [entries], the first at the top.
+  /// A timeline with [entries], the first at the top.
   const StreamlineTimeline({super.key, required this.entries, this.style});
 
-  /// The entries.
+  /// The entries, in order.
   final List<StreamlineTimelineEntry> entries;
 
-  /// Its style over [StreamlineThemeData.timelineStyle]: `foregroundColor` and
-  /// `textStyle` (its words), and its own light
+  /// Its style, over [StreamlineThemeData.timelineStyle]. Uses
+  /// `foregroundColor`, `textStyle` and its effects
   /// ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
   final StreamlineStyle? style;
 
@@ -153,10 +152,10 @@ class _Entry extends StatelessWidget {
   final bool last;
   final bool says;
 
-  /// The width of the lamps' column.
+  /// The width of the column with the lights.
   final double rail;
 
-  /// How wide a mark in a lamp's place is.
+  /// The width of a widget in place of a light.
   final double mark;
 
   @override
@@ -264,7 +263,7 @@ class _Entry extends StatelessWidget {
   }
 }
 
-/// The line past one entry, cut in the enamel, and the lamp on it.
+/// Draws the line beside an entry, and the light on it.
 class _Rail extends CustomPainter {
   _Rail(
     this.m, {
@@ -280,11 +279,11 @@ class _Rail extends CustomPainter {
   final Metal m;
   final double rail;
 
-  /// How wide a mark stands in the lamp's place, if one does.
+  /// The width of the widget in place of the light; null when there is none.
   final double? mark;
   final StreamlineTimelineStatus status;
 
-  /// How far down the lamp stands.
+  /// The distance from the top to the light.
   final double at;
   final bool first;
   final bool last;

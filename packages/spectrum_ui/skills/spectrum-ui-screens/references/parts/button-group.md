@@ -17,11 +17,11 @@ A button group joins a few buttons that act on the same thing.
 - `required List<Widget> children`: The buttons, in reading order.
 - `SpectrumSize size = SpectrumSize.m`: How large it is, from `SpectrumSize.xs` to `SpectrumSize.xl`.
 - `SpectrumGroupDensity density = SpectrumGroupDensity.regular`: Apart, or joined in one row with `SpectrumGroupDensity.compact`.
-- `Axis direction = Axis.horizontal`: Along the page, or down it.
+- `Axis direction = Axis.horizontal`: Whether the buttons are in a row or in a column.
 - `bool quiet = false`: Whether the buttons have no background until you point at them.
 - `bool justified = false`: Whether they share the whole width.
 - `bool enabled = true`: Whether it can be used.
-- `SpectrumStaticColor? staticColor`: Their colour on a picture or a coloured ground.
+- `SpectrumStaticColor? staticColor`: White or black, for a button on a picture or a coloured background.
 - `String? semanticLabel`: The name of the group, for a screen reader.
 
 ## Its pieces

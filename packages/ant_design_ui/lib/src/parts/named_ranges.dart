@@ -5,12 +5,9 @@ import '../surface/face.dart';
 import 'common.dart';
 import 'tag.dart';
 
-/// A calendar with ranges to choose by their names, "Last 7 days": in a list
-/// beside its months, or in a row over them where there is no room for it. Not
-/// exported.
+/// A calendar with ranges to choose by name, beside or above its months.
 class AntNamedRanges extends StatelessWidget {
-  /// The [ranges] of [calendar], whose [months] months are [width] wide; as
-  /// wide as they can be when null.
+  /// A [calendar] with its [ranges].
   const AntNamedRanges({
     super.key,
     required this.controller,
@@ -21,25 +18,25 @@ class AntNamedRanges extends StatelessWidget {
     required this.calendar,
   });
 
-  /// What the calendar shows and has chosen.
+  /// The selected days and the month that is shown.
   final RawCalendarController controller;
 
   /// The ranges.
   final List<RawNamedDateRange> ranges;
 
-  /// How many months show.
+  /// How many months are shown.
   final int months;
 
-  /// How wide they are.
+  /// The width of the months; when null, all there is.
   final double? width;
 
-  /// Called with the range that is pressed.
+  /// Called with the pressed range.
   final ValueChanged<RawDateRange> onChanged;
 
   /// The months.
   final Widget calendar;
 
-  /// The room the list takes beside the months.
+  /// The width of the list beside the months.
   static const double room = 144;
 
   @override

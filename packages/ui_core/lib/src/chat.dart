@@ -1,6 +1,4 @@
-/// A chat message, headless: which side it stands on, where it sits in a
-/// run of one sender's messages, what became of it, and the sentence a
-/// screen reader hears.
+/// A message in a chat.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -16,56 +14,57 @@ import 'pressable.dart' show RawButton;
 ///
 /// {@category Data display}
 enum RawChatSide {
-  /// Someone else: at the reading start.
+  /// Someone else; it is at the start.
   incoming,
 
-  /// The app's user: at the reading end.
+  /// The user of the app; it is at the end.
   outgoing,
 }
 
-/// Where a [RawChatMessage] sits in a run of one sender's messages.
+/// Where a [RawChatMessage] is among messages that follow each other from the
+/// same sender.
 ///
 /// {@category Data display}
 enum RawChatRunPosition {
-  /// Alone.
+  /// It is the only one.
   single,
 
-  /// The first of a run.
+  /// It is the first.
   first,
 
-  /// Between the first and the last.
+  /// It is between the first and the last.
   middle,
 
-  /// The last of a run.
+  /// It is the last.
   last,
 }
 
-/// What became of an outgoing [RawChatMessage].
+/// What happened to a [RawChatMessage] that the user sent.
 ///
 /// {@category Data display}
 enum RawChatStatus {
-  /// On its way.
+  /// It is being sent.
   sending,
 
-  /// Sent.
+  /// It was sent.
   sent,
 
-  /// Reached the other side.
+  /// It arrived.
   delivered,
 
-  /// Read by the other side.
+  /// It was read.
   read,
 
-  /// Not sent: the design system offers a retry.
+  /// It couldn't be sent. Offer to send it again.
   failed,
 }
 
-/// A [RawChatMessage] as its builder draws it.
+/// What a [RawChatMessage]'s builder gets to draw it.
 ///
 /// {@category Data display}
 @immutable
 class RawChatMessageDetails {
-  /// A message's details; the message makes them.
+  /// Made by the message.
   const RawChatMessageDetails({
     required this.side,
     required this.position,
@@ -78,53 +77,51 @@ class RawChatMessageDetails {
   /// Who sent it.
   final RawChatSide side;
 
-  /// Where it sits in its run: a bubble rounds the corners it doesn't share
-  /// with its neighbours and keeps them close.
+  /// Where it is among the messages of the same sender, such as to round only
+  /// the outer corners.
   final RawChatRunPosition position;
 
-  /// What became of it; null for an incoming message, or none given.
+  /// What happened to it; null for a message from someone else, or when none
+  /// was given.
   final RawChatStatus? status;
 
-  /// [status] in words ("Read"), for the line under the bubble; null with no
-  /// status.
+  /// The [status] as text, such as "Read"; null without a status.
   final String? statusLabel;
 
-  /// When it was sent, written on the reader's clock ("9:41 AM"); null
-  /// with no time.
+  /// The time as text, such as "9:41 AM"; null without a time.
   final String? timeLabel;
 
-  /// Sends it again, for a failed message's retry button; null otherwise.
+  /// Sends a failed message again; null for any other.
   ///
-  /// Given to a [RawButton] as it is (`onPressed: details.retry`), that is
-  /// how the message knows the button, and lets a screen reader reach it. Any
-  /// other button, or one that does more than call it, is known by its name,
+  /// Give it to a [RawButton] unchanged (`onPressed: details.retry`), so that a
+  /// screen reader finds the button. For any other button, use the name
   /// [RawWidgetsLocalizations.retryButtonLabel].
   final VoidCallback? retry;
 
-  /// Whether the app's user sent it.
+  /// Whether the user of the app sent it.
   bool get isOutgoing => side == RawChatSide.outgoing;
 
-  /// Whether it starts a run: the sender's name and avatar go here.
+  /// Whether to show the sender's name and picture, as on the first message.
   bool get opensRun =>
       position == RawChatRunPosition.single ||
       position == RawChatRunPosition.first;
 
-  /// Whether it ends a run: the time and the status go here.
+  /// Whether to show the time and the status, as on the last message.
   bool get closesRun =>
       position == RawChatRunPosition.single ||
       position == RawChatRunPosition.last;
 
-  /// Whether it could not be sent.
+  /// Whether it couldn't be sent.
   bool get isFailed => status == RawChatStatus.failed;
 
-  /// Where it stands across the width: the reading start for an incoming
-  /// message, the end for an outgoing one (mirrored right to left).
+  /// Where it is across the width: at the end for the user's messages, and
+  /// otherwise at the start.
   AlignmentDirectional get alignment => isOutgoing
       ? AlignmentDirectional.centerEnd
       : AlignmentDirectional.centerStart;
 }
 
-/// Draws a [RawChatMessage] from its details.
+/// Builds a [RawChatMessage].
 ///
 /// {@category Data display}
 typedef RawChatMessageBuilder = Widget Function(
@@ -132,47 +129,14 @@ typedef RawChatMessageBuilder = Widget Function(
   RawChatMessageDetails details,
 );
 
-/// One chat message: [builder] draws the bubble, its sender, time and
-/// status from the [RawChatMessageDetails]; the message says it as one
-/// sentence.
+/// A message in a chat. [builder] draws its bubble, time and status, and a
+/// screen reader reads it as one sentence.
 ///
-/// ## Runs
+/// [runPositionsOf] finds the [position] of each message among those of the
+/// same sender, and [breaksOf] where to put a heading with the time.
 ///
-/// Consecutive messages of one sender close in time form a run, its
-/// bubbles close together with their shared corners tight, the sender's
-/// name over the first and the time under the last. [runPositionsOf] works
-/// out each message's [RawChatRunPosition] from a list of messages, and
-/// [breaksOf] where a time heading ("Today 9:41") goes between them.
-///
-/// ## Screen reader
-///
-/// One node: the sender ([sender], or "You" for an outgoing message), the
-/// message ([text]), the time and the status in words ("You, See you at
-/// six, 9:41 AM, Read"); [semanticLabel] says it in other words. The words the
-/// builder paints are not read a second time. What a person can press in the
-/// message keeps its own node inside the message's (a link, a picture that
-/// opens, a reaction), so a screen reader finds and presses it on every
-/// platform, the web too, and it says when it has the focus.
-///
-/// A failed message's retry button is one of them: the [RawButton] whose
-/// `onPressed` is [RawChatMessageDetails.retry], or a button named
-/// [RawWidgetsLocalizations.retryButtonLabel].
-///
-/// A failed message with [onRetry] whose builder draws no such button offers
-/// "Try again" ([RawWidgetsLocalizations.retryButtonLabel]) itself: as an
-/// action of its node, or on the web, which has none, as a button along its
-/// foot. Inside a [MergeSemantics] it is an action too, which the web leaves
-/// out.
-///
-/// ## Menu
-///
-/// A [RawContextMenu] round the message gives its commands (copy, reply,
-/// delete, retry) to a long press, a right click, Shift+F10 and a screen
-/// reader's "Show menu".
-///
-/// No Material part matches: the runs follow Fluent UI's chat
-/// (`ChatItem.attached`: top, middle, bottom), the statuses the messaging
-/// apps' (sending, sent, delivered, read, not sent).
+/// Draw a button with [RawChatMessageDetails.retry] for a failed message. For a
+/// menu, such as to copy it, put a [RawContextMenu] round it.
 ///
 /// ```dart
 /// RawChatMessage(
@@ -185,7 +149,7 @@ typedef RawChatMessageBuilder = Widget Function(
 ///
 /// {@category Data display}
 class RawChatMessage extends StatelessWidget {
-  /// A message reading [text], sent from [side].
+  /// A message with [text], from [side].
   const RawChatMessage({
     super.key,
     required this.side,
@@ -203,42 +167,43 @@ class RawChatMessage extends StatelessWidget {
   /// Who sent it.
   final RawChatSide side;
 
-  /// The message as a screen reader says it: its text, or a description of
-  /// what it holds ("Photo").
+  /// The text for a screen reader, or a description of what the message shows,
+  /// such as "Photo".
   final String text;
 
-  /// Draws the message.
+  /// Builds the message.
   final RawChatMessageBuilder builder;
 
-  /// Where it sits in its run ([runPositionsOf]).
+  /// Where it is among the messages of the same sender ([runPositionsOf]).
   final RawChatRunPosition position;
 
-  /// Who sent an incoming message ("Ana"); null: not said. An outgoing
-  /// message is the app user's: "You".
+  /// The name of the sender for a screen reader, such as "Ana"; null for none.
+  /// Not used for the user's own messages, which start with "You".
   final String? sender;
 
-  /// When it was sent; null: not said.
+  /// When it was sent; null for no time.
   final DateTime? time;
 
-  /// What became of an outgoing message; null: not said. An incoming
-  /// message has none.
+  /// What happened to a message of the user; null for no status. Not used for a
+  /// message from someone else.
   final RawChatStatus? status;
 
-  /// Sends a failed message again; null: no retry.
+  /// Sends a failed message again; null doesn't offer it.
   final VoidCallback? onRetry;
 
-  /// Whether [time] is written on a 24-hour clock; null: the platform's
-  /// setting (`MediaQuery.alwaysUse24HourFormatOf`).
+  /// Whether the [time] is written as 21:41 and not 9:41 PM; null follows the
+  /// device.
   final bool? alwaysUse24HourFormat;
 
-  /// The whole sentence a screen reader hears, in place of the one made from
-  /// the sender, [text], the time and the status; null: that one.
+  /// What a screen reader reads in place of the sentence with the sender, the
+  /// [text], the time and the status; null reads that one.
   final String? semanticLabel;
 
-  /// Each message's place in its run, for [messages] in the order they
-  /// were sent: a run is one sender's messages ([senderOf]), each sent
-  /// within [within] (five minutes by default) of the one before, not
-  /// broken by a time heading ([breaksOf] with [breakAfter]).
+  /// Where each of [messages], in the order they were sent, is among those of
+  /// the same sender.
+  ///
+  /// Messages belong together when each is at most [within] after the one
+  /// before, with no heading between them ([breaksOf]).
   static List<RawChatRunPosition> runPositionsOf<T>(
     List<T> messages, {
     required Object? Function(T message) senderOf,
@@ -264,9 +229,9 @@ class RawChatMessage extends StatelessWidget {
     ];
   }
 
-  /// Whether a time heading goes before each of [messages], in the order
-  /// they were sent: before the first, before the first of a new day, and
-  /// after a silence of [after] (an hour by default).
+  /// Whether to put a heading with the time before each of [messages], in the
+  /// order they were sent: before the first, the first of a day, and any that
+  /// comes [after] or more after the one before.
   static List<bool> breaksOf<T>(
     List<T> messages, {
     required DateTime Function(T message) timeOf,

@@ -19,7 +19,7 @@ Sound bars draw how loud a recording is from moment to moment, fill up as it pla
 - `ValueChanged<Duration>? onSeek`: Called with the new position when someone presses or drags along the bars.
 - `String? semanticLabel`: The name of the recording, for a screen reader.
 
-`SpectrumSoundBars.recording(…)`: Sound coming in now, at `level`, 0 to 1: a bar comes in at the end ten times a second and the others move over. Also takes `double level`. Without `levels`, `position`, `duration`, `onSeek`.
+`SpectrumSoundBars.recording(…)`: The bars of a sound that is being recorded, with the current `level`. Also takes `double level`. Without `levels`, `position`, `duration`, `onSeek`.
 
 Used with it: [`SpectrumActionButton`](tools-and-work.md), [`SpectrumIcon`](page.md), [`SpectrumSwap`](swap.md).
 

@@ -1,4 +1,4 @@
-/// The faceplate an empty or a failed list stands on.
+/// The panel of an empty list, and of one that couldn't be loaded.
 library;
 
 import 'package:flutter/widgets.dart';
@@ -10,11 +10,9 @@ import '../theme.dart';
 import 'slot.dart';
 import 'window.dart';
 
-/// A faceplate holding a display window that reads [reading], a heading, a
-/// line under it and a key: an empty state's (the window's dashes dim) and a
-/// failed one's (the window's code lit, a lamp lit beside the heading).
+/// A panel with a small display, a title, a text and a button.
 class ApplianceStatePlate extends StatelessWidget {
-  /// A plate headed [title].
+  /// A panel with [title].
   const ApplianceStatePlate({
     super.key,
     required this.reading,
@@ -26,28 +24,27 @@ class ApplianceStatePlate extends StatelessWidget {
     this.style,
   });
 
-  /// What the window reads.
+  /// What the display shows.
   final String reading;
 
-  /// Whether the reading is highlighted at full strength (a code), rather than dim
-  /// (the dashes of nothing to show).
+  /// Whether the display is at full strength, as for the code of an error, and
+  /// not faint.
   final bool lit;
 
-  /// The light of the lamp lit beside the heading; null: no lamp.
+  /// The colour of a light beside the title; null shows none.
   final Color? lamp;
 
-  /// The heading: a [Text] in Appliance's heading surface, or any widget as
-  /// given.
+  /// The title: a [Text] or any widget.
   final Widget title;
 
-  /// The line under it.
+  /// The text below the title.
   final Widget? message;
 
-  /// The key under the text.
+  /// The button below.
   final Widget? action;
 
-  /// Its style, over [ApplianceThemeData.displayStyle]: fill (the window),
-  /// foreground and textStyle (the title).
+  /// Its style, over [ApplianceThemeData.displayStyle]; `foregroundColor` and
+  /// `textStyle` are for the title.
   final ApplianceStyle? style;
 
   @override

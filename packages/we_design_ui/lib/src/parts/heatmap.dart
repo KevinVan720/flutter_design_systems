@@ -12,16 +12,14 @@ import 'chart_parts.dart';
 import 'charts.dart';
 import 'common.dart';
 
-/// A cell of a heatmap, by its row and its column.
+/// A cell of a [WeHeatmap], as its row and its column.
 ///
 /// {@category Charts}
 typedef WeHeatmapCell = RawHeatmapCell;
 
-/// Amounts in rows and columns, as greens from faint to strong: which hours
-/// are busy, which days were missed.
+/// A chart that shows each value of a table as a colour, such as hours by days.
 ///
-/// A cell without a value is an empty outline. The cell that is picked, or
-/// [highlighted], has a line round it.
+/// A pointer, a finger or the arrow keys show one value.
 ///
 /// ```dart
 /// WeHeatmap(
@@ -38,7 +36,7 @@ typedef WeHeatmapCell = RawHeatmapCell;
 ///
 /// {@category Charts}
 class WeHeatmap extends StatelessWidget {
-  /// A heatmap of [values], a row for each of [rowLabels].
+  /// A chart of [values].
   const WeHeatmap({
     super.key,
     required this.values,
@@ -59,7 +57,7 @@ class WeHeatmap extends StatelessWidget {
     this.style,
   });
 
-  /// The values by row, then by column; null where one is missing.
+  /// The values, a list for each row; null for a missing one.
   final List<List<double?>> values;
 
   /// The names of the rows.
@@ -68,37 +66,37 @@ class WeHeatmap extends StatelessWidget {
   /// The names of the columns.
   final List<String> columnLabels;
 
-  /// The chart's name for a screen reader, which then says what the data
-  /// shows.
+  /// The name for a screen reader.
   final String semanticLabel;
 
-  /// The value of the faintest green; null, the least of the values.
+  /// The value with the lightest colour; the lowest one when null.
   final double? min;
 
-  /// The value of the strongest green; null, the greatest of the values.
+  /// The value with the strongest colour; the highest one when null.
   final double? max;
 
-  /// How high a row is. The columns share the width.
+  /// The height of a row. It is larger when the text needs it.
   final double cellHeight;
 
-  /// How values are written.
+  /// How a value is written; as a plain number when null.
   final WeChartValueFormat? valueFormat;
 
-  /// The cell that has the line while none is picked: this hour, today.
+  /// The cell with a border while none is picked, such as the current hour.
   final WeHeatmapCell? highlighted;
 
-  /// What a screen reader hears of the data; null, a sentence made from it.
+  /// A sentence about the values, for a screen reader; when null, one is made
+  /// from them.
   final String? semanticSummary;
 
-  /// Which touches and clicks pick a cell. A pointer over it and the arrow
-  /// keys always do.
+  /// Which gestures pick a cell. In a card that can be pressed, use
+  /// [WeChartInteraction.dragOnly].
   final WeChartInteraction interaction;
 
-  /// Called with the picked cell, or null when it is let go.
+  /// Called with the picked cell, and with null when none is picked.
   final ValueChanged<WeHeatmapCell?>? onActiveCellChanged;
 
-  /// Shows the data as a table: offered to a screen reader. Null, not
-  /// offered.
+  /// Called when a screen reader asks for the values as a table; null doesn't
+  /// offer it.
   final VoidCallback? onShowTable;
 
   /// The focus node; null creates one.
@@ -107,7 +105,10 @@ class WeHeatmap extends StatelessWidget {
   /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// Its look over [WeThemeData.chartStyle]: the words round the cells.
+  /// Its style, over [WeThemeData.chartStyle].
+  ///
+  /// Uses only `foregroundColor`, `textStyle`, and `borderRadius`, for the
+  /// focus ring.
   final WeStyle? style;
 
   @override

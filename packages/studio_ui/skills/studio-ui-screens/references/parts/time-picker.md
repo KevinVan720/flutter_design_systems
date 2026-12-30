@@ -15,17 +15,17 @@ A time picker takes a time of day.
 
 - `required StudioTime value`: Hour and minute of the reminder.
 - `required ValueChanged<StudioTime>? onChanged`: Receives the updated reminder time.
-- `int minuteInterval = 5`: The minutes' step.
-- `String? semanticLabel`: What a screen reader calls it; each drum adds its own word, "Hour" or "Minute" in the reader's language.
-- `String? errorText`: What is wrong, under the picker beside a lit lamp, as under a text field; the window's rim lights in the danger colour and the picker is heard as invalid.
-- `Widget? error`: What is wrong as a widget, in `errorText`'s place (the widget wins); it marks the picker invalid.
+- `int minuteInterval = 5`: The step between the minutes.
+- `String? semanticLabel`: The name for a screen reader, which reads "Hour" or "Minute" after it.
+- `String? errorText`: The error text under it.
+- `Widget? error`: A widget in place of `errorText`.
 
 ## Its pieces
 
 `StudioTime(…)`
 
-- `required int hour`: 0 to 23.
-- `required int minute`: 0 to 59.
+- `required int hour`: The hour, from 0 to 23.
+- `required int minute`: The minute, from 0 to 59.
 
 ## Set a reminder time
 

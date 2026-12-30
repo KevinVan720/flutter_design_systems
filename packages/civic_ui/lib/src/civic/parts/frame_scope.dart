@@ -6,7 +6,7 @@ import '../chrome_metrics.dart';
 
 import '../theme.dart';
 
-/// Space above and below a service or page title in the app header.
+/// The space above and below the title in the top bar.
 double civicHeaderInset(BuildContext context, TextStyle heading) {
   final fontSize = heading.fontSize ?? 19;
   final line =
@@ -14,14 +14,8 @@ double civicHeaderInset(BuildContext context, TextStyle heading) {
   return math.max(CivicSpacing.s12, (CivicChromeMetrics.topBar - line) / 2);
 }
 
-/// Where [CivicScaffold] stands its top bar's words and its page's column:
-/// beside the side navigation, the column at the margin; the bar's words,
-/// when the bar spans the places (a scaffold's own side navigation), where
-/// the centred frame starts, in line with the places under them, and with
-/// the column when the bar stands beside them (an app frame's); with no
-/// side navigation, in a frame [CivicLayout.pageWidth] wide centred in a
-/// wide window, the bar's words and the column starting where the frame
-/// starts.
+/// Tells the top bar and the page where their content starts, beside the
+/// navigation or in the centred frame.
 class CivicFrameScope extends InheritedWidget {
   /// The frame for [child].
   const CivicFrameScope({
@@ -32,33 +26,31 @@ class CivicFrameScope extends InheritedWidget {
     required super.child,
   });
 
-  /// Whether the page stands beside the side navigation.
+  /// Whether the page is beside the navigation at the side.
   final bool besideNavigation;
 
-  /// Whether the top bar spans the side navigation as well as the page.
+  /// Whether the top bar is above the navigation at the side as well.
   final bool barOverNavigation;
 
-  /// How wide the centred frame stands in a wide window.
+  /// The width of the page's content in a wide window.
   final double pageWidth;
 
-  /// The width of the frame at [context]: its scope's, else
-  /// [CivicLayout.pageWidth].
+  /// The width of the page's content at [context]; [CivicLayout.pageWidth]
+  /// without a frame.
   static double pageWidthOf(BuildContext context) =>
       context
           .dependOnInheritedWidgetOfExactType<CivicFrameScope>()
           ?.pageWidth ??
       CivicLayout.pageWidth;
 
-  /// Whether the page at [context] stands beside the side navigation; false
-  /// outside a scaffold.
+  /// Whether the page at [context] is beside the navigation at the side.
   static bool besideNavigationOf(BuildContext context) =>
       context
           .dependOnInheritedWidgetOfExactType<CivicFrameScope>()
           ?.besideNavigation ??
       false;
 
-  /// The inset from its start a top bar's words take at [context], in a
-  /// window [width] wide.
+  /// The space before the title in a top bar, in a window of [width].
   static double startOf(BuildContext context, double width) {
     final scope = context.dependOnInheritedWidgetOfExactType<CivicFrameScope>();
     final frame = scope?.pageWidth ?? CivicLayout.pageWidth;
@@ -70,8 +62,7 @@ class CivicFrameScope extends InheritedWidget {
         : CivicLayout.marginFor(width);
   }
 
-  /// The inset from its end a top bar's actions take at [context], in a
-  /// window [width] wide.
+  /// The space after the buttons in a top bar, in a window of [width].
   static double endOf(BuildContext context, double width) {
     final scope = context.dependOnInheritedWidgetOfExactType<CivicFrameScope>();
     return scope != null && scope.besideNavigation && !scope.barOverNavigation
@@ -89,15 +80,13 @@ class CivicFrameScope extends InheritedWidget {
       oldWidget.pageWidth != pageWidth;
 }
 
-/// Marks the band a [CivicScaffold] stands across its top: a top bar there
-/// takes the frame's insets ([CivicFrameScope]), its text in line with the
-/// page's column; one anywhere else (in the page, a pane, a sheet) stands
-/// alone and centres the frame on its own width.
+/// Marks the place of a [CivicScaffold] for its top bar. A top bar there lines
+/// up with the page; any other lines up with itself.
 class CivicBarSlot extends InheritedWidget {
-  /// The scaffold's top band, [child].
+  /// The place for the top bar.
   const CivicBarSlot({super.key, required super.child});
 
-  /// Whether [context] is a scaffold's top band.
+  /// Whether [context] is in that place.
   static bool of(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<CivicBarSlot>() != null;
 
@@ -105,21 +94,19 @@ class CivicBarSlot extends InheritedWidget {
   bool updateShouldNotify(CivicBarSlot oldWidget) => false;
 }
 
-/// Marks a [CivicNavigationBar] a [CivicScaffold] stands down the start as a
-/// rail (from [CivicLayout.medium] to [CivicLayout.expanded] wide) rather
-/// than along the bottom.
+/// Marks a [CivicNavigationBar] that is at the side, not at the bottom.
 class CivicRailScope extends InheritedWidget {
-  /// The rail for [child], [leading] (an app's one act) over its places.
+  /// The navigation in [child], with [leading] above its items.
   const CivicRailScope({super.key, this.leading, required super.child});
 
-  /// What stands over the rail's places.
+  /// Shown above the items.
   final Widget? leading;
 
-  /// The rail's [leading] at [context].
+  /// The [leading] at [context].
   static Widget? leadingOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<CivicRailScope>()?.leading;
 
-  /// Whether the bar at [context] stands as a rail.
+  /// Whether the navigation at [context] is at the side.
   static bool of(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<CivicRailScope>() != null;
 

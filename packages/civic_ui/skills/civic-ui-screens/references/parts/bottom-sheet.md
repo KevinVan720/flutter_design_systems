@@ -12,7 +12,7 @@ A bottom sheet slides up from the bottom of the screen and keeps the page in pla
 
 ## How it is made
 
-`showCivicBottomSheet<T>(…)` gives `Future<T?>`: Raises `builder`'s content from the foot of the screen on a sheet: the page's surface on a hairline and the soft shadow, its top corners rounded as a card's, a grabber over its `title` and a Close button at the title's end, the content under them scrolling, `actions` at its foot over a hairline. ui_core's `RawBottomSheetRoute`, Civic's painting.
+`showCivicBottomSheet<T>(…)` gives `Future<T?>`: Opens a sheet at the bottom of the screen, for a short task such as a filter.
 
 - `required BuildContext context`: Where the sheet is raised from.
 - `required WidgetBuilder builder`: Builds what the sheet holds.

@@ -16,11 +16,11 @@ A pie or donut chart shows how a whole is divided.
 - `required List<(String, double)> slices`: Names each category and its share of the total.
 - `required String semanticLabel`: Names the budget and plan.
 - `double size = 168`: Sets the diameter of the chart.
-- `String Function(double)? valueText`: A value in words; the figure otherwise.
-- `bool loading = false`: Whether its readings are still coming.
-- `String? emptyLabel`: What the window says when there are none; null reads the reader's word for empty ("Empty").
-- `bool showTableToggle = false`: Whether a "Show data table" disclosure under the chart opens its values as a table for anyone.
-- `String? labelHeader`: The table's first column heading (what the rows are: "Month"); none when null.
+- `String Function(double)? valueText`: Writes a value, as "£42"; null writes the number in the user's language.
+- `bool loading = false`: Whether the values are still loading.
+- `String? emptyLabel`: The text of a chart without values; null says "Empty" in the user's language.
+- `bool showTableToggle = false`: Whether a section below the chart shows its values as a table.
+- `String? labelHeader`: The heading of the table's first column, as "Month"; null has none.
 
 Used with it: [`ApplianceButton`](button.md).
 

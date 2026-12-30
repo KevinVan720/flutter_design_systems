@@ -10,31 +10,26 @@ import '../icon/icon.dart';
 import '../../parts/words.dart';
 import '../../parts/subtle.dart';
 
-/// How a [Fluent2DescriptionList] lays its pairs: [columns] the label at the
-/// start and the value beside it, [stacked] the label over the value (a
-/// narrow details pane), or [auto]: columns from 360 wide, stacked under.
+/// Where the labels of a [Fluent2DescriptionList] are.
 enum Fluent2DescriptionListLayout {
-  /// Columns where there is space, stacked where there is not.
+  /// Beside the values from a width of 360, else above them; the default.
   auto,
 
-  /// Each term beside its value.
+  /// Beside the values.
   columns,
 
-  /// Each term over its value.
+  /// Above the values.
   stacked,
 }
 
-/// One fact of a [Fluent2DescriptionList]: its [label] and its [value] (or a
-/// [child] standing as the value: a persona, a tag), a glyph before the
-/// value ([icon]), and what a press on it opens ([onPressed], its chevron at
-/// the end).
+/// A label with its value in a [Fluent2DescriptionList].
 ///
 /// ```dart
 /// Fluent2DescriptionItem('Owner', 'Kai Tanaka', icon: Fluent2Icon(Fluent2Icons.person))
 /// ```
 @immutable
 class Fluent2DescriptionItem {
-  /// A term called [label] with its value.
+  /// [label] with [value].
   const Fluent2DescriptionItem(
     this.label,
     this.value, {
@@ -44,31 +39,26 @@ class Fluent2DescriptionItem {
     this.onPressed,
   });
 
-  /// The term.
+  /// The label.
   final String label;
 
-  /// [label] as a widget of the app's own, drawn in its place; [label]
-  /// still names it (for a screen reader, search and type-ahead).
+  /// Shown instead of [label], which still names it for a screen reader.
   final Widget? labelWidget;
 
-  /// The value's words; null shows [child].
+  /// The value as text. With a [child] it isn't used.
   final String? value;
 
-  /// The value as a widget, when it is more than words.
+  /// Shown instead of [value], such as a tag.
   final Widget? child;
 
-  /// The glyph before [label]; null shows none.
+  /// An icon before the value.
   final Widget? icon;
 
-  /// Called when the item is pressed; null makes it still.
+  /// Called when pressed; null makes it plain text.
   final VoidCallback? onPressed;
 }
 
-/// A record's facts as a Fluent 2 details pane draws them (a file's type,
-/// size, owner and dates): each [Fluent2DescriptionItem] a pair, the label in
-/// caption1 and the third text colour, the value in body1, laid in [layout]; a
-/// hairline between pairs with [dividers]. An optional [title] heads it in
-/// subtitle2. Read as label and value, pair by pair.
+/// A list of labels with their values, such as the size and the owner of a file.
 ///
 /// ```dart
 /// Fluent2DescriptionList(title: Text('Details'), properties: const [Fluent2DescriptionItem('Type', 'Document'), Fluent2DescriptionItem('Size', '2.4 MB'), Fluent2DescriptionItem('Owner', 'Kai Tanaka')])
@@ -85,25 +75,22 @@ class Fluent2DescriptionList extends StatelessWidget {
     super.key,
   });
 
-  /// The terms and values, in order.
+  /// The labels and values, in order.
   final List<Fluent2DescriptionItem> properties;
 
-  /// The list's heading; null shows none.
+  /// A heading above the list.
   final Widget? title;
 
-  /// Each term beside its value, over it, or picked by the space.
+  /// Whether the labels are beside the values or above them.
   final Fluent2DescriptionListLayout layout;
 
-  /// Whether a hairline stands between items.
+  /// Whether there are lines between them.
   final bool dividers;
 
-  /// The label column's width in the [Fluent2DescriptionListLayout.columns] layout.
+  /// The width of the labels when they are beside the values.
   final double labelWidth;
 
-  /// How it looks over its component theme
-  /// ([Fluent2ComponentThemes.table]): a plate, border, outline, padding and
-  /// least size round the whole part, and the text colour of the text and icons it
-  /// leaves unstyled ([Fluent2Styled]).
+  /// Its style, over [Fluent2ComponentThemes.table], around the whole component; see [Fluent2Styled].
   final Fluent2Style? style;
 
   @override

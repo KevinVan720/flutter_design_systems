@@ -27,7 +27,7 @@ A description list sets labels and their values in pairs.
 `AntDescription(…)`
 
 - `required Widget label`: The name.
-- `required Widget child`: What it is.
+- `required Widget child`: The value.
 
 `AntSize`: `small`, `middle`, `large`
 

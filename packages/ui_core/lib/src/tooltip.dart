@@ -1,6 +1,5 @@
-/// A design system's tooltip on Flutter's [RawTooltip]: shown on keyboard
-/// focus, told which side of the control its tip took, and heard once with the
-/// control.
+/// Tooltips that also show on keyboard focus and know which side they opened
+/// on.
 library;
 
 import 'dart:async';
@@ -18,23 +17,12 @@ import 'internal/focus_visible.dart';
 import 'internal/page_in_use.dart';
 import 'internal/placement.dart';
 
-/// Shows the tooltip round it while its child has the keyboard's focus, as
-/// it shows while a pointer rests on the child.
+/// Makes a [RawTooltip] also show while the control has the keyboard focus,
+/// which Flutter's doesn't do (flutter/flutter#196554).
 ///
-/// Flutter's [RawTooltip] (and so a `Tooltip`) shows on a pointer's hover
-/// and a finger's press; this adds the keyboard's focus
-/// (flutter/flutter#196554). Put this as the tooltip's child, round the
-/// control: when the control takes keyboard focus (a Tab, not a tap), the
-/// tip shows at once; when the focus leaves, the tip it showed goes, and a
-/// Tab from one tipped control to the next shows the next one's. Escape hides
-/// it (a hovered tip too, from Flutter 3.50), and a tip that shows goes as its
-/// control opens a [RawPopover], or as a menu, a dialog or a page opens over the
-/// one it is on, on the app's own navigator too where the page has one of its
-/// own: pressed by a screen reader, the control has no pointer come down that
-/// would hide it.
-///
-/// Put the [RawTooltip] in a [RawTooltipSemantics], so that a screen reader
-/// hears the tip with the control, and a control's own name once.
+/// Put it inside the tooltip, round the control. The tooltip hides when the
+/// focus leaves, on Escape, and when the control opens a [RawPopover] or a
+/// dialog. Put a [RawTooltipSemantics] round the tooltip as well.
 ///
 /// ```dart
 /// RawTooltip(
@@ -49,10 +37,10 @@ import 'internal/placement.dart';
 // focus (flutter/flutter#196554), its body can defer to Flutter's; the widget
 // stays.
 class RawTooltipFocusTrigger extends StatefulWidget {
-  /// Shows the tooltip round [child] while [child] has keyboard focus.
+  /// Shows the tooltip round [child] while [child] has the keyboard focus.
   const RawTooltipFocusTrigger({super.key, required this.child});
 
-  /// The control the tooltip describes.
+  /// The control with the tooltip.
   final Widget child;
 
   @override
@@ -197,19 +185,10 @@ class _RawTooltipFocusTriggerState extends State<RawTooltipFocusTrigger> {
   );
 }
 
-/// Says a tooltip with the control it tips, and leaves it out where it only
-/// repeats the control's name.
+/// Makes a screen reader read a tooltip together with its control, and leaves
+/// it out when it only repeats the control's name.
 ///
-/// Put it round the [RawTooltip]. [RawTooltip] says its `semanticsTooltip` on a
-/// [Semantics] round the control, and a control with a node of its own (a
-/// button, a link) leaves it outside that node: a screen reader hears the tip
-/// apart from the control. Here the two are one node, as in a
-/// [MergeSemantics].
-///
-/// An icon button's tooltip is often the button's own name. A screen reader
-/// hears a node's name and its tooltip, so it would hear "Save, Save"; here it
-/// hears "Save". A tooltip with words of its own ("Copy the link" on "Share")
-/// is heard after the name, and one on a control without a name is its name.
+/// Put it round the [RawTooltip]. Without it the two are read separately.
 ///
 /// ```dart
 /// RawTooltipSemantics(
@@ -223,16 +202,14 @@ class _RawTooltipFocusTriggerState extends State<RawTooltipFocusTrigger> {
 ///
 /// {@category Overlays & routes}
 class RawTooltipSemantics extends SingleChildRenderObjectWidget {
-  /// Merges the tooltip [child] with the control under it.
+  /// Joins the tooltip [child] with its control.
   const RawTooltipSemantics({super.key, required Widget super.child});
 
-  /// Whether a [RawTooltip] is round the widget of [context] alone, with
-  /// nothing beside it: false in a card with a tooltip of its own, among the
-  /// card's other parts.
+  /// Whether a [RawTooltip] stands round the widget of [context] and nothing
+  /// else is inside it.
   ///
-  /// A control that shows its own name as a tooltip asks here, and leaves the
-  /// place to one an app put round it, which often says more ("Save, Ctrl S"). Here
-  /// `tipped` is the button in the design system's own tooltip.
+  /// Ask it in a control that shows its own name as a tooltip, and leave yours
+  /// out when the app has put one round it already.
   ///
   /// ```dart
   /// Widget build(BuildContext context) =>
@@ -297,17 +274,12 @@ class _RenderTooltipSemantics extends RenderMergeSemantics {
   }
 }
 
-/// Places a [RawTooltip]'s tip as ui_core places a popover, and tells the
-/// tip which side of the control it took, for a tail that points at it. A tip
-/// that comes while its control's own [RawPopover] is open, a menu or a panel,
-/// goes again before it is seen.
+/// Places the tooltip that [builder] builds and tells it which side it opened
+/// on, for an arrow that points at the control.
 ///
-/// [builder] builds the tooltip with the `positionDelegate` given. Flutter's
-/// [RawTooltip] gives its `tooltipBuilder` only the animation, so the tip
-/// reads the side with [RawTooltipPlacement.sideOf]: null until the tip has
-/// been laid out once, then the side it took, a frame after it moved.
-/// Wherever it goes, the tip keeps clear of the screen's edges, the
-/// on-screen keyboard and a [RawPopoverPadding].
+/// Give the `positionDelegate` of [builder] to the [RawTooltip], and read the
+/// side in its `tooltipBuilder` with [sideOf]. The tooltip stays inside the
+/// screen, clear of the on-screen keyboard and of a [RawPopoverPadding].
 ///
 /// ```dart
 /// RawTooltipPlacement(
@@ -326,18 +298,18 @@ class _RenderTooltipSemantics extends RenderMergeSemantics {
 // tooltipBuilder where the tip went (no issue filed yet), its body can defer
 // to Flutter's; the widget stays.
 class RawTooltipPlacement extends StatefulWidget {
-  /// Places the tip of the tooltip [builder] builds by [placement].
+  /// Places the tooltip that [builder] builds by [placement].
   const RawTooltipPlacement({
     super.key,
     this.placement = defaultPlacement,
     required this.builder,
   });
 
-  /// Where the tip goes: [defaultPlacement] by default.
+  /// Where the tooltip opens; [defaultPlacement] by default.
   final RawPopoverPlacement placement;
 
-  /// Above the control, centred on it, 4 px from it; below where there are
-  /// fewer than 48 px above (two lines of a tip) and more below.
+  /// Above the control and centred, 4 away from it; below when there is less
+  /// than 48 above and more below.
   static const RawPopoverPlacement defaultPlacement = RawPopoverPlacement(
     side: RawPopoverSide.above,
     align: RawPopoverAlign.center,
@@ -345,28 +317,25 @@ class RawTooltipPlacement extends StatefulWidget {
     matchAnchorWidth: false,
   );
 
-  /// Builds the [RawTooltip], with `positionDelegate` as its own.
+  /// Builds the [RawTooltip]. Pass it the `positionDelegate`.
   final Widget Function(
     BuildContext context,
     TooltipPositionDelegate positionDelegate,
   )
   builder;
 
-  /// The side of the control the tip at [context] took, from inside a
-  /// [RawTooltipPlacement]'s tooltip: null before it was laid out. [context]
-  /// builds again when it changes.
+  /// The side the tooltip at [context] opened on; null before its first layout.
+  /// [context] is rebuilt when it changes.
   static RawPopoverSide? sideOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<_TipSide>()?.notifier?.value;
 
-  /// Where the control's middle is, in the coordinates of the tip at [context],
-  /// from inside a [RawTooltipPlacement]'s tooltip: null outside one. A tip that
-  /// the screen's edge moved aside has it off its own middle.
+  /// Where the control's centre is, in the coordinates of the tooltip at
+  /// [context]; null outside a [RawTooltipPlacement].
   ///
-  /// Its value is null before the tip was laid out, and is set as it is, before it
-  /// is painted. So a `CustomPainter` given it as its `repaint` listenable, which
-  /// reads it in `paint`, points an arrow at the control from the first frame on,
-  /// as with [RawPopoverInfo.surfaceRect]. A widget can't build from it: paint the
-  /// arrow instead.
+  /// Use it to draw an arrow, also when the screen's edge has moved the tooltip
+  /// aside: give it to a `CustomPainter` as its `repaint` and read it in
+  /// `paint`. Its value is null before the first layout. A widget can't build
+  /// from it.
   static ValueListenable<Offset?>? anchorOf(BuildContext context) =>
       context.getInheritedWidgetOfExactType<_TipSide>()?.anchor;
 

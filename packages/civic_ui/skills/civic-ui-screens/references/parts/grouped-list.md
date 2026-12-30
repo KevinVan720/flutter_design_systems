@@ -21,12 +21,12 @@ A grouped list puts rows that belong together under one name.
 
 `CivicSummaryRow(…)`
 
-- `required String label`: What was asked, in a few words: Name, Date of birth.
-- `required Widget value`: The answer, as the reader gave it.
-- `String? actionLabel`: The action's word, in the reader's language: Change.
-- `String? actionSemanticLabel`: What a screen reader hears for the action: Change your name.
-- `VoidCallback? onActionPressed`: Called by the action; null shows no action.
-- `Uri? actionUrl`: The address of the question's page the action goes back to: with one, Change is read as a link to it (`CivicLink.url`); without one, as a button that runs `onActionPressed` in place.
+- `required String label`: The label, such as "Date of birth".
+- `required Widget value`: The value.
+- `String? actionLabel`: The label of the link, such as "Change".
+- `String? actionSemanticLabel`: The name of the link for a screen reader, such as "Change your name"; `actionLabel` and `label` when null.
+- `VoidCallback? onActionPressed`: Called when the link is pressed.
+- `Uri? actionUrl`: The address of the page to change it, for the browser and a screen reader.
 
 Used with it: [`CivicSummaryList`](description-list.md).
 

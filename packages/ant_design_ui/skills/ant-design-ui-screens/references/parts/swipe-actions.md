@@ -26,8 +26,8 @@ Swipe actions are commands that appear when a row is pulled aside.
 
 - `required String label`: Its name (and its screen reader action's).
 - `required VoidCallback onPressed`: Runs it.
-- `bool primary = false`: Whether it is in the main colour; grey otherwise.
-- `AntHue? hue`: Its colour, where it is another.
+- `bool primary = false`: Whether it has the primary colour; otherwise it is grey.
+- `AntHue? hue`: Another colour.
 - `bool danger = false`
 - `Widget? icon`
 

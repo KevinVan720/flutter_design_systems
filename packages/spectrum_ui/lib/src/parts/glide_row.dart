@@ -6,10 +6,10 @@ import 'package:ui_core/ui_core.dart';
 
 import '../surface/surface.dart';
 
-/// Items in a row (or a column) with one piece behind the chosen one,
-/// which glides to the next. Not exported.
+/// Items in a row or a column with a background behind the selected one, which
+/// moves to the next.
 class SpectrumGlideRow extends StatefulWidget {
-  /// [children] with [piece] behind the one at [index].
+  /// A row of [children] with [piece] behind the one at [index].
   const SpectrumGlideRow({
     super.key,
     required this.index,
@@ -22,28 +22,28 @@ class SpectrumGlideRow extends StatefulWidget {
     this.gap = 0,
   });
 
-  /// Which is chosen; none when it is out of range.
+  /// The index of the selected item; outside the list for none.
   final int index;
 
-  /// The piece behind the chosen item, laid out to its size.
+  /// The background, as large as the selected item.
   final Widget piece;
 
   /// The items.
   final List<Widget> children;
 
-  /// Along the page, or down it.
+  /// Whether they are in a row or in a column.
   final Axis direction;
 
-  /// Whether every item is as wide as the widest, as far as no word breaks.
+  /// Whether all items are as wide as the widest.
   final bool equal;
 
   /// Whether they share the whole width.
   final bool expand;
 
-  /// Whether they stand under each other where a row would break a word.
+  /// Whether they are below each other when a row has no space for them.
   final bool stacks;
 
-  /// The room between two items.
+  /// The space between two items.
   final double gap;
 
   @override
@@ -159,7 +159,7 @@ class _RenderGlideRow extends RenderBox
     markNeedsLayout();
   }
 
-  /// The piece sets off from where it is now.
+  /// Starts the movement from the place where the background is now.
   void leave() => _from = _piece;
 
   @override

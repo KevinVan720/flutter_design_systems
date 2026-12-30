@@ -3,17 +3,16 @@ import 'package:flutter/widgets.dart';
 import '../material/metal.dart';
 import '../material/part.dart';
 
-/// How much smaller than `Metal.latch` draws it a latch stands on a page.
+/// The size of a checkbox, of the size `Metal.latch` draws.
 const double latchScale = 0.7;
 
-/// The push-latch of a check box, 28 wide: latched in and lit with [on] 1, or,
-/// with [on] 0.5, half way with a lit dash on a dark jewel, so it reads apart
-/// from a checked one even in greyscale.
+/// The box of a checkbox: down and lit with [on] 1, half way and with a dash
+/// with 0.5.
 class LatchFace extends StatelessWidget {
-  /// A latch in [states].
+  /// The box of a checkbox in [states].
   const LatchFace({super.key, required this.on, required this.states});
 
-  /// How far it is latched: 0, 0.5 or 1.
+  /// How far it is down: 0, 0.5 or 1.
   final double on;
 
   /// The states ui_core reports.

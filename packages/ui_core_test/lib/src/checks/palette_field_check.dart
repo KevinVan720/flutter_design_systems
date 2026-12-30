@@ -1,17 +1,11 @@
 part of '../checks.dart';
 
-/// Whether the field of an open command palette (or of any overlay with a
-/// field over a list it filters) stays where it is while the reader types.
+/// Finds a command palette whose text field moves while the user types, because
+/// its list gets shorter.
 ///
-/// A palette placed by its middle moves as its list gets shorter, and the
-/// line being typed goes with it. The check types each of [queries] in the
-/// open overlay's first text field and reads its top each time: `in a popup
-/// "Commands": the text field moves 52 px down as "zzzz" is typed`. Give it a
-/// word that leaves a few commands and one that leaves none. Then it clears
-/// the field, and reads its top once more.
-///
-/// It reads layout boxes, and no pixels. A test opens the palette, lets it
-/// settle, then:
+/// It types each of [queries] into the first text field of the open palette,
+/// then clears it. `showRawCommandPalette` keeps the field in its place, and so
+/// does `RawSteadyAlign` in a route of your own. Open the palette, then:
 ///
 /// ```dart
 /// expect(
@@ -21,27 +15,23 @@ part of '../checks.dart';
 ///   hasNoDesignProblems,
 /// );
 /// ```
-///
-/// ui_core's `showRawCommandPalette` keeps the field's place, and its
-/// `RawSteadyAlign` does so in a route of a design's own.
 @immutable
 class DesignPaletteFieldCheck implements DesignCheck {
-  /// A check that types [queries].
+  /// Creates the check.
   const DesignPaletteFieldCheck({
     this.label = '',
     required this.queries,
     this.tolerance = 0.5,
   });
 
-  /// What the check's messages call what it checks: the design system, the
-  /// screen or the part.
+  /// The name of what is checked, for the messages.
   final String label;
 
-  /// What it types, one after the other: words that leave fewer commands,
-  /// and one that leaves none.
+  /// What it types, one after the other. Give it a text that leaves a few
+  /// commands, and one that leaves none.
   final List<String> queries;
 
-  /// How far, in logical pixels, the field may move.
+  /// How far the field can move, in logical pixels.
   final double tolerance;
 
   @override

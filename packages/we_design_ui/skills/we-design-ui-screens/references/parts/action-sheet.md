@@ -12,7 +12,7 @@ An action sheet lists a few commands for one item, with a way to cancel.
 
 ## How it is made
 
-`showWeActionSheet(…)` gives `Future<void>`: Shows a `WeActionSheet` of `actions` at the window's foot, and in a wide window a menu where the reader pressed.
+`showWeActionSheet(…)` gives `Future<void>`: Opens a `WeActionSheet` with `actions`, or in a wide window a menu where the user pressed.
 
 - `required BuildContext context`: A context under the app's navigator.
 - `required List<WeSheetAction> actions`: The choices: each a `WeSheetAction` with a label, `onPressed`, an optional icon and `isDestructiveAction`.

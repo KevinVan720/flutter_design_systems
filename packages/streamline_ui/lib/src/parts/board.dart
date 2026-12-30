@@ -21,20 +21,14 @@ const double _inset = 9, _corner = 13;
 // A tray's metal edge.
 const double _rim = 1.4;
 
-/// A board: columns of cards that move within a column and from one to another,
-/// like the steps of a job. Each column is a shallow tray cut in the page, with
-/// enamel plates in chrome rims lying in it. The plate held is lit from behind,
-/// and where it will lie the tray has a recess of its size.
+/// A board: columns of cards that a user moves within a column and to another,
+/// as the steps of a job. It needs a height, as from an [Expanded].
 ///
-/// The app holds the lists: [onMove] says where a card was put, and the board
-/// shows what [columns] then say; a move the app does not make goes back.
-/// [canMove] refuses a place before the card gets there.
+/// The app keeps the lists. [onMove] says where a card was put, and the board
+/// shows what [columns] say then. [canMove] can refuse a place.
 ///
-/// A mouse drags a card at once, a finger after a short rest. With the keyboard
-/// the arrow keys go from card to card, Space picks one up and puts it down,
-/// Escape puts it back. On a phone a column takes most of the width.
-///
-/// It needs a height: put it in an [Expanded] or a [SizedBox].
+/// A mouse drags a card at once, a finger after a short hold. With the arrow
+/// keys, Space picks a card up and puts it down, and Escape puts it back.
 ///
 /// ```dart
 /// SizedBox(
@@ -70,45 +64,43 @@ class StreamlineBoard<T extends Object> extends StatelessWidget {
     this.style,
   });
 
-  /// The columns, from the start of the reading direction.
+  /// The columns, in the reading direction.
   final List<RawBoardColumn<T>> columns;
 
-  /// A card's name, for a screen reader's messages.
+  /// The name of a card for a screen reader.
   final String Function(T item) labelOf;
 
-  /// Builds what is on a card.
+  /// Builds the content of a card.
   final Widget Function(BuildContext context, T item) itemBuilder;
 
-  /// Called with the move a person made; null: the cards stay where they are.
+  /// Called when a user moves a card; null lets no card move.
   final ValueChanged<RawBoardMove<T>>? onMove;
 
-  /// Whether a card may go to a place; null: anywhere. No place opens where it
-  /// is false.
+  /// Whether a card may go to a place; null allows every place.
   final bool Function(RawBoardMove<T> move)? canMove;
 
-  /// A card's key, unique on the board; null: the card itself.
+  /// A key for a card, unique on the board; null uses the item itself.
   final Object Function(T item)? keyOf;
 
-  /// Called when a card is pressed, or Enter pressed on it; null: a press does
-  /// nothing.
+  /// Called when a card is pressed, also with Enter; null does nothing.
   final ValueChanged<T>? onActivate;
 
-  /// A column's width where the columns don't all fit; where they do they share
-  /// the board's width.
+  /// The width of a column when they don't all fit. Otherwise they share the
+  /// board's width.
   final double columnWidth;
 
   /// The space round the columns, which scrolls with them.
   final EdgeInsets padding;
 
-  /// Scrolls the board sideways. Yours to dispose.
+  /// The controller of the sideways scrolling. You dispose it.
   final ScrollController? controller;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// A card's style over [StreamlineThemeData.boardStyle]: `backgroundColor`
-  /// (its enamel), `foregroundColor` and `textStyle` (its words),
-  /// `borderRadius`, `padding`, and its own light
+  /// The style of the cards, over [StreamlineThemeData.boardStyle]. Uses
+  /// `backgroundColor` for the surface, `foregroundColor`, `textStyle`,
+  /// `borderRadius`, `padding` and its effects
   /// ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
   final StreamlineStyle? style;
 

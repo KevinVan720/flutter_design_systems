@@ -1,5 +1,4 @@
-/// Ledger: records kept in ink. Warm paper, dark rules and dot leaders,
-/// engraved serif figures, mono amounts and a green seal.
+/// Ledger, a design system for apps about money, in the style of a bank book.
 library;
 
 export 'package:flutter/services.dart'

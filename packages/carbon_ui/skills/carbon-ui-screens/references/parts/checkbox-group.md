@@ -17,14 +17,14 @@ A checkbox group is one question with several answers, any number of which can b
 - `required List<T> options`: Orders, Messages and Offers, in reading order.
 - `required String Function(T) labelOf`: Each option's words.
 - `Set<T>? value`: The checked options.
-- `Set<T> initialValue = const {}`: The options checked at first while `value` is null.
+- `Set<T> initialValue = const {}`: The options checked at first, when `value` is null.
 - `ValueChanged<Set<T>>? onChanged`: Called with the checked options after a press.
-- `bool Function(T)? isEnabled`: Whether one option can be changed; all can when null.
+- `bool Function(T)? isEnabled`: Whether an option can be used; null for all of them.
 - `String? legendText`: Names the question the boxes answer.
 - `String? helperText`: Says what to choose, under the boxes.
 - `String? errorText`: Says what to fix; the group and every box show Carbon's invalid state.
 - `String? selectAllLabel`: Adds a parent box that checks or clears them all, mixed while some are checked.
-- `Axis direction = Axis.vertical`: Down the page (the default) or along a row.
+- `Axis direction = Axis.vertical`: Whether the checkboxes stand below each other or in a row, which continues on the next line when it is full.
 
 ## Choose alerts
 

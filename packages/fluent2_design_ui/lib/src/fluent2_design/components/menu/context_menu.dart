@@ -1,4 +1,4 @@
-/// Fluent 2's context menu: [Fluent2ContextMenu].
+/// A menu on a right click: [Fluent2ContextMenu].
 library;
 
 import 'package:flutter/foundation.dart';
@@ -12,18 +12,14 @@ import 'menu.dart' show Fluent2MenuRowSurface;
 
 export 'package:ui_core/ui_core.dart' show RawMenuEntry;
 
-/// Fluent's Menu for [child], opened at the pointer on a long press, a
-/// right click, Shift+F10 or the Menu key: [entries] as Fluent's menu rows
-/// (the glyph, the words in body1, a shortcut in the third text colour, a
-/// destructive one in the danger text colour) on its menu surface,
-/// [RawMenuEntry.divider] a hairline between groups. Down and Up move,
-/// Enter runs, Escape closes and gives the focus back.
+/// A menu for [child] that opens at the pointer on a right click or a long press, and with Shift+F10 or the Menu key.
+/// For a menu that a button opens, use [Fluent2Menu.show].
 ///
 /// ```dart
 /// Fluent2ContextMenu(entries: [RawMenuEntry(label: 'Copy', onPressed: copy)], child: bubble)
 /// ```
 class Fluent2ContextMenu extends StatelessWidget {
-  /// A context menu of [entries] for [child].
+  /// A menu with [entries] for [child].
   const Fluent2ContextMenu({
     super.key,
     required this.entries,
@@ -31,10 +27,10 @@ class Fluent2ContextMenu extends StatelessWidget {
     this.semanticLabel,
   });
 
-  /// The rows, in order; [RawMenuEntry.divider] rules between groups.
+  /// The entries, in order; [RawMenuEntry.divider] is a line between them.
   final List<RawMenuEntry> entries;
 
-  /// What the menu is for.
+  /// The widget that the menu is for.
   final Widget child;
 
   /// The name for a screen reader.

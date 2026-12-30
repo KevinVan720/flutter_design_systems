@@ -12,7 +12,7 @@ A bottom sheet slides up from the bottom of the screen and keeps the page in pla
 
 ## How it is made
 
-`showMinimalBottomSheet<T>(context, …)` gives `Future<T?>`: Present a transient modal sheet from a control — a picker, a filter, a short create form — over the whole app, on the root navigator.
+`showMinimalBottomSheet<T>(context, …)` gives `Future<T?>`: Opens a `MinimalBottomSheet` over the app, such as a short form.
 
 - `BuildContext context`
 - `Widget? title`: Heading at the top of the panel.
@@ -28,11 +28,11 @@ A bottom sheet slides up from the bottom of the screen and keeps the page in pla
 
 `MinimalSheetAction(label, …)`
 
-- `Widget label`: What it says.
-- `required VoidCallback? onPressed`: What the button performs; null turns it off.
-- `bool isDefaultAction = false`: The confirming register: the accent button rather than the bordered one.
+- `Widget label`: The label.
+- `required VoidCallback? onPressed`: Called when pressed; null disables it.
+- `bool isDefaultAction = false`: Whether it is the main button, in the accent colour.
 
-`MinimalSheetAction.cancel(…)`: The dismissive action, saying `label`: it closes the sheet, as `Navigator.maybePop` does. Without `onPressed`, `isDefaultAction`.
+`MinimalSheetAction.cancel(…)`: A button labelled `label` that closes the sheet. Without `onPressed`, `isDefaultAction`.
 
 Used with it: [`MinimalButton`](button.md).
 

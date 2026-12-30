@@ -8,49 +8,40 @@ import '../../theme.dart';
 import '../../styled.dart';
 import '../../parts/words.dart';
 
-/// A divider's weight, Fluent's `appearance`: [standard] (Fluent's
-/// `default`) the second stroke under the second text colour, [subtle] the third
-/// stroke and text colour, [brand] the brand's stroke and text colour, [strong] the first.
+/// A divider's colour.
 enum Fluent2DividerAppearance {
-  /// The standard rule.
+  /// Light grey, the default.
   standard,
 
-  /// A fainter rule.
+  /// A fainter grey.
   subtle,
 
-  /// A rule in the brand colour.
+  /// The brand colour.
   brand,
 
-  /// A stronger rule.
+  /// A stronger grey.
   strong,
 }
 
-/// Where a divider's words stand, Fluent's `alignContent`: [start] 8 from
-/// the line's start, [center], [end] 8 from its end.
+/// Where a divider's label is.
 enum Fluent2DividerAlign {
-  /// Its text at the rule's start.
+  /// Near the start.
   start,
 
-  /// Its text in the middle.
+  /// In the middle.
   center,
 
-  /// Its text at the rule's end.
+  /// Near the end.
   end,
 }
 
-/// Fluent 2's Divider: a 1 hairline separating content, across
-/// ([vertical] false) or down, optionally with [label] in caption1 set in
-/// it 12 from the lines either side, at [align]; [inset] keeps 12 off its
-/// ends. A vertical one is 20 tall at least (84 with words). A divider is a
-/// separator, not an edge a control is read by: its strokes are Fluent's
-/// own (`neutralStroke2` by default), its text in a readable text colour. Read as its
-/// words, or as nothing.
+/// A thin line between content, horizontal or [vertical], with an optional [label].
 ///
 /// ```dart
 /// Fluent2Divider(label: Text('Yesterday'))
 /// ```
 class Fluent2Divider extends StatelessWidget {
-  /// A divider, with words in its middle when given.
+  /// A horizontal line; with [label], the text is in the line.
   const Fluent2Divider({
     this.label,
     this.vertical = false,
@@ -61,25 +52,22 @@ class Fluent2Divider extends StatelessWidget {
     super.key,
   });
 
-  /// The text in the line (an "or", a day).
+  /// The text in the line, such as "or".
   final Widget? label;
 
-  /// Whether it runs up and down rather than across.
+  /// Whether it is a vertical line.
   final bool vertical;
 
-  /// Fluent's `alignContent`: where its text stands along it.
+  /// Where the label is.
   final Fluent2DividerAlign align;
 
-  /// Fluent's `appearance`: the rule's strength.
+  /// The colour.
   final Fluent2DividerAppearance appearance;
 
-  /// Keeps 12 off the line's two ends.
+  /// Whether it keeps a space of 12 at both ends.
   final bool inset;
 
-  /// How it looks over its component theme
-  /// ([Fluent2ComponentThemes.divider]): a plate, border, outline, padding and
-  /// least size round the whole part, and the text colour of the text and icons it
-  /// leaves unstyled ([Fluent2Styled]).
+  /// Its style, over [Fluent2ComponentThemes.divider], around the whole component; see [Fluent2Styled].
   final Fluent2Style? style;
 
   @override

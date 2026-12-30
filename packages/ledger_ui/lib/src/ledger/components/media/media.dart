@@ -1,5 +1,4 @@
-/// A picture in Ledger's frame, with the engraver's hatching standing in
-/// while it loads and when it fails.
+/// A picture with a place held for it while it loads.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -14,19 +13,14 @@ import '../../parts/content.dart';
 import '../../style.dart';
 import '../../parts/styled.dart';
 
-/// A picture in Ledger's frame (a receipt's photo, a payee's storefront): the
-/// [image] laid in the slip's small corners under a fine rule, cropped to
-/// [aspectRatio]. While it loads, when there is none and when it fails, the
-/// darker paper stands in its place, engraved with fine hatching, a glyph in
-/// its middle. [caption] stands under it in the mono capitals. A screen
-/// reader hears [semanticLabel] as an image; without one the picture says
-/// nothing (the text round it say what it shows).
+/// A picture in a thin border, with a pattern in its place while it loads or
+/// when it fails.
 ///
 /// ```dart
 /// LedgerMedia(image: const AssetImage('assets/photos/receipt.jpg'), caption: Text('Corner Market, Oct 27'), semanticLabel: 'The receipt from Corner Market')
 /// ```
 class LedgerMedia extends StatelessWidget {
-  /// [image] in Ledger's frame.
+  /// A picture of [image].
   const LedgerMedia({
     this.image,
     this.aspectRatio = 4 / 3,
@@ -37,24 +31,24 @@ class LedgerMedia extends StatelessWidget {
     super.key,
   }) : assert(aspectRatio > 0);
 
-  /// The picture; null stands the engraving.
+  /// The picture; null shows the pattern.
   final ImageProvider? image;
 
-  /// Its width over its height.
+  /// Its width divided by its height; the picture is cropped to it.
   final double aspectRatio;
 
-  /// Which part of the picture stays in view when it is cropped.
+  /// What stays in view when the picture is cropped.
   final Alignment alignment;
 
-  /// The text under it.
+  /// The text below it; it is shown in capitals.
   final Widget? caption;
 
-  /// What a screen reader hears; null: nothing.
+  /// The name for a screen reader; null: it skips the picture.
   final String? semanticLabel;
 
-  /// Its look, over `components.media`.
+  /// Its style, over [LedgerComponentThemes.media].
   ///
-  /// Doesn't use `overlay`.
+  /// Doesn't use `overlayColor`.
   final LedgerStyle? style;
 
   @override
@@ -140,7 +134,7 @@ class LedgerMedia extends StatelessWidget {
   }
 }
 
-/// The darker paper engraved with hatching, the image glyph in its middle.
+/// The pattern in place of a picture.
 class _Engraving extends StatelessWidget {
   const _Engraving({this.glyph});
 

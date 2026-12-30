@@ -1,0 +1,77 @@
+The colours are those of plastic between two polarising filters, and labels stay plain on the clear middle. It suits an app to play with, such as music, a puzzle or an exhibition.
+
+## Change the bands
+
+`PolariscopeEffects.vivid`, `standard`, `quiet` and `plain` go from the most colour to none. `PolariscopeBands` sets the bands that show before anything is pressed:
+
+```dart
+PolariscopeThemeData.light(
+  effects: PolariscopeEffects.standard.copyWith(
+    bands: const PolariscopeBands(
+      strength: 0.4,
+      cover: 0.4,
+    ),
+  ),
+)
+```
+
+| Value | What it changes |
+| --- | --- |
+| `strength` | How strong the colours are. |
+| `cover` | How much of a surface they cover. |
+| `width` | How wide a band is. |
+| `colors` | How many colours they go through. |
+| `shift` | How far they move with the pointer or as the page scrolls. |
+| `drift` | How fast they move by themselves. |
+
+`asStyle()` sets either of them for one component or, from the theme, for all of its kind:
+
+```dart
+PolariscopeButton(
+  style: PolariscopeBands.rich.asStyle(),
+  onPressed: start,
+  child: const Text('Start'),
+)
+```
+
+What is on a card shares the card's bands. To draw it with its own, put it in a `PolariscopeMergeScope` with `PolariscopeMerge.separate`.
+
+## Change the colours
+
+The plastic is clear. A dye colours the main action, what is chosen, links and the focus:
+
+```dart
+PolariscopeApp(
+  theme: PolariscopeThemeData.light(
+    dye: PolariscopeDye.amber,
+  ),
+  darkTheme: PolariscopeThemeData.dark(
+    dye: PolariscopeDye.amber,
+  ),
+  home: const HomePage(),
+)
+```
+
+`PolariscopeDye.blue` is ready too, and `PolariscopeDye(color)` takes any colour. `PolariscopeThemeData.from` makes a theme from a `key` colour for the main action.
+
+## Change the rest
+
+`PolariscopeDensity.compact` as the theme's `density` makes controls lower, and `motion` sets how fast the plastic answers.
+
+## Build an app
+
+`PolariscopeScaffold` shows an app's main pages in a bar at the bottom of a phone, in a rail from 600 wide and in a sidebar from 1024. With `PolariscopeScaffold.branches` each keeps its own pages.
+
+There is no component for a whole page: put a `PolariscopeAppBar` over a scroll view, and keep its content at most 1200 wide, or 760 for a form.
+
+On the web the first frame waits, for three seconds at most, until the shader is ready.
+
+## Languages and accessibility
+
+- For more languages set `supportedLocales: RawWidgetsLocalizations.supportedLocales`. The components' own texts come in 30 of them, and dates and numbers follow.
+- Give every control without text a `semanticLabel`.
+- The bands of a focused control become calm and take one colour. Tab and the arrow keys reach every control.
+- With Reduce Motion the bands stay still.
+- The area that takes a tap is at least 32 by 32. For the 48 of Android or the 44 of iOS put a `RawTapTargetScope` round the app.
+
+In a widget test that draws text, load the fonts first: `setUpAll(polariscopeLoadFonts)`.

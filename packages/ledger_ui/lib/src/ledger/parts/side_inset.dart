@@ -1,13 +1,9 @@
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-/// How far the desktop sidebar stands over the left of the pages under it:
-/// a page lays its content out to the right of [inset], as Ledger's
-/// grid does. The shell publishes it on
-/// the desktop; elsewhere it is none. Plumbing of the shell and the screen;
-/// pages never place one.
+/// How much of a page is behind the side bar; a [LedgerAppShell] sets it.
 class LedgerSideInset extends InheritedWidget {
-  /// Publishes the sidebar's [inset] to [child].
+  /// Tells [child] that the side bar covers [inset] of it.
   const LedgerSideInset({
     required this.inset,
     required super.child,
@@ -15,21 +11,17 @@ class LedgerSideInset extends InheritedWidget {
     super.key,
   });
 
-  /// How far the sidebar stands over the pages' start.
+  /// The width that the side bar covers.
   final double inset;
 
-  /// Whether the pages stand beside the sidebar or the rail rather than
-  /// under it (ui_core's shell lays them beside it): nothing to pad, but a
-  /// page's masthead heads it as beside a bar.
+  /// Whether the page is beside the side bar and not behind it.
   final bool beside;
 
-  /// The sidebar's reach over [context]'s page: 0 off the desktop, in a
-  /// sheet, or outside a shell.
+  /// The width the side bar covers at [context]; 0 for none.
   static double of(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<LedgerSideInset>()?.inset ?? 0;
 
-  /// Whether [context]'s page stands by a sidebar or a rail: under one (an
-  /// [inset] over 0) or [beside] one.
+  /// Whether [context] has a side bar beside it.
   static bool besideOf(BuildContext context) {
     final side = context.dependOnInheritedWidgetOfExactType<LedgerSideInset>();
     return side != null && (side.beside || side.inset > 0);
@@ -40,11 +32,7 @@ class LedgerSideInset extends InheritedWidget {
       inset != oldWidget.inset || beside != oldWidget.beside;
 }
 
-/// Publishes the sidebar's [inset] over [child] ([LedgerSideInset]) and
-/// keeps every surface ui_core opens there (a split button's menu, a
-/// select's list, a popover, a tooltip) clear of the bar
-/// ([RawPopoverPadding] at the reading start): a page's overlay runs
-/// under the sidebar, which stands over it. No padding at an [inset] of 0.
+/// As [LedgerSideInset], and keeps menus and popovers off the side bar too.
 Widget ledgerBesideSide({required double inset, required Widget child}) =>
     LedgerSideInset(
       inset: inset,

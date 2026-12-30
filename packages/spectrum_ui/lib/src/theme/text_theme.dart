@@ -7,20 +7,17 @@ import 'package:ui_core/ui_core.dart';
 import 'colors.dart';
 import 'scale.dart';
 
-/// The package that bundles the two typefaces.
+/// The package with the fonts.
 const String spectrumFontPackage = 'spectrum_ui';
 
-/// The family name of the typeface of all words.
+/// The name of the font for text.
 const String spectrumFontFamily = 'Frame Sans';
 
-/// The family name of the typeface of code.
+/// The name of the font for code.
 const String spectrumCodeFontFamily = 'Frame Code';
 
-/// Loads the typefaces Spectrum bundles into a widget test.
-///
-/// An app needs no call: Flutter registers a package's fonts as it starts.
-/// `flutter_test` doesn't, and draws text in its test font until a test loads
-/// them:
+/// Loads the fonts in a widget test, which otherwise draws text in a test font.
+/// An app doesn't need it.
 ///
 /// ```dart
 /// setUpAll(spectrumLoadFonts);
@@ -37,8 +34,7 @@ Future<void> spectrumLoadFonts() => rawLoadFonts({
     ],
 });
 
-/// One kind of words in its sizes, each about an eighth larger than the one
-/// before it.
+/// One kind of text in seven sizes.
 ///
 /// ```dart
 /// Text('Files', style: SpectrumTheme.of(context).textTheme.title.l)
@@ -64,7 +60,7 @@ class SpectrumTypeSizes {
   /// Small.
   final TextStyle s;
 
-  /// Medium: the usual one.
+  /// Medium, the default.
   final TextStyle m;
 
   /// Large.
@@ -73,15 +69,15 @@ class SpectrumTypeSizes {
   /// Extra large.
   final TextStyle xl;
 
-  /// Twice extra large.
+  /// Extra extra large.
   final TextStyle xxl;
 
-  /// Three times extra large.
+  /// The largest.
   final TextStyle xxxl;
 
   List<TextStyle> get _all => [xs, s, m, l, xl, xxl, xxxl];
 
-  /// The words of a control of [size].
+  /// The style for a control of [size].
   TextStyle of(SpectrumSize size) => switch (size) {
     SpectrumSize.xs => xs,
     SpectrumSize.s => s,
@@ -90,7 +86,7 @@ class SpectrumTypeSizes {
     SpectrumSize.xl => xl,
   };
 
-  /// Every size with [change] made to it.
+  /// These sizes, each changed by [change].
   SpectrumTypeSizes map(TextStyle Function(TextStyle style) change) =>
       SpectrumTypeSizes(
         xs: change(xs),
@@ -129,16 +125,12 @@ class SpectrumTypeSizes {
   int get hashCode => Object.hashAll(_all);
 }
 
-/// Spectrum's type: [ui] for the words of controls, [body] for text that is
-/// read, [title] for the names of things, [heading] for the names of pages and
-/// their sections, [detail] for small quiet words and [code].
-///
-/// The sizes are a pointer's or a finger's, by [scale].
+/// The text styles of a theme.
 ///
 /// {@category Theme}
 @immutable
 class SpectrumTextTheme with Diagnosticable {
-  /// Every style given.
+  /// Text styles with every value given.
   const SpectrumTextTheme({
     required this.ui,
     required this.body,
@@ -151,22 +143,24 @@ class SpectrumTextTheme with Diagnosticable {
     this.scale = SpectrumScale.medium,
   });
 
-  /// The typeface of all words, bundled: Source Sans 3 with fewer characters.
+  /// The default font for text: Source Sans 3 with fewer characters. It comes
+  /// with the package.
   static const RawTypeface frameSans = RawTypeface(
     family: spectrumFontFamily,
     package: spectrumFontPackage,
     capHeight: 0.656,
   );
 
-  /// The typeface of code, bundled: Source Code Pro with fewer characters.
+  /// The default font for code: Source Code Pro with fewer characters. It comes
+  /// with the package.
   static const RawTypeface frameCode = RawTypeface(
     family: spectrumCodeFontFamily,
     package: spectrumFontPackage,
     capHeight: 0.656,
   );
 
-  /// The type in [colors]' tones at [scale], its words set in [typeface] and
-  /// its code in [codeTypeface].
+  /// The text styles in [colors] and the sizes of [scale], with [typeface] for
+  /// text and [codeTypeface] for code.
   factory SpectrumTextTheme.from(
     SpectrumColors colors, {
     RawTypeface typeface = frameSans,
@@ -269,34 +263,34 @@ class SpectrumTextTheme with Diagnosticable {
           .roundToDouble() *
       2;
 
-  /// The face the words are set in.
+  /// The font for text.
   final RawTypeface typeface;
 
-  /// The face code is set in.
+  /// The font for code.
   final RawTypeface codeTypeface;
 
-  /// Whose sizes these are, a pointer's or a finger's.
+  /// The scale these sizes are for.
   final SpectrumScale scale;
 
-  /// The words of controls: 14, or 17 for a finger.
+  /// The text of controls. The medium one is 14, or 17 for touch.
   final SpectrumTypeSizes ui;
 
-  /// Text that is read, with more room between its lines.
+  /// Text to read, with more space between its lines.
   final SpectrumTypeSizes body;
 
-  /// The names of things: a card, a dialog.
+  /// Titles, such as those of cards and dialogs.
   final SpectrumTypeSizes title;
 
-  /// The names of pages and of their sections.
+  /// Headings of pages and sections.
   final SpectrumTypeSizes heading;
 
-  /// Small quiet words.
+  /// Small, less important text.
   final SpectrumTypeSizes detail;
 
   /// Code.
   final SpectrumTypeSizes code;
 
-  /// These styles at the sizes of [scale].
+  /// These styles in the sizes of [scale].
   SpectrumTextTheme at(SpectrumScale scale) {
     if (scale == this.scale) return this;
     TextStyle s(TextStyle style) {
@@ -325,7 +319,7 @@ class SpectrumTextTheme with Diagnosticable {
     );
   }
 
-  /// A copy with the styles given changed.
+  /// A copy with the values you give.
   SpectrumTextTheme copyWith({
     RawTypeface? typeface,
     RawTypeface? codeTypeface,
@@ -347,7 +341,7 @@ class SpectrumTextTheme with Diagnosticable {
     code: code ?? this.code,
   );
 
-  /// Every style with [change] made to it.
+  /// These styles, each changed by [change].
   SpectrumTextTheme map(TextStyle Function(TextStyle style) change) => copyWith(
     ui: ui.map(change),
     body: body.map(change),

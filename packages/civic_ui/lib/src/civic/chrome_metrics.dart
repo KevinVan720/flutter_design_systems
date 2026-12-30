@@ -1,27 +1,26 @@
-/// Dimensions for Civic’s top bar, bottom navigation and side navigation.
-/// Values are logical pixels and exclude the device safe area.
+/// The sizes of the bars and the navigation.
 library;
 
 import 'theme.dart';
 
-/// The chrome's measures, by the part that draws them.
+/// The sizes of the bars and the navigation, without the device's safe area.
 abstract final class CivicChromeMetrics {
-  /// Minimum height of the title band, excluding the safe area and bottom rule.
+  /// The least height of the top bar, without the line under it.
   static const double topBar = 56;
 
-  /// The rule in the action colour under the top bar's band.
+  /// The line under the top bar.
   static const double topBarRule = 6;
 
-  /// Minimum height of a row in the bottom navigation, excluding the safe area.
+  /// The least height of the navigation at the bottom.
   static const double navigationBar = 64;
 
-  /// The rail a [CivicScaffold] stands an app's places in, down the start,
-  /// from [CivicLayout.medium] to [CivicLayout.expanded] wide.
+  /// The width of the narrow navigation at the side, from [CivicLayout.medium]
+  /// to [CivicLayout.expanded].
   static const double navigationRail = 96;
 
-  /// Minimum height of a rail destination.
+  /// The least height of an item in the narrow navigation at the side.
   static const double railPlace = 72;
 
-  /// The side navigation's column from [CivicLayout.expanded] wide.
+  /// The width of the navigation at the side, from [CivicLayout.expanded].
   static const double sideNavigation = CivicLayout.sideNavigationWidth;
 }

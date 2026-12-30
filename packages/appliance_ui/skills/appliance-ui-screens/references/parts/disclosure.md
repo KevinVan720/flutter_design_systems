@@ -19,8 +19,8 @@ A disclosure hides a detail under a line that opens it.
 - `bool? open`: Whether it is open, when you hold it.
 - `ValueChanged<bool>? onChanged`: Called with its new state.
 - `bool initiallyOpen = false`: Whether it starts open, when it holds its own.
-- `Object? value`: The section's name in an `ApplianceAccordion`'s open set; null alone.
-- `int? headingLevel`: The row's level as a heading to a screen reader, 1 to 6, where the page's outline places it.
+- `Object? value`: What stands for it in an `ApplianceAccordion`; null for one on its own.
+- `int? headingLevel`: The level of its title as a heading for a screen reader, from 1 to 6.
 
 ## Read pickup instructions
 

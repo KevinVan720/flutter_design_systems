@@ -25,13 +25,13 @@ A tree view shows items within items, which open and close in place.
 
 `Fluent2TreeItem<T>(value, label, …)`
 
-- `T value`: The value the item stands for.
-- `String label`: The item's words.
-- `Widget? labelWidget`: `label` as a widget of the app's own, drawn in its place; `label` still names it (for a screen reader, search and type-ahead).
-- `Widget? icon`: The glyph before `label`; null shows none.
-- `Widget? openIcon`: The glyph while its branch is open; null keeps `icon`.
-- `String? aside`: A quiet word at the item's end (a count); null shows none.
-- `List<Fluent2TreeItem<T>> children = const []`: The items under it; with any it is a branch.
+- `T value`: The value it stands for.
+- `String label`: The label.
+- `Widget? labelWidget`: Shown instead of `label`, which still names it for a screen reader.
+- `Widget? icon`: An icon before `label`.
+- `Widget? openIcon`: The icon while the item is open; `icon` when null.
+- `String? aside`: A small text at the end, such as a count.
+- `List<Fluent2TreeItem<T>> children = const []`: The items inside it.
 
 `Fluent2TreeSize`: `small`, `medium`
 

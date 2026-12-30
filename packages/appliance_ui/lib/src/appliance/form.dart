@@ -6,42 +6,33 @@ import 'package:ui_core/ui_core.dart';
 import 'text_field.dart';
 import 'theme.dart';
 
-/// The fields of a form, checked together, as Flutter's `Form` is: a
-/// submit that finds a wrong field shows every error, moves focus to the
-/// first one (scrolling it into view) and tells a screen reader how many
-/// need attention; after that the errors follow the edits.
+/// A form, as Flutter's `Form`. When it is submitted with errors, it shows them
+/// all, gives the focus to the first field with one and tells a screen reader
+/// how many there are. From then on each field is checked while the user types.
 ///
-/// Fields take part through Flutter's `FormField`: an
-/// [ApplianceTextFormField] for words, and ui_core's `RawFormField` round
-/// any other control (a select, a date, a switch), its `errorText` on an
-/// `ApplianceField` round the control and the control's focus node on
-/// both. [ApplianceForm.submit] runs the check from a key.
-///
-/// Lay the fields in one column, each at the column's width, 16 apart:
-/// `Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: 16,
-/// children: fields)`.
-///
-/// The behaviour is ui_core's (`RawForm`); it paints nothing.
+/// Use [ApplianceTextFormField] for text, and `RawFormField` round any other
+/// control, with its error text on an `ApplianceField`. Call
+/// [ApplianceForm.submit] from a button in it.
 ///
 /// ```dart
 /// ApplianceForm(onSubmitted: save, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: 16, children: [ApplianceTextFormField(labelText: 'Name', validator: (value) => (value ?? '').trim().isEmpty ? 'Enter a name' : null)]))
 /// ```
 class ApplianceForm extends StatelessWidget {
-  /// A form round [child].
+  /// A form with [child].
   const ApplianceForm({super.key, required this.child, this.onSubmitted});
 
-  /// The fields, laid out as the page likes.
+  /// The widgets with the fields.
   final Widget child;
 
-  /// Called by [submit] when every field is fine, after each field's
+  /// Called by [submit] when no field has an error, after each field's
   /// `onSaved`.
   final VoidCallback? onSubmitted;
 
-  /// Checks the form round [context]: true, and [onSubmitted] called, when
-  /// every field is fine.
+  /// Checks the form round [context], and returns true and calls [onSubmitted]
+  /// when no field has an error.
   static bool submit(BuildContext context) => RawForm.of(context).submit();
 
-  /// Puts the form round [context] back to its first values.
+  /// Gives all fields of the form round [context] their first values.
   static void reset(BuildContext context) => RawForm.of(context).reset();
 
   @override
@@ -57,23 +48,16 @@ class ApplianceForm extends StatelessWidget {
   }
 }
 
-/// An [ApplianceTextField] that takes part in an [ApplianceForm], as
-/// Flutter's `TextFormField` wraps its `TextField`: [validator] checks the
-/// words when the form submits (and after a failed submit, as they are
-/// edited), its message shows under the well beside the red lamp, and
-/// [onSaved] gets the text when every field is fine. A failed submit moves
-/// focus to the first field that is wrong; [ApplianceForm.reset] puts the
-/// words back.
+/// An [ApplianceTextField] for an [ApplianceForm], as Flutter's
+/// `TextFormField`. Its [validator] checks the text and returns the error text,
+/// and [onSaved] gets the text when the form has no errors.
 ///
-/// The text is [controller]'s when given, else the field keeps its own,
-/// starting at [initialValue]. With a controller, the field's initial value
-/// is the controller's text when it was last built; reset() restores it. To
-/// empty a form, call reset() and then clear the controllers. The rest is
-/// the text field's own.
+/// With a [controller] the first value is its text when the field was last
+/// built. To empty a form, call [ApplianceForm.reset] and then clear the
+/// controllers.
 ///
-/// It has no required mark of its own: for one, stand it in an
-/// [ApplianceField] with `required: true` and the label, and leave its own
-/// [labelText] null. The form still checks it.
+/// For a mark that an answer is needed, put it in an [ApplianceField] with
+/// `required: true` and the label there.
 ///
 /// ```dart
 /// ApplianceTextFormField(labelText: 'Postcode', validator: (value) => (value ?? '').trim().isEmpty ? 'Enter a postcode' : null, onSaved: (value) => postcode = value!)
@@ -116,84 +100,79 @@ class ApplianceTextFormField extends StatefulWidget {
          'the words come from initialValue or from controller, not both',
        );
 
-  /// The text; null keeps its own, starting at [initialValue]. One you
-  /// give is yours to dispose.
+  /// The controller for the text; null creates one with [initialValue]. You
+  /// dispose the one you give.
   final TextEditingController? controller;
 
-  /// The first words of a field with no [controller].
+  /// The text at first, without a [controller].
   final String? initialValue;
 
-  /// Its focus, which a failed submit moves here when this field is the
-  /// first that is wrong; null keeps its own.
+  /// The focus node, which gets the focus when this is the first field with an
+  /// error; null creates one.
   final FocusNode? focusNode;
 
-  /// Says what is wrong with the text, or null when they are fine.
+  /// Returns the error text for the text, or null when it is right.
   final FormFieldValidator<String>? validator;
 
-  /// Gets the text when the form submits and every field is fine.
+  /// Called with the text when the form is submitted without errors.
   final FormFieldSetter<String>? onSaved;
 
   /// Called as the text changes.
   final ValueChanged<String>? onChanged;
 
-  /// Called when the keyboard's action key submits the text.
+  /// Called with the text when the user presses Enter.
   final ValueChanged<String>? onFieldSubmitted;
 
-  /// When the field checks itself before a submit does; after a failed
-  /// submit the form checks every field as it is edited, whatever this says.
+  /// When the field is checked before the form is submitted. After a submit
+  /// with errors every field is checked while the user types.
   final AutovalidateMode autovalidateMode;
 
   /// The label above it.
   final String? labelText;
 
-  /// What the well says while it is empty: a format, never the label.
+  /// Shown while it is empty, as an example of the format.
   final String? hintText;
 
-  /// How the text could go on, whole, from its first letter: while the caret is
-  /// at the end, what it adds stands after it, fainter. Tab takes it all, Alt
-  /// (Ctrl on Windows) with the arrow key one word, Escape hides it; typing the
-  /// same letters goes on with it. On a phone a small button beside it takes it.
-  /// Null: none.
+  /// The whole text that the user may want to type, which stands fainter after
+  /// the cursor. Tab takes all of it, Alt (Ctrl on Windows) with the arrow key
+  /// takes one word, and Escape hides it; on a phone there is a button. Null
+  /// shows none.
   final String? suggestion;
 
   /// The help text under it.
   final String? helperText;
 
-  /// The label as a widget, drawn over [labelText]: a [Text] keeps the
-  /// label's lettering, any other widget is drawn as given. A [Text]'s words
-  /// name the field when [labelText] is null.
+  /// A widget in place of [labelText].
   final Widget? label;
 
-  /// The hint as a widget, drawn over [hintText] while the field is empty: a
-  /// [Text] in the hint's print, any other widget as given.
+  /// A widget in place of [hintText].
   final Widget? hint;
 
-  /// The help as a widget, drawn over [helperText]: a [Text] in the help's
-  /// print, any other widget as given.
+  /// A widget in place of [helperText].
   final Widget? helper;
 
-  /// A glyph at the well's start.
+  /// A widget at the start, as an icon.
   final Widget? leading;
 
-  /// What stands at the well's end (a unit).
+  /// A widget at the end, as a unit.
   final Widget? trailing;
 
-  /// The keyboard to show.
+  /// The kind of keyboard.
   final TextInputType? keyboardType;
 
-  /// The keyboard's action key.
+  /// What the Enter key of the keyboard does.
   final TextInputAction? textInputAction;
 
-  /// Whether the keyboard starts words or sentences in capitals.
+  /// Whether the keyboard begins words or sentences with a capital.
   final TextCapitalization textCapitalization;
 
-  /// Whether the text is hidden (a password).
+  /// Whether the text is hidden, as a password.
   final bool obscureText;
 
-  /// What the platform may fill in.
+  /// What the platform can fill in.
   final Iterable<String>? autofillHints;
 
-  /// Formatters run on every change.
+  /// Formatters for the text, as in [TextField].
   final List<TextInputFormatter>? inputFormatters;
 
   /// Whether it can be used.
@@ -205,14 +184,13 @@ class ApplianceTextFormField extends StatefulWidget {
   /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// The most lines; 1 centres one line in the well.
+  /// The largest number of lines; null has no limit.
   final int? maxLines;
 
-  /// The fewest lines the well shows.
+  /// The least number of lines.
   final int? minLines;
 
-  /// The well's style, over [ApplianceThemeData.textFieldStyle], as an
-  /// [ApplianceTextField]'s.
+  /// Its style, over [ApplianceThemeData.textFieldStyle].
   ///
   /// Also uses `iconSize`.
   final ApplianceStyle? style;

@@ -12,16 +12,14 @@ import 'common.dart';
 import 'row_face.dart';
 import 'row_place.dart';
 
-/// The nodes of a [WeTree], which of them are open and which are chosen.
+/// The items of a [WeTree], and which of them are open and selected.
 ///
 /// {@category Containers}
 typedef WeTreeController<T extends Object> = RawTreeController<T>;
 
-/// Rows inside rows: folders, chapters, the parts of a plan. The one chosen
-/// is grey.
+/// Rows that open to show more rows, such as folders and files.
 ///
-/// The arrow keys go through the rows, and open and close them; a letter goes
-/// to the next row that begins with it.
+/// The arrow keys move between the rows, and open and close them.
 ///
 /// ```dart
 /// WeTree<Folder>(
@@ -35,7 +33,7 @@ typedef WeTreeController<T extends Object> = RawTreeController<T>;
 ///
 /// {@category Containers}
 class WeTree<T extends Object> extends StatelessWidget {
-  /// The tree of [controller]'s nodes, each named by [labelOf].
+  /// A tree with the items of [controller].
   const WeTree({
     super.key,
     required this.controller,
@@ -46,24 +44,27 @@ class WeTree<T extends Object> extends StatelessWidget {
     this.style,
   });
 
-  /// The nodes.
+  /// The items, and which of them are open and selected.
   final WeTreeController<T> controller;
 
-  /// A node's words.
+  /// The label of an item.
   final String Function(T node) labelOf;
 
-  /// What stands before a node's words.
+  /// Returns the icon of an item, such as an open folder when it is [expanded];
+  /// null for none.
   final Widget? Function(T node, {required bool expanded})? iconOf;
 
-  /// Called with a node that is opened: by Enter, or a press on one that has
-  /// no others in it.
+  /// Called when an item is opened: with Enter, or with a press on one without
+  /// rows in it.
   final ValueChanged<T>? onActivate;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Its look over [WeThemeData.treeStyle]: the rows' ground, the
-  /// words, the icons, the corner, the least height and the cursor.
+  /// Its style, over [WeThemeData.treeStyle].
+  ///
+  /// Doesn't use `side`, `shadows` and `padding`, and only the height of
+  /// `minimumSize`.
   final WeStyle? style;
 
   @override

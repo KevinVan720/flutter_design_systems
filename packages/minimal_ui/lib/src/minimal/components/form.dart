@@ -1,5 +1,5 @@
-/// Grouped form rows — a section, a label-and-control row, an inline input
-/// row.
+/// Rows for a form or settings: a section, a row with a control and a row with
+/// a text field.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -21,18 +21,14 @@ import 'input.dart';
 import 'picker.dart';
 import 'pressable.dart';
 
-/// Grouped form rows the Minimal way: no card — an uppercase group label
-/// over a hairline, the rows (each drawing its own rule under it), and a
-/// quiet footer line. It takes no inset of its own; the page's gutter is
-/// the measure. Compose [MinimalInputRow], [MinimalFormRow], picker and date
-/// rows inside it. Every row spans the column, so the group's rows end on one
-/// edge with the text fields beside them.
+/// A group of form rows with a [title] above and a [footer] below, for
+/// [MinimalFormRow], [MinimalInputRow] and the picker rows.
 ///
 /// ```dart
 /// MinimalFormSection(title: 'Schedule', footer: Text('Reminders follow your device time zone.'), children: rows)
 /// ```
 class MinimalFormSection extends StatelessWidget {
-  /// A band of form rows.
+  /// A section with the rows [children].
   const MinimalFormSection({
     super.key,
     this.title,
@@ -41,22 +37,21 @@ class MinimalFormSection extends StatelessWidget {
     this.style,
   });
 
-  /// The group label, printed upper-cased in [MinimalThemeData.label].
+  /// The heading, shown in capitals.
   final String? title;
 
-  /// An explanatory line under the rows.
+  /// A note below the rows.
   final Widget? footer;
 
-  /// Its rows.
+  /// The rows.
   final List<Widget> children;
 
-  /// The section's style, over `components.formSection`: `foreground` and
-  /// `textStyle` the title's colour and text style, `side` (or `edge`) the rule over
-  /// the rows, and `padding` the space round the rows (none unless given).
-  /// `fill`, `shape`, `borderRadius` or `corners` frame the rows as one
-  /// group instead (none unless given): a surface clipped to the outline, so
-  /// the rows' overlays keep inside its corners, with `side` (or `edge`) its
-  /// border and `shadows` and `depth` its lift.
+  /// Its style, over [MinimalComponentThemes.formSection]. `foregroundColor`
+  /// and `textStyle` are for the title, `side` is the line above the rows. A
+  /// `backgroundColor` or a `shape` puts the rows in a frame.
+  ///
+  /// Uses `backgroundColor`, `foregroundColor`, `sideColor`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `textStyle`, `depth` and `shadows`.
   final MinimalStyle? style;
 
   @override
@@ -122,24 +117,19 @@ class MinimalFormSection extends StatelessWidget {
   }
 }
 
-/// A 44 px hairline form row for a control or an action: an optional
-/// glyph, the label in the text colour, and the [trailing] control (a toggle, a
-/// stepper, a button) at the end. With [onPressed] the whole row is the
-/// control; with no [trailing] it then carries a forward chevron.
+/// A form row with a label and a control at the end, such as a switch or a
+/// stepper. With [onPressed] the whole row is a button; it shows an arrow when
+/// it has no [trailing].
 ///
-/// It names an act or a switch, so its label is the text colour. A label that
-/// names a VALUE (`Repeats · Every evening`, `Reminder · 21:30`) is a
-/// property: print it as a [MinimalSelect] or a [MinimalDatePicker] row,
-/// whose key is the quiet text colour and whose value is the text colour.
-///
-/// It draws its own bottom rule, so it stands in a [MinimalFormSection],
-/// never in a `MinimalListSection` (which would rule it twice).
+/// For a value that can be chosen, use a [MinimalSelect] or a
+/// [MinimalDatePicker]. Put it in a [MinimalFormSection], not in a
+/// `MinimalListSection`, which would draw a second line.
 ///
 /// ```dart
 /// MinimalFormRow(label: Text('Remind me'), icon: Icon(LucideIcons.bell), trailing: MinimalSwitch(value: on, onChanged: setOn))
 /// ```
 class MinimalFormRow extends StatelessWidget {
-  /// A form row saying [label].
+  /// A row labelled [label].
   const MinimalFormRow({
     super.key,
     required this.label,
@@ -151,16 +141,16 @@ class MinimalFormRow extends StatelessWidget {
     this.style,
   });
 
-  /// What the row sets.
+  /// The label.
   final Widget label;
 
-  /// What it shows at its end: a value, a switch, a chevron.
+  /// Something at the end: a value, a switch or a button.
   final Widget? trailing;
 
-  /// Opens the row; null leaves it still.
+  /// Called when pressed; null for a row that opens nothing.
   final VoidCallback? onPressed;
 
-  /// A glyph before the label, in the quiet text colour.
+  /// An icon before the label.
   final Widget? icon;
 
   /// {@macro minimal.focusNode}
@@ -169,16 +159,10 @@ class MinimalFormRow extends StatelessWidget {
   /// {@macro minimal.autofocus}
   final bool autofocus;
 
-  /// The row's style, over `components.formRow` (`disabled` without an
-  /// action and a control): `fill` its surface (none unless given), `side` (or
-  /// `edge`) the rule under it, `shape`, `borderRadius` and `corners` the
-  /// surface's and the pressed overlay's outline, `shadows` and `depth` a lift,
-  /// `padding` its space (unless given, 4 above and below its words, which a
-  /// control's target at its end may reach into), `minimumSize`,
-  /// `maximumSize` and `fixedSize` its height (the row height at least
-  /// unless given), `foreground` and `textStyle` the label's colour and text style,
-  /// `iconColor` and `iconSize` the glyph, and `tapTargetSize` the press
-  /// target.
+  /// Its style, over [MinimalComponentThemes.formRow]. `side` is the line below
+  /// the row.
+  ///
+  /// Also uses `iconColor`.
   final MinimalStyle? style;
 
   @override
@@ -320,22 +304,17 @@ class MinimalFormRow extends StatelessWidget {
   }
 }
 
-/// A labeled text field inline in a form: the label in the quiet text colour in a
-/// column at the start, the boxless field in the text colour beside it, and the
-/// row's own hairline under both — the accent while the field has focus,
-/// the danger with an [errorText], whose message prints under the row. Narrow
-/// rows (under 280 px) stack the label over the field. `mono: true` sets the value in
-/// Geist Mono, for a number, an id or a time.
+/// A form row with a label and a text field beside it, or below it when the row
+/// is narrower than 280. Pressing anywhere on the row edits the text.
 ///
-/// The whole row is the field's tap target: a tap on the label or in the
-/// row's padding focuses the field. It draws its own rule, so it stands in
-/// a [MinimalFormSection], never in a `MinimalListSection`.
+/// Put it in a [MinimalFormSection], not in a `MinimalListSection`, which would
+/// draw a second line.
 ///
 /// ```dart
 /// MinimalInputRow(labelText: 'Name', controller: name, hintText: 'Stretch before bed')
 /// ```
 class MinimalInputRow extends StatefulWidget {
-  /// A form row that edits text.
+  /// A row labelled [labelText].
   const MinimalInputRow({
     super.key,
     required this.labelText,
@@ -357,18 +336,14 @@ class MinimalInputRow extends StatefulWidget {
     this.style,
   });
 
-  /// What it edits.
+  /// The label.
   final String labelText;
 
-  /// The row's style, over `components.inputRow`, for its state
-  /// (`focused`, `error`, `disabled`): `side` (or `edge`) the rule under it
-  /// (the accent's ring while focused, the danger with an error, the
-  /// hairline otherwise, unless given), `fill` its surface (none unless given),
-  /// `shape`, `borderRadius` and `corners` the surface's outline, `shadows`
-  /// and `depth` a lift, `padding` its space (12 above and below unless
-  /// given), `minimumSize`, `maximumSize` and `fixedSize` its height (the
-  /// row height at least unless given), `foreground` and `textStyle` the
-  /// value's colour and text style, and `iconColor` and `iconSize` the glyph.
+  /// Its style, over [MinimalComponentThemes.inputRow]. `side` is the line
+  /// below the row; it turns blue with the focus and red with an error unless
+  /// you set it.
+  ///
+  /// Doesn't use `overlayColor` and `tapTargetSize`. Also uses `iconColor`.
   final MinimalStyle? style;
 
   /// The text; null creates a controller.
@@ -377,23 +352,23 @@ class MinimalInputRow extends StatefulWidget {
   /// Shown while it is empty.
   final String? hintText;
 
-  /// What is wrong with it; null when nothing is.
+  /// The error text under it.
   final String? errorText;
 
   /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Reports each edit.
+  /// Called as the text changes.
   final ValueChanged<String>? onChanged;
 
-  /// Reports the text when the keyboard's action is pressed.
+  /// Called when the keyboard's action button is pressed.
   final ValueChanged<String>? onSubmitted;
 
-  /// The keyboard it asks for.
+  /// The keyboard to show.
   final TextInputType? keyboardType;
 
   /// {@template minimal.textInputAction}
-  /// The keyboard's action key.
+  /// The keyboard's action button.
   /// {@endtemplate}
   final TextInputAction? textInputAction;
 
@@ -401,20 +376,20 @@ class MinimalInputRow extends StatefulWidget {
   final bool enabled;
 
   /// {@template minimal.readOnly}
-  /// Whether its text is shown but not edited.
+  /// Whether the text can be selected but not changed.
   /// {@endtemplate}
   final bool readOnly;
 
-  /// Whether it hides what is typed.
+  /// Whether the text is hidden, as a password is.
   final bool obscureText;
 
-  /// The most lines it grows to.
+  /// How many lines it shows.
   final int maxLines;
 
-  /// Set the value in Geist Mono with tabular figures.
+  /// Whether the text is in Geist Mono, for a number, an id or a time.
   final bool mono;
 
-  /// A glyph before the label, the property-row register.
+  /// An icon before the label.
   final Widget? icon;
 
   /// {@macro minimal.autofocus}
@@ -482,9 +457,8 @@ class MinimalInputRow extends StatefulWidget {
   }
 }
 
-/// The input row's measure: the label column's width bounds beside the
-/// field (a share of the row between them), and the width under which the
-/// label stacks over the field.
+/// The widths of the label, and the width of the row below which the label
+/// stands above the field.
 abstract final class _RowMetrics {
   static const double labelMin = 88;
   static const double labelMax = 120;
@@ -495,8 +469,7 @@ abstract final class _RowMetrics {
 class _MinimalInputRowState extends State<MinimalInputRow> {
   bool _focused = false;
 
-  /// The field's focus node: the caller's, or one the row owns, so a tap
-  /// anywhere on the row — its label, its padding — focuses the field.
+  /// The focus node when [MinimalInputRow.focusNode] is null.
   FocusNode? _ownedFocus;
   FocusNode get _focus =>
       widget.focusNode ??

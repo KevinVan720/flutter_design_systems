@@ -12,8 +12,7 @@ import 'common.dart';
 
 enum _Kind { block, text, circle }
 
-/// A grey piece in the place of what is still on its way, with a light that
-/// goes over it.
+/// A grey shape in the place of something that is loading.
 ///
 /// ```dart
 /// const Row(
@@ -27,7 +26,7 @@ enum _Kind { block, text, circle }
 ///
 /// {@category Feedback}
 class SpectrumSkeleton extends StatefulWidget {
-  /// A block: a picture, a card.
+  /// A box, for a picture or a card.
   const SpectrumSkeleton({
     super.key,
     this.width,
@@ -37,7 +36,7 @@ class SpectrumSkeleton extends StatefulWidget {
   }) : _kind = _Kind.block,
        textStyle = null;
 
-  /// A line of words.
+  /// A line of text.
   const SpectrumSkeleton.text({
     super.key,
     this.width,
@@ -47,7 +46,7 @@ class SpectrumSkeleton extends StatefulWidget {
   }) : height = 0,
        _kind = _Kind.text;
 
-  /// A disc: an avatar.
+  /// A circle, for an avatar.
   const SpectrumSkeleton.circle({
     super.key,
     double size = 24,
@@ -58,20 +57,23 @@ class SpectrumSkeleton extends StatefulWidget {
        textStyle = null,
        _kind = _Kind.circle;
 
-  /// How wide it is; as wide as there is room when null.
+  /// The width; all the available space when null.
   final double? width;
 
-  /// How high it is.
+  /// The height.
   final double height;
 
-  /// The words' style, which a line of words is as high as; the page's when
-  /// null.
+  /// The text style, which sets the height of a line; the [DefaultTextStyle]
+  /// when null.
   final TextStyle? textStyle;
 
-  /// What a screen reader says: "Loading". Say it on one of several.
+  /// The name for a screen reader, such as "Loading"; null says nothing. Set it
+  /// on only one of several.
   final String? semanticLabel;
 
-  /// Its look over [SpectrumThemeData.skeletonStyle]: the grey and the corner.
+  /// Its style, over [SpectrumThemeData.skeletonStyle].
+  ///
+  /// Uses only `backgroundColor` and `borderRadius`.
   final SpectrumStyle? style;
 
   final _Kind _kind;

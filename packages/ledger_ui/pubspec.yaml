@@ -1,6 +1,7 @@
 name: ledger_ui
 description: >-
-  A Flutter design system kept in ink: warm paper, ink rules where other design systems draw boxes, dot leaders, engraved figures and mono amounts, in light and dark mode.
+  A design system for Flutter that looks like an account book: warm paper, thin lines in place of boxes, serif
+  headings and amounts in columns.
 version: 5.9.0
 homepage: https://wenkaifan0720.github.io/flutter_design_systems/ledger/
 documentation: https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/ledger/
@@ -13,13 +14,13 @@ topics:
   - theme
   - finance
 screenshots:
-  - description: "Ledger on a 1024 × 768 desktop in light mode: a week in the sample app Stint as an open book, hours by day on one page, the entries on the other."
+  - description: "Ledger on a 1024 × 768 desktop in light mode: a week as an open book, the hours of each day on one page and the entries on the other."
     path: screenshots/desktop_light.webp
-  - description: "Ledger on a 402 × 874 phone in light mode: a running timer in large serif figures on ruled paper, the hours in columns, a question in blue ink."
+  - description: "Ledger on a 402 × 874 phone in light mode: a running timer in large serif numbers on ruled paper, the hours in columns, a question in blue ink."
     path: screenshots/phone_light.webp
   - description: "Ledger on a 1024 × 768 desktop in dark mode: the day's hours in ruled columns on dark paper, the running timer, and what an agent asks in blue."
     path: screenshots/desktop_dark.webp
-  - description: "Ledger on a 402 × 874 phone in dark mode: a week's report in ruled rows, the hours of people and agents in serif figures, then who worked on what."
+  - description: "Ledger on a 402 × 874 phone in dark mode: a week's report in ruled rows, the hours of people and agents in serif numbers, then who worked on what."
     path: screenshots/phone_dark.webp
 
 environment:

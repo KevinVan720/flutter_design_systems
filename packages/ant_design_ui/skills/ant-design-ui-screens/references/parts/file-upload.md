@@ -19,12 +19,12 @@ A file upload takes a file from someone’s device.
 
 `AntUploadFile(…)`
 
-- `required String name`: Its name.
-- `AntUploadStatus status = AntUploadStatus.done`: How far it has come.
-- `double? progress`: How much of it is there, from 0 to 1, while it is on its way.
-- `Widget? picture`: The picture itself, small.
-- `VoidCallback? onPressed`: Opens it.
-- `VoidCallback? onRemove`: Takes it away: a button at its end when given.
+- `required String name`: The name.
+- `AntUploadStatus status = AntUploadStatus.done`: The status, which sets the mark.
+- `double? progress`: How much of it is uploaded, from 0 to 1; null when that isn't known.
+- `Widget? picture`: A small picture of it, for an `AntUploadPictures`.
+- `VoidCallback? onPressed`: Called when it is pressed, such as to open it.
+- `VoidCallback? onRemove`: Called when its delete button is pressed; null shows no button.
 
 Used with it: [`AntUploadList`](forms.md).
 

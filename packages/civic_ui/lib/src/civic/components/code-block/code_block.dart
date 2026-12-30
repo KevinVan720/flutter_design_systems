@@ -9,22 +9,16 @@ import '../swap/swap.dart';
 
 export 'package:ui_core/ui_core.dart' show RawCodeLine, RawLineChange;
 
-/// Code to read and to copy: a command, a key, a file, or a change to one
-/// ([CivicCodeBlock.lines]). It lies on the band's grey behind a rule at its
-/// start, its name and a copy button over it.
+/// Code to read and copy.
 ///
-/// Long lines scroll sideways together, by the arrow keys as well, or [wrap].
-/// A line a change adds or
-/// takes away stands on its colour behind a `+` or a `−`, and a screen
-/// reader hears which. The copy leaves out the numbers, the signs and the
-/// lines taken away. Colouring the language is the app's, through
-/// [RawCodeLine.span].
+/// To show what was added and removed, or to colour the code, use
+/// [CivicCodeBlock.lines].
 ///
 /// ```dart
 /// CivicCodeBlock('flutter pub add ui_core', label: 'Terminal')
 /// ```
 class CivicCodeBlock extends StatelessWidget {
-  /// [code] as it stands.
+  /// A block with [code].
   CivicCodeBlock(
     String code, {
     super.key,
@@ -39,7 +33,7 @@ class CivicCodeBlock extends StatelessWidget {
     this.style,
   }) : lines = RawCodeLine.of(code);
 
-  /// [lines] one by one: a change, or lines in their colours.
+  /// A block with [lines], such as the changes to a file or lines with colours.
   const CivicCodeBlock.lines(
     this.lines, {
     super.key,
@@ -57,37 +51,35 @@ class CivicCodeBlock extends StatelessWidget {
   /// The lines, in order.
   final List<RawCodeLine> lines;
 
-  /// What the code is: its language, a file's name.
+  /// A title, such as the language or the name of the file.
   final String? label;
 
-  /// Whether the lines are numbered.
+  /// Whether the lines have numbers. They aren't copied.
   final bool lineNumbers;
 
-  /// Whether a long line goes on under itself instead of scrolling.
+  /// Whether long lines wrap; when false, they scroll sideways.
   final bool wrap;
 
-  /// Which way the lines run; null: from left to right, as code does. Give the
-  /// reader's direction to words that are no code, such as a changed text.
+  /// The reading direction; left to right when null. Set the app's direction
+  /// for a text that isn't code.
   final TextDirection? textDirection;
 
-  /// Whether it offers a copy.
+  /// Whether it has a button that copies the code. Removed lines aren't copied.
   final bool copyable;
 
-  /// Told after the code was copied.
+  /// Called when the code has been copied.
   final VoidCallback? onCopy;
 
-  /// The copy button's word; null: `RawWidgetsLocalizations.copyButtonLabel`,
-  /// in the reader's language.
+  /// The label of the button; "Copy" in the app's language when null.
   final String? copyLabel;
 
-  /// The copy button's word for a moment after a copy; null:
-  /// `RawWidgetsLocalizations.copiedLabel`.
+  /// The label for a moment after copying; "Copied" in the app's language when
+  /// null.
   final String? copiedLabel;
 
-  /// This part's style, over [CivicThemeData.codeBlockStyle]: the panel's
-  /// `backgroundColor` and `sideColor`, the code's `textStyle`.
+  /// Its style, over [CivicThemeData.codeBlockStyle].
   ///
-  /// Uses only `backgroundColor`, `sideColor` and `textStyle`.
+  /// Uses only `fill`, `edge` and `textStyle`.
   final CivicStyle? style;
 
   @override

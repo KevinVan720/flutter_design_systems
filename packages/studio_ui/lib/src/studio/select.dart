@@ -1,6 +1,4 @@
-/// Studio's select: [StudioSelect], a glass window showing the chosen
-/// setting with a stepper glyph at its end, opening a list of the settings on
-/// glass in which the chosen one's lamp is lit.
+/// [StudioSelect], and the list of rows that every open list and menu uses.
 library;
 
 import 'dart:async' show scheduleMicrotask;
@@ -22,45 +20,38 @@ import 'parts/stepper_glyph.dart';
 import 'surface.dart';
 import 'theme.dart';
 
-/// One setting a [StudioSelect] offers.
+/// An option of a [StudioSelect].
 @immutable
 class StudioSelectItem<T> {
-  /// [value], shown as [label].
+  /// An option for [value] with [label].
   const StudioSelectItem({
     required this.value,
     required this.label,
     this.enabled = true,
   });
 
-  /// What choosing it sets.
+  /// The value that choosing it gives.
   final T value;
 
-  /// What it is called.
+  /// Its label.
   final String label;
 
   /// Whether it can be chosen.
   final bool enabled;
 }
 
-/// A select: a glass window showing the chosen setting, a stepper glyph at
-/// its end. A press, Down or Up opens the settings under it on glass, the
-/// list opening on the chosen one (in view, however long the list); the
-/// chosen setting's lamp is lit. Arrows move through the list, a letter goes
-/// to the next setting it starts, Enter or Space chooses, Escape closes, and
-/// the keyboard comes back to the window. The pointer's row is the
-/// keyboard's: a pointer that moves over the list lights the row under it.
+/// A field that opens a list to choose one option from. The list opens at the
+/// chosen option, which has a light.
 ///
-/// A null [onChanged] disables it. It stands as wide as a text field in the
-/// same column.
-///
-/// Reads [style]'s `fill`, `foreground`, `padding`, `minimumSize` and
-/// `textStyle`, then [StudioComponentThemes.select].
+/// The up and down arrow keys open it and move through it. Typing a letter goes
+/// to the next option that begins with it, Enter or Space chooses and Escape
+/// closes the list.
 ///
 /// ```dart
 /// StudioSelect<String>(labelText: 'Quality', value: q, items: const [StudioSelectItem(value: 'hi', label: 'High')], onChanged: (v) => setState(() => q = v))
 /// ```
 class StudioSelect<T> extends StatefulWidget {
-  /// A select over [items], showing [value].
+  /// A select with [items], of which the one for [value] is chosen.
   const StudioSelect({
     super.key,
     required this.items,
@@ -79,13 +70,13 @@ class StudioSelect<T> extends StatefulWidget {
     this.style,
   });
 
-  /// The settings, in order.
+  /// The options, in order.
   final List<StudioSelectItem<T>> items;
 
-  /// The chosen setting's value; null for none.
+  /// The value of the chosen option; null when none is.
   final T? value;
 
-  /// Called with the value chosen; null disables the select.
+  /// Called with the value the user chose; null disables it.
   final ValueChanged<T>? onChanged;
 
   /// The label above it.
@@ -100,21 +91,20 @@ class StudioSelect<T> extends StatefulWidget {
   /// The error text under it.
   final String? errorText;
 
-  /// The label as a widget, in [labelText]'s place (the widget wins): a [Text] is printed as the label is, any other
-  /// widget as given.
+  /// A widget in place of [labelText].
   final Widget? label;
 
-  /// The hint as a widget, in [hintText]'s place (the widget wins).
+  /// A widget in place of [hintText].
   final Widget? hint;
 
-  /// The note under it as a widget, in [helperText]'s place (the widget wins).
+  /// A widget in place of [helperText].
   final Widget? helper;
 
-  /// What is wrong as a widget, in [errorText]'s place (the widget wins); it marks the field invalid.
+  /// A widget in place of [errorText].
   final Widget? error;
 
-  /// An option's text in the list and in the window when chosen, in place of its [StudioSelectItem.label] (which
-  /// stays its name for typeahead and a screen reader): a [Text] in the row's lettering, or any widget.
+  /// Builds an option in place of its label, in the list and in the field. The
+  /// label stays its name. A [Text] in it gets the row's text style.
   final Widget Function(BuildContext context, T value)? optionBuilder;
 
   /// {@macro design.focusNode}
@@ -359,10 +349,10 @@ class _StudioSelectState<T> extends State<StudioSelect<T>> {
   }
 }
 
-/// One row of a [StudioMenuList].
+/// A row of a [StudioMenuList].
 @immutable
 class StudioMenuEntry<T> {
-  /// [value], shown as [label].
+  /// A row for [value] with [label].
   const StudioMenuEntry({
     required this.value,
     required this.label,
@@ -374,46 +364,44 @@ class StudioMenuEntry<T> {
     this.isDestructiveAction = false,
   });
 
-  /// What choosing it gives.
+  /// The value that choosing it gives.
   final T value;
 
-  /// What it says.
+  /// Its label.
   final Widget label;
 
-  /// What a screen reader says and typing finds; null: the text of [label].
+  /// The name for a screen reader and for finding it by typing; null uses the
+  /// text of [label].
   final String? semanticLabel;
 
   /// Whether it can be chosen.
   final bool enabled;
 
-  /// Whether it is a menu's choice in force, with a lamp of its own; null where
-  /// the row is no choice, or the list's own value says it.
+  /// Whether it is the current choice, with a light of its own that is on or
+  /// off. Null has none, or follows [StudioMenuList.value].
   final bool? checked;
 
-  /// A glyph before its text.
+  /// An icon before the label.
   final Widget? icon;
 
-  /// The keys that do it too, printed at its end (`⌘ S`).
+  /// The keyboard shortcut to show at the end, as `⌘ S`. The list doesn't
+  /// listen for it.
   final String? shortcut;
 
-  /// Whether it destroys something: its text in the danger colour.
+  /// Whether it destroys something; its label is then in the danger colour.
   final bool isDestructiveAction;
 
   String? get _said => semanticLabel ?? studioPlainText(label);
 }
 
-/// The list an open select or menu shows: rows on glass in a raised bezel,
-/// each row inset 4 px from the bezel so its corners are concentric with it.
-/// The chosen row's lamp is lit; the keyboard's row, and the pointer's once
-/// it moves, lights its legend. Opened, the keyboard goes to the chosen
-/// row (else the first), scrolled into view; a pointer that opened it lights
-/// no row until it moves.
+/// The rows of an open select or menu, for a list of your own. The focus begins
+/// at the row for [value], or at the first one.
 ///
 /// ```dart
 /// StudioMenuList<int>(items: const [StudioMenuEntry(value: 1, label: Text('One'))], value: 1, onChosen: print)
 /// ```
 class StudioMenuList<T> extends StatefulWidget {
-  /// A list of [items], [value] chosen.
+  /// A list with [items], of which the one for [value] is chosen.
   const StudioMenuList({
     super.key,
     required this.items,
@@ -429,20 +417,19 @@ class StudioMenuList<T> extends StatefulWidget {
   /// Doesn't use `depth`.
   final StudioStyle? style;
 
-  /// The rows.
+  /// The rows, in order.
   final List<StudioMenuEntry<T>> items;
 
-  /// The chosen row's value, if any.
+  /// The value of the chosen row; null when none is.
   final T? value;
 
-  /// A row's height; the theme's control height when null.
+  /// The height of a row; null uses the theme's height for controls.
   final double? rowHeight;
 
-  /// Called with a row's value when it is chosen.
+  /// Called with the value of the row the user chose.
   final ValueChanged<T> onChosen;
 
-  /// Whether rows keep a lamp's space at their start (a select's list does;
-  /// a menu of actions does not).
+  /// Whether each row has space for a light at its end, as in a select.
   final bool showLamps;
 
   @override
@@ -565,26 +552,14 @@ class _StudioMenuListState<T> extends State<StudioMenuList<T>> {
   }
 }
 
-/// The bezel an open list stands in: glass framed by a 2 px metal edge, with
-/// a soft shadow under it, clipped to its corners; [child] inset [padding]
-/// in the glass (4 px, the slots' inset, by default) so a row's slot is
-/// concentric with it.
-///
-/// In light mode the edge is the bars' anodised tone and the shadow parts the list
-/// from the pale panel under it. In dark mode the edge is the caps' brushed
-/// aluminium with a lit top edge, so a list over a field's black glass or a
-/// pane still reads as a plate above it: the edge stands clear of the glass
-/// on both sides of it.
-///
-/// Every open list draws on it: a select's, a combobox's, a tag input's,
-/// a date picker's calendar, a menu's, the menu bar's and the command
-/// palette's.
+/// The surface that Studio's open lists stand on, with a metal edge and a
+/// shadow, for a list of your own.
 ///
 /// ```dart
 /// StudioListBezel(child: Column(children: rows))
 /// ```
 class StudioListBezel extends StatelessWidget {
-  /// A bezel round [child].
+  /// A surface round [child].
   const StudioListBezel({
     super.key,
     required this.child,
@@ -594,7 +569,7 @@ class StudioListBezel extends StatelessWidget {
   /// The list.
   final Widget child;
 
-  /// Space between the bezel and the list.
+  /// The space round the list.
   final EdgeInsetsGeometry padding;
 
   @override
@@ -723,18 +698,14 @@ class _BezelRimPainter extends CustomPainter {
       old.colors != colors || old.over != over || old.radius != radius;
 }
 
-/// A row in an open list. Keyboard focus and hover illuminate its legend.
-/// Holding the row depresses its slot. A [chosen] row has a lit lamp and
-/// heavier text. Disabled and destructive rows use their own legend colours.
-///
-/// A list's own behaviour (keys, focus, a press) is the caller's; this is
-/// the paint every Studio list shares.
+/// How a row in an open list looks in [states]. It only draws; the list has to
+/// handle the focus and a press, as [StudioMenuList] does.
 ///
 /// ```dart
 /// StudioMenuRow(label: Text('High'), states: states, chosen: true, showLamp: true)
 /// ```
 class StudioMenuRow extends StatelessWidget {
-  /// A row reading [label].
+  /// A row with [label].
   const StudioMenuRow({
     super.key,
     required this.label,
@@ -754,32 +725,32 @@ class StudioMenuRow extends StatelessWidget {
   /// Also uses `motion`.
   final StudioStyle? style;
 
-  /// Its text.
+  /// The label.
   final Widget label;
 
-  /// Its states: focused (the keyboard's row), hovered, pressed, selected,
-  /// disabled.
+  /// Its states: focused, hovered, pressed, selected or disabled.
   final Set<WidgetState> states;
 
-  /// Whether the command legend is lit. By default focus or hover lights it.
+  /// Whether the label is lit; null does so with the focus or the pointer on
+  /// it.
   final bool? highlighted;
 
-  /// Whether it is the list's value; by default when [states] has selected.
+  /// Whether it is the chosen row; null reads it from [states].
   final bool? chosen;
 
-  /// Whether it keeps a lamp at its end (a list that holds a value does).
+  /// Whether it has a light at its end, which is on when chosen.
   final bool showLamp;
 
-  /// A glyph before its text.
+  /// An icon before the label.
   final Widget? icon;
 
-  /// Something at its end: a shortcut, a count.
+  /// A widget at the end, as a shortcut or a number.
   final Widget? trailing;
 
-  /// Whether it destroys something.
+  /// Whether it destroys something; its label is then in the danger colour.
   final bool isDestructiveAction;
 
-  /// Its height; the theme's control height when null.
+  /// The height; null uses the theme's height for controls.
   final double? height;
 
   @override

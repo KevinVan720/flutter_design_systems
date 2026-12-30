@@ -1,5 +1,5 @@
-/// Tests a design system runs on its toasts: one is as wide as its words and
-/// its action need, up to the greatest width, where the words wrap.
+/// A test for a design system's toasts: a toast must be as wide as its message
+/// and its action need, up to a maximum width.
 ///
 /// ```dart
 /// testToast(
@@ -18,17 +18,14 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core/ui_core.dart';
 
-/// Tests that the design system's toast is as wide as its words and its action
-/// need, on a phone and on a computer: a short one has no hole between the two,
-/// and a long one wraps its words at the greatest width and stands whole in the
-/// window. Where the toaster stands them in the middle, that is where they are.
+/// Tests that a toast with a short message is narrower than one with a long
+/// message, and that a long message wraps, on a phone and on a computer.
 ///
-/// [app] makes the design system's app with a home, and its toaster (a
-/// `RawToaster`) in it. [show] shows a toast with a message and an action.
+/// [app] puts a home page in the design system's app, with its `RawToaster`.
+/// [show] shows a toast with a message and an action.
 ///
-/// [oneWidth] says in which windows the design gives all its toasts one width,
-/// such as `(window) => window < 600` for a bar across a phone: there a short
-/// one is as wide as a long one. Null: in none.
+/// [oneWidth] returns whether all toasts have the same width in a window, such
+/// as `(window) => window < 600` for a bar across a phone.
 void testToast({
   required Widget Function(Widget home) app,
   required void Function(BuildContext context, String message, String action)

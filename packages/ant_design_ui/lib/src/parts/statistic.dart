@@ -7,13 +7,12 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 
-/// Which way a figure moved.
+/// Whether a number went up, went down or stayed the same.
 ///
 /// {@category Data}
 typedef AntTrend = RawStatTrend;
 
-/// Statistics beside each other whose figures are drawn in one size: as small as
-/// the one that needs it most.
+/// A group of [AntStatistic]s whose numbers all have the same size.
 ///
 /// ```dart
 /// AntStatisticGroup(
@@ -26,10 +25,10 @@ typedef AntTrend = RawStatTrend;
 /// {@category Data}
 typedef AntStatisticGroup = RawStatGroup;
 
-/// One large figure under its name, and how it moved.
+/// A large number with its title, and how it changed.
 ///
-/// Statistics beside each other go in an [AntStatisticGroup]: their figures are
-/// drawn in one size, where each alone shrinks to its own tile.
+/// A long number shrinks to fit. Put several in an [AntStatisticGroup], so that
+/// they all have the same size.
 ///
 /// ```dart
 /// const AntStatistic(
@@ -43,7 +42,7 @@ typedef AntStatisticGroup = RawStatGroup;
 ///
 /// {@category Data}
 class AntStatistic extends StatelessWidget {
-  /// The figure [value] named [title].
+  /// The number [value] with [title].
   const AntStatistic({
     super.key,
     required this.title,
@@ -58,36 +57,39 @@ class AntStatistic extends StatelessWidget {
     this.child,
   }) : assert(change == null || trend != null, 'A change needs its trend');
 
-  /// What it counts.
+  /// The title.
   final String title;
 
-  /// The figure in words.
+  /// The number as text.
   final String value;
 
-  /// What stands before the figure: a sign, a currency.
+  /// What is before the number, such as an icon or a currency.
   final Widget? prefix;
 
-  /// What stands after it: a unit.
+  /// Something after the number, such as a unit.
   final Widget? suffix;
 
-  /// How much it moved, without a sign: the arrow comes from [trend].
+  /// How much it changed, without a sign. It needs a [trend], which sets the
+  /// arrow.
   final String? change;
 
-  /// Which way it moved.
+  /// Whether it went up, went down or stayed the same.
   final AntTrend? trend;
 
-  /// Whether more is good: false for costs, faults, waiting.
+  /// Whether more is better; false for costs or errors. It sets the colour of
+  /// the [change].
   final bool increaseIsPositive;
 
-  /// What it moved against.
+  /// What the [change] is compared with, such as "than last week".
   final String? comparison;
 
-  /// Its look over [AntThemeData.statisticStyle]: the figure and the room round
-  /// it.
+  /// Its style, over [AntThemeData.statisticStyle]. The text is that of the
+  /// number.
+  ///
+  /// Uses only `foregroundColor`, `textStyle`, `iconColor` and `padding`.
   final AntStyle? style;
 
-  /// What stands under the figure, such as an [AntSparkline] of its last
-  /// values.
+  /// What is below the number, such as an [AntSparkline] of the last values.
   final Widget? child;
 
   @override

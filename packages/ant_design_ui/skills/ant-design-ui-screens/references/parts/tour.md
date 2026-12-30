@@ -26,13 +26,13 @@ A tour leads people through a screen, one part at a time.
 
 `AntTourStep(…)`
 
-- `GlobalKey<State<StatefulWidget>>? target`: The part it is about, by the key of its widget; the middle of the window when null.
-- `required Widget title`: What it says.
-- `Widget? description`: More about it.
-- `Widget? cover`: A picture over the words.
+- `GlobalKey<State<StatefulWidget>>? target`: The key of the widget it is about; null for the middle of the window.
+- `required Widget title`: The title.
+- `Widget? description`: A text below the title.
+- `Widget? cover`: A picture above the title.
 - `String? semanticLabel`: The name for a screen reader.
-- `AntPlacement placement = AntPlacement.bottom`: Where the card stands beside the part.
-- `bool targetInteractive = false`: Whether the part can be used meanwhile.
+- `AntPlacement placement = AntPlacement.bottom`: Where the card is, beside the `target`.
+- `bool targetInteractive = false`: Whether the `target` can be used during this step.
 
 Used with it: [`AntButton`](icon-button.md).
 

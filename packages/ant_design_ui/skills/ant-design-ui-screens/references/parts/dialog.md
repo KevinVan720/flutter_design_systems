@@ -12,7 +12,7 @@ A dialog puts one message or decision in front of the screen, which waits until 
 
 ## How it is made
 
-`showAntModal<T>(…)` gives `Future<T?>`: Opens the `AntModal` that `builder` builds over a darkened page, and gives what it is closed with.
+`showAntModal<T>(…)` gives `Future<T?>`: Opens the `AntModal` that `builder` builds, and returns the value it is closed with.
 
 - `required BuildContext context`: The context of the page it opens over.
 - `required WidgetBuilder builder`: Builds the `AntModal`.
@@ -25,12 +25,12 @@ A dialog puts one message or decision in front of the screen, which waits until 
 
 `AntModal(…)`
 
-- `Widget? title`: What it is about.
-- `List<Widget> actions = const []`: Its buttons, the main one last.
-- `double width = 520`: How wide it is on a computer.
-- `bool closable = true`: Whether a cross closes it.
-- `ScrollController? scrollController`: Scrolls `child`; its own when null.
-- `required Widget child`: What it says, or the form.
+- `Widget? title`: The title.
+- `List<Widget> actions = const []`: The buttons, with the main one last.
+- `double width = 520`: The largest width on a desktop.
+- `bool closable = true`: Whether it has a close button.
+- `ScrollController? scrollController`: The controller for scrolling the content; null creates one.
+- `required Widget child`: The content.
 
 Used with it: [`AntButton`](icon-button.md).
 

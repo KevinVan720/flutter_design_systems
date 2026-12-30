@@ -12,12 +12,10 @@ import 'common.dart';
 import 'field.dart';
 import 'well.dart';
 
-/// A place for files: a square with a cross that opens the system's own chooser,
-/// and the files chosen under it.
+/// A field to choose files, with the chosen ones below.
 ///
-/// It shows what an app hands it. For files dragged in from another window,
-/// put the drop area of a plugin round it and set [dragging] while one is held
-/// over it.
+/// Your app opens the files in [onPressed]. For dropped files it needs a
+/// plugin; set [dragging] while they are over the field.
 ///
 /// ```dart
 /// WeFileUpload(
@@ -32,7 +30,7 @@ import 'well.dart';
 ///
 /// {@category Inputs}
 class WeFileUpload extends StatelessWidget {
-  /// A place for files, whose square is called [buttonLabel].
+  /// A field with a button called [buttonLabel].
   const WeFileUpload({
     super.key,
     required this.onPressed,
@@ -48,38 +46,43 @@ class WeFileUpload extends StatelessWidget {
     this.style,
   });
 
-  /// Opens the chooser; null turns it off.
+  /// Called when the button is pressed, to open a file picker; null disables
+  /// it.
   final VoidCallback? onPressed;
 
-  /// The words beside the square.
+  /// The label of the button.
   final String buttonLabel;
 
-  /// The names of the files chosen.
+  /// The names of the chosen files.
   final List<String> files;
 
-  /// Called with the place of a file whose cross is pressed; null: they stay.
+  /// Called with the index of a file whose delete button is pressed; null shows
+  /// no such button.
   final ValueChanged<int>? onRemoved;
 
-  /// The label above it.
+  /// The label.
   final String? labelText;
 
-  /// More words under them.
+  /// A text below the label of the button.
   final String? message;
 
   /// The help text under it.
   final String? helperText;
 
-  /// The error text under it, shown instead of [helperText].
+  /// The error text, shown instead of [helperText]; null when there is no
+  /// error.
   final String? errorText;
 
-  /// Whether it has to be filled in.
+  /// Whether it must be filled in. The label then has a mark.
   final bool required;
 
-  /// Whether a file is held over it.
+  /// Whether files are being dragged over it.
   final bool dragging;
 
-  /// Its look over [WeThemeData.fileUploadStyle]: the ground, its
-  /// edge, the corner and the padding.
+  /// Its style, over [WeThemeData.fileUploadStyle].
+  ///
+  /// Uses only `backgroundColor`, the border, `borderRadius`, `shadows`,
+  /// `padding`, `minimumSize` and `textStyle`.
   final WeStyle? style;
 
   @override

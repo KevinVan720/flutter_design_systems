@@ -46,8 +46,9 @@ class _Faded extends StatelessWidget {
   );
 }
 
-/// A number set by drawing a ruler under a line, for a value that is felt more
-/// than typed: a weight, a height.
+/// Sets a value by moving a ruler under a mark, such as a weight.
+///
+/// When people need an exact number, use a [SpectrumNumberField].
 ///
 /// ```dart
 /// SpectrumRulerPicker(
@@ -62,7 +63,7 @@ class _Faded extends StatelessWidget {
 ///
 /// {@category Inputs}
 class SpectrumRulerPicker extends StatelessWidget {
-  /// A ruler from [min] to [max] with [value] under the line.
+  /// A ruler at [value].
   const SpectrumRulerPicker({
     super.key,
     required this.value,
@@ -80,35 +81,36 @@ class SpectrumRulerPicker extends StatelessWidget {
     this.style,
   });
 
-  /// The number under the line.
+  /// The value, between [min] and [max].
   final double value;
 
-  /// Called with each number the line passes; null turns it off.
+  /// Called with the new value while it changes; null disables it.
   final ValueChanged<double>? onChanged;
 
-  /// The least number.
+  /// The lowest value.
   final double min;
 
-  /// The greatest number.
+  /// The highest value.
   final double max;
 
-  /// The number from one mark to the next.
+  /// How much one step changes the value.
   final double step;
 
-  /// Every how many marks one is long and has its number.
+  /// How many steps are between two numbers on the ruler.
   final int majorEvery;
 
-  /// The words of a number, such as "62.5 kg".
+  /// Writes a value, such as "62.5 kg", also for a screen reader; the number
+  /// when null.
   final String Function(double value, RawWidgetsLocalizations localizations)?
   format;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Called as a drag begins.
+  /// Called with the value when the user starts to change it.
   final ValueChanged<double>? onChangeStart;
 
-  /// Called as a drag ends.
+  /// Called with the value when the user is done.
   final ValueChanged<double>? onChangeEnd;
 
   /// The focus node; null creates one.
@@ -117,8 +119,11 @@ class SpectrumRulerPicker extends StatelessWidget {
   /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// Its look over [SpectrumThemeData.valuePickerStyle]: the hand, the face, the
-  /// figures and the corner.
+  /// Its style, over [SpectrumThemeData.valuePickerStyle].
+  ///
+  /// Uses only `backgroundColor`, `sideColor`, `side`, `borderRadius`,
+  /// `shadows`, `foregroundColor`, `textStyle`, for the value, and `iconColor`,
+  /// for the mark.
   final SpectrumStyle? style;
 
   @override
@@ -257,7 +262,9 @@ class SpectrumRulerPicker extends StatelessWidget {
   }
 }
 
-/// A number set by turning the hand of a dial.
+/// A round slider with its value in the middle, such as for a temperature.
+///
+/// When people need an exact number, use a [SpectrumNumberField].
 ///
 /// ```dart
 /// SpectrumDialPicker(
@@ -273,7 +280,7 @@ class SpectrumRulerPicker extends StatelessWidget {
 ///
 /// {@category Inputs}
 class SpectrumDialPicker extends StatelessWidget {
-  /// A knob from [min] to [max] turned to [value].
+  /// A round slider at [value].
   const SpectrumDialPicker({
     super.key,
     required this.value,
@@ -292,38 +299,39 @@ class SpectrumDialPicker extends StatelessWidget {
     this.style,
   });
 
-  /// The number it is turned to.
+  /// The value, between [min] and [max].
   final double value;
 
-  /// Called with each number it is turned to; null turns it off.
+  /// Called with the new value while it changes; null disables it.
   final ValueChanged<double>? onChanged;
 
-  /// The least number.
+  /// The lowest value.
   final double min;
 
-  /// The greatest number.
+  /// The highest value.
   final double max;
 
-  /// The number from one stop to the next.
+  /// How much one step changes the value.
   final double step;
 
-  /// How many numbers stand round it; a dial under 150 across has none.
+  /// How many long lines are around it.
   final int tickCount;
 
-  /// How wide it is.
+  /// The width and height.
   final double size;
 
-  /// The words of a number, such as "21.5°".
+  /// Writes a value, such as "21.5°", also for a screen reader; the number when
+  /// null.
   final String Function(double value, RawWidgetsLocalizations localizations)?
   format;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Called as a drag begins.
+  /// Called with the value when the user starts to change it.
   final ValueChanged<double>? onChangeStart;
 
-  /// Called as a drag ends.
+  /// Called with the value when the user is done.
   final ValueChanged<double>? onChangeEnd;
 
   /// The focus node; null creates one.
@@ -332,8 +340,11 @@ class SpectrumDialPicker extends StatelessWidget {
   /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// Its look over [SpectrumThemeData.valuePickerStyle]: the hand
-  /// ([RawStyle.iconColor]), the face and the figures.
+  /// Its style, over [SpectrumThemeData.valuePickerStyle].
+  ///
+  /// Uses only `backgroundColor`, `sideColor`, `side`, `borderRadius`,
+  /// `shadows`, `foregroundColor`, `textStyle`, and `iconColor`, for the
+  /// handle.
   final SpectrumStyle? style;
 
   @override
@@ -495,12 +506,16 @@ class _DialPainter extends CustomPainter {
       old.knob != knob;
 }
 
-/// One wheel of a [SpectrumWheelPicker]: how many rows it has and their words.
+/// A column of a [SpectrumWheelPicker], with the number of its rows and their
+/// labels.
 ///
 /// {@category Inputs}
 typedef SpectrumWheelColumn = RawPickerColumn;
 
-/// Wheels to turn to a choice, side by side: hours and minutes, a height.
+/// Columns that turn like a wheel, to select one value in each, such as hours
+/// and minutes.
+///
+/// In a form a [SpectrumPicker] or a text field is quicker.
 ///
 /// ```dart
 /// SpectrumWheelPicker(
@@ -516,7 +531,7 @@ typedef SpectrumWheelColumn = RawPickerColumn;
 ///
 /// {@category Inputs}
 class SpectrumWheelPicker extends StatelessWidget {
-  /// [columns] turned to [selection].
+  /// A picker with [columns].
   const SpectrumWheelPicker({
     super.key,
     required this.columns,
@@ -528,26 +543,28 @@ class SpectrumWheelPicker extends StatelessWidget {
     this.style,
   });
 
-  /// The wheels.
+  /// The columns.
   final List<SpectrumWheelColumn> columns;
 
-  /// The row each wheel is turned to.
+  /// The index of the selected row in each column.
   final List<int> selection;
 
-  /// Called with the rows as a wheel comes to rest; null turns them off.
+  /// Called with the new selection when a column stops; null disables it.
   final ValueChanged<List<int>>? onChanged;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// How many rows a wheel shows.
+  /// How many rows are visible.
   final int visibleItemCount;
 
-  /// Whether the first wheel takes the focus when it opens.
+  /// Whether the first column takes the focus when it first appears.
   final bool autofocus;
 
-  /// Its look over [SpectrumThemeData.valuePickerStyle]: the face of the row chosen
-  /// and the words.
+  /// Its style, over [SpectrumThemeData.valuePickerStyle].
+  ///
+  /// Uses only `textStyle`, and `backgroundColor`, `sideColor`, `side`,
+  /// `borderRadius` and `shadows`, for the selected row.
   final SpectrumStyle? style;
 
   @override

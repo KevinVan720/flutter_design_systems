@@ -23,9 +23,9 @@ Tabs switch between the sections of one page.
 
 `StreamlineTab(…)`
 
-- `required String label`: Its name, engraved on its key.
-- `Widget? icon`: An icon before the name.
-- `StreamlineBadge? badge`: A count or a lamp of its own, after its name on its key, so it reads as this tab's and not the whole bank's.
+- `required String label`: The label.
+- `Widget? icon`: An icon before the label.
+- `StreamlineBadge? badge`: A badge after the label, as for a count.
 - `bool enabled = true`: Whether it can be chosen.
 
 ## Switch sections

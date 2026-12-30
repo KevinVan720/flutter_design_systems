@@ -4,7 +4,7 @@
 
 Shows a dialog and gives back its answer.
 
-`showFluent2Dialog<T>(context, …)` gives `Future<T?>`: Raises the `Fluent2Dialog` `builder` makes over the whole app; completes with what it pops with, null when the overlay is tapped or Escape pressed.
+`showFluent2Dialog<T>(context, …)` gives `Future<T?>`: Opens a `Fluent2Dialog` over the app and returns what it is closed with; null when the user closes it another way.
 
 - `BuildContext context`
 - `required WidgetBuilder builder`
@@ -14,7 +14,7 @@ Shows a dialog and gives back its answer.
 
 Shows a panel at the side of the window.
 
-`showFluent2Sheet<T>(context, …)` gives `Future<T?>`: Raises the `Fluent2Sheet` `builder` makes at the window's `edge`, `width` wide (never closer than 56 to the far side), over the overlay, sliding in on ui_core's spring (settling in Fluent's `durationGentle`; a drag let go settles at its speed).
+`showFluent2Sheet<T>(context, …)` gives `Future<T?>`: Opens a panel at the side of the window and returns what it is closed with; null when the user closes it another way.
 
 - `BuildContext context`
 - `required Widget Function(BuildContext, void Function()) builder`

@@ -16,7 +16,7 @@ A skeleton shows the shape of content that is still loading.
 
 - `double? width`: Width of one placeholder line.
 - `required double height`: Thickness of that line.
-- `bool circle = false`: Whether it is round (an avatar's place).
+- `bool circle = false`: Whether it is round, as for an avatar.
 
 Used with it: [`ApplianceButton`](button.md).
 

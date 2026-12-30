@@ -15,18 +15,17 @@ import 'tone.dart';
 ///
 /// {@category Feedback}
 enum SpectrumBadgeFill {
-  /// Filled, with white or black words.
+  /// Filled with the colour.
   bold,
 
-  /// A pale ground.
+  /// On a pale background of the colour.
   subtle,
 
-  /// An edge.
+  /// With a border in the colour.
   outline,
 }
 
-/// A word or two about something, on its colour: how it stands ([tone]), or
-/// which of several kinds it is ([hue]).
+/// A small label in a colour, for a status ([tone]) or a category ([hue]).
 ///
 /// ```dart
 /// const SpectrumBadge(
@@ -37,7 +36,7 @@ enum SpectrumBadgeFill {
 ///
 /// {@category Feedback}
 class SpectrumBadge extends StatelessWidget {
-  /// A badge that reads [child].
+  /// A badge with [child].
   const SpectrumBadge({
     super.key,
     required this.child,
@@ -49,26 +48,25 @@ class SpectrumBadge extends StatelessWidget {
     this.style,
   });
 
-  /// Its words.
+  /// The label.
   final Widget child;
 
-  /// An icon before them.
+  /// An icon before the label.
   final Widget? icon;
 
-  /// What its colour says.
+  /// The status, which sets the colour.
   final SpectrumTone tone;
 
-  /// A colour that says nothing but which kind it is, in place of [tone].
+  /// A colour for a category, instead of [tone].
   final SpectrumHue? hue;
 
   /// How it shows its colour.
   final SpectrumBadgeFill fillStyle;
 
-  /// How large it is.
+  /// The size.
   final SpectrumSize size;
 
-  /// Its look over [SpectrumThemeData.badgeStyle]: the box, its edge, the
-  /// words, the corner and the padding.
+  /// Its style, over [SpectrumThemeData.badgeStyle].
   final SpectrumStyle? style;
 
   @override
@@ -158,8 +156,10 @@ class SpectrumBadge extends StatelessWidget {
   }
 }
 
-/// How many are new, on the corner of an icon; a dot where the number does not
-/// matter.
+/// A small number on the corner of an icon, such as how many messages are new,
+/// or only a dot.
+///
+/// A number above 99 is shown as "99+". There is no badge when the number is 0.
 ///
 /// ```dart
 /// SpectrumActionButton.icon(
@@ -171,8 +171,6 @@ class SpectrumBadge extends StatelessWidget {
 ///   ),
 /// )
 /// ```
-///
-/// Over 99 it reads 99+. With a count of 0 there is no badge.
 ///
 /// {@category Feedback}
 class SpectrumNotificationBadge extends StatelessWidget {
@@ -186,19 +184,21 @@ class SpectrumNotificationBadge extends StatelessWidget {
     this.style,
   });
 
-  /// How many; a dot when null.
+  /// The number; null shows a dot.
   final int? count;
 
-  /// What it stands on; the badge by itself when null.
+  /// The widget below the badge; null shows only the badge.
   final Widget? child;
 
-  /// How large the button it belongs to is.
+  /// The size of the button that it belongs to.
   final SpectrumSize size;
 
-  /// What a screen reader says in place of the number.
+  /// The name for a screen reader; the number when null.
   final String? semanticLabel;
 
-  /// Its look over [SpectrumThemeData.badgeStyle]: the ground and the words.
+  /// Its style, over [SpectrumThemeData.badgeStyle].
+  ///
+  /// Uses only `backgroundColor`, `foregroundColor` and `textStyle`.
   final SpectrumStyle? style;
 
   @override

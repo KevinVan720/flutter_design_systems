@@ -17,16 +17,16 @@ A navigation drawer lists the places of an app at the side, with room for full n
 - `required List<MinimalNavigationSection> sections`: The destinations in reading order.
 - `required int selectedIndex`: Zero-based index of the visible page.
 - `ValueChanged<int>? onDestinationSelected`: Receives the index of the chosen destination.
-- `Widget? header`: What stands over the sections: a workspace, a wordmark.
-- `Widget? footer`: What stands under them: an account, settings.
+- `Widget? header`: Something above the pages, such as the name of the workspace or a search field.
+- `Widget? footer`: Something at the bottom, such as the account.
 - `double width = 248`: Its width.
 
 ## Its pieces
 
 `MinimalNavigationSection(…)`
 
-- `Widget? title`: What the group is; null for an untitled group.
-- `required List<MinimalNavItem> destinations`: Its destinations, top to bottom.
+- `Widget? title`: The title; null for none.
+- `required List<MinimalNavItem> destinations`: The pages.
 
 Used with it: [`MinimalNavItem`](page.md).
 

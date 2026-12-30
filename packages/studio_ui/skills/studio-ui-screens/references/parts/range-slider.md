@@ -15,9 +15,9 @@ A range slider sets a lowest and a highest value on one track.
 
 - `required StudioRangeValues values`: Lower and upper prices on the track.
 - `required ValueChanged<StudioRangeValues>? onChanged`: Receives the updated bounds.
-- `double min = 0`: Its least value.
+- `double min = 0`: The least value.
 - `double max = 1`: Largest allowed price.
-- `int? divisions`: How many steps it moves in.
+- `int? divisions`: How many steps it has; null moves freely.
 - `String? startLabel`: Names the lower price.
 - `String? endLabel`: Names the upper price.
 - `String Function(double)? semanticFormatter`: Formats the selected price in dollars.
@@ -26,8 +26,8 @@ A range slider sets a lowest and a highest value on one track.
 
 `StudioRangeValues(start, end)`
 
-- `double start`: The lower end.
-- `double end`: The upper end.
+- `double start`: The lower value.
+- `double end`: The upper value.
 
 ## Choose a price range
 

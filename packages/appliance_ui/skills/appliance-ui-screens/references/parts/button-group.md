@@ -15,7 +15,7 @@ A button group joins a few buttons that act on the same thing.
 
 - `required List<Widget> children`: Zoom commands in reading order.
 - `String? semanticLabel`: Names the group for assistive technology.
-- `Axis direction = Axis.horizontal`: Whether the keys stand in a row or a column.
+- `Axis direction = Axis.horizontal`: Whether the buttons stand in a row or a column.
 
 Used with it: [`ApplianceIconButton`](icon-button.md).
 

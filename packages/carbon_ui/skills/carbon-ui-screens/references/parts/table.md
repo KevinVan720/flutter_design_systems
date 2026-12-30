@@ -24,9 +24,9 @@ A table sets the same facts of several items side by side.
 
 `CarbonTableColumn(label, …)`
 
-- `String label`: Its heading.
+- `String label`: Its label.
 - `int flex = 1`: Its share of the width.
-- `bool numeric = false`: Whether it holds figures.
+- `bool numeric = false`: Whether it holds numbers: they stand at the end.
 
 `CarbonTableSize`: `xs`, `sm`, `md`, `lg`, `xl`
 

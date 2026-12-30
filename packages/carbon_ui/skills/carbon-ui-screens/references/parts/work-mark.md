@@ -15,7 +15,7 @@ A work mark says how a piece of work stands: waiting, working, needs you, paused
 `CarbonWorkMark(…)`
 
 - `required RawWorkState state`: Waiting, working, needs you, paused, done or failed.
-- `double size = 20`: Its side, at the reader's normal text size; it grows with the text.
+- `double size = 20`: Its width and height; it grows with the reader's text size.
 - `String? semanticLabel`: What a screen reader says in place of the state.
 
 Used with it: [`CarbonButton`](button.md), [`CarbonListTile`](list-row.md).

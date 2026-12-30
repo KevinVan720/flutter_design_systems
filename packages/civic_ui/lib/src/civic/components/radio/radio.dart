@@ -9,16 +9,7 @@ import '../../parts/option.dart';
 import '../../parts/style_slots.dart';
 import '../../theme.dart';
 
-/// A question with one answer: its [labelText] asks it (on a question page,
-/// as the page's heading with [isPageHeading]; on a page of a few questions,
-/// at a legend's size with [isQuestion]; else as a field's label), its
-/// [CivicRadio]s are the
-/// answers, each with a hint where the text alone don't decide it. The
-/// group is Flutter's `RadioGroup`, one stop for Tab, as a browser's
-/// radios are: Tab and Shift+Tab come to the chosen answer (the first,
-/// while none is) and leave the group, and the arrow keys move the choice
-/// between the answers that can be chosen, Left and Right swapped right to
-/// left.
+/// A question with several [CivicRadio] buttons, of which one can be selected.
 ///
 /// ```dart
 /// CivicRadioGroup<String>(
@@ -50,30 +41,31 @@ class CivicRadioGroup<T> extends StatefulWidget {
     this.isQuestion = false,
   });
 
-  /// The answer chosen; null while none is.
+  /// The value of the selected button; null for none.
   final T? groupValue;
 
-  /// Called with an answer as it is chosen; null disables the group.
+  /// Called with the new value; null disables all of them.
   final ValueChanged<T?>? onChanged;
 
-  /// The answers: [CivicRadio]s, and [CivicRadioDivider]s between them.
+  /// The [CivicRadio] buttons, with [CivicRadioDivider]s between them if
+  /// needed.
   final List<Widget> children;
 
-  /// The label above it.
+  /// The label.
   final String? labelText;
 
-  /// The help text under it.
+  /// The help text under the label.
   final String? helperText;
 
-  /// What to fix; null while the answer is fine.
+  /// The error text; null when there is no error.
   final String? errorText;
 
-  /// Whether the question is the page's heading.
+  /// Whether the label is the heading of the page, for a page with one
+  /// question.
   final bool isPageHeading;
 
-  /// Whether the label is a question of its own on a page that asks a few
-  /// (How did you hear about us?): it stands at a fieldset's legend size, as a
-  /// question's does; else in the body's weight, as every field's label.
+  /// Whether the label is larger, for a question that isn't one of several
+  /// fields in a form.
   final bool isQuestion;
 
   @override
@@ -158,22 +150,12 @@ class _CivicRadioGroupState<T> extends State<CivicRadioGroup<T>> {
   static void _none(Object? _) {}
 }
 
-/// One answer of a [CivicRadioGroup]: a 24-point circle, the text beside
-/// it, a hint under them. The chosen one shows a solid dot. A [leading]
-/// part (a palette's swatch, a country's flag) stands between the circle and
-/// the text.
+/// A radio button with a label, for a [CivicRadioGroup].
 ///
-/// Reads [CivicStyle]'s fill (the circle), foreground (the dot and the
-/// words), edge (the circle's edge) and textStyle (the text): its
-/// `style:`, then [CivicThemeData.radioStyle].
-///
-/// A page that asks one question can take GOV.UK's bigger circle, its
-/// `style:` a `CivicStyle.from(fixedSize: const Size.square(40))`;
-/// [CivicThemeData.choiceBox] shows it for a whole app.
-///
-/// [CivicRadioGroup]'s example puts a set of them in a group.
+/// For a larger circle, give it a `CivicStyle.from(fixedSize: const
+/// Size.square(40))`.
 class CivicRadio<T> extends StatefulWidget {
-  /// An answer.
+  /// A radio button for [value].
   const CivicRadio({
     super.key,
     required this.value,
@@ -187,21 +169,20 @@ class CivicRadio<T> extends StatefulWidget {
     this.leading,
   });
 
-  /// What choosing it gives the group.
+  /// The value it stands for, different for each button of a group.
   final T value;
 
-  /// The text.
+  /// The label.
   final String labelText;
 
-  /// The help text under it.
+  /// The help text under the label.
   final String? helperText;
 
-  /// Whether it can be chosen.
+  /// Whether it can be selected.
   final bool enabled;
 
-  /// Whether a press, Enter or Space on it while it is chosen clears the
-  /// choice, as Flutter's `Radio.toggleable`: the group's `onChanged` hears
-  /// null. Otherwise the chosen answer stays chosen.
+  /// Whether a press on the selected button selects nothing. The group's
+  /// `onChanged` then gets null.
   final bool toggleable;
 
   /// {@macro civic.focusNode}
@@ -210,16 +191,13 @@ class CivicRadio<T> extends StatefulWidget {
   /// {@macro civic.autofocus}
   final bool autofocus;
 
-  /// Overrides for this answer's look.
+  /// Its style, over [CivicThemeData.radioStyle].
   ///
   /// Doesn't use `iconSize` and `shadows`.
   final CivicStyle? style;
 
-  /// Drawn between the circle and the text, on the middle of their first
-  /// line: what the text name, seen (a palette's swatch, a country's flag).
-  /// A screen reader hears the text alone, so it adds nothing to the
-  /// answer's name. The README's palette picker shows a palette's swatch
-  /// with it.
+  /// Something before the label, such as a flag or a [CivicPaletteSwatch]. A
+  /// screen reader skips it.
   final Widget? leading;
 
   @override
@@ -340,19 +318,15 @@ class _CivicRadioGroupEnabled extends InheritedWidget {
       enabled != old.enabled || error != old.error;
 }
 
-/// The word between a group's answers and the one that stands apart from
-/// them ("or", in the reader's language, passed by the page).
-///
-/// Reads [CivicStyle]'s foreground and textStyle (the word): its `style:`,
-/// then [CivicThemeData.dividerStyle].
+/// A word between two radio buttons, such as "or".
 class CivicRadioDivider extends StatelessWidget {
-  /// A divider saying [label].
+  /// The word [label].
   const CivicRadioDivider({super.key, required this.label, this.style});
 
-  /// The word, most often a [Text].
+  /// The word.
   final Widget label;
 
-  /// Overrides for this divider's look.
+  /// Its style, over [CivicThemeData.dividerStyle].
   ///
   /// Uses only `foreground`, `padding`, `minimumSize`, `maximumSize`,
   /// `fixedSize` and `textStyle`.

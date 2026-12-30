@@ -13,11 +13,8 @@ const RawTypeface _dejaVu = RawTypeface(
   capHeight: 0.729,
 );
 
-/// Loads the typeface of code that comes with Ant Design into a widget test.
-///
-/// An app needs no call: Flutter registers a package's fonts as it starts.
-/// `flutter_test` doesn't, and draws text in its test font until a test loads
-/// them:
+/// Loads the font for code in a widget test, which else shows a test font. An
+/// app doesn't need it.
 ///
 /// ```dart
 /// setUpAll(antLoadFonts);
@@ -36,12 +33,11 @@ Future<void> antLoadFonts() => rawLoadFonts({
     family: const ['packages/ant_design_ui/assets/fonts/DejaVuSansMono.ttf'],
 });
 
-/// Ant Design's type: [base] for words, [small] and [large] beside it, five
-/// headings and [code].
+/// The text styles: [base] for text, [small] and [large], five headings and
+/// [code].
 ///
-/// It uses the reader's own system typeface, as Ant Design does, unless the
-/// theme is given another. For code in a browser, which has none to give, it
-/// brings DejaVu Sans Mono.
+/// The font is that of the device, unless you give another. For code in a
+/// browser it is DejaVu Sans Mono, which comes with this package.
 ///
 /// ```dart
 /// Text('Harbour film', style: AntTheme.of(context).textTheme.heading4)
@@ -50,7 +46,7 @@ Future<void> antLoadFonts() => rawLoadFonts({
 /// {@category Theme}
 @immutable
 class AntTextTheme with Diagnosticable {
-  /// Every style given.
+  /// Text styles with every value given.
   const AntTextTheme({
     required this.small,
     required this.base,
@@ -65,11 +61,11 @@ class AntTextTheme with Diagnosticable {
     this.codeTypeface = systemTypeface,
   });
 
-  /// The typeface of the reader's system.
+  /// The font of the device.
   static const RawTypeface systemTypeface = RawTypeface();
 
-  /// The computer's type in the tones of [colors]. Every size follows from
-  /// [fontSize].
+  /// The text styles of a desktop, in the text colour of [colors]. All sizes
+  /// are made from [fontSize].
   factory AntTextTheme.desktop(
     AntColors colors, {
     double fontSize = 14,
@@ -113,8 +109,8 @@ class AntTextTheme with Diagnosticable {
     );
   }
 
-  /// The phone's type in the tones of [colors]: 13, 15 and 17, the sizes of a
-  /// note, of text and of a row, as much larger as [fontSize] is over 14.
+  /// The text styles of a phone, in the text colour of [colors]. A larger
+  /// [fontSize] than 14 makes them all larger.
   factory AntTextTheme.mobile(
     AntColors colors, {
     double fontSize = 14,
@@ -176,42 +172,42 @@ class AntTextTheme with Diagnosticable {
     decoration: TextDecoration.none,
   );
 
-  /// The face the words are set in.
+  /// The font for text.
   final RawTypeface typeface;
 
-  /// The face code is set in.
+  /// The font for code.
   final RawTypeface codeTypeface;
 
-  /// Small words: 12, compact 10, on a phone 13.
+  /// Small text: 12, or 10 when compact; 13 on a phone.
   final TextStyle small;
 
-  /// Words: 14, compact 12, on a phone 15.
+  /// Text: 14, or 12 when compact; 15 on a phone.
   final TextStyle base;
 
-  /// Large words, and the rows of a phone's list: 16, compact 14, on a phone
-  /// 17.
+  /// Large text, and the rows of a list on a phone: 16, or 14 when compact; 17
+  /// on a phone.
   final TextStyle large;
 
-  /// The largest heading: 38.
+  /// The largest heading: 38, on a phone 30.
   final TextStyle heading1;
 
-  /// 30.
+  /// A heading of 30, on a phone 24.
   final TextStyle heading2;
 
-  /// 24.
+  /// A heading of 24, on a phone 20.
   final TextStyle heading3;
 
-  /// 20.
+  /// A heading of 20, on a phone 18.
   final TextStyle heading4;
 
-  /// The smallest heading: 16. A card's title and a dialog's.
+  /// The smallest heading, for the title of a card or a dialog: 16, on a phone
+  /// 15.
   final TextStyle heading5;
 
-  /// Code.
+  /// The style of code.
   final TextStyle code;
 
-  /// These styles with the system's own typefaces named as [platform] knows
-  /// them.
+  /// These styles with the system fonts of [platform].
   AntTextTheme on(TargetPlatform platform) {
     if (typeface.fontFamily != null && codeTypeface.fontFamily != null) {
       return this;
@@ -285,7 +281,7 @@ class AntTextTheme with Diagnosticable {
 
   static const String _own = 'packages/ant_design_ui/DejaVu Sans Mono';
 
-  /// A copy with the styles given changed.
+  /// A copy with the values you give.
   AntTextTheme copyWith({
     RawTypeface? typeface,
     RawTypeface? codeTypeface,
@@ -312,7 +308,7 @@ class AntTextTheme with Diagnosticable {
     code: code ?? this.code,
   );
 
-  /// Every style with [change] made to it.
+  /// These styles, each changed by [change].
   AntTextTheme map(TextStyle Function(TextStyle style) change) => copyWith(
     small: change(small),
     base: change(base),

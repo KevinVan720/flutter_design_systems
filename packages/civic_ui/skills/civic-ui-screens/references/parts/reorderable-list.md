@@ -18,7 +18,7 @@ A reorderable list lets people put its rows in their own order.
 - `required void Function(int, int) onReorder`: Receives a row’s old and new positions.
 - `required String Function(T) labelOf`: Says each row.
 - `Widget Function(BuildContext, T)? itemBuilder`: Builds a row of its own where its text is not enough.
-- `Object Function(T)? keyOf`: An item's identity; null: the item.
+- `Object Function(T)? keyOf`: The key of an item; the item itself when null.
 - `String? moveUpLabel`: The word for “Move up” in the menu that a row’s grip opens.
 - `String? moveDownLabel`: The word for “Move down” in the same menu.
 

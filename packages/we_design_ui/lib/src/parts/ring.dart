@@ -4,19 +4,18 @@ import 'dart:ui' as ui;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-/// WeUI's sign for work that goes on: a thin ring that fades away behind its
-/// round end, one turn a second. Under Reduce Motion it stands. Not exported.
+/// The turning ring that shows that something is loading.
 class WeRing extends StatefulWidget {
-  /// A ring as wide as [size].
+  /// A ring.
   const WeRing({super.key, this.size = 16, this.color, this.weight = 0.0875});
 
-  /// How wide it is.
+  /// The width.
   final double size;
 
-  /// Its colour; the icons' when null.
+  /// The colour; that of the icons when null.
   final Color? color;
 
-  /// How thick its line is, as a share of [size].
+  /// The thickness of the line, as a share of [size].
   final double weight;
 
   @override

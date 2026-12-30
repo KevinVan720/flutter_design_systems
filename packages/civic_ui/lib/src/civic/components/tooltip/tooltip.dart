@@ -8,22 +8,10 @@ import '../../parts/style_slots.dart';
 import '../../parts/tip_hold.dart';
 import '../../theme.dart';
 
-/// A short [message] naming [child] (most often a [CivicIconButton]'s
-/// glyph): a text-coloured plate with the page's colour for its text (in dark mode the
-/// light plate with dark words), shown while a pointer rests on [child],
-/// at once when the keyboard reaches it, and after a long press: Flutter's
-/// [RawTooltip], Civic's painting.
+/// A short text about a control, shown when the pointer stays on it, on a long press or when it gets the keyboard's
+/// focus. An icon button shows its own.
 ///
-/// It names; it never holds what the reader must know (a tip is missed on a
-/// phone and by many readers): what the page needs said, it says in words
-/// of its own. A screen reader hears [message] on [child] itself.
-///
-/// The plate rises on Civic's spring from the side it opens on (a quick
-/// fade under Reduce Motion). Escape hides it; the pointer may cross onto it and it
-/// stays.
-///
-/// Reads [CivicStyle]'s fill (the plate), foreground, padding, textStyle
-/// (the text) and corners (or shape): its `style:`, then [CivicThemeData.tooltipStyle].
+/// Don't put anything important in it: not everybody gets to see it.
 ///
 /// ```dart
 /// CivicTooltip(
@@ -32,7 +20,7 @@ import '../../theme.dart';
 /// )
 /// ```
 class CivicTooltip extends StatelessWidget {
-  /// A tooltip of [message] for [child].
+  /// A tooltip with [message] for [child].
   const CivicTooltip({
     super.key,
     required this.message,
@@ -43,30 +31,27 @@ class CivicTooltip extends StatelessWidget {
     this.style,
   });
 
-  /// What it says. Empty: no tooltip.
+  /// The text; no tooltip when it is empty.
   final String message;
 
-  /// The control it names.
+  /// The control.
   final Widget child;
 
-  /// The side of [child] it prefers: above by default, below where there is
-  /// no space.
+  /// The side where it opens; the opposite one when there is no space.
   final RawPopoverSide side;
 
-  /// What a finger does to show it: a long press by default.
+  /// What a finger does to show it.
   final TooltipTriggerMode triggerMode;
 
-  /// Whether a screen reader is left without [message]: where [child] already
-  /// says it in other words. A message that repeats [child]'s name is left out
-  /// without it.
+  /// Whether a screen reader leaves [message] out. A message that is the same as the control's name is always left out.
   final bool excludeFromSemantics;
 
-  /// Overrides for this tooltip's look.
+  /// Its style, over [CivicThemeData.tooltipStyle].
   ///
   /// Doesn't use `edge` and `iconSize`.
   final CivicStyle? style;
 
-  /// The widest a tip stands before its text wraps.
+  /// The largest width.
   static const double maxWidth = 280;
 
   @override
@@ -187,13 +172,11 @@ class CivicTooltip extends StatelessWidget {
   }
 }
 
-/// A tip's presence on ui_core's effects spring, following [RawTooltip]'s
-/// animation: up as it starts forward, down as it starts back.
+/// Shows and hides the tooltip.
 class _TipSpring extends StatefulWidget {
   const _TipSpring({required this.showing, required this.builder});
 
-  /// How long the [RawTooltip] keeps a hidden tip in the overlay: longer
-  /// than the spring takes to settle (about 230 ms).
+  /// How long a hidden tooltip stays in the tree, which is longer than it takes to disappear.
   static const AnimationStyle life = AnimationStyle(
     duration: Duration(milliseconds: 150),
     reverseDuration: Duration(milliseconds: 300),

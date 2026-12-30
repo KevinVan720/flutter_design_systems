@@ -19,13 +19,13 @@ A timeline lists events in the order they happened.
 
 `Fluent2TimelineEntry(…)`
 
-- `Widget? titleWidget`: `title` as a widget of the app's own, drawn in its place; `title` still names it (for a screen reader, search and type-ahead).
+- `Widget? titleWidget`: Shown instead of `title`.
 - `required String title`: What happened.
-- `Widget? time`: When, already in words.
-- `Widget? body`: More about it.
-- `Widget? icon`: Its glyph; null wears its tone's.
-- `Fluent2Tone? tone`: What it says it was; null is neutral.
-- `Widget? mark`: A mark of your own in the disc's place, such as a `Fluent2StatusGlyph.work`; `icon` and `tone` then show nothing.
+- `Widget? time`: When it happened.
+- `Widget? body`: More about it, below the title.
+- `Widget? icon`: The icon; when null, the one for `tone`.
+- `Fluent2Tone? tone`: The kind of event, for the colour and the icon; grey when null.
+- `Widget? mark`: Shown instead of the round icon, such as a `Fluent2StatusGlyph.work`.
 
 Used with it: [`Fluent2Button`](button.md).
 

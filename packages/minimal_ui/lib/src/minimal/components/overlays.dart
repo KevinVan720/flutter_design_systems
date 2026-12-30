@@ -1,6 +1,4 @@
-/// A sheet from the side of the screen, a popover under its button and a
-/// card shown while a pointer rests on a link, painted on ui_core's side
-/// sheet and anchored overlay.
+/// A panel at the side of the screen, and cards that open beside a control.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -20,23 +18,15 @@ import '../theme.dart';
 import 'icon_button.dart';
 import 'sheet.dart';
 
-/// A panel the full height of the screen, from its start or end edge: a
-/// record's details beside a list, filters, settings, a phone's navigation.
-/// The surface with a border on its inner edge and the large shadow, square:
-/// it runs from the screen's top edge to its bottom, where a round corner
-/// would expose the shadow behind it. A
-/// style's shape rounds its inner corners alone. A header prints [title] (and [subtitle]
-/// as its pill) with a close button; [child] scrolls under it, and the
-/// footer holds [leading] and [trailing] over a hairline.
-///
-/// Shown by [showMinimalSheet]; composed in a page it is a static panel.
-/// [style] dresses it, over `components.sheet`.
+/// A panel at the side of the screen, as tall as the screen, for details,
+/// filters or settings. Open it with [showMinimalSheet]. From the bottom use a
+/// `MinimalBottomSheet`.
 ///
 /// ```dart
 /// showMinimalSheet<void>(context, title: Text('Filters'), builder: (context) => filters)
 /// ```
 class MinimalSheet extends StatelessWidget {
-  /// A side panel holding [child].
+  /// A panel with [child].
   const MinimalSheet({
     super.key,
     required this.child,
@@ -52,34 +42,35 @@ class MinimalSheet extends StatelessWidget {
          'a side sheet stands on the start or the end',
        );
 
-  /// The content, scrolling under the header.
+  /// What it holds. It scrolls.
   final Widget child;
 
-  /// What the sheet is.
+  /// The title.
   final Widget? title;
 
-  /// What it acts in (a project, a team), the header's pill.
+  /// A second text beside the title, such as the name of a project.
   final Widget? subtitle;
 
-  /// The edge it stands on: [MinimalSide.start] or [MinimalSide.end].
+  /// The side it stands on: [MinimalSide.start] or [MinimalSide.end].
   final MinimalSide side;
 
-  /// The footer's secondary action.
+  /// The second button at the bottom, such as one to cancel.
   final MinimalSheetAction? leading;
 
-  /// The footer's confirming action.
+  /// The main button at the bottom.
   final MinimalSheetAction? trailing;
 
-  /// The close button's press; null pops the route it stands in.
+  /// Called by the close button; null closes the page or the sheet it is in.
   final VoidCallback? onClose;
 
-  /// Its style, over `components.sheet`.
-  /// It reads `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `depth` and
-  /// `shadows`.
+  /// Its style, over [MinimalComponentThemes.sheet]. A `shape` only counts for
+  /// the corners away from the edge of the screen; `padding` is around [child].
+  ///
+  /// Doesn't use `foregroundColor`, `textStyle`, `iconSize`, `overlayColor` and
+  /// `tapTargetSize`.
   final MinimalStyle? style;
 
-  /// [shape] with only the corners on the [onLeft] panel's inner edge.
+  /// [shape] without the corners at the edge of the screen.
   static OutlinedBorder _inner(OutlinedBorder shape, {required bool onLeft}) {
     BorderRadius keep(BorderRadiusGeometry r) {
       final c = r.resolve(TextDirection.ltr);
@@ -232,15 +223,11 @@ class MinimalSheet extends StatelessWidget {
   }
 }
 
-/// Shows a [MinimalSheet] from [side] over the whole app, on a dimmed page:
-/// it slides in on a spring with no overshoot, settling in about 180 ms
-/// (fades, under Reduce Motion), focus moves into it and back
-/// to the opener when it closes; Escape, a tap on the scrim, a drag toward
-/// its edge or its close button closes it. [width] is its width, at most
-/// the screen less 56 px. The behaviour is ui_core's
-/// ([RawSideSheetRoute]); Minimal paints it.
-/// Its style reads `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
-/// `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `depth` and `shadows`.
+/// Opens a [MinimalSheet] at the [side] of the screen, over the app. A tap
+/// outside, a drag, Escape or its button closes it. Returns what it was closed
+/// with.
+///
+/// [width] is its width; on a phone it leaves a strip of the page free.
 ///
 /// ```dart
 /// await showMinimalSheet<void>(context, title: Text('Order #1042'), builder: (context) => details, trailing: MinimalSheetAction(Text('Refund'), onPressed: refund));
@@ -296,19 +283,19 @@ Future<T?> showMinimalSheet<T>(
   );
 }
 
-/// The edge of an anchor where a popover or hover card opens.
-/// Side sheets use the start or end edge of the screen.
+/// The side of a control where a card opens, or the side of the screen for a
+/// [MinimalSheet].
 enum MinimalSide {
-  /// Over it.
+  /// Above it.
   top,
 
-  /// Under it (over it when there is no space).
+  /// Below it, or above it when there is no room.
   bottom,
 
-  /// Before it in reading order (left in English).
+  /// Before it: on the left in English.
   start,
 
-  /// After it in reading order.
+  /// After it: on the right in English.
   end,
 }
 
@@ -319,23 +306,14 @@ RawPopoverSide _side(MinimalSide side) => switch (side) {
   MinimalSide.end => RawPopoverSide.end,
 };
 
-/// A small card a button opens beside itself: a filter's options, a date
-/// and its note, a share link, a short form. Minimal's floating panel (the
-/// surface on `components.menu`'s shape, else `shapes.medium`, with the
-/// border and the menu's shadow), [width] wide, padded 12 px; it fades in and
-/// slides 4 px from its anchor.
-///
-/// [anchor] paints the button: give its press `toggle`, and `open` to
-/// whatever shows it open. Focus moves into the card and Tab stays there;
-/// Escape or a tap outside closes it and focus goes back to the button.
-/// [content] gets a `close` for a Done or Apply inside. The behaviour is
-/// ui_core's ([RawPopover]); Minimal paints it.
+/// A small card that a button opens beside itself, such as options or a short
+/// form. Escape or a tap outside closes it.
 ///
 /// ```dart
 /// MinimalPopover(anchor: (context, toggle, open) => MinimalButton(variant: MinimalButtonVariant.secondary, onPressed: toggle, child: const Text('Filters')), content: (context, close) => filters)
 /// ```
 class MinimalPopover extends StatelessWidget {
-  /// A popover opened from [anchor].
+  /// A card that opens from [anchor].
   const MinimalPopover({
     super.key,
     required this.anchor,
@@ -347,30 +325,31 @@ class MinimalPopover extends StatelessWidget {
     this.style,
   });
 
-  /// Paints the button that opens it.
+  /// Builds the button. Call `toggle` when it is pressed; `open` is whether the
+  /// card is open.
   final Widget Function(BuildContext context, VoidCallback toggle, bool open)
   anchor;
 
-  /// Paints the card's content; `close` closes it.
+  /// Builds what the card holds; `close` closes it.
   final Widget Function(BuildContext context, VoidCallback close) content;
 
-  /// Where it opens.
+  /// The side of the button where the card opens.
   final MinimalSide side;
 
-  /// How it lines up with the button along that side: at the end for a button at
-  /// the end of a page.
+  /// How the card lines up with the button. Use the end for a button at the end
+  /// of a page.
   final RawPopoverAlign align;
 
-  /// The card's width.
+  /// The width of the card.
   final double width;
 
-  /// What a screen reader calls the card.
+  /// The name of the card for a screen reader.
   final String? semanticLabel;
 
-  /// The card's style, over `components.menu`.
-  /// It reads `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`, `depth`
-  /// and `shadows`.
+  /// The style of the card, over [MinimalComponentThemes.menu].
+  ///
+  /// Doesn't use `foregroundColor`, `iconSize`, `overlayColor` and
+  /// `tapTargetSize`.
   final MinimalStyle? style;
 
   @override
@@ -428,21 +407,16 @@ class MinimalPopover extends StatelessWidget {
   }
 }
 
-/// A preview shown while a pointer rests on [child], or the keyboard is on
-/// it: a person's card behind a name, a link's page, an issue's summary.
-/// The same floating panel as [MinimalPopover], [width] wide, padded
-/// 12 px; it opens after 0.7 s and stays while the pointer travels into
-/// it. A long press opens it on touch.
+/// A card that shows while the mouse rests on [child], such as a person's
+/// details behind a name. On a phone a long press opens it.
 ///
-/// It only previews: what it says must be reachable some other way (the
-/// link's own page), and focus stays on [child]. The behaviour is ui_core's
-/// ([RawPopover], hover); Minimal paints it.
+/// Don't put anything in it that can't be found elsewhere.
 ///
 /// ```dart
 /// MinimalHoverCard(card: personCard, child: MinimalLink(Text('@ana'), onPressed: openProfile))
 /// ```
 class MinimalHoverCard extends StatelessWidget {
-  /// A hover card over [child].
+  /// A card for [child].
   const MinimalHoverCard({
     super.key,
     required this.child,
@@ -452,22 +426,22 @@ class MinimalHoverCard extends StatelessWidget {
     this.style,
   });
 
-  /// What it previews: a link, a name, an avatar.
+  /// What the card is about: a link, a name or an avatar.
   final Widget child;
 
-  /// The preview.
+  /// What the card holds.
   final Widget card;
 
-  /// Where it opens.
+  /// The side of [child] where the card opens.
   final MinimalSide side;
 
-  /// Its width.
+  /// The width of the card.
   final double width;
 
-  /// Its style, over `components.menu`.
-  /// It reads `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`, `depth`
-  /// and `shadows`.
+  /// The style of the card, over [MinimalComponentThemes.menu].
+  ///
+  /// Doesn't use `foregroundColor`, `iconSize`, `overlayColor` and
+  /// `tapTargetSize`.
   final MinimalStyle? style;
 
   @override

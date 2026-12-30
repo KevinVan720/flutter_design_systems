@@ -10,11 +10,9 @@ import '../theme/theme.dart';
 import 'common.dart';
 import 'modal.dart';
 
-/// A piece of the page with a line round it: a title with a line under it, what
-/// belongs to it, and what can be done with it across its foot.
+/// A card with a title, a content and actions.
 ///
-/// With an [onPressed] the whole card is one button, and it stands up under a
-/// pointer.
+/// With [onPressed] the whole card is a button.
 ///
 /// ```dart
 /// AntCard(
@@ -30,7 +28,7 @@ import 'modal.dart';
 ///
 /// {@category Containers}
 class AntCard extends StatelessWidget {
-  /// A card that holds [child].
+  /// A card with [child] as its content.
   const AntCard({
     super.key,
     this.title,
@@ -47,42 +45,43 @@ class AntCard extends StatelessWidget {
     this.child,
   });
 
-  /// Its name.
+  /// The title.
   final Widget? title;
 
-  /// What stands at the end of the title's line.
+  /// What is at the end of the title's line, such as a link.
   final Widget? extra;
 
-  /// A picture over its whole width.
+  /// A picture over the whole width.
   final Widget? cover;
 
-  /// What can be done with it, across its foot.
+  /// The actions at the bottom.
   final List<Widget> actions;
 
-  /// How much room it leaves: [AntSize.small] for one among many.
+  /// The size; on a desktop, [AntSize.small] has less space inside.
   final AntSize size;
 
-  /// Whether a line is round it; a faint shadow otherwise, for one on a grey
-  /// page.
+  /// Whether it has a border on a desktop; without one, it has a faint shadow,
+  /// for a card on a grey page.
   final bool bordered;
 
-  /// Called on a press; null for a card that is not pressed.
+  /// Called when pressed; null when the card can't be opened.
   final VoidCallback? onPressed;
 
-  /// What a screen reader calls it, before what is on it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Its focus where it is pressed; its own when null.
+  /// The focus node of a card that can be pressed; null creates one.
   final FocusNode? focusNode;
 
-  /// Its states, to read or to set.
+  /// The states it shows; null creates a controller.
   final WidgetStatesController? statesController;
 
-  /// Its look over [AntThemeData.cardStyle]: the ground, its line, the words, the
-  /// corner and the padding.
+  /// Its style, over [AntThemeData.cardStyle]. `textStyle` is for the title.
+  ///
+  /// Doesn't use `iconColor`, `iconSize` and `minimumSize`.
   final AntStyle? style;
 
-  /// What belongs to it.
+  /// The content.
   final Widget? child;
 
   @override

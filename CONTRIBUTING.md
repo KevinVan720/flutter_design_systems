@@ -30,12 +30,15 @@ the workspace fails: add it to the members in the root `pubspec.yaml`. CI also r
 
 - `dart format --output=none --set-exit-if-changed packages tool`;
 - `bash tool/internal_words.sh`, which keeps project-internal names out of the core packages and the root docs, and
-  has light and dark mode called that wherever somebody reads of them;
+  has light and dark mode called that wherever somebody reads of them, and other words of our own replaced in the
+  READMEs and on the design systems' pages;
 - `dart tool/doc_examples.dart`, which compiles every example in the packages' doc comments, READMEs and guides, and
   looks up the members their sentences name (`dart tool/doc_examples.dart packages/ui_core` for one package);
 - `dart tool/comments.dart`, which counts what the doc comments have too much of, such as contrast numbers, words that
   only this repository uses and comments of more than eight lines, and holds the packages in `tool/comments_done.txt` to
   none (`--list packages/gloss_ui` lists them);
+- `dart tool/readmes.dart`, which keeps every README in one short form of at most 450 words, and its opening and its
+  table of components the same as on the documentation site (`--write` writes those two);
 - `bash tool/readme_counts.sh`, which holds the README's numbers against `packages/`: the looks and ui_core's version;
 - `ui_core_test` resolved outside the workspace at the lowest versions its ranges allow (`flutter pub downgrade`),
   then analyzed;

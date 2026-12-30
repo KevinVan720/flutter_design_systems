@@ -17,7 +17,7 @@ A menu is a list of commands or choices that opens from a button.
 - `required List<RawMenuEntry> entries`: The rows, in order. `checked` marks the one in force.
 - `required Widget Function(BuildContext, RawOverlayAnchor) builder`: Draws what opens it.
 - `String? semanticLabel`: What a screen reader calls the menu.
-- `bool alignEnd = false`: Whether it ends where its button ends, as at the end of a page or a row, and does not begin where that begins.
+- `bool alignEnd = false`: Whether its end is at the end of the button instead of its start at the start.
 
 Used with it: [`WeButton`](button.md).
 

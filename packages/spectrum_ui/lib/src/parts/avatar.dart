@@ -10,10 +10,8 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 
-/// Someone's face, or an agent's mark, in a disc.
-///
-/// Without a picture it shows [initials] on a tint of [hue]; without those a
-/// person's outline.
+/// A round picture of a person. Without a picture it shows [initials], and
+/// without those an icon.
 ///
 /// ```dart
 /// SpectrumAvatar(
@@ -24,7 +22,7 @@ import 'common.dart';
 ///
 /// {@category Containers}
 class SpectrumAvatar extends StatelessWidget {
-  /// A disc with a picture ([child]) or [initials].
+  /// An avatar with a picture or [initials].
   const SpectrumAvatar({
     super.key,
     this.child,
@@ -35,24 +33,26 @@ class SpectrumAvatar extends StatelessWidget {
     this.style,
   });
 
-  /// The picture; it fills the disc.
+  /// The picture, which fills the circle.
   final Widget? child;
 
-  /// One or two letters, where there is no picture.
+  /// One or two letters, shown when there is no picture.
   final String? initials;
 
-  /// The tint under the [initials]; grey when null.
+  /// The colour behind the [initials]; grey when null.
   final SpectrumHue? hue;
 
-  /// How wide it is.
+  /// The width and height.
   final double size;
 
-  /// Whose it is, for a screen reader. Where the name stands beside it, leave
-  /// it out.
+  /// The name of the person for a screen reader. Leave it out when the name is
+  /// beside the avatar.
   final String? semanticLabel;
 
-  /// Its look over [SpectrumThemeData.avatarStyle]: the ground, the letters and
-  /// the corner.
+  /// Its style, over [SpectrumThemeData.avatarStyle].
+  ///
+  /// Uses only `backgroundColor`, `foregroundColor`, `iconColor`, `textStyle`
+  /// and `borderRadius`.
   final SpectrumStyle? style;
 
   @override
@@ -136,7 +136,8 @@ class SpectrumAvatar extends StatelessWidget {
   }
 }
 
-/// Several [SpectrumAvatar]s over one another: who works on something.
+/// The avatars of several people, partly on top of each other, with "+3" for
+/// the rest.
 ///
 /// ```dart
 /// SpectrumAvatarGroup(
@@ -147,7 +148,7 @@ class SpectrumAvatar extends StatelessWidget {
 ///
 /// {@category Containers}
 class SpectrumAvatarGroup extends StatelessWidget {
-  /// The discs [children].
+  /// A group of the avatars [children].
   const SpectrumAvatarGroup({
     super.key,
     required this.children,
@@ -158,22 +159,26 @@ class SpectrumAvatarGroup extends StatelessWidget {
     this.style,
   });
 
-  /// The avatars, each [size] wide.
+  /// The avatars. Give each of them the same size as [size].
   final List<Widget> children;
 
-  /// The most that show; the rest become a number.
+  /// The most avatars to show; null shows all.
   final int? max;
 
-  /// How wide each is.
+  /// The width and height of an avatar.
   final double size;
 
-  /// Words after them: how many there are.
+  /// A text after the avatars, such as the number of people.
   final String? labelText;
 
-  /// What a screen reader says in place of them all.
+  /// The name for a screen reader, instead of those of the avatars.
   final String? semanticLabel;
 
-  /// Its look over [SpectrumThemeData.avatarStyle]: the disc with the number.
+  /// The style of the circle with the number, over
+  /// [SpectrumThemeData.avatarStyle].
+  ///
+  /// Uses only `backgroundColor`, `foregroundColor`, `textStyle` and
+  /// `borderRadius`.
   final SpectrumStyle? style;
 
   @override

@@ -20,7 +20,7 @@ Step progress shows the steps of a task and which one people are at.
 - `Set<int> disabledSteps = const {}`: The steps (from 0) that are off: their icon in `icon-disabled`, their name in `text-disabled` (Carbon's `disabled` step).
 - `Map<int, Widget> secondaryLabels = const {}`: Text under a step's name, by step (from 0): Carbon's `secondaryLabel` (`.cds--progress-optional`), `label-01` in `text-secondary`, 28 down and 24 in, wrapping within the step.
 - `bool spaceEqually = false`: Whether the steps share the row's width (Carbon's `spaceEqually`) rather than standing 128 across each.
-- `bool vertical = false`: Whether the steps stand in a column (Carbon's `vertical`): each step at least 58 tall, a 1 px line down its start edge, its icon 8 in and its name after it, wrapping at 160 rather than stopping at an ellipsis.
+- `bool vertical = false`: Whether the steps are below each other.
 
 Used with it: [`CarbonButton`](button.md).
 

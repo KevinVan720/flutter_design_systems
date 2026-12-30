@@ -12,25 +12,14 @@ import 'card.dart';
 import 'group_header.dart';
 import 'pressable.dart';
 
-/// A page region: the uppercase group-header label over its content, with
-/// an optional mono [count] and a trailing text action on the header's end,
-/// and the page's rhythm above it.
-///
-/// The header IS the Minimal group header ([MinimalSectionHeader]: 14 px of
-/// space above, 6 below, [MinimalThemeData.label] upper-cased, the count in
-/// mono),
-/// so a section and a list's group read as one register — a heading in a
-/// list of facts, not a card. `gutter: true` insets the header to line up
-/// with a [MinimalListSection]'s rows under it — the screen gutter on a
-/// full-bleed page (`MinimalScaffold(padding: EdgeInsets.zero)`), the card's
-/// row inset inside a [MinimalCard] — while the rows run edge to edge; the
-/// content is never padded.
+/// A part of a page with a heading, which can have a number and a button at its
+/// end.
 ///
 /// ```dart
 /// MinimalSection(title: 'Last 12 weeks', count: Text('71 / 84'), child: heatmap)
 /// ```
 class MinimalSection extends StatelessWidget {
-  /// A titled band around [child].
+  /// A section titled [title].
   const MinimalSection({
     super.key,
     required this.title,
@@ -42,34 +31,28 @@ class MinimalSection extends StatelessWidget {
     this.style,
   });
 
-  /// The heading, in sentence case: the section prints it upper-cased.
+  /// The heading, shown in capitals.
   final String title;
 
   /// Its content.
   final Widget child;
 
-  /// A figure beside the heading's end, in mono: `2/3`, `71 / 84`, `6`.
+  /// A number at the end of the heading, such as `2/3`.
   final Widget? count;
 
-  /// Trailing text action, e.g. "View all". With no [onAction] it is shown
-  /// disabled.
+  /// The label of a button at the end of the heading, such as "View all".
   final Widget? actionLabel;
 
-  /// The header's text action's press.
+  /// Called when that button is pressed; null disables it.
   final VoidCallback? onAction;
 
-  /// Inset the header to the rows of a full-bleed list:
-  /// [MinimalChromeMetrics.gutter] on the page, [MinimalCard.rowInsetOf] in a
-  /// card.
+  /// Whether the heading gets the side padding of the page
+  /// ([MinimalChromeMetrics.gutter]) or the card, to line up with the rows of a
+  /// [MinimalListSection]. [child] never gets one.
   final bool gutter;
 
-  /// The header's style, handed to its [MinimalSectionHeader] (over
-  /// `components.sectionHeader`): `padding` the band's space (in place of
-  /// the gutter's), `side` (or `edge`) a rule over it, `minimumSize`, `maximumSize` and `fixedSize` its
-  /// height, `foreground` and `textStyle` the heading's colour and text style,
-  /// `iconColor` and `iconSize` the chevron, and `tapTargetSize` the
-  /// press target. The content is the caller's: the section draws no
-  /// surface round it.
+  /// The style of the heading, over [MinimalComponentThemes.sectionHeader], as
+  /// [MinimalSectionHeader.style].
   final MinimalStyle? style;
 
   @override

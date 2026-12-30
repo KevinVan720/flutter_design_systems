@@ -1,17 +1,9 @@
-/// Checks of what is wrong in any design, so they hold for any Flutter UI:
-/// behaviour and accessibility (a checkable control's role, how a radio group
-/// answers the keyboard, a field's semantics and the nodes it keeps as its text
-/// changes, a label on the middle of its visible box, tap targets, cursors, a
-/// text field's name, a tooltip on its control's node, a list opening below
-/// while below holds it) and breakage (text clipped or words broken mid-word, a
-/// shadow cut off by a clip, content overflowing its box), with contrast
-/// measured on request and any check run over named variants ([DesignSweep]).
+/// The checks. Each reads a screen in a widget test and returns a
+/// [DesignReport] with what is wrong.
 ///
-/// Test support, nothing an app runs. Each check reports what it finds as a
-/// [DesignReport], and says in its doc whether it reads layout boxes and
-/// semantics or, where only they show it, the drawn pixels. A design system's
-/// own grid and taste (its rows, keylines, widths and spacing) are not checked
-/// here: every design is different.
+/// They find what is wrong in any design. The rules of one design system, such
+/// as its spacing, aren't checked. [DesignSweep] runs a check on several
+/// variants of a screen.
 library;
 
 import 'dart:async' show FutureOr;
@@ -93,65 +85,57 @@ part 'checks/tooltip_node_check.dart';
 const String _renamedToLabel =
     'Use label. This was renamed in ui_core_test 2.2.0.';
 
-/// Puts [child] where a page of the app would have it: under the design
-/// system's theme and, for a design system built on Material, a `Material`.
-/// (1.x's `DesignAlignmentTheme`.)
+/// Puts [child] into the design system's theme, as a page of the app would have
+/// it.
 typedef DesignThemeWrap = Widget Function(BuildContext context, Widget child);
 
-/// What a check found: one line per problem, and the advisories a check
-/// reports without failing (a rule still learning its cases, or a reading
-/// such as [DesignContrastCheck]'s ratios). Every check returns one, and
-/// [DesignSweep] joins one per variant. (1.x's `DesignAlignmentReport`.)
+/// What a check found: its [problems], and its [advisories], which don't fail a
+/// test.
 @immutable
 class DesignReport {
-  /// A report on [label] listing [problems], and [advisories] beside them.
+  /// Creates a report.
   const DesignReport(this.label, this.problems, {this.advisories = const []});
 
-  /// What the check that made it calls what it checked: the design system,
-  /// the screen or the part.
+  /// The name of what was checked; empty if the check has none.
   final String label;
 
-  /// [label]'s former name.
+  /// The old name of [label].
   @Deprecated(_renamedToLabel)
   String get look => label;
 
-  /// One line per problem, each naming the size, the theme, the platform
-  /// and the control.
+  /// The problems, one line each. A line names the control and what is wrong
+  /// with it.
   final List<String> problems;
 
-  /// One line per advisory: reported for a person to look at, never failing
-  /// [verify].
+  /// Notes for a person to look at, one line each. They don't fail a test.
   final List<String> advisories;
 
-  /// Whether the check found no problem.
+  /// Whether there are no problems.
   bool get isClean => problems.isEmpty;
 
-  /// [isClean]'s former name.
+  /// The old name of [isClean].
   @Deprecated('Use isClean. This was renamed in ui_core_test 2.2.0.')
   bool get isAligned => isClean;
 
-  /// Throws a [DesignCheckError] listing the problems, if there are any.
-  /// [advisories] never throw.
+  /// Throws a [DesignCheckError] if there are problems.
   void verify() {
     if (problems.isNotEmpty) throw DesignCheckError(label, problems);
   }
 }
 
-/// A check's problems, as [DesignReport.verify] throws them: a test
-/// failure, as a failed `expect` is, so a test runner reports it as one.
-/// (1.x's `DesignAlignmentError`.)
+/// The failure of a test that [DesignReport.verify] throws, with the problems.
 class DesignCheckError extends Error implements TestFailure {
-  /// An error listing [problems] found in [label].
+  /// Creates the error.
   DesignCheckError(this.label, this.problems);
 
-  /// What the check that found them calls what it checked.
+  /// The name of what was checked.
   final String label;
 
-  /// [label]'s former name.
+  /// The old name of [label].
   @Deprecated(_renamedToLabel)
   String get look => label;
 
-  /// One line per problem.
+  /// The problems, one line each.
   final List<String> problems;
 
   @override
@@ -162,72 +146,15 @@ class DesignCheckError extends Error implements TestFailure {
   String toString() => message;
 }
 
-/// Whether the text and the icon each control on a screen shows sit on the
-/// middle of its visible box, up and down, as they are drawn, and a chosen
-/// control's fill fills its cell.
+/// Finds a label or an icon that isn't centred vertically in the visible box of
+/// its control. Also finds a selected item, such as in a segmented button,
+/// whose background is smaller than the item.
 ///
-/// It needs no list of controls. Every control on the screen (a button, a link,
-/// a toggle, a field, or anything with a tap action) that draws a visible box
-/// and holds one line of text, an icon, or both on one line is checked, so a
-/// control no list names (a split button, a gallery page's own) is checked too.
-/// The visible box is the largest box inside the control that paints, not its
-/// tap box or a shadow outside it. Left out: a control without a visible box (a
-/// text button), one whose text runs to a second line or that holds two lines
-/// (a title and a subtitle), one holding a text entry (its text is typed, not
-/// placed), a label inside a smaller visible box of its own within the control
-/// (a badge), and a label more than a quarter of its box's height from its
-/// middle, which is placed there, not centred (a tappable card's title).
+/// It checks controls that draw a box and have one line of text, an icon or
+/// both. A label that is off by more than a quarter of the box's height counts
+/// as placed there on purpose.
 ///
-/// A label is read by its capitals, never the bounds of its drawn pixels, so
-/// its descenders ("Spending", "Light") do not count: its baseline where the
-/// engine draws it, and their height from the [RawCapCenter] around it, else
-/// read from its capitals flat on the cap height (B, E, H; not V or Y, whose
-/// middles meet their arms below it), else the height its style shows on the
-/// screen (every line in one family, weight, slant and size takes the one
-/// height, read from its first line with a flat-topped capital, else a round
-/// one, else any), else the usual cap height (0.7 of its font size). A line of
-/// figures alone (a day, a count) is read by its figures likewise, which need
-/// not stand at the capitals' height. An icon is read by its drawn pixels, and
-/// so is a painted mark that starts the row of a control's text (what a custom
-/// paint holding no text draws before it: a way back's triangle), which is
-/// never placed, however far off: `a button "Back": its painted mark, before
-/// its words, is 6 px above the middle of its face as drawn`. Each middle is
-/// set against the visible box's (a box drawn as a rule along one side, a list
-/// row's foot, lays its content out inside the rule: its middle is that of the
-/// band inside it), but for a label beside a text entry of more than one line
-/// (a note field, a composer that grows), which stands on the entry's first
-/// line: it is set against the capitals of that line, read as a label's are.
-/// Text over or under a picture on the visible box (an icon tile's name under
-/// its image or painted glyph) is placed there, not centred, and is not read.
-/// The engine draws a line's baseline on a whole pixel, which moves it up to
-/// half a pixel from where it was laid out; the check holds what was laid out
-/// to [tolerance] and names both: `a button "Share": the label "Share" is 0.5
-/// px above the middle of its face as laid out, 1 px above as drawn`. A line
-/// holding a widget (a shortcut's key) is read from its capitals' pixels, top
-/// and bottom, and held as drawn, the engine's rounding allowed.
-///
-/// A chosen control's background fills the cell a person sees, not a marker
-/// behind its label. A control chosen (selected, toggled on or checked) among
-/// controls of its kind beside or over it, none of which shows a visible box of
-/// its own unchosen (a toggle group's cells in a trough, a drawer's
-/// destinations), has for its cell the slot the layout holding them gives it (a
-/// drawer's row, however tight its pressable). Its fill is the colour its label
-/// stands on (its own, or drawn over it from beside it in the slot), where that
-/// differs from what is round the cell, read out to where the colour ends (a
-/// gradient or a sheen followed, text and icons gone round). It may stand short
-/// of the cell's width or height by a quarter of the cell's height (a thumb's
-/// inset in its track), and a mark as wide as it is tall (a calendar day's
-/// round mark) is the cell the eye sees: `a switch "Bold": its chosen fill is
-/// 61 by 20 px in its cell of 110 by 44; the chosen ground fills the cell, to
-/// 11 px short`. Chips and cards, whose unchosen visible boxes are their cells,
-/// and a tab's line or a navigation bar's mark beside its label, which no fill
-/// holds, are not read.
-///
-/// Before the check, a test loads every font family the design system ships
-/// (each family in the package's FontManifest.json: a family left out is drawn
-/// in the test's own font, whose missing glyph stands on the baseline) and lets
-/// the screen's images decode, then draws the frame they land in (a check that
-/// meets a screen repainted since its last frame says so and stops):
+/// First load the app's fonts with [loadFontManifest], and its images:
 ///
 /// ```dart
 /// await tester.runAsync(() => Future.wait([
@@ -237,17 +164,7 @@ class DesignCheckError extends Error implements TestFailure {
 /// await tester.pump();
 /// ```
 ///
-/// (A `DecorationImage`'s image is decoded the same way.) Only what is painted
-/// is read: an [IndexedStack]'s other children, an [Offstage]'s while off
-/// stage, a fully transparent [Opacity]'s, a [Transform]'s scaled to nothing, a
-/// [Visibility]'s kept state and a list's rows laid out past what it shows (its
-/// cache extent, a wheel's hidden items) are laid out but not on screen, and
-/// the rest of the screen is read without them. A control whose text is drawn
-/// in the test's own font (its letters solid boxes of the text's one colour; a
-/// gradient under real text is not that) fails the whole check once, with that
-/// reason, instead of with an offset for each.
-///
-/// A test pumps a screen (a gallery page, an app screen), then:
+/// Then check a screen, or the same screen in each density:
 ///
 /// ```dart
 /// final report = await const DesignLabelCheck(label: 'Mine').check(
@@ -256,13 +173,6 @@ class DesignCheckError extends Error implements TestFailure {
 /// );
 /// report.verify();
 /// ```
-///
-/// Run it under every density the design system ships (standard and compact): a
-/// control can be centred under one and not the other. A split button whose
-/// trailing half keeps a 40 px minimum while compact density takes the leading
-/// half's content to 32 sits that label 4 px above the middle of its visible
-/// box, and only under compact. [checkDensities] pumps the screen under each
-/// and names the density with each problem:
 ///
 /// ```dart
 /// final report = await const DesignLabelCheck(label: 'Mine').checkDensities(
@@ -273,13 +183,9 @@ class DesignCheckError extends Error implements TestFailure {
 /// );
 /// report.verify();
 /// ```
-///
-/// It reads layout boxes, and the drawn pixels where only they show it (the
-/// painted edge of a visible box, the pixels of a label and an icon), so it
-/// takes the tester's `runAsync`.
 @immutable
 class DesignLabelCheck implements DesignCheck {
-  /// A check whose messages name [label].
+  /// Creates the check.
   const DesignLabelCheck({
     String? label,
     @Deprecated(_renamedToLabel) String? look,
@@ -289,19 +195,14 @@ class DesignLabelCheck implements DesignCheck {
     this.faces = const {},
   }) : label = label ?? look ?? '';
 
-  /// The widget types that draw a box their pixels may not show: a box the
-  /// colour of the background drawn only by its shadows, a pane of glass, a
-  /// picture with marks on it. The check takes each one's bounds as a visible
-  /// box whatever it paints, as it takes a `RawKeylineFace` until ui_core
-  /// 4.0.0 removes that marker. Empty by default: visible boxes are found by
-  /// what they paint.
+  /// Widgets whose whole area counts as a visible box. Add one whose box can't
+  /// be seen from what it paints, such as a card drawn only by its shadows.
   final Set<Type> faces;
 
-  /// What the check's messages call what it checks: the design system, the
-  /// screen or the part.
+  /// The name of what is checked, for the messages.
   final String label;
 
-  /// [label]'s former name.
+  /// The old name of [label].
   @Deprecated(_renamedToLabel)
   String get look => label;
 
@@ -309,39 +210,26 @@ class DesignLabelCheck implements DesignCheck {
   Future<DesignReport> checkOn(WidgetTester tester, {Finder? at}) =>
       check(_testedContext(tester, at), runAsync: tester.runAsync);
 
-  /// How far, in logical pixels, a label's or an icon's drawn pixels may sit
-  /// from the middle of its visible box as laid out (the engine's whole-pixel
-  /// baseline aside).
+  /// How far a label or an icon can be from the middle, in logical pixels. What
+  /// Flutter rounds when it draws text isn't counted.
   final double tolerance;
 
-  /// How far, in device pixels at [pixelRatio], a one-line label's capitals may
-  /// be drawn from the middle of its visible box; null (the default): not held.
+  /// How far the capital letters of a label can be drawn from the middle, in
+  /// pixels at [pixelRatio]; null uses [tolerance].
   ///
-  /// The capitals are read as the engine draws them: their baseline where the
-  /// engine puts it (rounded to a whole logical pixel below the line's top,
-  /// then to the nearest device pixel), their height the `capHeightFactor` of
-  /// the [RawCapCenter] around the label or, outside one, read from the pixels
-  /// of its capitals flat on the cap height (B, E, H and the like: a round one
-  /// overshoots it, a V's or a Y's middle meets its arms below it). Where both
-  /// are known and differ by more than twice this plus a device pixel (an
-  /// engine that hints snaps the capitals' top to the pixel grid), the factor
-  /// is named as wrong. A label is then held by its capitals instead of its
-  /// drawn pixels, so its descenders do not count; one with neither (no cap
-  /// center, no flat-topped capital) is held by its drawn pixels, as without
-  /// this. An icon beside it is held against its capitals: its box's middle,
-  /// moved by its own baseline's roundings, to this plus half a device pixel,
-  /// as each goes to a whole device pixel on its own.
-  ///
-  /// A design system turns it on once its controls wrap their labels in
-  /// [RawCapCenter], which draws them within half a device pixel: 0.5.
+  /// Set it to 0.5 if your controls put their labels in a [RawCapCenter]. The
+  /// check then also compares an icon with the label beside it, and the
+  /// `capHeightFactor` of the [RawCapCenter] with the font.
   final double? drawnTolerance;
 
-  /// The scale the screen is drawn at to read its pixels.
+  /// The pixel ratio at which the check draws the screen.
   final double pixelRatio;
 
-  /// Checks every control under [context] (on screen, under a repaint
-  /// boundary as every route is). A test passes its tester's `runAsync`
-  /// (reading pixels takes real time); null reads them directly.
+  /// Checks the controls under [context], which must have a [RepaintBoundary]
+  /// above it, as every page has.
+  ///
+  /// In a widget test, give it `tester.runAsync`, or use
+  /// [DesignChecks.runDesignCheck], which does so.
   Future<DesignReport> check(
     BuildContext context, {
     Future<T?> Function<T>(Future<T> Function() work)? runAsync,
@@ -379,14 +267,11 @@ class DesignLabelCheck implements DesignCheck {
     return DesignReport(label, found);
   }
 
-  /// Puts [screen] on screen under each of [densities] and checks it as
-  /// [check] does, each problem led by the density's name:
-  /// `compact · a button "Share": the label "Share" is 4 px above …`.
+  /// Shows [screen] in each of [densities] and checks it. Each problem starts
+  /// with the name of the density.
   ///
-  /// [densities] holds the design system's theme as an app's page gets it under
-  /// each density the design system ships, by name ("standard", "compact"). A
-  /// test passes its tester's `pumpWidget` as [pump] and `runAsync` as
-  /// [runAsync] (reading pixels takes real time).
+  /// [densities] has the design system's theme in each density, by name. In a
+  /// widget test, give it `tester.pumpWidget` and `tester.runAsync`.
   Future<DesignReport> checkDensities({
     required Map<String, DesignThemeWrap> densities,
     required WidgetBuilder screen,
@@ -459,43 +344,30 @@ _controlsIn(RenderObject root) {
   return (held: held, marks: marks, entries: entries);
 }
 
-/// Whether every word on a screen stands whole on one line: none broken
-/// across two.
+/// Finds words that are broken across two lines, because they are wider than
+/// their box.
 ///
-/// A paragraph that wraps breaks its lines between words. A word wider than
-/// the box it is given is broken where the box ends, "Groce" over "ries",
-/// which a reader takes for two words: a tile squeezed into a measure, a
-/// phone preview given the width beside a side bar. Each word (a run of
-/// letters and figures between spaces, hyphens, dashes and slashes, where a
-/// line may break) is read by its glyphs' boxes, and one drawn on two lines
-/// is named: `the words "Spending this month": "Spending" is broken across
-/// two lines as "Spendin" and "g" (it needs 71 px, its box is 64)`. A text
-/// held to one line breaks none ([DesignClipCheck] reads one cut short), and
-/// only what is painted is read.
-///
-/// A test pumps a screen (a gallery page, an app screen) at each width it
-/// runs at, then:
+/// It doesn't check text with a `maxLines` of 1; [DesignClipCheck] finds text
+/// that is cut off. Don't use it for a language without spaces between words,
+/// such as Chinese: it reports text that is fine there.
 ///
 /// ```dart
 /// const DesignWordBreakCheck(label: 'Mine')
 ///     .check(tester.element(find.byType(SettingsScreen)))
 ///     .verify();
 /// ```
-///
-/// It reads each paragraph's laid-out lines, and no pixels.
 @immutable
 class DesignWordBreakCheck implements DesignCheck {
-  /// A check whose messages name [label].
+  /// Creates the check.
   const DesignWordBreakCheck({
     String? label,
     @Deprecated(_renamedToLabel) String? look,
   }) : label = label ?? look ?? '';
 
-  /// What the check's messages call what it checks: the design system, the
-  /// screen or the part.
+  /// The name of what is checked, for the messages.
   final String label;
 
-  /// [label]'s former name.
+  /// The old name of [label].
   @Deprecated(_renamedToLabel)
   String get look => label;
 
@@ -503,7 +375,7 @@ class DesignWordBreakCheck implements DesignCheck {
   Future<DesignReport> checkOn(WidgetTester tester, {Finder? at}) async =>
       check(_testedContext(tester, at));
 
-  /// Checks every paragraph under [context] that is laid out and painted.
+  /// Checks the text under [context].
   DesignReport check(BuildContext context) {
     final root = context.findRenderObject();
     if (root == null) return DesignReport(label, const []);
@@ -564,39 +436,20 @@ class DesignWordBreakCheck implements DesignCheck {
   }
 }
 
-/// Whether everything on a screen shows whole: no control and no line of text
-/// cut by a clip.
+/// Finds controls and text that are partly cut off, by a clip, by the text's
+/// own box or by the edge of the screen.
 ///
-/// A box that clips what it holds (a card's rounded clip, a popover's frame, a
-/// `ClipRect`, a stack that clips what overflows it, the screen's edge) cuts
-/// whatever stands partly past it: a month whose Saturday is cut in a 320 px
-/// room, a label whose last letters fall past its button's edge. Each control
-/// is read by what it shows (its visible box, else its text and icons) against
-/// the clips round it, each line of text by its glyphs against the clips round
-/// it and its own: one partly past a clip, by more than [tolerance], is named,
-/// `a button "Sat" is cut at its right by 22 px: 26 of its 48 px across show`.
-/// A line ends where its last glyph does, not its letter spacing: a glyph's
-/// letter spacing follows it on its right, in either direction, and nothing
-/// is drawn there. What stands wholly past a clip is hidden, not cut (a
-/// closed disclosure's rows). A clip that scrolls (a list, a carousel, a strip
-/// scrolled sideways) shows the rest when scrolled, and what it holds is read
-/// only against the clips inside it. Text that runs past its last line with
-/// no ellipsis is cut short: an ellipsis says it was shortened, and is not
-/// read.
-///
-/// A test pumps a screen (a gallery page, an app screen) at each width it
-/// runs at, then:
+/// It doesn't report what is hidden completely, what can be scrolled into view,
+/// or text that ends in an ellipsis.
 ///
 /// ```dart
 /// const DesignClipCheck(label: 'Mine')
 ///     .check(tester.element(find.byType(SettingsScreen)))
 ///     .verify();
 /// ```
-///
-/// It reads layout boxes and the clips over them, and no pixels.
 @immutable
 class DesignClipCheck implements DesignCheck {
-  /// A check whose messages name [label].
+  /// Creates the check.
   const DesignClipCheck({
     String? label,
     @Deprecated(_renamedToLabel) String? look,
@@ -604,19 +457,14 @@ class DesignClipCheck implements DesignCheck {
     this.faces = const {},
   }) : label = label ?? look ?? '';
 
-  /// The widget types that draw a box their pixels may not show: a box the
-  /// colour of the background drawn only by its shadows, a pane of glass, a
-  /// picture with marks on it. The check takes each one's bounds as a visible
-  /// box whatever it paints, as it takes a `RawKeylineFace` until ui_core
-  /// 4.0.0 removes that marker. Empty by default: visible boxes are found by
-  /// what they paint.
+  /// Widgets whose whole area counts as a visible box. Add one whose box can't
+  /// be seen from what it paints, such as a card drawn only by its shadows.
   final Set<Type> faces;
 
-  /// What the check's messages call what it checks: the design system, the
-  /// screen or the part.
+  /// The name of what is checked, for the messages.
   final String label;
 
-  /// [label]'s former name.
+  /// The old name of [label].
   @Deprecated(_renamedToLabel)
   String get look => label;
 
@@ -624,11 +472,11 @@ class DesignClipCheck implements DesignCheck {
   Future<DesignReport> checkOn(WidgetTester tester, {Finder? at}) async =>
       check(_testedContext(tester, at));
 
-  /// How far, in logical pixels, what shows may stand past a clip.
+  /// How much can be cut off, in logical pixels. A quarter of a line can always
+  /// be cut off at the top and the bottom of text.
   final double tolerance;
 
-  /// Checks every control and every line of text under [context] that is laid
-  /// out and painted.
+  /// Checks the controls and the text under [context].
   DesignReport check(BuildContext context) {
     final root = context.findRenderObject();
     if (root == null) return DesignReport(label, const []);

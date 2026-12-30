@@ -11,58 +11,44 @@ import '../localizations.dart';
 import '../theme.dart';
 import 'pressable.dart';
 
-/// One step of a [MinimalBreadcrumb]: its [label], whether it is an
-/// identifier printed in mono (`HAB-4`, `#1047`), and where tapping it
-/// goes.
+/// A step of a [MinimalBreadcrumb].
 ///
 /// ```dart
 /// MinimalBreadcrumbItem('HAB-4', mono: true)
 /// ```
 @immutable
 class MinimalBreadcrumbItem {
-  /// A crumb saying [label].
+  /// A step labelled [label].
   const MinimalBreadcrumbItem(this.label, {this.mono = false, this.onPressed});
 
-  /// What it says.
+  /// The label.
   final String label;
 
-  /// An identifier: printed in mono so ids read as data.
+  /// Whether the label is in Geist Mono, for an id.
   final bool mono;
 
-  /// Go to this step; null for a step that is only context. The last
-  /// crumb is the current place and is never a control.
+  /// Called when pressed; null for a step that can't be pressed. The last one never can.
   final VoidCallback? onPressed;
 }
 
-/// Minimal's path line — `Habits / HAB-4`: where a record sits, the
-/// ancestors in the quiet text colour and tappable when they lead somewhere, a
-/// faint slash between, the current step last in the text colour. Identifiers
-/// print in mono. It shortens with an ellipsis rather than wrapping. A
-/// path with a tappable ancestor stands in a band at the minimum tap target, the
-/// least tap target; a path of context alone is as tall as its text.
+/// The path to the current page, such as "Habits / HAB-4". The steps before the last one can be pressed.
 ///
-/// A pushed page's [MinimalAppBar] prints its own crumb from `parent:`;
-/// this is the same line for anywhere else (a sheet's body, a list
-/// header, a table's detail pane).
+/// A [MinimalAppBar] shows its own from `parent`; use this one elsewhere.
 ///
 /// ```dart
 /// MinimalBreadcrumb(crumbs: [MinimalBreadcrumbItem('Habits', onPressed: toHabits), MinimalBreadcrumbItem('HAB-4', mono: true)])
 /// ```
 class MinimalBreadcrumb extends StatelessWidget {
-  /// The trail of [crumbs].
+  /// A path of [crumbs].
   const MinimalBreadcrumb({super.key, required this.crumbs, this.style});
 
-  /// The path, outermost first; the last is the current place. An empty
-  /// path prints nothing.
+  /// The steps; the last one is the current page.
   final List<MinimalBreadcrumbItem> crumbs;
 
-  /// The path's style, over `components.breadcrumb`. For each crumb's state
-  /// (`selected` is the current step), `foreground` colours it (the text colour for
-  /// the current step, the quiet text colour for the rest, unless given);
-  /// `textStyle` merges over every crumb's and slash's type, measured as
-  /// drawn; `shape`, `borderRadius` and `corners` outline a tappable
-  /// crumb's pressed overlay and `padding` is its space; `minimumSize`,
-  /// `maximumSize` and `fixedSize` hold the band.
+  /// Its style, over [MinimalComponentThemes.breadcrumb]; [WidgetState.selected] is the current page. The shape and the
+  /// padding are those of a step that can be pressed.
+  ///
+  /// Doesn't use `backgroundColor`, `sideColor`, `side`, `iconSize`, `depth` and `shadows`.
   final MinimalStyle? style;
 
   @override

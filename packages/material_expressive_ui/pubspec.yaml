@@ -1,6 +1,7 @@
 name: material_expressive_ui
 description: >-
-  Unofficial Material 3 Expressive for Flutter, ported from Compose: shapes that morph on springs, a 35-shape library, tonal colour and motion that overshoots.
+  Google's Material 3 Expressive for Flutter: large round shapes, heavy text and buttons that change shape when
+  pressed. Not affiliated with or endorsed by Google.
 version: 5.7.0
 homepage: https://wenkaifan0720.github.io/flutter_design_systems/material_expressive/
 documentation: https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/material_expressive/

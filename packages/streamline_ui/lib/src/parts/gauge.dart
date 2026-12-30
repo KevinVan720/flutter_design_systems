@@ -13,15 +13,14 @@ import '../theme/theme.dart';
 import 'chart_marks.dart';
 import 'common.dart';
 
-/// A reading on an arc: a round dial behind glass in a chrome bezel, its arc
-/// a slot that coloured glass fills up to the value, the reading printed in
-/// the middle.
+/// A gauge: a round scale that fills up to [value], with the value in the
+/// middle.
 ///
-/// [low], [high] and [optimum] say which readings are good, as an HTML
-/// `meter`'s do: the glass is teal in the good zone, brass beside it and red
-/// past that. A long printed tick stands where each zone ends, and outside the
-/// good one the glass is reeded, so a reading past its limit shows without
-/// its colour.
+/// [low], [high] and [optimum] say which values are good, as in an HTML
+/// `meter`: the scale is teal in the good range, yellow beside it and red
+/// beyond that. A longer mark stands where each range ends, and outside the
+/// good one the fill has lines across it, so that it can be told without its
+/// colour.
 ///
 /// ```dart
 /// StreamlineGauge(
@@ -35,7 +34,7 @@ import 'common.dart';
 ///
 /// {@category Charts}
 class StreamlineGauge extends StatelessWidget {
-  /// A gauge reading [value] between [min] and [max].
+  /// A gauge for [value] between [min] and [max].
   const StreamlineGauge({
     super.key,
     required this.value,
@@ -52,44 +51,42 @@ class StreamlineGauge extends StatelessWidget {
     this.style,
   }) : assert(min < max, 'min must be less than max');
 
-  /// The reading.
+  /// The value.
   final double value;
 
-  /// The scale's least value.
+  /// The least value of the scale.
   final double min;
 
-  /// The scale's greatest value.
+  /// The largest value of the scale.
   final double max;
 
-  /// Under this the reading is low.
+  /// Below this the value is low.
   final double? low;
 
-  /// Over this the reading is high.
+  /// Above this the value is high.
   final double? high;
 
-  /// The best reading; the middle when null.
+  /// The best value; null is the middle of the scale.
   final double? optimum;
 
-  /// What it measures, under the reading.
+  /// A label under the value.
   final Widget? label;
 
-  /// Its diameter. The reading is set inside the scale's ticks, smaller as
-  /// the gauge is: from about 150 it is larger than the text round it.
+  /// The width and height. The value in the middle gets smaller with it.
   final double size;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// What a screen reader says for the reading.
+  /// The value for a screen reader; null reads what is shown.
   final String? semanticValue;
 
-  /// How the reading is written; null: as a whole percentage of the scale,
-  /// as a screen reader says it.
+  /// How the value is written; null writes it as a percentage of the scale.
   final RawChartValueFormat? valueFormat;
 
-  /// Its style over [StreamlineThemeData.gaugeStyle]: `foregroundColor` and
-  /// `textStyle` (its words), and its own light
-  /// ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
+  /// Its style, over [StreamlineThemeData.gaugeStyle]. Uses `foregroundColor`,
+  /// `textStyle` and its effects ([StreamlineFinishStyle.asStyle],
+  /// [StreamlineEffects.asStyle]).
   final StreamlineStyle? style;
 
   @override
@@ -196,7 +193,7 @@ class StreamlineGauge extends StatelessWidget {
   }
 }
 
-/// Where the parts of a gauge [size] across stand.
+/// The measures of a gauge of [size].
 class _Arc {
   _Arc(this.size, Metal m, {required bool seated})
     : bezel = math.min(4.2, size * 0.03),
@@ -208,18 +205,18 @@ class _Arc {
   final double size;
   final double bezel;
 
-  /// The slot's width.
+  /// The width of the slot.
   final double slot;
 
-  /// The radius of its middle.
+  /// The radius of the middle of the slot.
   late final double radius;
 
-  /// How far the glass stands inside the slot.
+  /// How far the fill stands inside the slot.
   static const double lip = 1.8;
 
   double get ticks => radius - slot / 2 - 4;
 
-  /// The radius of the room inside the ticks.
+  /// The radius of the space inside the marks.
   double get inside => math.max(0, ticks - size * 0.05 - 2);
 
   Offset get centre => Offset(size / 2, size / 2);
@@ -227,8 +224,7 @@ class _Arc {
   Rect get ring => Rect.fromCircle(center: centre, radius: radius);
 }
 
-/// The dial: its window, its slot and its printed ticks. It does not change
-/// with the reading.
+/// The scale with its marks, which doesn't change with the value.
 class _Dial extends CustomPainter {
   _Dial(this.m, this.d, this.seated);
 
@@ -301,8 +297,8 @@ List<(double, double)> _poor(RawGaugeDetails d) {
   return [if (from > d.min) (d.min, from), if (to < d.max) (to, d.max)];
 }
 
-/// The glass in the slot, lit from behind, up to [fraction] of the scale. At
-/// the least value there is none: the slot stands empty.
+/// The fill of the slot up to [fraction] of the scale. At the least value there
+/// is none.
 class _Fill extends CustomPainter {
   _Fill(this.m, this.d, this.fraction, {required this.seated});
 

@@ -17,18 +17,18 @@ A navigation rail keeps the main places of an app in a narrow column at the side
 - `required List<Fluent2NavItem> items`: The destinations in reading order.
 - `required int selectedIndex`: Zero-based index of the visible page.
 - `ValueChanged<int>? onDestinationSelected`: Receives the index of the chosen destination.
-- `Widget? header`: What stands over the destinations.
-- `Widget? footer`: What stands at the rail's foot.
+- `Widget? header`: Shown above the pages.
+- `Widget? footer`: Shown at the bottom.
 - `String? semanticLabel`: The name for a screen reader.
 
 ## Its pieces
 
 `Fluent2NavItem(icon, label, selectedIcon, labelWidget)`
 
-- `Widget icon`: The destination's glyph.
-- `String label`: The destination's word, under the glyph and spoken.
-- `Widget? selectedIcon`: The glyph while selected (Fluent's filled design); null wears `icon`'s filled twin.
-- `Widget? labelWidget`: `label` as a widget of the app's own, drawn in its place; `label` still names it (for a screen reader, search and type-ahead).
+- `Widget icon`: The icon.
+- `String label`: The label, also the name for a screen reader.
+- `Widget? selectedIcon`: The icon while selected; when null, `icon` is drawn filled.
+- `Widget? labelWidget`: Shown instead of `label`, which still names it for a screen reader.
 
 ## Navigate along a rail
 

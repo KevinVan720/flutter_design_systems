@@ -9,8 +9,7 @@ import '../feedback.dart' show CarbonTone;
 import '../icons.dart';
 import '../theme.dart';
 
-/// A notification's colours: its plane, words, start rule, icon, close
-/// glyph and focus ring.
+/// The colours of a banner or a toast.
 typedef CarbonNotificationColors = ({
   Color fill,
   Color text,
@@ -20,10 +19,8 @@ typedef CarbonNotificationColors = ({
   Color focus,
 });
 
-/// Carbon's colours for a [tone] notification: high contrast
-/// (`background-inverse`, `text-inverse`, the `support-*-inverse` rule and
-/// icon) or, with [lowContrast], `notification-background-*` with
-/// `text-primary` and the `support-*` rule and icon.
+/// The colours for [tone]: dark in light mode and light in dark mode, or a
+/// light tint with [lowContrast].
 CarbonNotificationColors carbonNotificationColors(
   CarbonColors c,
   CarbonTone tone, {
@@ -60,8 +57,7 @@ CarbonNotificationColors carbonNotificationColors(
   );
 }
 
-/// Carbon's status icon for a notification's [tone] (`kind`): error,
-/// checkmark, warning, information; neutral is Carbon's `info-square`.
+/// The icon for [tone].
 IconData carbonNotificationIcon(CarbonTone tone) => switch (tone) {
   CarbonTone.danger => CarbonIcons.errorFilled,
   CarbonTone.success => CarbonIcons.checkmarkFilled,
@@ -70,8 +66,7 @@ IconData carbonNotificationIcon(CarbonTone tone) => switch (tone) {
   CarbonTone.neutral => CarbonIcons.informationSquareFilled,
 };
 
-/// The 20 status icon, its mark clear except a warning's, which Carbon
-/// fills in black.
+/// The icon for [tone] in [color]. The sign inside a warning is black.
 Widget carbonNotificationGlyph(
   CarbonTone tone,
   Color color, {
@@ -83,16 +78,16 @@ Widget carbonNotificationGlyph(
   innerColor: tone == CarbonTone.warning ? const Color(0xFF000000) : null,
 );
 
-/// Carbon's low-contrast frame: 1 px at 40 % along the top, end and
-/// bottom (`::before`, `filter: opacity(0.4)`).
+/// The thin border of a banner with a light tint. The start has none, as there
+/// is a thicker line.
 class CarbonNotificationFramePainter extends CustomPainter {
-  /// A frame in [color].
+  /// A border in a pale [color].
   const CarbonNotificationFramePainter(this.color, this.textDirection);
 
-  /// The rule's colour, drawn at 40 %.
+  /// The colour, which it draws paler.
   final Color color;
 
-  /// Which side the start is.
+  /// The reading direction, for which side is the start.
   final TextDirection textDirection;
 
   @override
@@ -110,10 +105,9 @@ class CarbonNotificationFramePainter extends CustomPainter {
       old.color != color || old.textDirection != textDirection;
 }
 
-/// Carbon's notification close key: 48 square, the 16 close glyph in
-/// [color], Carbon's 2 px inset [focus] outline on the keyboard.
+/// The close button of a banner or a toast.
 class CarbonNotificationClose extends StatelessWidget {
-  /// A close key.
+  /// A close button.
   const CarbonNotificationClose({
     super.key,
     required this.color,
@@ -121,13 +115,13 @@ class CarbonNotificationClose extends StatelessWidget {
     required this.onPressed,
   });
 
-  /// The glyph's colour.
+  /// The colour of the icon.
   final Color color;
 
-  /// The focus outline's colour.
+  /// The colour of the focus border.
   final Color focus;
 
-  /// What it does.
+  /// Called when pressed.
   final VoidCallback onPressed;
 
   @override

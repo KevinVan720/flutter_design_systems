@@ -12,11 +12,9 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 
-/// That something is being fetched: four dots that turn, one after another
-/// brighter; on a phone an open ring.
+/// A sign that something is loading.
 ///
-/// Give it a [child] to stand over while that waits. Nobody who asks for less
-/// motion sees it turn.
+/// With a [child] it is shown over that, which can't be used meanwhile.
 ///
 /// ```dart
 /// AntSpin(spinning: loads, child: const Films())
@@ -24,7 +22,7 @@ import 'common.dart';
 ///
 /// {@category Feedback}
 class AntSpin extends StatelessWidget {
-  /// The sign, over [child] when given.
+  /// A spinner, over [child] if there is one.
   const AntSpin({
     super.key,
     this.size = AntSize.middle,
@@ -35,23 +33,25 @@ class AntSpin extends StatelessWidget {
     this.child,
   });
 
-  /// How large it is: 14, 20 or 32.
+  /// The size: 14, 20 or 32; on a phone 20, 32 or 48.
   final AntSize size;
 
-  /// Whether it shows, for one over a [child].
+  /// Whether it is shown. Without it, only the [child] is there.
   final bool spinning;
 
-  /// Words under it.
+  /// A text below it.
   final Widget? description;
 
-  /// What a screen reader calls it; the localized "Loading" when null.
+  /// The name for a screen reader; "Loading" in the app's language when null.
   final String? semanticLabel;
 
-  /// Its look over [AntThemeData.spinStyle]: the dots and the words
-  /// ([AntStyle.foregroundColor]).
+  /// Its style, over [AntThemeData.spinStyle].
+  ///
+  /// Uses only `foregroundColor`, the colour of the spinner and the text, and
+  /// `textStyle`.
   final AntStyle? style;
 
-  /// What waits.
+  /// What is loading.
   final Widget? child;
 
   @override
@@ -132,16 +132,16 @@ class AntSpin extends StatelessWidget {
   }
 }
 
-/// Turns [builder]'s picture once in [duration], for as long as it is in
-/// sight. Under Reduce Motion it stands at 0. Not exported.
+/// Builds with a value that goes from 0 to 1 again and again. It stops while it
+/// isn't visible, and is 0 with reduced motion.
 class AntTurning extends StatefulWidget {
-  /// Turns what [builder] draws at a share of the turn.
+  /// Calls [builder] with the value.
   const AntTurning({super.key, required this.duration, required this.builder});
 
-  /// One turn.
+  /// The time from 0 to 1.
   final Duration duration;
 
-  /// Draws it, from 0 to 1.
+  /// Builds the content for a value.
   final Widget Function(BuildContext context, double turn) builder;
 
   @override
@@ -199,9 +199,9 @@ class _AntTurningState extends State<AntTurning>
   );
 }
 
-/// The turning arc of a button that waits. Not exported.
+/// The spinner of a button that is loading.
 class AntLoadingIcon extends StatelessWidget {
-  /// As large and in the colour of the icons round it.
+  /// A spinner in the size and the colour of the icons around it.
   const AntLoadingIcon({super.key});
 
   @override
@@ -214,16 +214,15 @@ class AntLoadingIcon extends StatelessWidget {
   );
 }
 
-/// The three jumping dots of a phone's button that waits, as high as a line of
-/// its words. Not exported.
+/// The three dots of a button that is loading on a phone.
 class AntJumpingDots extends StatelessWidget {
   /// Dots in [color].
   const AntJumpingDots({super.key, required this.size, required this.color});
 
-  /// The size of the words they stand for.
+  /// The font size of the text they replace.
   final double size;
 
-  /// Their colour.
+  /// The colour.
   final Color color;
 
   @override
@@ -325,16 +324,15 @@ class _DotsPainter extends CustomPainter {
       old.seconds != seconds || old.color != color;
 }
 
-/// A phone's sign that something is fetched: an open ring that turns while it
-/// closes and opens. Not exported.
+/// The spinner on a phone.
 class AntRing extends StatelessWidget {
-  /// A ring [size] wide in [color].
+  /// A spinner in [color].
   const AntRing({super.key, required this.size, required this.color});
 
-  /// How wide it is.
+  /// The width and the height.
   final double size;
 
-  /// Its colour.
+  /// The colour.
   final Color color;
 
   @override

@@ -1,9 +1,8 @@
-/// A test a design system runs on every part a message is written in.
+/// A test for a design system's message fields: at the bottom of a page, a
+/// field must stay visible while it grows, with its send button.
 ///
-/// A message that grows at the foot of a page that scrolls stays whole in view,
-/// with the button that sends it. A page scrolls to the caret alone: where the
-/// button stands under the words, or the field has much room there, put a
-/// `RawWholeInView` round the field.
+/// A page scrolls only to the cursor. If the button is below the text, or the
+/// field has much space round it, put a `RawWholeInView` round the field.
 ///
 /// ```dart
 /// testMessageInView(
@@ -23,13 +22,12 @@ library;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-/// Tests that each of [messageFields], at the foot of a page of [app], is whole
-/// in view with one line in it and with every line more, up to six, on a phone
-/// and on a computer, at 200 % text size too.
+/// Tests that each of [messageFields], at the bottom of a page that scrolls, is
+/// completely visible with one to six lines of text, on a phone and on a
+/// computer, also with text of 200 %.
 ///
-/// A field takes the text of the controller it is given and grows with it. Put
-/// the button that sends at its end or under its words, as the design system has
-/// it: the field is measured with all that is in it.
+/// [app] puts a widget in the design system's app. Build each field with the
+/// given controller, and with its send button.
 void testMessageInView({
   required Widget Function(Widget child) app,
   required Map<String, Widget Function(TextEditingController words)>

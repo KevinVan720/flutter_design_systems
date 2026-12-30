@@ -24,9 +24,9 @@ A segmented control is a row of short options, one of which is always on.
 
 `StreamlineToggleOption<T>(…)`
 
-- `required T value`: The value it stands for.
-- `required String label`: Its name, engraved on its key.
-- `Widget? icon`: An icon before the name.
+- `required T value`: The value.
+- `required String label`: The label.
+- `Widget? icon`: An icon before the label.
 - `bool enabled = true`: Whether it can be chosen.
 
 ## Choose a reporting period

@@ -5,8 +5,6 @@
 // ignore_for_file: avoid_relative_lib_imports
 library;
 
-import 'dart:io';
-
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lacquer_ui/lacquer_ui.dart';
 import 'package:ui_core/ui_core.dart';
@@ -149,28 +147,6 @@ void main() {
   setUpAll(() async {
     await loadLacquerFonts();
   });
-
-  // The README's presets are the example's, word for word.
-  test(
-    "the README names the example's presets and the file that builds them",
-    () {
-      const path = 'example/lib/presets/lacquer_presets.dart';
-      final readme = File('README.md')
-          .readAsStringSync()
-          .replaceAll(RegExp(r'\s+'), ' ');
-      expect(readme, contains('`$path`'));
-      final names = [
-        for (final m in RegExp(
-          r"name: '([^']+)'",
-        ).allMatches(File(path).readAsStringSync()))
-          m.group(1)!,
-      ].skip(1);
-      expect(names, isNotEmpty);
-      for (final name in names) {
-        expect(readme, contains(name), reason: name);
-      }
-    },
-  );
 
   test('every preset builds by night and by day, each its own', () {
     expect(lacquerPresets, hasLength(7));

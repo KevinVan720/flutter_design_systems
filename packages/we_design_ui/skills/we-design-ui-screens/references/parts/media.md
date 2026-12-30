@@ -27,7 +27,7 @@ Media with fallback keeps the place of a picture, and fills it when the picture 
 - `String path`: The SVG path data.
 - `bool directional = false`: Whether it points along the reading direction, and is mirrored from right to left.
 
-`WeIconData.lines(…)`: The SVG path data `path`, drawn as lines as thin as those of WeUI's outlined icons.
+`WeIconData.lines(…)`: An icon with the SVG path data `path`, drawn as thin lines.
 
 Used with it: [`WeButton`](button.md), [`WeSlider`](slider.md).
 

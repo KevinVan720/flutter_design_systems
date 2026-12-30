@@ -15,11 +15,11 @@ A menu is a list of commands or choices that opens from a button.
 `Fluent2Menu<T>(…)`
 
 - `required List<Fluent2MenuItem<T>> items`: Commands and their return values. `checked` marks the one in force.
-- `required ValueChanged<T> onSelected`: Called with the value of the item chosen.
+- `required ValueChanged<T> onSelected`: Called with the value of the chosen entry.
 - `Widget? title`: Optional heading above the commands.
 - `String? semanticLabel`: Accessible name for the menu.
 
-`Fluent2Menu.show<T>(context, …)` gives `Future<T?>`: Opens a menu under the control `context` belongs to, over the whole app: the context of a `Builder` round that control, never the page's.
+`Fluent2Menu.show<T>(context, …)` gives `Future<T?>`: Opens a menu under the button and returns the chosen value, or null when it is closed without a choice.
 
 - `BuildContext context`
 - `required List<Fluent2MenuItem<T>> items`: Commands and their return values. `checked` marks the one in force.
@@ -32,15 +32,15 @@ A menu is a list of commands or choices that opens from a button.
 
 `Fluent2MenuItem<T>(value, label, …)`
 
-- `T value`: The value `Fluent2Menu.onSelected` is told when the item is chosen.
-- `String label`: The item's words.
-- `Widget? labelWidget`: `label` as a widget of the app's own, drawn in its place; `label` still names it (for a screen reader, search and type-ahead).
-- `Widget? icon`: The glyph before `label`; null shows none.
-- `String? secondary`: Quieter words at the item's end (a shortcut); null shows none.
-- `bool? checked`: Null draws no check column; true or false a checkable item.
-- `bool danger = false`: Whether the item destroys something, drawn in the danger colour.
-- `bool divider = false`: Whether a divider stands over the item.
-- `bool enabled = true`: False draws the item disabled; it cannot be chosen.
+- `T value`: The value that `Fluent2Menu.onSelected` gets.
+- `String label`: The label.
+- `Widget? labelWidget`: Shown instead of `label`, which still names it for a screen reader.
+- `Widget? icon`: An icon before `label`.
+- `String? secondary`: A second, grey text at the end, such as a keyboard shortcut.
+- `bool? checked`: Whether it has a check mark; null when it can't have one.
+- `bool danger = false`: Whether it deletes something, which makes it red.
+- `bool divider = false`: Whether there is a line above it.
+- `bool enabled = true`: Whether it can be chosen.
 
 Used with it: [`Fluent2Button`](button.md).
 

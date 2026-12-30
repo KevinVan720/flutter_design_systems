@@ -1,5 +1,4 @@
-/// Civic's ruler picker: [CivicRulerPicker], a value set by sliding a scale
-/// under a fixed mark, its figure written over it.
+/// A ruler to set a value.
 library;
 
 import 'dart:math' as math;
@@ -14,24 +13,10 @@ import '../../theme.dart';
 
 export 'package:ui_core/ui_core.dart' show RawRulerDetails, RawRulerTickDetails;
 
-/// A value set by sliding a scale under a fixed mark, such as a weight or a
-/// height: the field's square well holds the scale, its numbered ticks in
-/// the text colour and a mark in the action colour where the value stands,
-/// and the value is written over it in words ([format]: "68 kg"), so no one
-/// has to read it off the ticks. GOV.UK has no ruler; this one is its text
-/// field's well and its slider's colours. Where the exact figure matters
-/// more than the feel of setting it, ask for it in a [CivicNumberField].
+/// Sets a value by moving a ruler under a mark, such as a weight.
 ///
-/// A drag slides the scale and a fling carries it on, settling on a step.
-/// The arrow keys move it a [step] (mirrored right to left), Page Up and
-/// Page Down by [majorEvery] steps, Home and End to the ends; a screen
-/// reader hears a slider with [semanticLabel] and the value in [format]'s
-/// words. The keyboard's focus rings the well in yellow over a doubled
-/// edge, as it rings a text field; inside a field in error the edge, the
-/// mark and the value take the error colour.
-///
-/// It fills the width it is given and is as tall as its value, the scale
-/// and the scale's numbers at the reader's text size.
+/// When people need an exact number, use a [CivicNumberField]. It fills the
+/// width it gets.
 ///
 /// ```dart
 /// CivicRulerPicker(value: kg, min: 30, max: 200, semanticLabel: 'Weight', format: (v, l) => '${l.formatDecimal(v)} kg', onChanged: (v) => setState(() => kg = v))
@@ -39,7 +24,7 @@ export 'package:ui_core/ui_core.dart' show RawRulerDetails, RawRulerTickDetails;
 ///
 /// {@category Forms}
 class CivicRulerPicker extends StatelessWidget {
-  /// A ruler picker at [value].
+  /// A ruler at [value].
   const CivicRulerPicker({
     super.key,
     required this.value,
@@ -59,32 +44,32 @@ class CivicRulerPicker extends StatelessWidget {
   /// The value, between [min] and [max].
   final double value;
 
-  /// Called with each new value; null turns the ruler off.
+  /// Called with the new value while it changes; null disables it.
   final ValueChanged<double>? onChanged;
 
-  /// The scale's lowest value.
+  /// The lowest value.
   final double min;
 
-  /// The scale's highest value.
+  /// The highest value.
   final double max;
 
-  /// The scale's step: a tick each, and what a drag settles on.
+  /// How much one step changes the value.
   final double step;
 
-  /// How many steps between two numbered ticks.
+  /// How many steps are between two numbers on the ruler.
   final int majorEvery;
 
-  /// The value in words, written over the scale, under its numbered ticks
-  /// and read to a screen reader; null writes the figure alone.
+  /// Writes a value, such as "68 kg", also for a screen reader; the number when
+  /// null.
   final String Function(double value, RawWidgetsLocalizations words)? format;
 
-  /// What the value is, for a screen reader.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Called when a drag or a key starts to change the value.
+  /// Called with the value when the user starts to change it.
   final ValueChanged<double>? onChangeStart;
 
-  /// Called when the value settles.
+  /// Called with the value when the user is done.
   final ValueChanged<double>? onChangeEnd;
 
   /// {@macro civic.focusNode}

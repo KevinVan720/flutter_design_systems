@@ -1,6 +1,4 @@
-/// The options list a combobox and a tag input show under their field, the
-/// keyboard handling that moves its highlight, and the reveal that keeps the
-/// highlighted row in view. Inside ui_core; not exported.
+/// The list of options under a combobox or a tag input. Not exported.
 library;
 
 import 'dart:async';
@@ -21,33 +19,28 @@ import 'back.dart';
 import 'focus_visible.dart';
 import 'own_place.dart';
 
-/// An option taken from the list, as a [RawAutocomplete]'s `onSelected` gets
-/// it: a new object each time, so the autocomplete never skips an option it
-/// took before (it compares with the last), and always closes the list.
+/// A selected option as a new object, because [RawAutocomplete] skips an option
+/// that it has just selected.
 class RawPick {
-  /// A new pick of [option], one object for each time it is taken.
+  /// A pick of [option].
   RawPick(this.option);
 
-  /// The option taken.
+  /// The selected option.
   final Object option;
 }
 
-/// Keyboard handling for a [RawAutocomplete]'s options list, in place of the
-/// autocomplete's own, which clamps at the ends, moves on the key that opens
-/// a closed list, and starts on the first option.
+/// The keyboard for a list of options, in place of [RawAutocomplete]'s own.
 ///
-/// Up and Down move round past the ends; Page Up and Down move four and stop
-/// at the ends; Ctrl or Cmd with an arrow goes to the first or the last. All
-/// of them pass over a disabled option. On a closed list each opens it
-/// without moving, and its highlight starts where the list's `start` says (a
-/// combobox's value). Home, End and letters stay with the text.
+/// Up and Down go round at the ends, Page Up and Page Down move by four, and
+/// Ctrl or Cmd with an arrow goes to the first or last. All pass over disabled
+/// options. On a closed list they only open it.
 class RawListKeys {
   _KeyedRows? _list;
   bool _shown = false;
   BuildContext? _field;
   ModalRoute<Object?>? _route;
 
-  /// Whether a list of options is on screen.
+  /// Whether the list is open.
   bool get isOpen => _list != null && _shown;
 
   // Whether an arrow key opened the list that is about to show: its highlight is
@@ -60,11 +53,10 @@ class RawListKeys {
   bool _publishing = false;
   bool _disposed = false;
 
-  /// Whether the field's options show: the list, or its loading, no-match
-  /// or failure view. Told as the frame that shows or hides them ends.
+  /// Whether the list or one of its messages shows; updated after the frame.
   ValueListenable<bool> get opened => _opened;
 
-  /// Marks [child] as the options shown under the field.
+  /// Marks [child] as the list under the field.
   Widget surface(Widget child) => _Surface(keys: this, child: child);
 
   void _surfaceShown() {
@@ -96,15 +88,14 @@ class RawListKeys {
     });
   }
 
-  /// Releases what this keyboard handling holds, as the field's owner is
-  /// disposed.
+  /// Releases what it holds.
   void dispose() {
     _disposed = true;
     _opened.dispose();
   }
 
-  /// Wraps the text field so arrows move its highlight and a hardware Enter
-  /// accepts it. An active input-method composition keeps its Enter key.
+  /// Wraps the text field, so that the arrow keys move the highlight and Enter
+  /// selects. Enter is left alone while an input method is composing.
   Widget field(TextEditingController controller, Widget child) => Builder(
     builder: (context) {
       _field = context;
@@ -178,8 +169,7 @@ class RawListKeys {
   void _syncBack() =>
       _surfaces > 0 && _shown ? _back.hold(_route) : _back.release();
 
-  /// Takes the highlighted option, and says whether a list was open to take
-  /// it from (none is taken when every option is disabled).
+  /// Selects the highlighted option; returns whether a list was open.
   bool submit() {
     final list = _list;
     if (list == null || !_shown) return false;
@@ -187,25 +177,23 @@ class RawListKeys {
     return true;
   }
 
-  /// Moves the open list's highlight [by] options, round past the ends: the
-  /// arrows of a list that is no autocomplete's.
+  /// Moves the highlight by [by] options, round at the ends.
   void step(int by) => _list?._step(by);
 
-  /// Moves the open list's highlight a page on ([by] 1) or back (-1).
+  /// Moves the highlight a page forward ([by] 1) or back (-1).
   void page(int by) => _list?._page(by * _pageSize);
 
-  /// Moves the open list's highlight to its [last] option, or its first.
+  /// Moves the highlight to the first or the [last] option.
   void edge({required bool last}) => _list?._edge(last: last);
 
-  /// Notes that the list closes: an option was taken.
+  /// Notes that the list has closed.
   void closed() {
     _shown = false;
     _syncBack();
   }
 
-  /// Closes the list the autocomplete shows, from inside it: a search found
-  /// nothing to show. Call it only while the list is built (else the
-  /// autocomplete passes the dismissal on to the page).
+  /// Closes the list from inside it, when a search found nothing. Call it only
+  /// while the list is built.
   void hide() {
     final field = _field;
     if (field == null || !field.mounted) return;
@@ -371,13 +359,9 @@ class _DismissAction extends ContextAction<DismissIntent> {
   }
 }
 
-/// A scrolling list of options with a keyboard highlight: what a combobox
-/// and a tag input show under their field, as a [RawAutocomplete]'s options
-/// view. [keys] move the highlight; the item under it scrolls into view and
-/// is announced.
+/// A scrolling list of options with a highlight that [keys] move.
 class RawOptionList<T extends Object> extends StatefulWidget {
-  /// A list of [options]; a tap or Enter on an enabled one calls
-  /// [onSelected].
+  /// A list of [options]; selecting one calls [onSelected].
   const RawOptionList({
     super.key,
     required this.keys,
@@ -397,52 +381,47 @@ class RawOptionList<T extends Object> extends StatefulWidget {
     required this.semanticLabel,
   });
 
-  /// The keyboard handling that moves the highlight and takes the
-  /// highlighted option.
+  /// The keyboard that moves the highlight.
   final RawListKeys keys;
 
-  /// The options shown.
+  /// The options.
   final List<T> options;
 
-  /// Where the highlight starts, when the list opens and when its options
-  /// change: an index into [options], or -1 for none.
+  /// The index where the highlight starts, or -1 for none.
   final int start;
 
-  /// Takes an option.
+  /// Called with the selected option.
   final ValueChanged<T> onSelected;
 
-  /// The option already taken, shown as [WidgetState.selected].
+  /// The option that is already selected.
   final T? value;
 
-  /// Whether an option can be taken; null: all can.
+  /// Whether an option can be selected; null allows all.
   final bool Function(T option)? isOptionEnabled;
 
-  /// Whether a pointer moving over an option that can be taken highlights
-  /// it: one place for the pointer and the keyboard, no option
-  /// [WidgetState.hovered].
+  /// Whether the pointer moves the highlight.
   final bool highlightFollowsPointer;
 
-  /// Whether an option is [WidgetState.focused] only where a key moved the
-  /// highlight, as [RawCombobox.focusedByKeysOnly].
+  /// See [RawCombobox.focusedByKeysOnly].
   final bool focusedByKeysOnly;
 
-  /// Whether a list that opens on its chosen option shows it as hovered too, with
-  /// [focusedByKeysOnly].
+  /// With [focusedByKeysOnly], whether the selected option is highlighted when
+  /// the list opens.
   final bool opensHighlighted;
 
-  /// An option's text, for the announcement.
+  /// The text of an option, which is announced.
   final String Function(T option) displayStringForOption;
 
-  /// Paints one option.
+  /// Builds an option.
   final RawOptionBuilder<T> optionBuilder;
 
-  /// Paints the surface around the list.
+  /// Builds the surface round the list.
   final RawOptionsSurfaceBuilder? surfaceBuilder;
 
-  /// The list's greatest height, [padding] counted in.
+  /// The greatest height, with [padding].
   final double maxHeight;
 
-  /// The room round the options, inside what scrolls.
+  /// The space round the options, inside the scroll view.
   final EdgeInsetsGeometry padding;
 
   /// The name for a screen reader.
@@ -674,47 +653,37 @@ class _OptionListState<T extends Object> extends State<RawOptionList<T>>
   }
 }
 
-/// Keeps a lazy list's highlighted row fully in view: the list scrolls by
-/// [controller], each row is laid out through [row], and [reveal] brings a
-/// row into view whether it is built or not. A lazy list builds no row past
-/// its viewport and cache, so a row cannot reveal itself: an unbuilt row is
-/// first scrolled to where the rows measured so far put it, then shown
-/// exactly once it is built, with the list's padding ([room]) round it. Only
-/// the list moves, not the scrollables around it (a command palette on a
-/// page).
+/// Keeps the highlighted row of a lazy list in view, also when that row isn't
+/// built yet. Lay each row out with [row] and call [reveal].
 class RawRowReveal {
-  /// Reveals the rows of a list. One that [keepsPlace] has a [PageStorageKey] of
-  /// its own and opens where it was left.
+  /// Reveals the rows of a list. With [keepsPlace] the list opens where it was
+  /// left.
   RawRowReveal({bool keepsPlace = false})
     : controller = keepsPlace
           ? OwnPlaceController()
           : ScrollController(keepScrollOffset: false);
 
-  /// The controller the list scrolls by. It opens at the top, unless it keeps its
-  /// place, and is brought to its highlighted row; the place a list round it
-  /// remembers is not its own.
+  /// The controller the list must have.
   final ScrollController controller;
 
-  /// The list's padding, which shows round the row that is revealed: a row's
-  /// ring may be drawn there.
+  /// The list's padding, kept in view round the row.
   EdgeInsets room = EdgeInsets.zero;
 
   final Map<int, _RevealRowState> _rows = {};
   final Map<int, double> _extents = {};
   int _ticket = 0;
 
-  /// Releases [controller].
+  /// Disposes [controller].
   void dispose() => controller.dispose();
 
-  /// The list's row at [index], laid out as [child].
+  /// The row at [index].
   Widget row(int index, Widget child) =>
       _RevealRow(reveal: this, index: index, child: child);
 
-  /// Forgets the rows' heights: the list's rows changed.
+  /// Forgets the heights of the rows, after they have changed.
   void forget() => _extents.clear();
 
-  /// Brings row [index] fully into view after this frame; a later call
-  /// takes over.
+  /// Brings the row at [index] into view after this frame.
   void reveal(int index) {
     if (index < 0) return;
     final ticket = ++_ticket;
@@ -816,9 +785,8 @@ class _RevealRowState extends State<_RevealRow> {
 
 // A search's states (debounced, loading, failed).
 
-/// A search as a combobox or a tag input runs it: after its debounce, the
-/// latest query's result only (an earlier one that arrives late is
-/// dropped), and a failure kept for the list to show.
+/// Runs a search: waits until the user stops typing, keeps only the result of
+/// the latest one, and keeps an error for the list to show.
 class RawSearchRun<T extends Object> extends ChangeNotifier {
   String _query = '';
   bool _loading = false;
@@ -838,34 +806,29 @@ class RawSearchRun<T extends Object> extends ChangeNotifier {
   /// The text of the latest search.
   String get query => _query;
 
-  /// Whether the latest search is pending (waiting out its debounce, or
-  /// searching).
+  /// Whether a search is waiting or running.
   bool get loading => _loading;
 
-  /// What the last search that finished found; kept while the next loads.
+  /// What the last finished search found, also while the next one runs.
   List<T> get found => _found;
 
-  /// What the latest search threw, if it failed.
+  /// The error of the latest search, if it failed.
   Object? get error => _error;
 
-  /// Where it threw.
+  /// The stack trace of [error].
   StackTrace? get stackTrace => _stackTrace;
 
-  /// How many times [retry] ran a search again.
+  /// How often [retry] has searched again.
   int get retries => _retries;
 
-  /// Whether a search the list's closing dropped ([drop]) waits to run again
-  /// as it opens ([resume]).
+  /// Whether [drop] has stopped a search that [resume] will start again.
   bool get dropped => _dropped;
 
-  /// Searches [query] with [search], after [debounce] when it is given; a
-  /// later run, or [drop], drops this one. What it found, or null when it
-  /// was dropped or failed (then [error]; with [report] also
-  /// [FlutterError.reportError]).
+  /// Searches for [query] with [search], after waiting [debounce]. Returns null
+  /// when it failed or a later search replaced it. With [report], an error also
+  /// goes to [FlutterError.reportError].
   ///
-  /// The words of the latest search again, while it is under way or once it
-  /// has found: that search. The caret moved in them, or an input method ended
-  /// a word.
+  /// The same [query] again returns the running or finished search.
   Future<List<T>?> run(
     String query,
     RawOptionSearch<T> search, {
@@ -920,7 +883,7 @@ class RawSearchRun<T extends Object> extends ChangeNotifier {
     }
   }
 
-  /// Runs the latest search again for the same text, at once.
+  /// Searches for the same text again, at once.
   void retry() {
     final search = _search;
     if (search == null || _disposed) return;
@@ -929,7 +892,7 @@ class RawSearchRun<T extends Object> extends ChangeNotifier {
     unawaited(run(_query, search));
   }
 
-  /// Drops a pending search: the list closed. Nothing is said.
+  /// Stops a running search, when the list closes.
   void drop() {
     _ticket++;
     _cancelWait();
@@ -937,8 +900,7 @@ class RawSearchRun<T extends Object> extends ChangeNotifier {
     _loading = false;
   }
 
-  /// Runs a search [drop] dropped again: the list opened again on the same
-  /// text.
+  /// Starts a stopped search again, when the list opens.
   void resume() {
     final search = _search;
     if (!_dropped || search == null || _disposed) return;
@@ -966,8 +928,7 @@ class RawSearchRun<T extends Object> extends ChangeNotifier {
   }
 }
 
-/// Reports a search's failure where Flutter reports errors: a list with no
-/// way to show it closes.
+/// Reports [error] to [FlutterError.reportError].
 void _report(Object error, StackTrace stackTrace) => FlutterError.reportError(
   FlutterErrorDetails(
     exception: error,
@@ -977,8 +938,8 @@ void _report(Object error, StackTrace stackTrace) => FlutterError.reportError(
   ),
 );
 
-/// The list's surface while a search is pending: [builder]'s painting, read
-/// as [RawWidgetsLocalizations.loadingLabel], as it appears.
+/// Shows [builder]'s message while a search runs; a screen reader hears
+/// [RawWidgetsLocalizations.loadingLabel].
 Widget rawSearchLoading(
   BuildContext context,
   WidgetBuilder builder,
@@ -995,13 +956,11 @@ Widget rawSearchLoading(
   );
 }
 
-/// The list's surface after a search failed: the design system's [builder]
-/// with a way to try again, which the keyboard reaches as the list's one row
-/// (Down moves there, Enter runs [retry]); a screen reader hears
-/// [RawWidgetsLocalizations.searchFailedMessage] as it appears, and the focus
-/// stays in the field.
+/// Shows the message of a failed search, with "Try again" as the only row the
+/// keyboard reaches. A screen reader hears
+/// [RawWidgetsLocalizations.searchFailedMessage].
 class RawSearchFailure extends StatefulWidget {
-  /// A failure of [error], with [retry].
+  /// The message for [error], with [retry].
   const RawSearchFailure({
     super.key,
     required this.keys,
@@ -1012,22 +971,22 @@ class RawSearchFailure extends StatefulWidget {
     required this.surfaceBuilder,
   });
 
-  /// The keyboard handling that reaches "Try again".
+  /// The keyboard for the list.
   final RawListKeys keys;
 
   /// What the search threw.
   final Object error;
 
-  /// Where it threw.
+  /// The stack trace of [error].
   final StackTrace? stackTrace;
 
-  /// Runs the search again.
+  /// Searches again.
   final VoidCallback retry;
 
-  /// Paints the failure.
+  /// Builds the message.
   final RawSearchErrorBuilder builder;
 
-  /// Paints the list's surface around it.
+  /// Builds the surface round it.
   final RawOptionsSurfaceBuilder? surfaceBuilder;
 
   @override
@@ -1116,16 +1075,16 @@ class _SearchFailureState extends State<RawSearchFailure>
   }
 }
 
-/// Keeps a live list's search while it shows, and drops a pending one when
-/// it closes.
+/// Starts a stopped search when the list opens and stops it when the list
+/// closes.
 class RawSearchScope extends StatefulWidget {
-  /// Keeps [run] for the list [child] while it shows.
+  /// Keeps [run] going while [child] is built.
   const RawSearchScope({super.key, required this.run, required this.child});
 
-  /// The list's search, kept while the list shows.
+  /// The search.
   final RawSearchRun<Object> run;
 
-  /// The list whose search this keeps.
+  /// The list.
   final Widget child;
 
   @override

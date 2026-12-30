@@ -19,29 +19,18 @@ import '../icon/icon.dart';
 import '../../parts/words.dart';
 import '../../parts/subtle.dart';
 
-/// What `chevron_right` 16 leaves blank after its text colour: its art ends at 10.85
-/// of its 16.
+/// The empty space beside the arrow in its icon.
 const double _chevronBlank = 5;
 
-/// Fluent 2's list item: one row of a list (a file, a thread, a meeting, a
-/// setting), its [leading] part (or an [icon] in the second text colour) before
-/// the [title] in body1 over a [subtitle] in caption1, a [value] in body1
-/// and the second text colour and a [trailing] part (a tag, a switch) at the end,
-/// then the [chevron] of a row that opens a page, its text colour on the row's end.
-/// 40 tall at least (the base under a finger), 8 over and under its
-/// words. With [onTap] it is one press on the subtle fill's hover and
-/// pressed steps; [selected] marks the page's own row in the selected fill. With [checked] set it is
-/// a row of a multiple selection: Fluent's checkbox at its start, a press
-/// asking [onChanged] for the other state. [enabled] false draws it
-/// in the disabled text colour and makes it inert. An [action] (the row's menu
-/// button) stands after its end, on its fill. Read as one: its text, then
-/// its parts.
+/// A row in a list, such as a file, a message or a setting.
+///
+/// With [onTap] the row can be pressed. With [checked] it has a check box and a press calls [onChanged] instead.
 ///
 /// ```dart
 /// Fluent2ListItem(icon: Fluent2Icon(Fluent2Icons.document), title: Text('Q3 plan.docx'), subtitle: Text('Kai Tanaka edited 2h ago'), chevron: true, onTap: open)
 /// ```
 class Fluent2ListItem extends StatelessWidget {
-  /// A list item titled [title].
+  /// A row with [title].
   const Fluent2ListItem({
     required this.title,
     this.subtitle,
@@ -64,66 +53,59 @@ class Fluent2ListItem extends StatelessWidget {
     super.key,
   });
 
-  /// This row's own look over `Fluent2ThemeData.listItemTheme`, in its
-  /// states (hovered, pressed, selected, disabled): `fill`, `overlay`,
-  /// `foreground` (the title's text colour), `textStyle` (the title's type),
-  /// `padding` and `minimumSize`. The theme's density moves a desktop
-  /// row's height and padding; a phone's row keeps its 44.
+  /// Its style, over [Fluent2ThemeData.listItemTheme].
   ///
-  /// Doesn't use `edge`, `side`, `shape`, `borderRadius`, `corners` and `tapTargetSize`. Also uses `overlay`.
+  /// `foreground` and `textStyle` are for the title. Doesn't use `edge`, `side`, `shape`, `borderRadius`, `corners` and
+  /// `tapTargetSize`. Also uses `overlay`.
   final Fluent2Style? style;
 
-  /// The item's main words.
+  /// The title.
   final Widget title;
 
-  /// The line under the title.
+  /// A smaller line under the title.
   final Widget? subtitle;
 
-  /// What stands at the start: an avatar, an image, a control.
+  /// Shown at the start, such as an avatar.
   final Widget? leading;
 
-  /// A glyph at the start where there is no [leading] part.
+  /// An icon at the start; not used with a [leading].
   final Widget? icon;
 
-  /// A value at the end, before [trailing] (Monthly, 12 MB).
+  /// A short grey text at the end, before [trailing], such as "12 MB".
   final Widget? value;
 
-  /// What stands at the end: a tag, a switch, a time.
+  /// Shown at the end, such as a tag or a switch.
   final Widget? trailing;
 
-  /// The chevron of a row that opens a page.
+  /// Whether there is an arrow at the end, for a row that opens a page.
   final bool chevron;
 
-  /// A control after the row's end (its menu button). It stands on the
-  /// row's fill (the chosen row's selected fill, the row's hover and press)
-  /// out to the row's end, but is its own target and its own node, apart
-  /// from the row's press and the text reads with it.
+  /// A button at the end that is pressed on its own, such as one for a menu.
   ///
   /// ```dart
   /// Fluent2ListItem(title: Text('Q3 plan.docx'), selected: true, onTap: open, action: Fluent2IconButton(Fluent2Icon(Fluent2Icons.moreHorizontal), semanticLabel: 'More options', onPressed: openMenu))
   /// ```
   final Widget? action;
 
-  /// What a press on the row does.
+  /// Called when the row is pressed; not used with [checked].
   final VoidCallback? onTap;
 
-  /// What a long press does (the row's menu on a phone).
+  /// Called on a long press. Needs an [onTap] or [checked].
   final VoidCallback? onLongPress;
 
-  /// Marks the row the page is about (the open thread).
+  /// Whether it is the row whose content the page shows.
   final bool selected;
 
-  /// Set for a row of a multiple selection: chosen or not.
+  /// Whether the row is checked; null shows no check box.
   final bool? checked;
 
-  /// Asked for the other state when a selection row is pressed.
+  /// Called with the new value of [checked] when the row is pressed; null disables a row that has one.
   final ValueChanged<bool>? onChanged;
 
-  /// False draws the row disabled and inert.
+  /// Whether it can be used.
   final bool enabled;
 
-  /// What a screen reader says for the text; null says the title and the
-  /// subtitle.
+  /// The name for a screen reader; when null, the title and the subtitle.
   final String? semanticLabel;
 
   /// {@macro fluent2.focusNode}
@@ -132,8 +114,7 @@ class Fluent2ListItem extends StatelessWidget {
   /// {@macro fluent2.autofocus}
   final bool autofocus;
 
-  /// The least height of a row at [context]: 40, or the minimum touch target where
-  /// an app raises it past that.
+  /// The least height of a row in [context]: 40, or the minimum tap target when that is larger.
   static double minHeightOf(BuildContext context) =>
       Fluent2Layout.rowOf(context);
 
@@ -509,18 +490,13 @@ class _ActionRowState extends State<_ActionRow> {
   );
 }
 
-/// Fluent 2's list as a grouped list: its rows ([Fluent2ListItem]s) on a
-/// card's surface (`neutralBackground1` at the medium corner, raised by
-/// `shadow4`) with a hairline between each pair, under an optional [title]
-/// (a [Fluent2SectionHeader] with its [action]) and over a quiet [footer]
-/// line. [asCard] false lays the rows on the bare background with the hairlines
-/// alone. Read as its title's heading over the rows.
+/// Rows on one card with lines between them, and an optional title above and text below.
 ///
 /// ```dart
 /// Fluent2ListGroup(title: Text('Recent files'), children: [Fluent2ListItem(icon: Fluent2Icon(Fluent2Icons.document), title: Text('Q3 plan.docx'), onTap: open), Fluent2ListItem(icon: Fluent2Icon(Fluent2Icons.documentText), title: Text('Brand guidelines.pdf'), onTap: open)])
 /// ```
 class Fluent2ListGroup extends StatelessWidget {
-  /// A grouped list of [children].
+  /// A group with [children].
   const Fluent2ListGroup({
     required this.children,
     this.title,
@@ -533,31 +509,28 @@ class Fluent2ListGroup extends StatelessWidget {
     super.key,
   });
 
-  /// The rows.
+  /// The rows, in order.
   final List<Widget> children;
 
-  /// The group's head.
+  /// The title above the rows.
   final Widget? title;
 
-  /// A count or a note at the head's end.
+  /// A count or a short note after the title.
   final Widget? aside;
 
-  /// The head's act (a [Fluent2SectionHeader.action]).
+  /// A button or a link at the end of the title, such as [Fluent2SectionHeader.link].
   final Widget? action;
 
-  /// The quiet line under the group.
+  /// A small text below the rows.
   final Widget? footer;
 
-  /// Whether the rows stand on a card (true) or on the bare background.
+  /// Whether the rows are on a card.
   final bool asCard;
 
-  /// Whether a hairline stands between each pair of rows.
+  /// Whether there are lines between the rows.
   final bool dividers;
 
-  /// How it looks over its component theme
-  /// ([Fluent2ComponentThemes.listGroup]): a plate, border, outline, padding and
-  /// least size round the whole part, and the text colour of the text and icons it
-  /// leaves unstyled ([Fluent2Styled]).
+  /// Its style, over [Fluent2ComponentThemes.listGroup], around the whole component; see [Fluent2Styled].
   ///
   /// Also uses `depth` and `shadows`.
   final Fluent2Style? style;
@@ -654,16 +627,13 @@ class Fluent2ListGroup extends StatelessWidget {
   }
 }
 
-/// A section's title as Fluent 2 sets one: [title] in subtitle2 with a
-/// quiet [aside] (a count) after it, and at its end the section's one
-/// [action] (a [Fluent2SectionHeader.link], See all), 8 over what it heads.
-/// Read as a heading.
+/// The heading of a section, with an optional count and a link at the end.
 ///
 /// ```dart
 /// Fluent2SectionHeader(Text('Meetings today'), aside: Text('3'), action: Fluent2SectionHeader.link('See all', onPressed: openCalendar))
 /// ```
 class Fluent2SectionHeader extends StatelessWidget {
-  /// A section header reading [title].
+  /// A heading with [title].
   const Fluent2SectionHeader(
     this.title, {
     this.aside,
@@ -672,25 +642,20 @@ class Fluent2SectionHeader extends StatelessWidget {
     super.key,
   });
 
-  /// The header's words.
+  /// The text.
   final Widget title;
 
-  /// A count or a note after the title.
+  /// A count or a short note after the text.
   final Widget? aside;
 
-  /// What stands at the end: a [link], a small button.
+  /// Shown at the end, such as a [link] or a small button.
   final Widget? action;
 
-  /// The header's act as Fluent's Link: [label] in body1 and the link text colour,
-  /// underlined under the pointer, its tap target the base (Fluent's 24
-  /// under a finger and a pointer, unless an app raises it).
+  /// A link for [action], such as "See all"; a null [onPressed] disables it.
   static Widget link(String label, {required VoidCallback? onPressed}) =>
       _HeaderLink(label, onTap: onPressed);
 
-  /// How it looks over its component theme
-  /// ([Fluent2ComponentThemes.listGroup]): a plate, border, outline, padding and
-  /// least size round the whole part, and the text colour of the text and icons it
-  /// leaves unstyled ([Fluent2Styled]).
+  /// Its style, over [Fluent2ComponentThemes.listGroup], around the whole component; see [Fluent2Styled].
   final Fluent2Style? style;
 
   @override

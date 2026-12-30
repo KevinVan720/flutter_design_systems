@@ -19,18 +19,18 @@ Swipe actions are commands that appear when a row is pulled aside.
 - `List<CivicSwipeAction> endActions = const []`: Actions revealed from the end side.
 - `bool inSight = true`: Keeps a button on the row holding the actions.
 - `bool fullSwipe = false`: Runs the outermost action on a long swipe.
-- `bool initiallyOpen = false`: Whether it starts with a side open, as a one-time hint that the row swipes.
-- `ValueChanged<bool>? onOpenChanged`: Called as a side opens (true) or the row shuts (false).
-- `RawSwipeActionsController? controller`: Opens and shuts it from outside; the caller's.
+- `bool initiallyOpen = false`: Whether the actions are visible at first, to show that the row can be swiped.
+- `ValueChanged<bool>? onOpenChanged`: Called with true when the actions appear and false when they are hidden.
+- `RawSwipeActionsController? controller`: Opens and closes the row from outside; null creates one.
 
 ## Its pieces
 
 `CivicSwipeAction(…)`
 
-- `required String label`: What it does, in words: "Archive", "Withdraw".
-- `required VoidCallback onPressed`: Runs it.
-- `Widget? icon`: A glyph over the text on its background; the text always say it.
-- `bool isDestructiveAction = false`: Whether it destroys something: a red background, and a full swipe slides the row away first.
+- `required String label`: The label, such as "Archive".
+- `required VoidCallback onPressed`: Called when pressed.
+- `Widget? icon`: An icon above the label.
+- `bool isDestructiveAction = false`: Whether the action is destructive, such as deleting.
 
 Used with it: [`CivicButton`](button.md), [`CivicListRow`](list-row.md).
 

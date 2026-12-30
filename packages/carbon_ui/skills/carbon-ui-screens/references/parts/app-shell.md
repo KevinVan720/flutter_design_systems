@@ -25,15 +25,15 @@ An app shell holds the main places of an app and shows the navigation that fits 
 - `bool showNavigation = true`: Whether the navigation bar shows on a phone.
 - `RawNavigationModeForWidth modeForWidth = CarbonScaffold.modeFor`: How the destinations show at the shell's width: `modeFor` by default.
 
-`CarbonScaffold.branches(…)`: The app's places, each with a stack of pages of its own, starting on its `branches` page. Also takes `required List<Widget Function(BuildContext)> branches`, `List<GlobalKey<NavigatorState>>? navigatorKeys`, `RawBranchBackBehavior backBehavior = RawBranchBackBehavior.firstDestination`, `bool hideBarOnPush = true`. Without `body`.
+`CarbonScaffold.branches(…)`: The navigation, with pages of its own for each destination. Also takes `required List<Widget Function(BuildContext)> branches`, `List<GlobalKey<NavigatorState>>? navigatorKeys`, `RawBranchBackBehavior backBehavior = RawBranchBackBehavior.firstDestination`, `bool hideBarOnPush = true`. Without `body`.
 
 ## Its pieces
 
 `CarbonDestination(…)`
 
-- `required Widget icon`: Its glyph.
-- `required String label`: Its name.
-- `String? semanticLabel`: What a screen reader hears for it, where that is more than its `label`: how much is new there, which its `icon` may show.
+- `required Widget icon`: Its icon.
+- `required String label`: Its label.
+- `String? semanticLabel`: What a screen reader reads, when that is more than `label`, such as how many new messages there are.
 
 Used with it: [`CarbonScreen`](page.md).
 

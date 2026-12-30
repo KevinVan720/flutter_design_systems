@@ -5,16 +5,13 @@ import 'package:ui_core/ui_core.dart';
 import '../../parts/change.dart';
 import '../../theme.dart';
 
-/// A number that moves to its new value: a balance, a score, the items in a
-/// basket. The digits that change are replaced in their places,
-/// from below as it grows and from above as it falls. A screen reader hears the
-/// value it lands on alone. Under Reduce Motion it changes in place.
+/// A number whose digits roll when it changes.
 ///
 /// ```dart
 /// const CivicCounter(value: 1204)
 /// ```
 class CivicCounter extends StatelessWidget {
-  /// A counter at [value].
+  /// The number [value].
   const CivicCounter({
     super.key,
     required this.value,
@@ -26,16 +23,15 @@ class CivicCounter extends StatelessWidget {
   /// The number.
   final num value;
 
-  /// Writes the number, with the reader's marks and a unit; null: as Dart
-  /// writes it.
+  /// Writes the number, such as with a unit; its `toString` when null.
   final String Function(num value)? format;
 
-  /// The digits' style, over the [DefaultTextStyle].
+  /// The text style, over the [DefaultTextStyle].
   final TextStyle? textStyle;
 
-  /// This part's style, over [CivicThemeData.counterStyle].
+  /// Its style, over [CivicThemeData.counterStyle].
   ///
-  /// Reads only `motion`.
+  /// Uses only `motion`.
   final CivicStyle? style;
 
   @override

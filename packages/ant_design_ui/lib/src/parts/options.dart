@@ -13,7 +13,7 @@ import 'spin.dart';
 // What a list of choices under a field shows while they are looked for, and
 // where they did not come or there are none. Not exported.
 
-/// Words in place of the choices.
+/// A text in a list instead of its options.
 Widget antOptionsWords(BuildContext context, String words, {Widget? before}) {
   final part = AntPart(context, const [], const {});
   return Padding(
@@ -33,20 +33,20 @@ Widget antOptionsWords(BuildContext context, String words, {Widget? before}) {
   );
 }
 
-/// While they are looked for.
+/// Shown in the list while the options are loading.
 Widget antOptionsLoading(BuildContext context) => antOptionsWords(
   context,
   RawWidgetsLocalizations.of(context).loadingLabel,
   before: const ExcludeSemantics(child: AntSpin(size: AntSize.small)),
 );
 
-/// Where there are none.
+/// Shown in the list when there are no options.
 Widget antOptionsNone(BuildContext context) => antOptionsWords(
   context,
   RawWidgetsLocalizations.of(context).noResultsLabel,
 );
 
-/// Where they did not come, with a row that asks again.
+/// Shown in the list when loading has failed, with a button to try again.
 Widget antOptionsFailed(
   BuildContext context,
   RawSearchError error, {
@@ -78,13 +78,12 @@ Widget antOptionsFailed(
   );
 }
 
-/// The piece such a list stands on, a little under its field, which unrolls as
-/// it comes.
+/// The background of the list below a field.
 class AntOptionsPiece extends StatelessWidget {
-  /// The piece round [child].
+  /// A background for [child].
   const AntOptionsPiece({super.key, this.style, required this.child});
 
-  /// Its look over [AntThemeData.dropdownStyle].
+  /// Its style, over [AntThemeData.dropdownStyle].
   final AntStyle? style;
 
   /// The list.

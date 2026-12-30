@@ -25,11 +25,11 @@ A button runs an action on the current screen.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `String? semanticLabel`: What a screen reader says in place of the words.
-- `WidgetStatesController? statesController`: Its states, to read or to set.
+- `WidgetStatesController? statesController`: The states it shows; null creates a controller.
 
-`WeButton.primary(…)`: The main action, on green.
+`WeButton.primary(…)`: A green button, for the main button of a page.
 
-`WeButton.text(…)`: Words without a ground, as wide as they are.
+`WeButton.text(…)`: A button without a background, in the colour of a link.
 
 ## Its pieces
 

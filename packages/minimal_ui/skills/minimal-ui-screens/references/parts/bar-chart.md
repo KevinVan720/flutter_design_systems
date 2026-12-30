@@ -17,12 +17,12 @@ A bar chart compares amounts by the length of their bars.
 - `List<double> values`: Bar heights in reading order.
 - `List<String>? labels`: A month name for each bar.
 - `double? height`: Sets the plot height.
-- `int? highlight`: The bar drawn in the full text colour; null takes the highest.
-- `ValueChanged<int>? onBarPressed`: Makes every bar a control that reports its index.
+- `int? highlight`: The index of the bar in the text colour; null is the highest.
+- `ValueChanged<int>? onBarPressed`: Called with the index of the bar that is pressed; null for a chart that can't be pressed.
 - `String? semanticLabel`: Names the chart and period.
-- `String Function(double)? format`: Writes a bar's value as a screen reader hears it, with its unit (`2h 30m`); null writes the figure in the reader's digits.
-- `bool showTableToggle = false`: Whether a "Show data table" disclosure under the chart opens its values as a table for anyone.
-- `String? labelHeader`: The table's first column heading (what the rows are: "Month"); none when null.
+- `String Function(double)? format`: The text of a value for a screen reader, with its unit; null reads the plain number.
+- `bool showTableToggle = false`: Whether a button under the chart shows its values as a table.
+- `String? labelHeader`: The heading of the table's first column, such as "Month"; null for none.
 
 Used with it: [`MinimalButton`](button.md).
 

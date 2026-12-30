@@ -14,69 +14,53 @@ import '../pressable/pressable.dart';
 import '../../parts/words.dart';
 import '../../parts/subtle.dart';
 
-/// How a [Fluent2Card] stands on the page, Fluent's `appearance`: [filled]
-/// the surface (`neutralBackground1`) raised by `shadow4` (the default),
-/// [filledAlternative] the second neutral layer raised the same, [outline]
-/// no fill inside a `neutralStroke1` hairline, [subtle] no fill and no
-/// edge until the pointer is over it.
+/// How a [Fluent2Card] stands out from the page.
 enum Fluent2CardAppearance {
-  /// Fluent's filled card: the card surface with a shadow.
+  /// A surface with a shadow, the default.
   filled,
 
-  /// The alternative filled card, on the alternative surface.
+  /// The same on a slightly darker surface.
   filledAlternative,
 
-  /// An outlined card, no shadow.
+  /// A border without a background or a shadow.
   outline,
 
-  /// A subtle card: no fill, edge or shadow until it is hovered.
+  /// Nothing until it is hovered.
   subtle,
 }
 
-/// A card's size, Fluent's `size`: the space round and between its parts
-/// and its corner. [small] 8 at the small corner (2), [medium] 12 at 4,
-/// [large] 16 at 6.
+/// The space inside a card and its corners.
 enum Fluent2CardSize {
-  /// The small size.
+  /// A space of 8.
   small,
 
-  /// The medium size.
+  /// A space of 12.
   medium,
 
-  /// The large size.
+  /// A space of 16.
   large,
 }
 
-/// Which way a [Fluent2Card] lays its parts, Fluent's `orientation`: a
-/// [vertical] column (a preview over its header) or a [horizontal] row (a
-/// thumbnail beside it).
+/// Whether a [Fluent2Card] lays out its children in a column or a row.
 enum Fluent2CardOrientation {
-  /// Its parts one under another.
+  /// One below the other.
   vertical,
 
-  /// Its parts side by side.
+  /// Side by side.
   horizontal,
 }
 
-/// Fluent 2's Card: a bounded surface summarising one item (a file, a
-/// meeting, a person), its [children] laid in a column (or a row with
-/// [orientation]) at the size's space, a [Fluent2CardPreview] reaching its
-/// edges, in the [appearance]'s surface. With [onPressed] the whole card is one
-/// press, stepping to its hover surface (`shadow8` for a filled card) and its
-/// pressed fill. With [selected] set it is selectable: its check at the top
-/// end corner and, while selected, its selected fill inside the selected
-/// stroke; a press asks [onSelected] for the other state (null
-/// draws it disabled). Read as its text, or as [semanticLabel] when given.
+/// A card for one item, such as a file, a meeting or a person.
 ///
-/// [style] restyles it over `Fluent2ThemeData.cardTheme`, in its states
-/// (hovered, pressed, selected, disabled): `fill`, `overlay`, `edge`,
-/// `side` and `shape` (else the size's corner).
+/// With [onPressed] the whole card can be pressed. With [selected] it can be
+/// selected and shows a check box; then [onSelected] is called instead of
+/// [onPressed].
 ///
 /// ```dart
 /// Fluent2Card(onPressed: open, children: [Fluent2CardHeader(header: Text('Q3 plan.docx'), description: Text('Kai Tanaka edited 2h ago'))])
 /// ```
 class Fluent2Card extends StatelessWidget {
-  /// A card of [children].
+  /// A card with [children].
   const Fluent2Card({
     required this.children,
     this.appearance = Fluent2CardAppearance.filled,
@@ -92,36 +76,37 @@ class Fluent2Card extends StatelessWidget {
     super.key,
   });
 
-  /// This card's own look, slot by slot, over the card theme.
+  /// Its style, over [Fluent2ThemeData.cardTheme].
   ///
   /// Doesn't use `foreground`, `textStyle`, `iconSize` and `tapTargetSize`.
-  /// Also uses `depth`, `shadows` and `motion`.
+  /// Also uses `depth` and `shadows`.
   final Fluent2Style? style;
 
-  /// The parts: [Fluent2CardPreview], [Fluent2CardHeader], words, a
+  /// The content, such as [Fluent2CardPreview], [Fluent2CardHeader], text and
   /// [Fluent2CardFooter].
   final List<Widget> children;
 
-  /// Fluent's `appearance`: filled, alternative, outline or subtle.
+  /// How it stands out from the page.
   final Fluent2CardAppearance appearance;
 
-  /// Fluent's `size`: the space round and between its parts.
+  /// The space around and between the children.
   final Fluent2CardSize size;
 
-  /// Fluent's `orientation`: its parts under one another or side by side.
+  /// Whether the children are in a column or a row.
   final Fluent2CardOrientation orientation;
 
-  /// What a press on the card does (open the file); null is a still card.
+  /// Called when the card is pressed; null makes it a plain surface. Not used
+  /// when [selected] is set.
   final VoidCallback? onPressed;
 
-  /// Set to make the card selectable: chosen or not.
+  /// Whether it is selected; null when it can't be selected.
   final bool? selected;
 
-  /// Asked for the other state when a selectable card is pressed; null
-  /// draws a selectable card disabled.
+  /// Called with the new value of [selected]; null disables a card that has
+  /// one.
   final ValueChanged<bool>? onSelected;
 
-  /// What a screen reader says; null reads the card's own words.
+  /// The name for a screen reader; when null, the text inside.
   final String? semanticLabel;
 
   /// {@macro fluent2.focusNode}
@@ -130,15 +115,14 @@ class Fluent2Card extends StatelessWidget {
   /// {@macro fluent2.autofocus}
   final bool autofocus;
 
-  /// The space round and between the parts at [size] (8, 12, 16).
+  /// The space around and between the children at [size].
   static double paddingOf(Fluent2CardSize size) => switch (size) {
     Fluent2CardSize.small => Fluent2Spacing.s,
     Fluent2CardSize.medium => Fluent2Spacing.m,
     Fluent2CardSize.large => Fluent2Spacing.l,
   };
 
-  /// The corner at [size] on [theme]'s corners (Fluent's own when null):
-  /// `borderRadiusSmall`, `Medium`, `Large` (2, 4, 6 by default).
+  /// The corner radius at [size] in [theme]; Fluent's own when that is null.
   static double radiusOf(Fluent2CardSize size, [Fluent2ThemeData? theme]) {
     final c =
         (theme?.shapeScheme ?? Fluent2ThemeData.defaultShapeScheme).corners;
@@ -511,16 +495,14 @@ final class _CardFace {
   }
 }
 
-/// Fluent 2's CardHeader: an [image] (an avatar, a file's glyph tile, an
-/// app's logo) 12 before the [header] in body1Strong over its
-/// [description] in caption1 and the third text colour, an [action] (a subtle
-/// icon button) 12 after them at the end. A [Fluent2Card]'s part.
+/// The header of a [Fluent2Card]: a title with an optional second line, image
+/// and action.
 ///
 /// ```dart
 /// Fluent2CardHeader(image: const Fluent2Avatar(name: 'Mara Okafor', color: Fluent2AvatarColor.colorful), header: Text('Mara Okafor mentioned you'), description: Text('Brand guidelines.pdf · 5m ago'))
 /// ```
 class Fluent2CardHeader extends StatelessWidget {
-  /// A card's header.
+  /// A header with [header] as its title.
   const Fluent2CardHeader({
     required this.header,
     this.description,
@@ -530,22 +512,20 @@ class Fluent2CardHeader extends StatelessWidget {
     super.key,
   });
 
-  /// What the card is about.
+  /// The title.
   final Widget header;
 
-  /// The quiet line under it (who, when, where).
+  /// The second line.
   final Widget? description;
 
-  /// What stands before the text.
+  /// Shown before the title, such as an avatar or a file icon.
   final Widget? image;
 
-  /// What stands at the end (a "More options" icon button).
+  /// Shown at the end, such as a button for more options.
   final Widget? action;
 
-  /// How it looks, round the whole part: a plate, border, outline, padding and
-  /// least size, and the text colour of the text and icons it leaves unstyled
-  /// ([Fluent2Styled]). The parts inside read
-  /// [Fluent2ComponentThemes.card].
+  /// Its style, around the whole component; see [Fluent2Styled]. The components
+  /// inside use [Fluent2ComponentThemes.card].
   final Fluent2Style? style;
 
   @override
@@ -601,17 +581,14 @@ class Fluent2CardHeader extends StatelessWidget {
   }
 }
 
-/// Fluent 2's CardPreview: a picture reaching the card's edges (a file's
-/// first page, a meeting's photo, a map), its [child] at [aspectRatio] (or
-/// [height]) in a vertical card, [width] wide and the card's height in a
-/// horizontal one, an optional [logo] 32 square at its bottom start, 12 in.
-/// A [Fluent2Card]'s part.
+/// A picture that reaches the edges of a [Fluent2Card]. In a vertical card give
+/// it an [aspectRatio] or a [height], in a horizontal one a [width].
 ///
 /// ```dart
 /// Fluent2CardPreview(aspectRatio: 16 / 9, child: Fluent2Image(image: cover, fit: Fluent2ImageFit.cover))
 /// ```
 class Fluent2CardPreview extends StatelessWidget {
-  /// A card's preview: the picture at its top or start.
+  /// A preview with [child].
   const Fluent2CardPreview({
     required this.child,
     this.aspectRatio,
@@ -625,22 +602,20 @@ class Fluent2CardPreview extends StatelessWidget {
   /// The picture.
   final Widget child;
 
-  /// Its width over its height in a vertical card.
+  /// The width divided by the height.
   final double? aspectRatio;
 
-  /// Its height in a vertical card, where no [aspectRatio] is given.
+  /// The height; not used with an [aspectRatio].
   final double? height;
 
-  /// Its width in a horizontal card.
+  /// The width, for a horizontal card.
   final double? width;
 
-  /// A mark over the picture's bottom start (an app's logo).
+  /// A small mark on the picture, such as an app's logo.
   final Widget? logo;
 
-  /// How it looks, round the whole part: a plate, border, outline, padding and
-  /// least size, and the text colour of the text and icons it leaves unstyled
-  /// ([Fluent2Styled]). The parts inside read
-  /// [Fluent2ComponentThemes.card].
+  /// Its style, around the whole component; see [Fluent2Styled]. The components
+  /// inside use [Fluent2ComponentThemes.card].
   final Fluent2Style? style;
 
   @override
@@ -684,15 +659,13 @@ class Fluent2CardPreview extends StatelessWidget {
   }
 }
 
-/// Fluent 2's CardFooter: the card's acts in a row 12 apart (wrapping
-/// rather than overflowing), an [action] pushed to the end. A
-/// [Fluent2Card]'s part.
+/// The buttons at the bottom of a [Fluent2Card].
 ///
 /// ```dart
 /// Fluent2CardFooter(children: [Fluent2Button(icon: Fluent2Icon(Fluent2Icons.open), onPressed: open, child: Text('Open')), Fluent2Button(icon: Fluent2Icon(Fluent2Icons.share), onPressed: share, child: Text('Share'))])
 /// ```
 class Fluent2CardFooter extends StatelessWidget {
-  /// A card's footer: its acts.
+  /// A footer with [children].
   const Fluent2CardFooter({
     this.children = const <Widget>[],
     this.action,
@@ -700,16 +673,14 @@ class Fluent2CardFooter extends StatelessWidget {
     super.key,
   });
 
-  /// The acts at the start.
+  /// The buttons at the start.
   final List<Widget> children;
 
-  /// The act at the end.
+  /// A button at the end.
   final Widget? action;
 
-  /// How it looks, round the whole part: a plate, border, outline, padding and
-  /// least size, and the text colour of the text and icons it leaves unstyled
-  /// ([Fluent2Styled]). The parts inside read
-  /// [Fluent2ComponentThemes.card].
+  /// Its style, around the whole component; see [Fluent2Styled]. The components
+  /// inside use [Fluent2ComponentThemes.card].
   final Fluent2Style? style;
 
   @override

@@ -1,37 +1,12 @@
 part of '../checks.dart';
 
-/// Whether a text field's help and error are read as part of the field.
+/// Finds the help or the error of a field that a screen reader doesn't read
+/// together with the field, reads twice, or doesn't read at all.
 ///
-/// A screen reader reads a field by its node: its name, its value, its hint.
-/// Material's `TextField` reads its error as the field's hint and keeps its
-/// help and error inside the field's node, so a reader on the field hears
-/// them, and one tabbing through the form never lands on them alone. A
-/// field whose help or error is a node beside it (or no node) leaves the
-/// reader on the field without them: they hear "Email, text field", not
-/// that it is wrong or why.
-///
-/// - **Read with the field**: each of [words] (a field's help, its error)
-///   is said on a text field's node or a node inside it, and not again on a
-///   node beside it (a live region beside it, which a platform without
-///   announcements reads as the error appears, is the announcement, and
-///   passes): `the words
-///   "Enter a valid email" are read on a node of their own at 16, 132,
-///   apart from the text field "Email"`.
-/// - **Read at all**: each of [words] is said somewhere: `the words "We
-///   never share it" are read nowhere`.
-///
-/// Text under a [RawInputDecorator] is that field's, whatever its control (a
-/// date field's segments, a group): read on the node the control says its
-/// field's name or hint on, or inside it, the text passes; read on a node of
-/// its own, the message names that field, not the nearest text field.
-///
-/// Give [words] the help and the error a field on the screen shows. A
-/// [RawInputDecorator] given them as its `helperText` and `errorText` reads
-/// them on its control's node; what a design system draws of them it leaves out
-/// of the tree (its parts' `helper` and `error`, or an [ExcludeSemantics]). It
-/// reads the semantics tree, which a widget test has unless it turns it off
-/// (`tester.ensureSemantics()` turns it on). A test pumps a field showing its
-/// help, or its error, then:
+/// Give it the texts on the screen as [words]. A [RawInputDecorator] with
+/// `helperText` and `errorText` reads them with the field; put the text you
+/// draw in an [ExcludeSemantics]. A copy in a live region, which announces an
+/// error, isn't reported.
 ///
 /// ```dart
 /// const DesignFieldWordsCheck(
@@ -41,18 +16,17 @@ part of '../checks.dart';
 /// ```
 @immutable
 class DesignFieldWordsCheck implements DesignCheck {
-  /// A check of [words] for [label].
+  /// Creates the check.
   const DesignFieldWordsCheck({
     String? label,
     @Deprecated(_renamedToLabel) String? look,
     required this.words,
   }) : label = label ?? look ?? '';
 
-  /// What the check's messages call what it checks: the design system, the
-  /// screen or the part.
+  /// The name of what is checked, for the messages.
   final String label;
 
-  /// [label]'s former name.
+  /// The old name of [label].
   @Deprecated(_renamedToLabel)
   String get look => label;
 
@@ -60,10 +34,11 @@ class DesignFieldWordsCheck implements DesignCheck {
   Future<DesignReport> checkOn(WidgetTester tester, {Finder? at}) async =>
       check(_testedContext(tester, at));
 
-  /// The help and the error of the fields on the screen.
+  /// The help and error texts on the screen.
   final List<String> words;
 
-  /// Checks [words] on the screen [context] is in.
+  /// Looks for [words] on the whole screen of [context]. Throws a [StateError]
+  /// if semantics are off.
   DesignReport check(BuildContext context) {
     final root = context.findRenderObject();
     if (root == null || root is! RenderBox || !root.hasSize) {

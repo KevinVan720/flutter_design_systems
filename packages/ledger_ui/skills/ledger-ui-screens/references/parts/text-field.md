@@ -14,33 +14,33 @@ A text field takes an answer of a few words on one line.
 
 `LedgerTextField(…)`
 
-- `TextEditingController? controller`: The text; null creates a controller.
+- `TextEditingController? controller`: The text controller; null creates one.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `String? labelText`: Visible name of the editable field.
 - `String? hintText`: Shown while it is empty.
 - `String? suggestion`: The whole text as it could go on. The part after the caret shows dimmed.
 - `String? helperText`: The help text under it.
-- `String? errorText`: What is wrong, under the rule in the danger red; null while it is fine.
-- `String? prefix`: Before the text, in the serif: a currency sign, a unit.
-- `Widget? trailing`: After the text: a small button (a clear, a reveal).
-- `bool isRequired = false`: Whether it must be filled: its label carries a mark, and a screen reader says so.
+- `String? errorText`: The error text under it, in place of `helperText`.
+- `String? prefix`: The sign of a currency before the text.
+- `Widget? trailing`: A small button at the end, such as one to clear the text.
+- `bool isRequired = false`: Whether something must be typed.
 - `bool enabled = true`: Whether it can be used.
-- `bool readOnly = false`: Whether its text can be selected but not changed.
-- `bool obscureText = false`: Whether the text is hidden (a password).
+- `bool readOnly = false`: Whether the text can only be read and copied.
+- `bool obscureText = false`: Whether the text is hidden, as for a password.
 - `bool autofocus = false`
-- `TextInputType? keyboardType`: The keyboard the field asks for.
-- `TextInputAction? textInputAction`: The keyboard's action key.
-- `TextCapitalization textCapitalization = TextCapitalization.none`: How the keyboard capitalizes the text.
-- `List<TextInputFormatter>? inputFormatters`: Formatters run over the text as they are typed.
-- `Iterable<String>? autofillHints`: What the platform's autofill may fill in.
-- `int? maxLines = 1`: How many lines it grows to; 1 keeps it to one, null lets it grow.
-- `int? minLines`: How many lines it stands at the least.
+- `TextInputType? keyboardType`: The kind of keyboard.
+- `TextInputAction? textInputAction`: The keyboard's action button.
+- `TextCapitalization textCapitalization = TextCapitalization.none`: When the keyboard begins with a capital letter.
+- `List<TextInputFormatter>? inputFormatters`: Rules for what can be typed.
+- `Iterable<String>? autofillHints`: What autofill can offer.
+- `int? maxLines = 1`: The number of lines it grows to; null for no limit.
+- `int? minLines`: The least number of lines.
 - `ValueChanged<String>? onChanged`: Updates the draft heading after each edit.
-- `ValueChanged<String>? onSubmitted`: Called with the text when the keyboard submits them; the field gives up the focus.
-- `VoidCallback? onEditingComplete`: Called when the keyboard's action key is pressed, in place of the field giving up the focus; see `onSubmitted`.
-- `FormFieldValidator<String>? validator`: Checks the text when the enclosing `RawForm` (or Flutter's `Form`) validates, as `TextFormField`'s validator does: the text it returns show under the field as its `errorText` would.
-- `FormFieldSetter<String>? onSaved`: Given the text when the enclosing form saves.
-- `AutovalidateMode? autovalidateMode`: When `validator` runs before the form is submitted; null: as the form says.
+- `ValueChanged<String>? onSubmitted`: Called with the text when the keyboard's action button is pressed.
+- `VoidCallback? onEditingComplete`: Called when the keyboard's action button is pressed.
+- `FormFieldValidator<String>? validator`: Checks the text in a form and returns an error text, or null when it is right.
+- `FormFieldSetter<String>? onSaved`: Called with the text when the form is saved.
+- `AutovalidateMode? autovalidateMode`: When `validator` is called before the form is sent; null follows the form.
 
 Used with it: [`LedgerButton`](button.md).
 

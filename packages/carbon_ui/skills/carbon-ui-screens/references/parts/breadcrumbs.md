@@ -20,8 +20,8 @@ Breadcrumbs show where a page lies and lead back to the levels above it.
 
 `CarbonCrumb(…)`
 
-- `required String label`: Its name.
-- `VoidCallback? onPressed`: What a press does; null: it is only said.
+- `required String label`: Its label.
+- `VoidCallback? onPressed`: Called when pressed; null for the current page, which can't be pressed.
 
 Used with it: [`CarbonButton`](button.md).
 

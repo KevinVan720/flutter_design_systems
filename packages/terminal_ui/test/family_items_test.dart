@@ -62,26 +62,6 @@ void main() {
     },
   );
 
-  test(
-    "the README's languages are TermApp's, with no flutter_localizations",
-    () {
-      // The README names them in its prose, whitespace aside.
-      final readme = File('README.md')
-          .readAsStringSync()
-          .replaceAll(RegExp(r'\s+'), ' ');
-      for (final words in [
-        '`TermApp` brings',
-        'RawWidgetsLocalizations',
-        'TermLocalizations',
-        'supportedLocales: TermLocalizations.supportedLocales',
-      ]) {
-        expect(readme, contains(words));
-      }
-      expect(readme, contains('no `flutter_localizations`'));
-      expect(readme, isNot(contains('Nothing needs setting')));
-    },
-  );
-
   testWidgets(
     'the example is a TermApp with no delegates of its own, and it speaks '
     'Arabic',

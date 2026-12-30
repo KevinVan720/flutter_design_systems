@@ -6,11 +6,10 @@ import 'package:flutter/foundation.dart';
 import '../date_field.dart' show RawDateSegmentType;
 import 'localizations_data.dart';
 
-/// One part of a pattern: a field's segment, or the text between.
+/// A piece of a date or time pattern: a segment, or the text between two.
 @immutable
 class PatternPart {
-  /// A field's segment: its [type], the pattern [letter] and how many times
-  /// it repeats ([width]).
+  /// A segment of [type], from the pattern [letter] repeated [width] times.
   const PatternPart.segment(this.type, this.letter, this.width)
     : literal = null;
 
@@ -20,13 +19,13 @@ class PatternPart {
       letter = '',
       width = 0;
 
-  /// The segment's kind; null for text.
+  /// What the segment holds; null for text.
   final RawDateSegmentType? type;
 
-  /// The pattern letter (`h`, `H`, `K`, `k` tell the clock apart).
+  /// The pattern letter: `h`, `H`, `K` and `k` are different clocks.
   final String letter;
 
-  /// How many times the letter repeats (`MM`: 2).
+  /// How often the letter is repeated, such as 2 for `MM`.
   final int width;
 
   /// The text; null for a segment.
@@ -60,8 +59,8 @@ RawDateSegmentType? _typeOf(String letter) => switch (letter) {
   _ => null,
 };
 
-/// Walks [pattern]: [onField] for each run of one letter, [onText] for the
-/// text between (quoted text unquoted, `''` a quote).
+/// Goes through [pattern]: calls [onField] for each letter that repeats, and
+/// [onText] for the text between, without its quotes.
 void _walk(
   String pattern,
   void Function(String letter, int width) onField,
@@ -110,7 +109,7 @@ void _walk(
   }
 }
 
-/// [pattern]'s segments and the text between them, adjacent text merged.
+/// The segments of [pattern] and the text between them.
 List<PatternPart> parsePattern(String pattern) {
   final parts = <PatternPart>[];
   void text(String t) {
@@ -134,9 +133,7 @@ List<PatternPart> parsePattern(String pattern) {
   return parts;
 }
 
-/// [n] zero-padded to [width], ungrouped ("2026", not "2,026"), in the
-/// digits that start at [zero]: the first character of a locale's
-/// `formatDecimal(0)` (Arabic's ٠).
+/// [n] with at least [width] digits, in the digits that start at [zero].
 String digitsFrom(String zero, int n, {int width = 1}) {
   final base = zero.codeUnitAt(0);
   return String.fromCharCodes(
@@ -148,7 +145,7 @@ String digitsFrom(String zero, int n, {int width = 1}) {
   );
 }
 
-/// [n] in the locale's digits, [width] wide (zero-padded).
+/// [n] with at least [width] digits, in the digits of [data].
 String localDigits(RawLocaleData data, int n, {int width = 1}) {
   final ascii = n.toString().padLeft(width, '0');
   final zero = data.zeroDigit;
@@ -159,8 +156,7 @@ String localDigits(RawLocaleData data, int n, {int width = 1}) {
   );
 }
 
-/// [when] written in [pattern], in [data]'s names and digits, with [am] and
-/// [pm] for the day period.
+/// [when] written as [pattern] says, with the names and digits of [data].
 String formatPattern(
   String pattern,
   DateTime when, {
@@ -204,19 +200,19 @@ String formatPattern(
   return out.toString();
 }
 
-/// The days in [month] (1–12) of [year]; a leap year's February when the
-/// year is not known yet.
+/// The number of days in [month], from 1 to 12. Without a [year], February has
+/// 29.
 int daysInMonth(int? year, int month) =>
     DateTime.utc(year ?? 2000, month + 1, 0).day;
 
-/// A segment's least value: its pattern [letter]'s.
+/// The smallest value of a segment with the pattern [letter].
 int segmentMin(String letter) => switch (letter) {
   'H' || 'K' || 'm' || 's' || 'a' => 0,
   _ => 1,
 };
 
-/// A segment's greatest value: a month's days when [year] and [month] are
-/// known (31 when the month is not).
+/// The largest value of a segment with the pattern [letter]. For a day it is
+/// the last day of [month], or 31 without one.
 int segmentMax(String letter, {int? year, int? month}) => switch (letter) {
   'y' => 9999,
   'M' || 'L' => 12,
@@ -229,23 +225,22 @@ int segmentMax(String letter, {int? year, int? month}) => switch (letter) {
   _ => 1,
 };
 
-/// How many digits a segment takes: a year 4, AM/PM none, the rest 2.
+/// How many digits a segment takes: 4 for a year, none for AM or PM, 2 for the
+/// others.
 int segmentDigits(String letter) => switch (letter) {
   'y' => 4,
   'a' => 0,
   _ => 2,
 };
 
-/// The result of typing a digit into a segment.
+/// What a segment holds after a digit was typed.
 typedef TypedDigit = ({String typed, int value, bool advance});
 
-/// [digit] typed into a segment that holds the digits [typed] so far, the
-/// segment taking [min] to [max] in at most [digits] digits: appended where
-/// the number still fits, else starting again; moving on once no further
-/// digit could fit ("1" in a month waits for 10–12, "3" moves on).
+/// Adds [digit] to the digits [typed] so far, or starts again when the number
+/// would be over [max] or longer than [digits].
 ///
-/// [reach], where it is less than [max], is the most that is waited for:
-/// "3" in February moves on, though "31" is still read as one number.
+/// `advance` is true when no further digit fits. [reach] is the largest number
+/// to wait for, when that is less than [max].
 TypedDigit typeDigit(
   String typed,
   int digit, {
@@ -261,8 +256,8 @@ TypedDigit typeDigit(
   return (typed: next, value: value, advance: advance);
 }
 
-/// [value] stepped by [delta] within [min]…[max], wrapping round when
-/// [wrap] (12 on to 1), else held at the ends (a year).
+/// Changes [value] by [delta] between [min] and [max]. With [wrap] it goes
+/// round at the ends.
 int stepSegment(int value, int delta, int min, int max, {bool wrap = true}) {
   final next = value + delta;
   if (!wrap) return next.clamp(min, max);
@@ -270,8 +265,7 @@ int stepSegment(int value, int delta, int min, int max, {bool wrap = true}) {
   return min + ((next - min) % span + span) % span;
 }
 
-/// Whether [text] holds a character written right to left (Hebrew, Arabic
-/// and their marks), which breaks a run of digits read left to right.
+/// Whether [text] has a character that is written right to left.
 bool hasRightToLeft(String text) => text.runes.any(
   (r) =>
       r == 0x200F ||
@@ -281,10 +275,8 @@ bool hasRightToLeft(String text) => text.runes.any(
       (r >= 0xFE70 && r <= 0xFEFF),
 );
 
-/// [parts] in runs for a right-to-left line: digits joined by text with no
-/// right-to-left character ("16.11.2026", "3:05") read left to right as
-/// one run, as the bidi algorithm reads a number; each other part stands on
-/// its own. Each run is a list of indices into [parts].
+/// Groups the indices of [parts] for a right-to-left line: numbers and the text
+/// between them stay together, because they read left to right.
 List<List<int>> numberRuns(List<PatternPart> parts) {
   bool numeric(PatternPart p) =>
       p.type != null && p.type != RawDateSegmentType.dayPeriod;
@@ -314,9 +306,8 @@ List<List<int>> numberRuns(List<PatternPart> parts) {
   return runs;
 }
 
-/// [items] in groups a line of wrapped segments never breaks inside: each
-/// item that is not [isText] with the text items after it, text before the
-/// first such item joining it, so that no line starts with a separator.
+/// Groups [items] so that no line starts with text: each segment with the text
+/// after it.
 List<List<T>> unbreakable<T>(List<T> items, bool Function(T item) isText) {
   final groups = <List<T>>[];
   final lead = <T>[];

@@ -11,17 +11,8 @@ import '../../parts/underline.dart';
 import '../../theme.dart';
 import '../inset/inset.dart';
 
-/// Help a reader may need and most will not, folded under its [title]: a
-/// small triangle and the title as an underlined link; a press opens the
-/// [child] beneath it on the inset rule, the triangle turning down. A
-/// pointer over the title or a press on it thickens its line, as a link's;
-/// a keyboard focus lays the title on the yellow plate over the text colour bar.
-///
-/// Put the help in sight when most readers need it: a fold hides it.
-///
-/// Reads [CivicStyle]'s foreground (the title and triangle, by state) and
-/// textStyle (the title): its `style:`, then [CivicThemeData.detailsStyle].
-/// The focus plate is the look's.
+/// A line of text that opens more text below it, for help that only few people
+/// need.
 ///
 /// ```dart
 /// CivicDetails(
@@ -31,7 +22,7 @@ import '../inset/inset.dart';
 /// )
 /// ```
 class CivicDetails extends StatefulWidget {
-  /// Help folded under [title].
+  /// The line [title] that opens [child].
   const CivicDetails({
     super.key,
     required this.title,
@@ -42,22 +33,22 @@ class CivicDetails extends StatefulWidget {
     this.style,
   });
 
-  /// What the help is about: "Help with proof of address".
+  /// The line, such as "Help with proof of address".
   final Widget title;
 
-  /// The help.
+  /// The content, shown while it is open.
   final Widget child;
 
-  /// Whether it opens unfolded.
+  /// Whether it is open at first.
   final bool initiallyExpanded;
 
-  /// Called with whether it is open as it opens or closes.
+  /// Called with whether it is open, when that changes.
   final ValueChanged<bool>? onExpansionChanged;
 
   /// {@macro civic.focusNode}
   final FocusNode? focusNode;
 
-  /// Overrides for this fold's look.
+  /// Its style, over [CivicThemeData.detailsStyle].
   ///
   /// Uses only `foreground`, `padding`, `textStyle` and `tapTargetSize`.
   final CivicStyle? style;

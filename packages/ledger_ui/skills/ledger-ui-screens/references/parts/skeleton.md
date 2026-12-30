@@ -15,7 +15,7 @@ A skeleton shows the shape of content that is still loading.
 `LedgerSkeleton(…)`
 
 - `int lines = 3`: Number of placeholder text lines.
-- `bool avatar = false`: Whether a disc stands before them.
+- `bool avatar = false`: Whether there is a circle before them, as for an avatar.
 
 Used with it: [`LedgerButton`](button.md).
 

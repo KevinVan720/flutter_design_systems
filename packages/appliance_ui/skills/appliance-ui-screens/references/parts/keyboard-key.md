@@ -8,9 +8,9 @@ A keyboard key label shows which key runs a command.
 
 `ApplianceKbd(label)`
 
-- `Widget? label`: The key's legend: a `Text` in the cap's lettering, or any widget as given; null for a `shortcut`.
+- `Widget? label`: The label: a `Text` or any widget; null for a `shortcut`.
 
-`ApplianceKbd.shortcut(…)`: A cap for each key of `shortcut`, in the platform's order and words. Also takes `MenuSerializableShortcut shortcut`. Without `label`.
+`ApplianceKbd.shortcut(…)`: A key for each part of `shortcut`. Also takes `MenuSerializableShortcut shortcut`. Without `label`.
 
 Used with it: [`ApplianceButton`](button.md).
 

@@ -15,9 +15,9 @@ import '../theme/theme.dart';
 
 // What every part shares. Not exported.
 
-/// One part at its states: its size, its style and what its states say.
+/// Reads the theme, the style and the states for one component.
 class AntPart {
-  /// The part whose styles are [layers] (the first wins), in [states].
+  /// Reads [layers] in [states]; the first style wins.
   AntPart(
     BuildContext context,
     List<AntStyle?> layers,
@@ -41,16 +41,16 @@ class AntPart {
   /// Where it is built.
   final BuildContext context;
 
-  /// Its states.
+  /// The current states.
   final Set<WidgetState> states;
 
-  /// Its size.
+  /// The size.
   final AntSize size;
 
-  /// The theme round it.
+  /// The theme.
   final AntThemeData theme;
 
-  /// Its style read at [states].
+  /// The style for the current states.
   final RawStyleOf look;
 
   /// The reading direction.
@@ -59,93 +59,89 @@ class AntPart {
   /// The colours.
   AntColors get colors => theme.colors;
 
-  /// The type.
+  /// The text styles.
   AntTextTheme get type => theme.textTheme;
 
-  /// The heights and the room.
+  /// The heights and spaces.
   AntMetrics get metrics => theme.metrics;
 
-  /// The corners.
+  /// The corners of the theme.
   AntCorners get corners => theme.corners;
 
-  /// Whether the phone's parts show.
+  /// Whether the components for a phone are shown.
   bool get isMobile => theme.isMobile;
 
-  /// Under a pointer.
+  /// Whether the pointer is over it.
   bool get isHovered => states.contains(WidgetState.hovered);
 
-  /// Under a press.
+  /// Whether it is pressed.
   bool get isPressed => states.contains(WidgetState.pressed);
 
-  /// Keyboard focus on it.
+  /// Whether it has the focus.
   bool get isFocused => states.contains(WidgetState.focused);
 
-  /// Off.
+  /// Whether it is disabled.
   bool get isDisabled => states.contains(WidgetState.disabled);
 
-  /// Wrong.
+  /// Whether it has an error.
   bool get isError => states.contains(WidgetState.error);
 
-  /// On.
+  /// Whether it is selected.
   bool get isSelected => states.contains(WidgetState.selected);
 
-  /// How high a control of this size is.
+  /// The height of a control of this size.
   double get height => metrics.height(size);
 
-  /// The corner of a control of this size.
+  /// The radius of a control of this size.
   double get radius => corners.of(size);
 
-  /// The corner of a round end: half the part's height, at most the theme's
+  /// The radius of round ends: half the height, or at most
   /// [AntCorners.fullMaxRadius].
   double get roundEnd => corners.fullMaxRadius ?? double.infinity;
 
-  /// A corner with a number of its [own], less under an
-  /// [AntCorners.fullMaxRadius] of 24.
+  /// The radius [own], or less when [AntCorners.fullMaxRadius] is below 24.
   double corner(double own) =>
       own * math.min(1, (corners.fullMaxRadius ?? 24) / 24);
 
-  /// The words of a computer's control of this size: only a large one's are
-  /// larger.
+  /// The text style of a control of this size on a desktop.
   TextStyle get words => size == AntSize.large ? type.large : type.base;
 
-  /// The size of those words, and of an icon beside them.
+  /// The font size of [words], also for an icon beside them.
   double get em => words.fontSize!;
 
-  /// [tone] at these states: under a press, under a pointer, or at rest.
+  /// The colour of [tone] in these states.
   Color toneOf(AntTone tone) => isPressed
       ? tone.active
       : isHovered
       ? tone.hover
       : tone.base;
 
-  /// One of three colours at these states.
+  /// One of the three colours, by the states.
   Color pick(Color rest, Color hover, Color active) => isPressed
       ? active
       : isHovered
       ? hover
       : rest;
 
-  /// The words' colour where nothing else says one.
+  /// The colour of the text when nothing else sets one.
   Color get inkOwn => isDisabled ? colors.textQuaternary : colors.text;
 
-  /// The colour of the line the style draws round the part: its side's, or its
-  /// side colour.
+  /// The colour of the border in the style: of `side`, or else `sideColor`.
   Color? get rimColor => look.side?.color ?? look.sideColor;
 
-  /// How wide that line is; null where the style has no side.
+  /// The width of the border in the style; null when it has no `side`.
   double? get rimWidth => switch (look.side) {
     null => null,
     BorderSide(style: BorderStyle.none) => 0,
     final side => side.width,
   };
 
-  /// The line round the part in a border: the style's, or one of 1 in [own].
+  /// The border: the one of the style, or one of 1 in [own].
   BorderSide rimOr(Color own) => rimWidth == 0
       ? BorderSide.none
       : BorderSide(color: rimColor ?? own, width: rimWidth ?? 1);
 
-  /// [own] with the side and the shadows of the style alone, where a part puts
-  /// the rest of it on by itself.
+  /// [own] with only the `side` and the `shadows` of the style.
   AntFace rimmed(AntFace own) => own.copyWith(
     line: look.side?.color,
     lineWidth: rimWidth,
@@ -153,8 +149,8 @@ class AntPart {
     shadows: look.shadows,
   );
 
-  /// [own] with what the style gives, with [rim] its side and shadows too, and
-  /// with [ring] the ring of focus.
+  /// [own] with the values of the style: with [rim] also its `side` and
+  /// `shadows`, and with [ring] the focus ring.
   AntFace face(AntFace own, {bool ring = true, bool rim = true}) {
     final face = own.copyWith(
       fill: look.backgroundColor,
@@ -165,34 +161,34 @@ class AntPart {
     return rim ? rimmed(face) : face;
   }
 
-  /// The corners of [own] once the style has had its say.
+  /// The corners of [own], or those of the style.
   BorderRadius cornersOf(AntFace own) =>
       look.borderRadius?.resolve(direction) ??
       own.corners ??
       BorderRadius.circular(own.radius.isFinite ? own.radius : 999);
 
-  /// The words' colour: the style's, or [own].
+  /// The colour of the text: the one of the style, or [own].
   Color ink(Color own) => look.foregroundColor ?? own;
 
-  /// An icon's colour: the style's, or [own].
+  /// The colour of an icon: the one of the style, or [own].
   Color iconInk(Color own) => look.iconColor ?? look.foregroundColor ?? own;
 
-  /// The words' style: [own] with the style's over it, in [ink].
+  /// The text style: [own] with the one of the style over it, in [ink].
   TextStyle text(TextStyle own, Color ink) =>
       own.merge(look.textStyle).copyWith(color: ink);
 
-  /// The room inside: the style's, or [own].
+  /// The padding: the one of the style, or [own].
   EdgeInsets padding(EdgeInsetsGeometry own) =>
       look.padding(direction) ?? own.resolve(direction);
 
-  /// The pointer's shape over it: a hand, and a sign over one that is off,
-  /// unless a style gives another.
+  /// The mouse cursor: the one of the style, or a hand, and a forbidden sign
+  /// when not [enabled].
   static MouseCursor cursor(List<AntStyle?> layers, {bool enabled = true}) =>
       RawStyleOf(layers, {if (!enabled) WidgetState.disabled}).mouseCursor ??
       (enabled ? SystemMouseCursors.click : SystemMouseCursors.forbidden);
 
-  /// A piece with [own] as this part's face; without the [ring] of focus where
-  /// something else shows it, and without the [rim] on a piece of a box.
+  /// A box that looks like [own] with the values of the style over it. [ring]
+  /// and [rim] are as in [face].
   Widget surface(
     AntFace own, {
     Duration duration = antMid,
@@ -208,10 +204,10 @@ class AntPart {
   );
 }
 
-/// The side of a page round a menu: its ground, and whether its words are white.
-/// Not exported.
+/// Tells a menu about the side menu it is in: the background, and whether the
+/// text is white.
 class AntSideScope extends InheritedWidget {
-  /// The side round [child].
+  /// Tells the menus in [child].
   const AntSideScope({
     super.key,
     required this.ground,
@@ -219,13 +215,13 @@ class AntSideScope extends InheritedWidget {
     required super.child,
   });
 
-  /// Its ground.
+  /// The background.
   final Color ground;
 
-  /// Whether the words on it are white.
+  /// Whether the text is white.
   final bool dark;
 
-  /// The side round [context], if there is one.
+  /// The side menu around [context]; null when there is none.
   static AntSideScope? maybeOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<AntSideScope>();
 
@@ -234,23 +230,22 @@ class AntSideScope extends InheritedWidget {
       old.ground != ground || old.dark != dark;
 }
 
-/// What a finger lays over a phone's part while it holds it.
+/// The colour over a component on a phone while it is pressed.
 const Color antVeil = Color(0x14000000);
 
-/// How high a line is on a phone where nothing says so: as high as the typeface
-/// itself.
+/// The line height on a phone where Ant Design Mobile sets none.
 const double antOwnLine = 7 / 6;
 
-/// How much of a phone's part is left once it is off.
+/// The opacity of a disabled component on a phone.
 const double antOffShare = 0.4;
 
-/// [child], pale while it [off] on a phone; a computer's parts have a colour
-/// for that.
+/// [child], paler when it is disabled on a phone. On a desktop it stays as it
+/// is.
 Widget antPale(AntPart part, Widget child) => part.isMobile && part.isDisabled
     ? Opacity(opacity: antOffShare, child: child)
     : child;
 
-/// Words that pass from one colour to the next as their piece does.
+/// A text whose colour fades to the next when it changes.
 class AntWords extends StatefulWidget {
   /// [child] in [style].
   const AntWords({
@@ -265,28 +260,28 @@ class AntWords extends StatefulWidget {
     required this.child,
   });
 
-  /// The words' style; its colour is the icons' too.
+  /// The text style, whose colour is also that of the icons.
   final TextStyle style;
 
-  /// The icons' colour, where it is another.
+  /// The colour of the icons; that of the text when null.
   final Color? icon;
 
-  /// The icons' size; the words' when null.
+  /// The size of the icons; that of the text when null.
   final double? iconSize;
 
-  /// The most lines they take.
+  /// How many lines it has at most; null for no limit.
   final int? maxLines;
 
-  /// How they stand.
+  /// The alignment of the text.
   final TextAlign? textAlign;
 
   /// How long a change takes.
   final Duration duration;
 
-  /// How it goes.
+  /// The curve of a change.
   final Curve curve;
 
-  /// The words.
+  /// The text.
   final Widget child;
 
   @override
@@ -329,9 +324,9 @@ class _AntWordsState extends State<AntWords> {
   }
 }
 
-/// A pressable part: its target at least what a finger or a pointer needs.
+/// Gives a component the least area that can be pressed.
 class AntPressable extends StatelessWidget {
-  /// A target round [child].
+  /// Gives [child] an area that is large enough to press.
   const AntPressable({
     super.key,
     this.minSize,
@@ -339,13 +334,13 @@ class AntPressable extends StatelessWidget {
     required this.child,
   });
 
-  /// The least target; the app's when null.
+  /// The least size of the area; the app's when null.
   final Size? minSize;
 
-  /// Where the face stands in a larger target.
+  /// Where [child] is in a larger area.
   final AlignmentGeometry alignment;
 
-  /// The face.
+  /// The component.
   final Widget child;
 
   @override
@@ -353,13 +348,13 @@ class AntPressable extends StatelessWidget {
       RawTapTargetPadding(minSize: minSize, alignment: alignment, child: child);
 }
 
-/// [layers] of a part as the one style of a part inside it, without the face
-/// and the corner: the nearest value wins.
+/// [layers] as one style for something inside the component, without
+/// background, border, corners, shadows, padding and `minimumSize`.
 AntStyle antInnerStyle(List<AntStyle?> layers) =>
     antItemStyle(RawStyle.layered(layers))!;
 
-/// [style] without its face and its corner, which are the whole part's: for
-/// the rows and items on it.
+/// [style] for the rows or items of a component, without background, border,
+/// corners, shadows, padding and `minimumSize`.
 AntStyle? antItemStyle(AntStyle? style) => style?.copyWith(
   backgroundColor: const WidgetStatePropertyAll(null),
   sideColor: const WidgetStatePropertyAll(null),
@@ -370,27 +365,27 @@ AntStyle? antItemStyle(AntStyle? style) => style?.copyWith(
   shadows: const WidgetStatePropertyAll(null),
 );
 
-/// [style], a theme's, without its side and its shadows: for a button that has
-/// no box to put them round.
+/// [style], from a theme, without `side` and `shadows`, for a button without a
+/// box.
 AntStyle? antBoxlessStyle(AntStyle? style) => style?.copyWith(
   side: const WidgetStatePropertyAll(null),
   shadows: const WidgetStatePropertyAll(null),
 );
 
-/// Tells [builder] whether a part that has the focus shows it: after a key, and
-/// not after a finger or a mouse brought it. Not exported.
+/// Tells [builder] whether to show the focus: only when it came with the
+/// keyboard.
 class AntFocusShown extends StatefulWidget {
-  /// Watches a part that has the focus while [focused].
+  /// Watches whether the component is [focused].
   const AntFocusShown({
     super.key,
     required this.focused,
     required this.builder,
   });
 
-  /// Whether the part has the focus.
+  /// Whether the component has the focus.
   final bool focused;
 
-  /// Draws it.
+  /// Builds the component.
   final Widget Function(BuildContext context, bool shown) builder;
 
   @override
@@ -431,10 +426,10 @@ class _AntFocusShownState extends State<AntFocusShown> {
   Widget build(BuildContext context) => widget.builder(context, _ring.value);
 }
 
-/// Lets a small sign take presses round it, as far as there is room beside it,
-/// and takes no more of the layout for that. Not exported.
+/// Lets a small button react to a press around it, without more space in the
+/// layout.
 class AntReach extends SingleChildRenderObjectWidget {
-  /// A wider reach for [child].
+  /// A larger area to press for [child].
   const AntReach({super.key, required Widget super.child});
 
   @override
@@ -470,7 +465,7 @@ class _RenderReach extends RenderProxyBox {
   }
 }
 
-/// Tests [box] at [place], wherever the pointer is. Not exported.
+/// Whether [box] is hit at [place], wherever the pointer is.
 bool antHit(BoxHitTestResult result, RenderBox box, Offset place) =>
     result.addWithRawTransform(
       transform: MatrixUtils.forceToPoint(place),
@@ -478,20 +473,20 @@ bool antHit(BoxHitTestResult result, RenderBox box, Offset place) =>
       hitTest: (result, _) => box.hitTest(result, position: place),
     );
 
-/// The line round a piece that floats over a dark phone's page, whose colour is
-/// the page's own there. Not exported.
+/// The border of something above the page on a phone in dark mode, where both
+/// have the same background; null otherwise.
 Color? antEdge(AntPart part) =>
     part.isMobile && part.colors.isDark ? part.colors.border : null;
 
-/// A line of the width of a device's thinnest that still shows.
+/// A line, 1 thick.
 class AntHairline extends StatelessWidget {
   /// A line in [color].
   const AntHairline({super.key, this.color, this.direction = Axis.horizontal});
 
-  /// Its colour; the line in a card when null.
+  /// The colour; that of the lines in a card when null.
   final Color? color;
 
-  /// Along the page or down it.
+  /// Whether the line is horizontal or vertical.
   final Axis direction;
 
   @override

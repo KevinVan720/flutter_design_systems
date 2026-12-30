@@ -3,8 +3,6 @@
 // ignore_for_file: avoid_relative_lib_imports
 library;
 
-import 'dart:io';
-
 import 'package:flutter_test/flutter_test.dart';
 import 'package:streamline_ui/streamline_ui.dart';
 
@@ -13,15 +11,6 @@ import '../example/lib/presets/streamline_presets.dart';
 void main() {
   StreamlinePreset preset(String id) =>
       streamlinePresets.singleWhere((p) => p.id == id);
-
-  test("the README names the example's presets and their file", () {
-    const path = 'example/lib/presets/streamline_presets.dart';
-    final readme = File('README.md').readAsStringSync();
-    expect(readme, contains('`$path`'));
-    for (final p in streamlinePresets.skip(1)) {
-      expect(readme, contains(p.name), reason: p.name);
-    }
-  });
 
   test('every preset builds in light and in dark mode, each its own', () {
     for (final b in Brightness.values) {

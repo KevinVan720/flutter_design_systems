@@ -13,17 +13,16 @@ import '../../parts/spring.dart';
 import '../../parts/style_slots.dart';
 import '../../theme.dart';
 
-/// A named run of values, one for each of a chart's labels; a null is a
-/// gap (no figure for that month).
+/// A series of values in a chart, one for each label; null leaves a gap.
 @immutable
 class CivicChartSeries {
-  /// A series called [label].
+  /// A series with [label] and [values].
   const CivicChartSeries(this.label, this.values);
 
-  /// Its name, in the legend, the table and what a screen reader hears.
+  /// The name, for the legend, the table and a screen reader.
   final String label;
 
-  /// Its values, in the order of the chart's labels.
+  /// The values, in the order of the chart's labels.
   final List<double?> values;
 
   @override
@@ -38,25 +37,13 @@ class CivicChartSeries {
 
 enum _Kind { line, area, bar }
 
-/// A line for each series across the chart's [labels] (months, years):
-/// numbers up the start, the labels along the foot, hairlines at the
-/// numbers. Each series is told apart by more than its colour: its line's
-/// dash and its points' mark (the first solid and round, the second dashed
-/// and square, …), named in words in the legend over it.
+/// A line chart.
 ///
-/// A pointer over it, a finger along it or the arrow keys (it is one tab
-/// stop, ringed in the focus yellow) pick a label and say its values in a
-/// card. Under it "Show data table" folds out every figure as a table, for
-/// anyone, and a screen reader's "Show data table" opens it too. A screen
-/// reader hears [title], then the data in a sentence (lowest, highest),
-/// then each point.
+/// The lines are different by colour, dashes and points, up to four of them;
+/// then they repeat.
 ///
-/// For one number a page leads with, [CivicKeyFigure]; a chart never holds
-/// a figure the page does not say elsewhere.
-///
-/// Reads [CivicStyle]'s foreground (the axis words) and edge (the
-/// hairlines): its `style:`, then [CivicThemeData.chartStyle]. The
-/// series' colours, dashes and marks are the look's.
+/// A pointer, a finger or the arrow keys show the values of a label. A "Show
+/// data table" button under the chart shows all values as a table.
 ///
 /// ```dart
 /// CivicLineChart(
@@ -69,7 +56,7 @@ enum _Kind { line, area, bar }
 /// )
 /// ```
 class CivicLineChart extends StatelessWidget {
-  /// A line chart.
+  /// A line chart with [series].
   const CivicLineChart({
     super.key,
     required this.title,
@@ -84,36 +71,37 @@ class CivicLineChart extends StatelessWidget {
     this.style,
   });
 
-  /// Its name, over it and said first.
+  /// The title, also for a screen reader.
   final Widget title;
 
-  /// What it shows, in a sentence under its name.
+  /// A sentence below the title about what the chart shows.
   final Widget? summary;
 
-  /// The labels along its foot, in order: one for each value of a series.
+  /// The labels below the chart, one for each value of a series.
   final List<String> labels;
 
   /// The series.
   final List<CivicChartSeries> series;
 
-  /// A value in words ("€1,240"); null: the reader's numbers.
+  /// Writes a value, such as "€1,240"; a number in the app's language when
+  /// null.
   final String Function(double value)? valueLabel;
 
-  /// The table's first column's header ("Month"); null: none.
+  /// The heading of the table's first column, such as "Month".
   final String? labelHeader;
 
-  /// What a missing value (a null in a series) says, in its table cell
-  /// and in the card, and on a bar chart in its bar's place: why it is
-  /// missing ("No data yet"); null: "Empty" in the reader's language.
+  /// The text for a missing value, such as "No data yet"; "Empty" in the app's
+  /// language when null.
   final String? missingLabel;
 
-  /// The chart's height at the reader's text size of 1.
+  /// The height, with the labels but without the title and the legend. It grows
+  /// with the user's text size, up to 1.5 times.
   final double height;
 
   /// {@macro civic.focusNode}
   final FocusNode? focusNode;
 
-  /// Overrides for this chart's look.
+  /// Its style, over [CivicThemeData.chartStyle].
   ///
   /// Uses only `foreground`, `edge`, `padding`, `minimumSize`, `maximumSize`,
   /// `fixedSize` and `textStyle`.
@@ -153,12 +141,8 @@ class CivicLineChart extends StatelessWidget {
   }
 }
 
-/// [CivicLineChart] with each line's area washed down to zero in its
-/// colour: how much, more than where it went. Read, picked and tabled as
-/// the line chart is.
-///
-/// Reads [CivicStyle]'s foreground (the axis words) and edge (the
-/// hairlines): its `style:`, then [CivicThemeData.chartStyle].
+/// A line chart with the area below each line filled, for amounts. Everything
+/// else is as in a [CivicLineChart].
 ///
 /// ```dart
 /// CivicAreaChart(
@@ -168,7 +152,7 @@ class CivicLineChart extends StatelessWidget {
 /// )
 /// ```
 class CivicAreaChart extends StatelessWidget {
-  /// An area chart.
+  /// An area chart with [series].
   const CivicAreaChart({
     super.key,
     required this.title,
@@ -183,36 +167,37 @@ class CivicAreaChart extends StatelessWidget {
     this.style,
   });
 
-  /// Its name, over it and said first.
+  /// The title, also for a screen reader.
   final Widget title;
 
-  /// What it shows, in a sentence under its name.
+  /// A sentence below the title about what the chart shows.
   final Widget? summary;
 
-  /// The labels along its foot, in order.
+  /// The labels below the chart, one for each value of a series.
   final List<String> labels;
 
   /// The series.
   final List<CivicChartSeries> series;
 
-  /// A value in words; null: the reader's numbers.
+  /// Writes a value, such as "€1,240"; a number in the app's language when
+  /// null.
   final String Function(double value)? valueLabel;
 
-  /// The table's first column's header; null: none.
+  /// The heading of the table's first column, such as "Month".
   final String? labelHeader;
 
-  /// What a missing value (a null in a series) says, in its table cell
-  /// and in the card, and on a bar chart in its bar's place: why it is
-  /// missing ("No data yet"); null: "Empty" in the reader's language.
+  /// The text for a missing value, such as "No data yet"; "Empty" in the app's
+  /// language when null.
   final String? missingLabel;
 
-  /// The chart's height at the reader's text size of 1.
+  /// The height, with the labels but without the title and the legend. It grows
+  /// with the user's text size, up to 1.5 times.
   final double height;
 
   /// {@macro civic.focusNode}
   final FocusNode? focusNode;
 
-  /// Overrides for this chart's look.
+  /// Its style, over [CivicThemeData.chartStyle].
   ///
   /// Uses only `foreground`, `edge`, `padding`, `minimumSize`, `maximumSize`,
   /// `fixedSize` and `textStyle`.
@@ -252,14 +237,10 @@ class CivicAreaChart extends StatelessWidget {
   }
 }
 
-/// Bars standing on zero for each of the chart's [labels], a bar for each
-/// series side by side, each bar's value written over it. The series are
-/// told apart by more than their colour: the first solid, the second
-/// striped, …, named in the legend. Read, picked and tabled as
-/// [CivicLineChart] is.
+/// A bar chart. With several series, their bars are side by side.
 ///
-/// Reads [CivicStyle]'s foreground (the axis words) and edge (the
-/// hairlines): its `style:`, then [CivicThemeData.chartStyle].
+/// The value is written above a bar when there is space for it. Everything else
+/// is as in a [CivicLineChart].
 ///
 /// ```dart
 /// CivicBarChart(
@@ -269,7 +250,7 @@ class CivicAreaChart extends StatelessWidget {
 /// )
 /// ```
 class CivicBarChart extends StatelessWidget {
-  /// A bar chart.
+  /// A bar chart with [series].
   const CivicBarChart({
     super.key,
     required this.title,
@@ -284,36 +265,37 @@ class CivicBarChart extends StatelessWidget {
     this.style,
   });
 
-  /// Its name, over it and said first.
+  /// The title, also for a screen reader.
   final Widget title;
 
-  /// What it shows, in a sentence under its name.
+  /// A sentence below the title about what the chart shows.
   final Widget? summary;
 
-  /// The labels along its foot, in order: one group of bars each.
+  /// The labels below the chart, one for each value of a series.
   final List<String> labels;
 
   /// The series.
   final List<CivicChartSeries> series;
 
-  /// A value in words; null: the reader's numbers.
+  /// Writes a value, such as "€1,240"; a number in the app's language when
+  /// null.
   final String Function(double value)? valueLabel;
 
-  /// The table's first column's header; null: none.
+  /// The heading of the table's first column, such as "Month".
   final String? labelHeader;
 
-  /// What a missing value (a null in a series) says, in its table cell
-  /// and in the card, and on a bar chart in its bar's place: why it is
-  /// missing ("No data yet"); null: "Empty" in the reader's language.
+  /// The text for a missing value, such as "No data yet", also in the place of
+  /// its bar; "Empty" in the app's language when null.
   final String? missingLabel;
 
-  /// The chart's height at the reader's text size of 1.
+  /// The height, with the labels but without the title and the legend. It grows
+  /// with the user's text size, up to 1.5 times.
   final double height;
 
   /// {@macro civic.focusNode}
   final FocusNode? focusNode;
 
-  /// Overrides for this chart's look.
+  /// Its style, over [CivicThemeData.chartStyle].
   ///
   /// Uses only `foreground`, `edge`, `padding`, `minimumSize`, `maximumSize`,
   /// `fixedSize` and `textStyle`.
@@ -548,8 +530,7 @@ class _Cartesian extends StatelessWidget {
   }
 }
 
-/// Paints a chart with its readout coming and going on the state spring
-/// and moving from label to label on the focus spring.
+/// Paints the chart and moves the box with the values.
 class _Readout extends StatefulWidget {
   const _Readout({required this.chart, required this.painter});
 
@@ -620,14 +601,13 @@ class _CartesianPainter extends CustomPainter {
     required this.labels,
   });
 
-  /// How far the readout has come in, 0 to 1.
+  /// How far the box with the values has appeared, from 0 to 1.
   final double shown;
 
-  /// Where the readout stands, as a label's index (between two as it
-  /// moves).
+  /// Where the box with the values is, as the index of a label.
   final double along;
 
-  /// The label it reads.
+  /// The index of the label whose values are shown.
   final int index;
   final _Kind kind;
   final RawChartDetails chart;
@@ -1107,15 +1087,8 @@ class _CartesianPainter extends CustomPainter {
       !listEquals(old.labels, labels);
 }
 
-/// A trend in a line, without axes, beside a sentence: [values] in the
-/// action colour across its width, the last marked, and after it the last
-/// value in words ([valueLabel], or the reader's number). It stands beside
-/// words that say what it is ([label], which a screen reader hears with
-/// where the line starts and ends). For the figures themselves, a table or
-/// a [CivicLineChart].
-///
-/// Reads [CivicStyle]'s foreground (the line) and textStyle (the value):
-/// its `style:`, then [CivicThemeData.chartStyle].
+/// A small line without axes, with its last value as text, for a table or
+/// beside a sentence.
 ///
 /// ```dart
 /// CivicSparkline(
@@ -1124,7 +1097,7 @@ class _CartesianPainter extends CustomPainter {
 /// )
 /// ```
 class CivicSparkline extends StatelessWidget {
-  /// A sparkline.
+  /// A line through [values].
   const CivicSparkline({
     super.key,
     required this.label,
@@ -1135,24 +1108,26 @@ class CivicSparkline extends StatelessWidget {
     this.style,
   });
 
-  /// What it shows, said with its first and last values.
+  /// What it shows, for a screen reader, which also says the first and the last
+  /// value. It isn't visible.
   final String label;
 
   /// The values, in order.
   final List<double> values;
 
-  /// The last value in words ("31 this week"); null: the reader's number.
+  /// The text after the line, such as "31 this week"; the last value when null.
   final String? valueLabel;
 
-  /// The line's width.
+  /// The width of the line.
   final double width;
 
-  /// The line's height at the reader's text size of 1.
+  /// The height of the line. It grows with the user's text size, up to 1.5
+  /// times.
   final double height;
 
-  /// Overrides for this sparkline's look.
+  /// Its style, over [CivicThemeData.chartStyle].
   ///
-  /// Reads only `foreground` and `textStyle`.
+  /// Uses only `foreground` and `textStyle`.
   final CivicStyle? style;
 
   @override

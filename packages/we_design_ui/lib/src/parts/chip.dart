@@ -9,8 +9,10 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 
-/// A small choice or a filter: words on a small grey block, a darker one while
-/// it is on.
+/// A small button for a choice or a filter.
+///
+/// With [onSelected] it is on or off, with [onPressed] it does something, and
+/// with [onDeleted] it has a delete button.
 ///
 /// ```dart
 /// WeChip(
@@ -20,12 +22,9 @@ import 'common.dart';
 /// )
 /// ```
 ///
-/// With [onPressed] it acts, and with [onDeleted] it has a cross that takes it
-/// away.
-///
 /// {@category Inputs}
 class WeChip extends StatelessWidget {
-  /// A chip that says [label].
+  /// A chip with [label].
   const WeChip({
     super.key,
     required this.label,
@@ -45,30 +44,30 @@ class WeChip extends StatelessWidget {
          'a press chooses the chip or acts, not both',
        );
 
-  /// Its words.
+  /// The label.
   final Widget label;
 
-  /// How many it finds, small after its words.
+  /// A number after the label, such as how many results a filter has.
   final String? count;
 
-  /// Whether it is on.
+  /// Whether it is selected.
   final bool selected;
 
-  /// Called with the value a press asks for. Without it and [onPressed] the
-  /// chip only says something.
+  /// Called with the new value when pressed. Without it and [onPressed], the
+  /// chip only shows something.
   final ValueChanged<bool>? onSelected;
 
-  /// Called on a press, for a chip that acts.
+  /// Called when pressed, for a chip that isn't on or off.
   final VoidCallback? onPressed;
 
-  /// Called by the cross at its end; without it there is no cross.
+  /// Called when its delete button is pressed; null shows no button.
   final VoidCallback? onDeleted;
 
-  /// What a screen reader says for the cross; the localized "Delete" and the
-  /// chip's words when null.
+  /// The name of the delete button for a screen reader; "Delete" and the label
+  /// in the app's language when null.
   final String? deleteLabel;
 
-  /// An icon before the words.
+  /// An icon before the label; null for none.
   final Widget? icon;
 
   /// Whether it can be used.
@@ -77,11 +76,10 @@ class WeChip extends StatelessWidget {
   /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Its states, to read or to set.
+  /// The states it shows; null creates a controller.
   final WidgetStatesController? statesController;
 
-  /// Its look over [WeThemeData.chipStyle]: the ground, its edge, the
-  /// words, the icon, the corner, the padding, the least size and the cursor.
+  /// Its style, over [WeThemeData.chipStyle].
   final WeStyle? style;
 
   @override

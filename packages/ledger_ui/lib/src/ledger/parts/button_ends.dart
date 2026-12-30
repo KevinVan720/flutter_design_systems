@@ -1,18 +1,14 @@
 import 'package:flutter/widgets.dart';
 
-/// Sets how far the buttons under it keep their text from their ends: a row of
-/// buttons sharing its width pads each 16 where a button alone keeps 22. The row
-/// wraps its buttons in it; [LedgerButtonEnds.of] tells a button its pad. A
-/// quiet button keeps its own 13. Plumbing of the components; pages never place
-/// one.
+/// The padding at the ends of the buttons below it, for buttons that share a row.
 class LedgerButtonEnds extends InheritedWidget {
-  /// Pads the buttons in [child] [pad] from their ends.
+  /// Gives the buttons in [child] a padding of [pad].
   const LedgerButtonEnds({required super.child, this.pad = 16, super.key});
 
-  /// The pad at each end of a button's text.
+  /// The padding at each end.
   final double pad;
 
-  /// The pad the nearest row sets, or null for a button's own.
+  /// The padding at [context]; null where a button takes its own.
   static double? of(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<LedgerButtonEnds>()?.pad;
 

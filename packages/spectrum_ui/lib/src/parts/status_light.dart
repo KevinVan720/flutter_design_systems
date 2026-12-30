@@ -8,8 +8,9 @@ import '../theme/theme.dart';
 import 'common.dart';
 import 'tone.dart';
 
-/// A coloured dot before a word: how something stands, where a [SpectrumBadge]
-/// would be too loud.
+/// A coloured dot with a text, for a status.
+///
+/// For one that must be noticed, use a [SpectrumBadge].
 ///
 /// ```dart
 /// const SpectrumStatusLight(
@@ -20,7 +21,7 @@ import 'tone.dart';
 ///
 /// {@category Feedback}
 class SpectrumStatusLight extends StatelessWidget {
-  /// A dot beside [child].
+  /// A dot with [child].
   const SpectrumStatusLight({
     super.key,
     required this.child,
@@ -30,20 +31,22 @@ class SpectrumStatusLight extends StatelessWidget {
     this.style,
   });
 
-  /// The word.
+  /// The text.
   final Widget child;
 
-  /// What the dot says; a neutral one has grey words.
+  /// The status, which sets the colour of the dot.
   final SpectrumTone tone;
 
-  /// A colour that says nothing but which kind it is, in place of [tone].
+  /// A colour for a category, instead of [tone].
   final SpectrumHue? hue;
 
-  /// How large it is.
+  /// The size.
   final SpectrumSize size;
 
-  /// Its look over [SpectrumThemeData.statusLightStyle]: the words, and the dot
-  /// as [SpectrumStyle.iconColor].
+  /// Its style, over [SpectrumThemeData.statusLightStyle].
+  ///
+  /// Uses only `foregroundColor`, `textStyle` and `iconColor`, the colour of
+  /// the dot.
   final SpectrumStyle? style;
 
   @override

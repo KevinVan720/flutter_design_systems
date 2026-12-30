@@ -17,16 +17,13 @@ import 'button/button.dart';
 import 'host.dart';
 import 'icon/icon.dart';
 
-/// A sheet's head (Fluent's `DrawerHeaderTitle` and `DialogTitle`): its
-/// [title] in subtitle1 and, at its end, the dismiss button ([close]; none
-/// for a dialog that closes by its own Cancel), or at its start the way
-/// back ([leading]), 8 between, at least 48 tall.
+/// The header of a sheet: a title with optional buttons at both ends.
 ///
 /// ```dart
 /// Fluent2SheetHead(title: Text('Share'), close: Fluent2IconButton(Fluent2Icon(Fluent2Icons.dismiss), semanticLabel: 'Close', onPressed: close))
 /// ```
 class Fluent2SheetHead extends StatelessWidget {
-  /// A sheet's head showing [title].
+  /// A header with [title].
   const Fluent2SheetHead({
     required this.title,
     this.close,
@@ -36,22 +33,20 @@ class Fluent2SheetHead extends StatelessWidget {
     super.key,
   });
 
-  /// The sheet's title, in subtitle1; an empty `Text` shows none.
+  /// The title; an empty `Text` shows none.
   final Widget title;
 
-  /// The way back at the head's start; null shows none.
+  /// Shown at the start, such as a back button.
   final Widget? leading;
 
-  /// The dismiss button at the head's end; null shows none.
+  /// The close button at the end; null shows none.
   final Widget? close;
 
-  /// Further commands before [close].
+  /// More buttons, before [close].
   final List<Widget> actions;
 
-  /// How it looks, round the whole part: a plate, border, outline, padding and
-  /// least size, and the text colour of the text and icons it leaves unstyled
-  /// ([Fluent2Styled]). The parts inside read
-  /// [Fluent2ComponentThemes.bottomSheet].
+  /// Its style, around the whole component; see [Fluent2Styled]. The components
+  /// inside use [Fluent2ComponentThemes.bottomSheet].
   final Fluent2Style? style;
 
   @override
@@ -93,16 +88,13 @@ class Fluent2SheetHead extends StatelessWidget {
   }
 }
 
-/// The handle over a phone's bottom sheet: 36 by 4, round, in the
-/// accessible stroke, 8 under the sheet's top. Plumbing of the sheets.
+/// The small bar at the top of a phone's sheet.
 class Fluent2SheetHandle extends StatelessWidget {
-  /// A bottom sheet's handle.
+  /// A handle.
   const Fluent2SheetHandle({this.style, super.key});
 
-  /// How it looks, round the whole part: a plate, border, outline, padding and
-  /// least size, and the text colour of the text and icons it leaves unstyled
-  /// ([Fluent2Styled]). The parts inside read
-  /// [Fluent2ComponentThemes.bottomSheet].
+  /// Its style, around the whole component; see [Fluent2Styled]. The components
+  /// inside use [Fluent2ComponentThemes.bottomSheet].
   final Fluent2Style? style;
 
   @override
@@ -137,21 +129,15 @@ class Fluent2SheetHandle extends StatelessWidget {
   }
 }
 
-/// A modal sheet's card, drawn in place: on a phone Fluent 2's bottom
-/// sheet (the surface rising off the bottom edge, its top corners 8, the
-/// handle over the head, in `shadow28`); at desktop width Fluent's dialog
-/// surface (centred, at most 600 wide, its corners 8, 24 round its parts,
-/// in `shadow64`). The head ([Fluent2SheetHead]: the [title] and the
-/// dismiss button), the body's [children] 8 under it, then the [foot] 16
-/// under that: the acts at the end, the primary last (on a phone they
-/// share the width). The card scrolls once its parts outgrow it. For a
-/// sheet composed in place; [Fluent2Sheet.show] presents this same widget.
+/// A sheet with a title, content and buttons, drawn in place: a sheet at the
+/// bottom on a phone, a dialog from a window width of 600. To open one, use
+/// [Fluent2Sheet.show].
 ///
 /// ```dart
 /// Fluent2SheetShell(title: 'Share file', foot: [Fluent2Button(onPressed: close, child: Text('Cancel')), Fluent2Button(appearance: Fluent2ButtonAppearance.primary, onPressed: share, child: Text('Share'))], children: [people, message])
 /// ```
 class Fluent2SheetShell extends StatelessWidget {
-  /// A sheet titled [title] over [children], its acts in [foot].
+  /// A sheet with [title] and [children].
   const Fluent2SheetShell({
     required this.title,
     required this.children,
@@ -163,33 +149,32 @@ class Fluent2SheetShell extends StatelessWidget {
     super.key,
   });
 
-  /// The sheet's title, in its head.
+  /// The title; an empty one shows none.
   final String title;
 
-  /// The body's parts, in order.
+  /// The content, in order.
   final List<Widget> children;
 
-  /// The acts at the card's foot, the primary last.
+  /// The buttons at the bottom, the main one last.
   final List<Widget> foot;
 
-  /// Whether the head carries the dismiss button.
+  /// Whether it has a close button.
   final bool close;
 
-  /// What the dismiss does; null pops the sheet's route.
+  /// Called when the close button is pressed; when null, it closes the sheet.
   final VoidCallback? onClose;
 
-  /// The dismiss button's key, for tests and tours.
+  /// The key of the close button, as for a test.
   final Key? closeKey;
 
-  /// Apply the bottom safe-area inset inside the card (a phone's sheet).
+  /// Whether it leaves room for the phone's home indicator at the bottom.
   final bool safe;
 
-  /// Whether [context] stands on a sheet's card.
+  /// Whether [context] is inside a sheet.
   static bool around(BuildContext context) =>
       context.getInheritedWidgetOfExactType<_OnCard>() != null;
 
-  /// The space inside a card: 8 above, 16 at the sides and under on a
-  /// phone; 24 round on the desktop.
+  /// The space inside a sheet.
   static EdgeInsets padding(BuildContext context) =>
       Fluent2Layout.isWide(context)
       ? const EdgeInsets.all(Fluent2ChromeMetrics.dialogPadding)
@@ -200,10 +185,8 @@ class Fluent2SheetShell extends StatelessWidget {
           Fluent2ChromeMetrics.sheetBottom,
         );
 
-  /// The foot's acts: on a phone each takes an even share of the width;
-  /// from 600 they stand at their own widths at the end, 8 apart. When they
-  /// don't fit (long words, large text) they stack, each as wide as the
-  /// foot, the primary on top (RawActionBar).
+  /// Lays out the buttons of a sheet: with equal widths on a phone, at the end
+  /// from a window width of 600, and one below the other when they don't fit.
   static Widget footOf(List<Widget> acts) => Builder(
     builder: (context) => Fluent2ActsFill(
       child: RawActionBar(
@@ -265,41 +248,33 @@ class Fluent2SheetShell extends StatelessWidget {
   }
 }
 
-/// Where a [Fluent2SheetCard] stands.
+/// Where a [Fluent2SheetCard] is.
 enum _SheetPlace { bottom, dialog, side }
 
-/// The card a sheet stands on: the surface with its corners (the top two
-/// at 8 on a phone's bottom sheet, all four on the desktop's dialog, the
-/// start two on a side drawer), its shadow, its content clipped and
-/// marked as on a card ([Fluent2SheetShell.around]). The unnamed
-/// constructor stands it as a phone's bottom sheet and a desktop's dialog;
-/// [Fluent2SheetCard.bottom], [Fluent2SheetCard.dialog] and
-/// [Fluent2SheetCard.side] pick one. Plumbing of the sheets; a page never
-/// places one.
+/// The surface of a sheet, with its corners and its shadow. [Fluent2Sheet.show]
+/// and [Fluent2SheetPage] use it by themselves.
 class Fluent2SheetCard extends StatelessWidget {
-  /// A bottom sheet's card on a phone, a dialog's on the desktop.
+  /// The surface of a bottom sheet on a phone, of a dialog on a wider window.
   const Fluent2SheetCard({required this.child, this.style, super.key})
     : _place = null;
 
-  /// A bottom sheet's card: its top corners rounded, shadow28.
+  /// The surface of a sheet at the bottom.
   const Fluent2SheetCard.bottom({required this.child, this.style, super.key})
     : _place = _SheetPlace.bottom;
 
-  /// A centred dialog's card: all four corners rounded, shadow64.
+  /// The surface of a dialog.
   const Fluent2SheetCard.dialog({required this.child, this.style, super.key})
     : _place = _SheetPlace.dialog;
 
-  /// A side drawer's card at the reading end, square against the window.
+  /// The surface of a panel at the end of the window.
   const Fluent2SheetCard.side({required this.child, this.style, super.key})
     : _place = _SheetPlace.side;
 
-  /// What stands on the card.
+  /// The content.
   final Widget child;
 
-  /// This sheet's own look, slot by slot, over its component theme
-  /// ([Fluent2ThemeData.bottomSheetTheme] on a phone,
-  /// [Fluent2ThemeData.dialogTheme] where it stands as a dialog): the
-  /// slots its doc names.
+  /// Its style, over [Fluent2ThemeData.bottomSheetTheme], or over
+  /// [Fluent2ThemeData.dialogTheme] for a dialog.
   ///
   /// Uses only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
   /// `depth` and `shadows`.
@@ -398,26 +373,17 @@ class _OnCard extends InheritedWidget {
   bool updateShouldNotify(_OnCard oldWidget) => false;
 }
 
-/// Present a sheet: [show] raises a transient one from a control (share,
-/// move to, confirm) over the whole app; [pageRoute] is the route a
-/// declared sheet PAGE rides ([Fluent2SheetPage]), whose bar becomes the
-/// sheet's head with its dismiss.
+/// A panel at the side of the window, with a title, a close button, content
+/// that scrolls and buttons at the bottom. Open it with [showFluent2Sheet].
 ///
-/// On a phone both rise off the bottom edge as Fluent 2's bottom sheet
-/// over the overlay; at desktop width [show] and a full sheet page stand
-/// centred as Fluent's dialog, and a [Fluent2SheetPage.drawer] page slides
-/// in at the window's end as Fluent's overlay drawer. A tap on the
-/// overlay, the system back or the dismiss closes them.
-///
-/// The widget itself is the side panel: a [title] with its dismiss, the
-/// [child] scrolling under it and the [actions] at its foot, on the card of
-/// an end drawer. [showFluent2Sheet] raises one over the app.
+/// [show] opens a sheet instead: from the bottom on a phone, as a dialog on a
+/// wider window.
 ///
 /// ```dart
 /// final picked = await Fluent2Sheet.show<String>(context, title: 'Move to', builder: (context) => folders);
 /// ```
 class Fluent2Sheet extends StatelessWidget {
-  /// A side panel headed [title] holding [child].
+  /// A panel with [title] and [child].
   const Fluent2Sheet({
     this.style,
     super.key,
@@ -427,22 +393,20 @@ class Fluent2Sheet extends StatelessWidget {
     this.onClose,
   });
 
-  /// What the panel is.
+  /// The title.
   final Widget title;
 
-  /// What it holds; it scrolls past the panel's height.
+  /// The content.
   final Widget child;
 
-  /// The acts at its foot, the primary last.
+  /// The buttons at the bottom, the main one last.
   final List<Widget> actions;
 
-  /// What the dismiss does; null pops the panel's route.
+  /// Called when the close button is pressed; when null, it closes the panel.
   final VoidCallback? onClose;
 
-  /// How it looks, round the whole part: a plate, border, outline, padding and
-  /// least size, and the text colour of the text and icons it leaves unstyled
-  /// ([Fluent2Styled]). The parts inside read
-  /// [Fluent2ComponentThemes.bottomSheet].
+  /// Its style, around the whole component; see [Fluent2Styled]. The components
+  /// inside use [Fluent2ComponentThemes.bottomSheet].
   final Fluent2Style? style;
 
   @override
@@ -497,11 +461,8 @@ class Fluent2Sheet extends StatelessWidget {
     ),
   );
 
-  /// The rise and the fall as a timed style (Fluent's `durationGentle` in,
-  /// `durationNormal` out, decelerating and accelerating), for a sheet raised
-  /// on Flutter's own route: none when motion is off ([Fluent2Motion.on]).
-  /// Fluent 2's own sheets move on ui_core's springs instead, settling in
-  /// about as long ([Fluent2Motion.springGentle]).
+  /// The animation for a sheet that you open with a route of Flutter's; none
+  /// with reduced motion.
   static AnimationStyle motionOf(BuildContext context) =>
       Fluent2Motion.on(context)
       ? AnimationStyle(
@@ -512,8 +473,7 @@ class Fluent2Sheet extends StatelessWidget {
         )
       : AnimationStyle.noAnimation;
 
-  /// The tallest a sheet stands: 90% of a phone's screen, the window less
-  /// 48 at each edge on the desktop.
+  /// The largest height of a sheet in this window.
   static double maxHeight(BuildContext context) {
     final screen = MediaQuery.sizeOf(context).height;
     return Fluent2Layout.isWide(context)
@@ -521,16 +481,12 @@ class Fluent2Sheet extends StatelessWidget {
         : screen * Fluent2ChromeMetrics.sheetMaxFraction;
   }
 
-  /// Raises a transient sheet over the whole app (the app's root
-  /// navigator, [Fluent2Host.navigatorOf]): a [Fluent2SheetShell] headed by
-  /// [title] (none where it is empty), holding [builder]'s parts and [foot]'s acts. Completes with
-  /// the value the sheet pops with: null when it is dismissed.
+  /// Opens a sheet over the whole app: from the bottom on a phone, as a dialog
+  /// from a window width of 600. It returns the value it was closed with, or
+  /// null when the user closes it without one.
   ///
-  /// On a phone it is ui_core's bottom sheet (`RawBottomSheetRoute`): it
-  /// rises on a spring, rides above the keyboard, follows a drag (its parts,
-  /// scrolled to their top, hand the drag on) and closes when let go low or
-  /// flung down. On a wide window it is ui_core's dialog route, centred and
-  /// fading. Focus goes back to what raised it as it closes.
+  /// [builder] gives the content and [foot] the buttons. [close] is whether it
+  /// has a close button. An empty [title] shows none.
   static Future<T?> show<T>(
     BuildContext context, {
     required String title,
@@ -614,10 +570,8 @@ class Fluent2Sheet extends StatelessWidget {
     );
   }
 
-  /// The modal route a declared sheet page rides: on a phone the bottom
-  /// sheet at the tallest a sheet stands, or with [drawer] as tall as its
-  /// content; on the desktop the centred dialog, or with [drawer] the
-  /// overlay drawer at the window's end.
+  /// The route of a [Fluent2SheetPage]. With [drawer] it is only as tall as its
+  /// content on a phone, and a panel at the side on a wider window.
   static Route<T> pageRoute<T>({
     required BuildContext context,
     required WidgetBuilder builder,
@@ -711,8 +665,7 @@ class Fluent2Sheet extends StatelessWidget {
   }
 }
 
-/// The card a sheet page stands on, the page told it has no status bar
-/// above it.
+/// The surface of a sheet page.
 class _PageSheetCard extends StatelessWidget {
   const _PageSheetCard({required this.child, this.place});
 

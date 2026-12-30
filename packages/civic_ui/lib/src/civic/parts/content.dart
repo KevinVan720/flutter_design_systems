@@ -3,17 +3,14 @@
 // same text style.
 import 'package:flutter/widgets.dart';
 
-/// The text [slot] spells: a Text's own, a rich Text's plain text, or null
-/// for any other widget.
+/// The text of [slot] when it is a [Text]; else null.
 String? civicTextOf(Widget? slot) => switch (slot) {
   Text(data: final data?) => data,
   Text(textSpan: final span?) => span.toPlainText(),
   _ => null,
 };
 
-/// [slot] set in [style]: a Text keeps the part's line rules under its own
-/// style; any other widget is laid out as given under [style] and the same
-/// rules.
+/// [slot] in [style]. A style of its own wins.
 Widget civicText(
   Widget slot,
   TextStyle? style, {

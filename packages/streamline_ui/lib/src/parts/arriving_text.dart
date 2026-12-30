@@ -5,21 +5,21 @@ import 'package:ui_core/ui_core.dart';
 import '../theme/style.dart';
 import '../theme/theme.dart';
 
-/// Text that is still being written: live captions, dictation, a translation
-/// while someone speaks. Give it all the text so far, again and again. New
-/// words run in over the last few pixels, and three speed lines stand where the
-/// next ones come. What has arrived never moves; the last word waits until it
-/// is whole. Under Reduce Motion new words stand there at once.
+/// Text that is still being written, as live captions, dictation or an answer
+/// from a model. Give it all of the text so far each time. New words slide in,
+/// and three short lines stand where the next ones will come. Text that has
+/// arrived doesn't move, and the last word waits until it is complete. With
+/// Reduce Motion new words show at once.
 ///
-/// It is set as a [Text] is, one paragraph to each: a long text is a list of
-/// them, and only the last one costs anything as it grows. A screen reader
-/// reads what has arrived; say once that it began and once that it ended.
+/// It takes one paragraph: put a long text in a list of them, where only the
+/// last one is laid out anew. A screen reader reads what has arrived; announce
+/// the beginning and the end yourself.
 ///
 /// ```dart
 /// StreamlineArrivingText('The first train leaves at ', done: false)
 /// ```
 class StreamlineArrivingText extends StatelessWidget {
-  /// [text], all of it so far.
+  /// Shows [text], all of it so far.
   StreamlineArrivingText(
     String text, {
     super.key,
@@ -29,8 +29,8 @@ class StreamlineArrivingText extends StatelessWidget {
     this.style,
   }) : span = TextSpan(text: text);
 
-  /// [span], all of it so far: words in several styles, links, small widgets in
-  /// the line.
+  /// Shows [span], all of it so far, with text in several styles, links and
+  /// small widgets in the line.
   const StreamlineArrivingText.rich(
     this.span, {
     super.key,
@@ -40,22 +40,21 @@ class StreamlineArrivingText extends StatelessWidget {
     this.style,
   });
 
-  /// All the text so far.
+  /// All of the text so far.
   final InlineSpan span;
 
-  /// Whether nothing more will come.
+  /// Whether the text is complete.
   final bool done;
 
-  /// Whether the words it starts with come in as well: the next paragraph of a
-  /// text that is still being written.
+  /// Whether the first words slide in too, as for the next paragraph of a text
+  /// that is still being written.
   final bool isNew;
 
-  /// The text's own style, over the [DefaultTextStyle].
+  /// The style of the text, over the [DefaultTextStyle].
   final TextStyle? textStyle;
 
-  /// This part's style, over [StreamlineThemeData.arrivingTextStyle].
-  ///
-  /// Reads only `motion`.
+  /// Its style, over [StreamlineThemeData.arrivingTextStyle]. Uses only
+  /// `motion`.
   final StreamlineStyle? style;
 
   @override

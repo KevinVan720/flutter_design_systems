@@ -12,8 +12,9 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 
-/// Stars to give or to show: a press, a drag across them or a number key sets
-/// them.
+/// A rating with stars, to choose or only to show.
+///
+/// A press, a drag or a number key sets it.
 ///
 /// ```dart
 /// AntRate(
@@ -25,7 +26,7 @@ import 'common.dart';
 ///
 /// {@category Inputs}
 class AntRate extends StatelessWidget {
-  /// [value] of [count] stars.
+  /// A rating of [value] stars.
   const AntRate({
     super.key,
     required this.value,
@@ -40,25 +41,26 @@ class AntRate extends StatelessWidget {
     this.style,
   }) : assert(value >= 0 && value <= count, 'value is between 0 and count');
 
-  /// How many stars are filled; a part of one shows too, as in an average.
+  /// The number of filled stars. A part of a star is shown too, such as for an
+  /// average.
   final double value;
 
-  /// Called with the new number; null: it only shows [value].
+  /// Called with the new number of stars; when null, it only shows the [value].
   final ValueChanged<double>? onChanged;
 
-  /// How many stars there are.
+  /// The number of stars.
   final int count;
 
-  /// Whether half a star can be given.
+  /// Whether half stars can be chosen.
   final bool allowHalf;
 
-  /// How large a star is.
+  /// The size of a star on a desktop.
   final AntSize size;
 
-  /// What stands in a star's place, such as a heart.
+  /// The icon, instead of a star, such as a heart.
   final AntIconData? icon;
 
-  /// Its name for a screen reader; "Rating" in the reader's language when null.
+  /// The name for a screen reader; "Rating" in the app's language when null.
   final String? semanticLabel;
 
   /// The focus node; null creates one.
@@ -67,9 +69,11 @@ class AntRate extends StatelessWidget {
   /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// Its look over [AntThemeData.rateStyle]: the filled stars' colour as
-  /// [AntStyle.iconColor], the others' as [AntStyle.backgroundColor], and their
-  /// size as [AntStyle.iconSize].
+  /// Its style, over [AntThemeData.rateStyle].
+  ///
+  /// Uses only `iconColor`, the colour of the filled stars, `backgroundColor`,
+  /// that of the empty ones, `iconSize`, the border, `borderRadius` and
+  /// `shadows`.
   final AntStyle? style;
 
   @override

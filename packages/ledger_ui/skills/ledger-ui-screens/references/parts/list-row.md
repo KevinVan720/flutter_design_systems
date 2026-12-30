@@ -25,7 +25,7 @@ A list row shows one item of a list: its name, and a second line where needed.
 - `Widget? tag`: A tag after the title (Pending).
 - `Widget? trailing`: A mark at the row's end (a chevron, a switch).
 - `VoidCallback? onTap`: Makes the whole row one link.
-- `bool opensInPlace = false`: Whether `onTap` opens something on this page (a dialog, a sheet, a viewer) rather than going somewhere: a screen reader then hears the row as a button, not a link.
+- `bool opensInPlace = false`: Whether `onTap` opens something over the page, such as a dialog.
 - `String? semanticLabel`: What a screen reader says when the row's text says too little.
 - `FocusNode? focusNode`: Supplies a focus node owned and disposed by the caller.
 - `bool autofocus = false`: Requests focus when the control first appears.

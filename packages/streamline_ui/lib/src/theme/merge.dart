@@ -4,15 +4,13 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
-import '../parts/common.dart' show StreamlineSeat;
 import 'theme.dart';
 
-/// How a part relates to the surface it stands on ([StreamlineSeat]): on a card, a dialog or a bar, a part sits in a
-/// seat cut in its enamel; on the page, in a bezel of its own.
+/// How a component stands on a card, a dialog or a bar: in a recess cut into it, or in a chrome ring of its own as on
+/// the page.
 ///
-/// Set for everything below with a [StreamlineMergeScope] (around one part, for that part), or for every part of a
-/// kind in the theme ([StreamlineThemeData.merges]). The nearest wins: the scope's, then the theme's. Every part
-/// merges by default.
+/// Set it for everything below with a [StreamlineMergeScope], or for every component of a kind in the theme
+/// ([StreamlineThemeData.merges]). The nearest scope wins over the theme. The default is [merge].
 ///
 /// ```dart
 /// StreamlineCard(
@@ -25,16 +23,16 @@ import 'theme.dart';
 ///
 /// {@category Theme}
 enum StreamlineMerge {
-  /// Sits in a seat cut in the surface's enamel, as the look draws a part on a card, a dialog or a bar.
+  /// In a recess cut into the surface.
   merge,
 
-  /// Stands in a bezel of its own, as on the page, whatever holds it.
+  /// In a chrome ring of its own, as on the page.
   separate;
 
-  /// How a part of [kind] relates to the surface it stands on: [own], when given; else that of the nearest
-  /// [StreamlineMergeScope] above [context]; else the theme's for [kind] ([StreamlineThemeData.merges]).
+  /// What holds for a component of [kind] at [context]: [own] when given, else the nearest [StreamlineMergeScope]'s,
+  /// else the theme's for [kind].
   ///
-  /// [context] depends on the scope and the theme, so the part builds again when either changes.
+  /// The component builds again when the scope or the theme changes.
   static StreamlineMerge resolve(
     BuildContext context, {
     StreamlineMerge? own,
@@ -47,8 +45,8 @@ enum StreamlineMerge {
   }
 }
 
-/// The theme's defaults for how parts relate to the surface they stand on: [fallback] for every part, and [byKind]
-/// for the kinds of part that differ (their widget types).
+/// The theme's defaults for how components stand on a card, a dialog or a bar: [fallback] for all, and [byKind] for
+/// those that differ, by their widget type.
 ///
 /// ```dart
 /// StreamlineThemeData.light().copyWith(
@@ -61,22 +59,22 @@ enum StreamlineMerge {
 /// {@category Theme}
 @immutable
 class StreamlineMerges with Diagnosticable {
-  /// Defaults of [fallback], with [byKind] for the kinds that differ.
+  /// [fallback] for every component, except for the kinds in [byKind].
   const StreamlineMerges({
     this.fallback = StreamlineMerge.merge,
     this.byKind = const {},
   });
 
-  /// How a part of a kind not in [byKind] relates to the surface it stands on.
+  /// The default for a component whose kind isn't in [byKind].
   final StreamlineMerge fallback;
 
-  /// How a part of each of these kinds (its widget type) relates to the surface it stands on.
+  /// The default for each of these widget types.
   final Map<Type, StreamlineMerge> byKind;
 
-  /// The default for a part of [kind]: its entry in [byKind], else [fallback].
+  /// The default for a component of [kind]: its entry in [byKind], else [fallback].
   StreamlineMerge of(Type? kind) => byKind[kind] ?? fallback;
 
-  /// This with the given fields changed.
+  /// A copy with the given values replaced.
   StreamlineMerges copyWith({
     StreamlineMerge? fallback,
     Map<Type, StreamlineMerge>? byKind,
@@ -121,8 +119,8 @@ class StreamlineMerges with Diagnosticable {
   }
 }
 
-/// Sets how every part below relates to the surface it stands on: around one part, for that part; around a section,
-/// for all of it. The theme's default ([StreamlineThemeData.merges]) gives way to it.
+/// Sets for everything below how it stands on a card, a dialog or a bar. It wins over the theme's default
+/// ([StreamlineThemeData.merges]).
 ///
 /// ```dart
 /// StreamlineMergeScope(
@@ -142,7 +140,7 @@ class StreamlineMergeScope extends InheritedTheme {
     required super.child,
   });
 
-  /// How the parts below relate to the surface they stand on.
+  /// How the components below stand on a card, a dialog or a bar.
   final StreamlineMerge merge;
 
   @override

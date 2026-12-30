@@ -5,14 +5,14 @@ import 'package:flutter/widgets.dart';
 
 enum _Slot { name, value }
 
-/// The room between a name in its column and what is beside it. Not exported.
+/// The space between the label of a field and its value.
 const double weNameGap = 8;
 
-/// A field's name and its value beside it; over it, where the value has no room
-/// on one line there. Not exported.
+/// The label of a field with its value beside it, or below it when there is no
+/// space.
 class WeNameBeside
     extends SlottedMultiChildRenderObjectWidget<Enum, RenderBox> {
-  /// [value] behind [name].
+  /// [value] after [name].
   const WeNameBeside({
     super.key,
     required this.column,
@@ -24,22 +24,22 @@ class WeNameBeside
     required this.value,
   });
 
-  /// How wide the names of a form are.
+  /// The width of the labels in a form.
   final double column;
 
-  /// Where [name] begins.
+  /// The space before [name].
   final double lead;
 
-  /// The room over [name] when it is over [value].
+  /// The space above [name] when it is above [value].
   final double top;
 
-  /// The room over and under [name] when it is beside [value].
+  /// The space above and below [name] when it is beside [value].
   final double beside;
 
-  /// How far [value] then comes up into its own room.
+  /// How far [value] moves up towards [name] when it is below it.
   final double tuck;
 
-  /// The name.
+  /// The label.
   final Widget name;
 
   /// The value.

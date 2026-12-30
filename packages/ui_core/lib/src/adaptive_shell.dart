@@ -1,10 +1,5 @@
-/// An app's frame, headless, adapting to its width: a bar of destinations
-/// along the bottom of a phone, a rail at the start edge of a tablet, a
-/// sidebar on a desktop (Material's window size classes), or a header
-/// across the top of a wide window, the body beside, above or below it. The destinations are one tab stop, the arrows moving along
-/// them; F6 moves focus between the navigation and the body. Given each
-/// destination's root page ([RawAdaptiveShell.branches]), each keeps its
-/// own stack, and back pops the selected one.
+/// The frame of an app: its navigation and the page beside it, for phones,
+/// tablets and desktops.
 library;
 
 import 'dart:async';
@@ -20,33 +15,32 @@ import 'internal/kept_clear.dart';
 import 'internal/key_owner.dart';
 import 'internal/panes.dart';
 import 'internal/roving_focus.dart';
-import 'list_detail.dart' show RawListDetail;
 import 'localizations.dart';
 import 'motion.dart';
 import 'pressable.dart';
 import 'status_bar.dart';
 import 'toast.dart';
 
-/// Material's window size classes, by width in logical pixels.
+/// How wide a window is, in Material's five classes.
 ///
 /// {@category Navigation & shell}
 enum RawWindowSizeClass {
-  /// Under 600: a phone held upright.
+  /// Below 600, such as a phone held upright.
   compact,
 
-  /// 600 to 840: a tablet upright, a foldable open.
+  /// From 600, such as a tablet held upright.
   medium,
 
-  /// 840 to 1200: a tablet on its side, a small window.
+  /// From 840, such as a tablet on its side.
   expanded,
 
-  /// 1200 to 1600: a laptop.
+  /// From 1200, such as a laptop.
   large,
 
-  /// 1600 and wider: a desktop.
+  /// From 1600, such as a desktop.
   extraLarge;
 
-  /// The class of a window [width] wide.
+  /// The class for a [width].
   ///
   /// ```dart
   /// RawWindowSizeClass.fromWidth(900)
@@ -61,34 +55,31 @@ enum RawWindowSizeClass {
       ? large
       : extraLarge;
 
-  /// The class of the window [context] is in ([MediaQuery]'s size); [context]
-  /// builds again when the width changes.
+  /// The class of the window. The [context] rebuilds when the size of the
+  /// window changes.
   static RawWindowSizeClass of(BuildContext context) =>
       fromWidth(MediaQuery.sizeOf(context).width);
 }
 
-/// How a shell shows its destinations.
+/// How a [RawAdaptiveShell] shows its destinations.
 ///
 /// {@category Navigation & shell}
 enum RawNavigationMode {
-  /// A bar along the bottom (compact).
+  /// A bar at the bottom.
   bar,
 
-  /// A rail at the start edge (medium and expanded).
+  /// A narrow column at the start.
   rail,
 
-  /// A sidebar at the start edge (large and up).
+  /// A wide column at the start.
   sidebar,
 
-  /// A header across the top, the destinations in a row (a masthead's
-  /// links, a menu bar's places): no window size class of its own; a design
-  /// system chooses it for the widths it wants it at
-  /// ([RawAdaptiveShell.modeForWidth]).
+  /// A header at the top. It is never used by itself; choose it with
+  /// [RawAdaptiveShell.modeForWidth] or [RawAdaptiveShell.mode].
   top;
 
-  /// The mode for a shell [width] wide: a bar under [rail], a rail from
-  /// [rail] and a sidebar from [sidebar]. The defaults are Material's
-  /// window size classes (600 and 1200).
+  /// A bar below the width [rail], a rail from there, and a sidebar from the
+  /// width [sidebar].
   ///
   /// ```dart
   /// RawNavigationMode.fromWidth(900, sidebar: 840)
@@ -106,23 +97,22 @@ enum RawNavigationMode {
         : RawNavigationMode.sidebar;
   }
 
-  /// Whether the destinations run in a row: a bar's or a header's, a tab
-  /// bar to a screen reader.
+  /// Whether the destinations are in a row, as in a bar and a header.
   bool get isHorizontal => this == bar || this == top;
 }
 
-/// Picks the mode for a shell [width] wide.
+/// Returns how to show the navigation for the [width] of the shell.
 ///
 /// {@category Navigation & shell}
 typedef RawNavigationModeForWidth = RawNavigationMode Function(double width);
 
-/// A destination: its name and glyphs, as Material's NavigationDestination.
+/// A destination in the navigation of an app, such as "Home".
 ///
 /// {@category Recipes}
 /// {@category Navigation & shell}
 @immutable
 class RawNavigationDestination {
-  /// A destination named [label].
+  /// A destination with the name [label].
   const RawNavigationDestination({
     required this.label,
     required this.icon,
@@ -132,36 +122,32 @@ class RawNavigationDestination {
     this.data,
   });
 
-  /// Its name, and what a screen reader calls it.
+  /// The name, also for a screen reader.
   final String label;
 
-  /// Its glyph, which the `destinationBuilder` draws; the shell draws
-  /// nothing of it itself. Any widget: an `Icon`, a picture, a
-  /// `CustomPaint`, a glyph from the design system's `RawGlyphs`. [data]
-  /// carries anything else a destination needs.
+  /// The icon.
   final Widget icon;
 
-  /// Its glyph while selected; null: [icon].
+  /// The icon while it is selected; null uses [icon].
   final Widget? selectedIcon;
 
-  /// What the `destinationBuilder` paints in place of [label] (text with a
-  /// badge); null: [label]. [label] stays its name.
+  /// Shown in place of [label]; null shows [label]. A screen reader still reads
+  /// [label].
   final Widget? labelWidget;
 
-  /// Whether it can be chosen; a disabled destination is skipped by the
-  /// arrows.
+  /// Whether it can be selected.
   final bool enabled;
 
-  /// Anything else the `destinationBuilder` needs to paint it (a badge count).
+  /// Anything else your builder needs to draw it, such as a number for a badge.
   final Object? data;
 }
 
-/// What a [RawDestinationBuilder] paints a destination from.
+/// What a [RawDestinationBuilder] gets to draw a destination.
 ///
 /// {@category Navigation & shell}
 @immutable
 class RawDestinationDetails {
-  /// The state; the shell makes it.
+  /// Made by the shell.
   const RawDestinationDetails({
     required this.states,
     required this.mode,
@@ -169,26 +155,25 @@ class RawDestinationDetails {
     required this.count,
   });
 
-  /// Its pressable states; [WidgetState.selected] while it is the
-  /// selected destination.
+  /// The destination's states, with [WidgetState.selected] for the one shown.
   final Set<WidgetState> states;
 
-  /// Where it shows: a bar, a rail or a sidebar.
+  /// Whether it is in a bar, a rail, a sidebar or a header.
   final RawNavigationMode mode;
 
-  /// Its place: 0 first.
+  /// The place of the destination, from 0.
   final int index;
 
-  /// How many destinations there are.
+  /// The number of destinations.
   final int count;
 }
 
-/// What a [RawNavigationBuilder] lays the navigation out from.
+/// What a [RawNavigationBuilder] gets to lay out the navigation.
 ///
 /// {@category Navigation & shell}
 @immutable
 class RawNavigationDetails {
-  /// The state; the shell makes it.
+  /// Made by the shell.
   const RawNavigationDetails({
     required this.mode,
     required this.destinations,
@@ -197,36 +182,28 @@ class RawNavigationDetails {
     this.pushed = false,
   });
 
-  /// A bar, a rail or a sidebar.
+  /// Whether to build a bar, a rail, a sidebar or a header.
   final RawNavigationMode mode;
 
-  /// The destinations, built: each handles presses, keyboard focus and its
-  /// semantics round what the [RawDestinationBuilder] paints. A bar lays them
-  /// in a row, a rail or a sidebar in a column.
+  /// The destinations. Put them in a row for a bar or a header, and in a column
+  /// for a rail or a sidebar.
   final List<Widget> destinations;
 
-  /// The index of the selected destination in [destinations].
+  /// The place of the selected destination, from 0.
   final int selectedIndex;
 
-  /// How far the bar is shown, on the shell's spring, as
-  /// [RawAdaptiveShell.showNavigation] changes and as a page is pushed and
-  /// popped ([RawAdaptiveShell.hideBarOnPush]): 1 shown, 0 gone. An
-  /// underdamped spring runs past either; clamp it before an opacity.
+  /// How much of the bar shows, from 0 to 1, while it hides or comes back. A
+  /// spring can go past both, so limit it for an `Opacity`.
   final Animation<double> visibility;
 
-  /// Whether the selected branch has a page over its root
-  /// ([RawAdaptiveShell.branches]): a page route covering the one under it,
-  /// not a popup; always false over a [RawAdaptiveShell]'s own body.
+  /// Whether a page is open over the first page of the selected destination
+  /// ([RawAdaptiveShell.branches]). A dialog or a menu doesn't count.
   final bool pushed;
 
-  /// [destinations], laid out by the [RawNavigationBuilder], as one group:
-  /// in a bar or a header a screen reader hears it as the tab bar, the
-  /// destinations its tabs. A tab bar holds tabs and nothing else (Flutter
-  /// fails one that holds anything else), so a design system whose bar or
-  /// header holds more than the destinations (an action beside them, a
-  /// compose button, the app's name) places this round the destinations
-  /// alone, the rest outside it. Without it the shell takes the whole bar
-  /// for the tab bar. In a rail or a sidebar it adds nothing.
+  /// Groups the [destinations] for a screen reader.
+  ///
+  /// Use it when a bar or a header holds anything else too, such as a button:
+  /// put it round the destinations only.
   Widget group(Widget destinations) =>
       _DestinationGroup(bar: mode.isHorizontal, child: destinations);
 }
@@ -372,7 +349,7 @@ class _RenderDestinationGroup extends RenderProxyBox {
   }
 }
 
-/// Paints a destination.
+/// Builds a destination.
 ///
 /// {@category Navigation & shell}
 typedef RawDestinationBuilder = Widget Function(
@@ -381,7 +358,7 @@ typedef RawDestinationBuilder = Widget Function(
   RawDestinationDetails details,
 );
 
-/// Lays out and paints the navigation round its destinations.
+/// Builds the navigation round its destinations.
 ///
 /// {@category Navigation & shell}
 typedef RawNavigationBuilder = Widget Function(
@@ -389,13 +366,9 @@ typedef RawNavigationBuilder = Widget Function(
   RawNavigationDetails details,
 );
 
-/// Paints a branch of a [RawAdaptiveShell.branches] as the shell moves
-/// between destinations, for a design system that animates between them, as
-/// a page route's transition does: [animation] runs from 0 to 1 as the
-/// branch comes in, [secondaryAnimation] from 0 to 1 as it goes out; at
-/// rest, the shown branch has 1 and 0. Each runs from where it is, so a
-/// change of destination in the middle of one carries on from the frame on
-/// screen. [child] is the branch.
+/// Builds the change from one destination to another. [animation] goes from 0
+/// to 1 for the page that comes in, and [secondaryAnimation] from 0 to 1 for
+/// the page that goes out.
 ///
 /// ```dart
 /// (context, animation, secondaryAnimation, child) => FadeTransition(
@@ -415,93 +388,31 @@ typedef RawBranchTransitionBuilder = Widget Function(
   Widget child,
 );
 
-/// Where back goes from a branch at its root page.
+/// Where the back button goes from the first page of a destination.
 ///
 /// {@category Navigation & shell}
 enum RawBranchBackBehavior {
-  /// To the first destination, then out of the app (Material's rule).
+  /// To the first destination, and from there out of the app.
   firstDestination,
 
-  /// Back through the destinations chosen before, then out.
+  /// To the destination that was selected before, and at last out of the app.
   history,
 
   /// Out of the app.
   none,
 }
 
-/// An app's frame: [destinations] in a bar, a rail, a sidebar or a header
-/// by the shell's width ([modeForWidth], or [mode]), and the app's [body]
-/// beside it (above a bar, below a header). Its [destinationBuilder] paints
-/// each destination and its [navigationBuilder] the navigation round them;
-/// the shell gives them keyboard handling, their meaning to a screen reader
-/// and their place.
+/// The frame of an app: its navigation as a bar, a rail or a sidebar, depending
+/// on the width, and the page beside it.
 ///
-/// The destinations are one tab stop, on the selected one; the arrows along
-/// them move focus (Left and Right in a bar or a header, mirrored right to
-/// left; Up and Down in a rail or a sidebar), wrapping, Home and End to the
-/// ends, disabled ones skipped; Enter or Space chooses, as switching a
-/// destination is heavy. F6 (Shift+F6 back) moves focus between the
-/// navigation and the body, and the panes inside it ([RawListDetail]'s list
-/// and detail, a shown toaster's toasts). A screen reader hears each
-/// destination as a tab, selected or not, and its place ("Tab 1 of 3"); a
-/// bar or a header is a tab bar (its destinations alone, when the
-/// [navigationBuilder] places [RawNavigationDetails.group] round them), a
-/// sidebar is named "Navigation menu". The body is a semantics node of its
-/// own, so a page pushed in it covers the pages under it and never the
-/// navigation.
+/// You draw it: [destinationBuilder] a destination, and [navigationBuilder] the
+/// bar, rail or sidebar round them. Choose other widths, or a header, with
+/// [modeForWidth].
 ///
-/// As it opens, the shell takes no focus: the focus a navigator in it (each
-/// branch's, or one in [body]) takes for its first page goes back to the
-/// page round the shell. The first Tab then goes in reading order from the
-/// top of the page (the navigation, or what stands above the shell), and a
-/// shell shown inside a page takes nothing from it. A control that asks for
-/// the focus (autofocus) keeps it, and a page pushed later takes the focus,
-/// as a pushed page does.
+/// With [RawAdaptiveShell.branches] each destination keeps its own pages. Use
+/// the plain constructor when your router already does this.
 ///
-/// [body] is the app's: an `IndexedStack` of its own, or go_router's
-/// `StatefulNavigationShell`. [RawAdaptiveShell.branches] keeps a stack per
-/// destination itself.
-///
-/// A design system builds its app shell (its `<Look>AppShell`) on
-/// [RawAdaptiveShell.branches], and paints all of its navigation through it,
-/// at every width:
-///
-/// * [destinationBuilder] paints one destination from its
-///   [RawDestinationDetails]: its states ([WidgetState.selected] while it is
-///   the selected one, hovered, pressed, focused) and the mode it shows in.
-/// * [navigationBuilder] lays the built destinations out for
-///   [RawNavigationDetails.mode]: a row in a bar or a header, a column in a
-///   rail or a sidebar, with the design system's own parts round them (the
-///   app's name, an action). Beside anything else in a bar or a header, put
-///   [RawNavigationDetails.group] round the destinations alone.
-/// * A phone bar built outside the shell is not the shell's: it loses the
-///   tab bar, the selected state and keyboard navigation. The shell paints
-///   the bar too.
-/// * [modeForWidth] sets the design system's widths:
-///   `(width) => RawNavigationMode.fromWidth(width, sidebar: 1024)`, or a
-///   header from 600 up:
-///   `(width) => width < 600 ? RawNavigationMode.bar : RawNavigationMode.top`.
-/// * With [hideBarOnPush] (the default) a page pushed on a branch takes the
-///   bar's room at once, the bar springing away over it, and the bar comes
-///   back as it pops, the page giving it its room once it is in. What stands
-///   at a page's foot in a [RawToasterKeepClear] (a row of buttons, a
-///   floating button) rides on the bar meanwhile. A rail, a sidebar or a
-///   header stays beside the page. A popup on the
-///   branch (a dialog, a menu, a select's list, a date picker, a bottom
-///   sheet) is no page: the bar and the page's footer stay where they are.
-///   Turned off, the bar stays under pushed pages, as Cupertino's tab
-///   scaffold keeps its tab bar.
-/// * The bar keeps toasts above it, a header below it, and a rail or a
-///   sidebar beside it, so they centre on the page ([RawToasterKeepClear]);
-///   a popover prefers the side of its anchor clear of the bar.
-/// * [extendBody] runs the body under the navigation, for a bar or a header
-///   that floats over the page; the body's padding keeps its content clear.
-/// * A phone's keyboard comes up over the bar. The body is told how much of it
-///   reaches into the body, for a page that makes room for it itself; with
-///   [resizeToAvoidBottomInset] the shell makes that room.
-/// * [navigatorKeys] push onto a branch from outside (a notification
-///   opening a detail); a page pushed on the app's own navigator covers the
-///   whole shell (a full-screen editor).
+/// F6 moves the focus between the navigation and the page.
 ///
 /// ```dart
 /// RawAdaptiveShell(
@@ -522,7 +433,7 @@ enum RawBranchBackBehavior {
 /// {@category Recipes}
 /// {@category Navigation & shell}
 class RawAdaptiveShell extends StatefulWidget {
-  /// A shell over the app's own [body].
+  /// A shell round your own [body], such as the one of a router.
   const RawAdaptiveShell({
     super.key,
     required this.destinations,
@@ -554,23 +465,11 @@ class RawAdaptiveShell extends StatefulWidget {
        transitionMotion = RawMotion.none,
        assert(dampingRatio > 0 && stiffness > 0);
 
-  /// A shell whose body is one [Navigator] per destination, each starting
-  /// on its [branches] root page, built when first shown and kept: each
-  /// keeps its own stack. Choosing the selected destination again pops it
-  /// to its root. Back (Android's, Escape's route pop) pops the selected
-  /// branch, then at its root goes where [backBehavior] says, then leaves.
-  /// While the selected branch has a page over its root the bar steps away
-  /// ([hideBarOnPush]). Tab from a branch's page reaches the navigation, a
-  /// page with nothing to focus on it too, and Shift+Tab goes back to it.
+  /// A shell in which each destination has its own [Navigator], which starts at
+  /// its page in [branches] and keeps its pages and their state.
   ///
-  /// A change of destination switches at once, as Material's
-  /// `NavigationBar` over an `IndexedStack` does; a design system that
-  /// animates between destinations gives its [transitionBuilder]. Then both
-  /// are painted only while it runs, the one going out taking no pointer,
-  /// focus or screen reader, its tickers stopping once it is hidden, and
-  /// reduced motion switches at once. Each branch keeps its state. Focus in
-  /// the branch going out moves to the one coming in (where it was in it,
-  /// else its page); focus on the navigation stays there.
+  /// Selecting the selected destination again goes back to its first page. The
+  /// back button closes the last page, and then goes where [backBehavior] says.
   ///
   /// ```dart
   /// RawAdaptiveShell.branches(
@@ -621,57 +520,51 @@ class RawAdaptiveShell extends StatefulWidget {
   }) : body = null,
        assert(dampingRatio > 0 && stiffness > 0);
 
-  /// The cursor over a destination; a [WidgetStateMouseCursor] resolves per state.
-  /// Null: a click cursor over what presses, the one under it over what does not.
+  /// The mouse cursor over a destination; a [WidgetStateMouseCursor] can differ
+  /// by state. Null uses the click cursor over those that can be selected.
   final MouseCursor? mouseCursor;
 
-  /// The destinations to show, in order; [destinationBuilder] paints each.
+  /// The destinations, in order.
   final List<RawNavigationDestination> destinations;
 
-  /// The index of the selected destination in [destinations].
+  /// The place of the selected destination, from 0.
   final int selectedIndex;
 
-  /// Called with a destination chosen (the selected one again included);
-  /// null disables them all.
+  /// Called with the destination the user selects, also when it is already
+  /// selected. Null disables all of them.
   final ValueChanged<int>? onDestinationSelected;
 
-  /// Paints a destination.
+  /// Builds a destination.
   final RawDestinationBuilder destinationBuilder;
 
-  /// Lays out and paints the navigation round its destinations.
+  /// Builds the navigation round the destinations.
   final RawNavigationBuilder navigationBuilder;
 
-  /// The app's body; null with [branches].
+  /// The page beside the navigation; null with [branches].
   final Widget? body;
 
-  /// Each destination's root page; null with [body].
+  /// The first page of each destination; null with [body].
   final List<WidgetBuilder>? branches;
 
-  /// The branches' navigators' keys, to push onto a branch from outside;
-  /// null: the shell's own.
+  /// The keys of the navigators, one for each destination, to open a page from
+  /// outside. Null creates them.
   final List<GlobalKey<NavigatorState>>? navigatorKeys;
 
-  /// Where back goes from a branch at its root page.
+  /// Where the back button goes from the first page of a destination.
   final RawBranchBackBehavior backBehavior;
 
-  /// Whether the bar steps away while the selected branch has a page over
-  /// its root ([RawAdaptiveShell.branches]; a rail, a sidebar or a header
-  /// stays): a page route that covers the one under it. A popup route (a
-  /// dialog, a menu, a select's list, a bottom sheet) leaves the bar. False
-  /// keeps the bar under pushed pages, as Cupertino's tab scaffold does.
-  /// Always false over the app's own [body], which says so through
-  /// [showNavigation].
+  /// Whether the bar hides while a page is open over the first one. A rail, a
+  /// sidebar and a header always stay, and a dialog or a menu doesn't hide the
+  /// bar.
+  ///
+  /// It is always false with a [body] of your own; use [showNavigation] there.
   final bool hideBarOnPush;
 
-  /// Paints the branches as the destination changes, for a design system
-  /// that animates between destinations ([RawAdaptiveShell.branches]); null
-  /// switches at once.
+  /// Builds the change from one destination to another; null changes at once.
   final RawBranchTransitionBuilder? transitionBuilder;
 
-  /// How a [transitionBuilder]'s change of destination moves: a duration on
-  /// a curve, by default 250 ms on [Curves.linear] (the builder curves its
-  /// animations itself), a spring, or [RawMotion.none] (or a zero duration),
-  /// which switches at once, as reduced motion does.
+  /// How the change of [transitionBuilder] moves; [RawMotion.none] changes at
+  /// once.
   final RawMotion transitionMotion;
 
   static const RawMotion _branchMotion = RawMotion.timed(
@@ -679,13 +572,12 @@ class RawAdaptiveShell extends StatefulWidget {
     curve: Curves.linear,
   );
 
-  /// How the destinations show at every width; null: by the shell's width
-  /// ([modeForWidth]).
+  /// How the navigation shows; null decides by the width ([modeForWidth]).
   final RawNavigationMode? mode;
 
-  /// The mode for the shell's width, from its own constraints (the window's
-  /// width when they are unbounded); null: [RawNavigationMode.fromWidth],
-  /// Material's window size classes.
+  /// Returns how the navigation shows for the width of the shell. Null uses
+  /// [RawNavigationMode.fromWidth]: a bar below 600, a rail from there and a
+  /// sidebar from 1200.
   ///
   /// ```dart
   /// RawAdaptiveShell(
@@ -706,56 +598,39 @@ class RawAdaptiveShell extends StatefulWidget {
   /// ```
   final RawNavigationModeForWidth? modeForWidth;
 
-  /// Whether the bar shows: false while a page of the app's own is over a
-  /// root, and the bar springs away (a rail, a sidebar or a header stays).
+  /// Whether the bar shows. A rail, a sidebar and a header always show.
   final bool showNavigation;
 
-  /// How the bar comes and goes as [showNavigation] and [hideBarOnPush] say: a
-  /// spring ([RawMotion.spring]); a timed token or [RawMotion.none] runs as
-  /// [RawMotionPolicy.springOf] gives it. Null: `RawMotion.spring(dampingRatio:
-  /// 1, stiffness: 700)`, or the deprecated [dampingRatio] and [stiffness] when
-  /// given.
+  /// How the bar hides and comes back. Null is `RawMotion.spring(dampingRatio:
+  /// 1, stiffness: 700)`, or the old [dampingRatio] and [stiffness].
+  ///
+  /// A timed motion runs as a spring of the same duration.
   final RawMotion? navigationMotion;
 
-  /// The bar's spring damping ratio (ζ). Defaults to 1.
-  /// Deprecated: [navigationMotion] holds it.
+  /// The spring's damping ratio. Use [navigationMotion].
   @Deprecated(
     'Use navigationMotion: RawMotion.spring(dampingRatio: ..., stiffness: ...). This was deprecated in ui_core 3.1.0.',
   )
   final double dampingRatio;
 
-  /// The bar's spring stiffness (k). Defaults to 700.
-  /// Deprecated: [navigationMotion] holds it.
+  /// The spring's stiffness. Use [navigationMotion].
   @Deprecated(
     'Use navigationMotion: RawMotion.spring(dampingRatio: ..., stiffness: ...). This was deprecated in ui_core 3.1.0.',
   )
   final double stiffness;
 
-  /// Whether the body runs under the navigation (the bar, the header, the
-  /// rail or the sidebar) instead of beside it, for navigation that floats
-  /// over the page (a glass bar), as Material's `Scaffold.extendBody` and
-  /// `extendBodyBehindAppBar` let a page run under a bar.
+  /// Whether the page goes on behind the navigation, such as for a bar of
+  /// glass.
   ///
-  /// The body then takes the whole shell, the navigation painted over it,
-  /// and its [MediaQueryData.padding] on the navigation's side is the
-  /// navigation's extent there: the bar's height (as much of it as shows
-  /// while it springs away), the header's height, the rail's or the
-  /// sidebar's width on the reading start; or the safe inset there when that
-  /// is more. A list (which takes that padding) or a [SafeArea] keeps the
-  /// content clear of the navigation at its ends and scrolls under it. The
-  /// other sides keep their safe insets. Defaults to false: the body beside
-  /// the navigation, the navigation taking the safe inset on its side.
+  /// The page then gets the size of the navigation as [MediaQueryData.padding].
+  /// A list or a [SafeArea] uses it to keep its content clear.
   final bool extendBody;
 
-  /// Whether the body stands over the on-screen keyboard, as with Material's
-  /// `Scaffold.resizeToAvoidBottomInset`: it ends at the keyboard's top, and
-  /// inside it [MediaQueryData.viewInsets] tells of no keyboard. The
-  /// navigation stays where it is, the keyboard over a bar.
+  /// Whether the page gets shorter when the keyboard of a phone opens, as with
+  /// Material's `Scaffold.resizeToAvoidBottomInset`.
   ///
-  /// Defaults to false, for a design system whose page makes this room itself:
-  /// the body keeps its height, and its [MediaQueryData.viewInsets] is as much
-  /// of the keyboard as reaches into it, less a bar's height where the body
-  /// stands on the bar.
+  /// When false, the page keeps its height, and [MediaQueryData.viewInsets]
+  /// tells how much of it the keyboard covers.
   final bool resizeToAvoidBottomInset;
 
   RawMotion get _token =>

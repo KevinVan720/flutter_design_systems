@@ -8,21 +8,13 @@ import '../theme/theme.dart';
 import 'common.dart';
 import 'rise.dart';
 
-/// Where a piece of work stands: what an [AntWorkMark] shows.
+/// The state that an [AntWorkMark] shows.
 ///
 /// {@category Feedback}
 typedef AntWorkState = RawWorkState;
 
-/// A mark that says where a piece of work stands: an upload, a build, a step
-/// of a plan. A clock waits; at work a blue arc turns; two bars are a pause, a
-/// green check is done, a red cross is failed, and a gold mark needs its
-/// reader.
-///
-/// When [state] changes one sign goes as the other comes. Under Reduce Motion
-/// nothing turns and the states fade into each other.
-///
-/// A screen reader hears the state in words, or [semanticLabel]; beside words
-/// that say it already, give an empty one and the mark is silent.
+/// A small icon for the state of a task: waiting, running, paused, done, failed
+/// or waiting for the user.
 ///
 /// ```dart
 /// const AntWorkMark(state: AntWorkState.working)
@@ -30,7 +22,7 @@ typedef AntWorkState = RawWorkState;
 ///
 /// {@category Feedback}
 class AntWorkMark extends StatelessWidget {
-  /// A mark for work in [state].
+  /// An icon for [state].
   const AntWorkMark({
     super.key,
     required this.state,
@@ -39,17 +31,19 @@ class AntWorkMark extends StatelessWidget {
     this.style,
   });
 
-  /// Where the work stands.
+  /// The state.
   final AntWorkState state;
 
-  /// Its side, at the reader's normal text size; it grows with the text.
+  /// The width and height. It grows with the user's text size.
   final double size;
 
-  /// What a screen reader hears; null: the state in words; empty: nothing.
+  /// The name for a screen reader; the state in the app's language when null.
+  /// Use an empty one when a text beside it says the same.
   final String? semanticLabel;
 
-  /// Its look over [AntThemeData.workMarkStyle]: [AntStyle.iconColor] gives all
-  /// its signs one colour.
+  /// Its style, over [AntThemeData.workMarkStyle].
+  ///
+  /// Uses only `iconColor`, one colour for all states, and `motion`.
   final AntStyle? style;
 
   @override

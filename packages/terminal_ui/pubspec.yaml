@@ -1,6 +1,7 @@
 name: terminal_ui
 description: >-
-  Terminal widgets for Flutter: an app drawn on a character grid, with box-drawn panes, bracketed buttons, inverse selection and keys beside every action.
+  A design system for Flutter that looks like a program in a terminal: one typeface on a grid, frames drawn with lines
+  and buttons in brackets.
 version: 5.12.0
 homepage: https://wenkaifan0720.github.io/flutter_design_systems/terminal/
 documentation: https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/terminal/
@@ -17,9 +18,9 @@ screenshots:
     path: screenshots/desktop_light.webp
   - description: "Terminal on a 402 × 874 phone in light mode: the week's hours as bars, dots for what is left, and the entries of each day in a pane."
     path: screenshots/phone_light.webp
-  - description: "Terminal on a 1024 × 768 desktop in dark mode: a project's talk with times and names in columns, three pictures, and a box that asks before it sends."
+  - description: "Terminal on a 1024 × 768 desktop in dark mode: a project's chat with times and names in columns, three pictures, and a box that asks before it sends."
     path: screenshots/desktop_dark.webp
-  - description: "Terminal on a 402 × 874 phone in dark mode: tasks in panes by week, each with a coloured mark for its project, over a bar of places."
+  - description: "Terminal on a 402 × 874 phone in dark mode: tasks in panes by week, each with a coloured mark for its project, over a bar of main pages."
     path: screenshots/phone_dark.webp
 
 environment:

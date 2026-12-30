@@ -1,5 +1,4 @@
-/// Mentions and commands in a text field: people after `@`, something to insert
-/// after `/`, chosen from a list at the caret's line.
+/// [ApplianceMentions], for names after `@` and commands after `/` in a text field.
 library;
 
 import 'dart:math' as math;
@@ -18,22 +17,19 @@ import 'theme.dart';
 export 'package:ui_core/ui_core.dart'
     show RawMention, RawMentionOption, RawMentionTrigger, RawMentionsController;
 
-/// Mentions and commands in the text field in [child]: people after `@`,
-/// something to insert after `/`.
+/// Names after `@` and commands after `/` in the text field in [child].
 ///
-/// Typing one of the [triggers]' signs opens a list at that line. Typing on
-/// narrows it; the arrow keys and Enter, Tab or a press choose, Escape closes
-/// it for this word. What is chosen is one piece of the text, printed on a
-/// label in its colour: one Backspace takes it, and it is copied as its words.
+/// One of the signs in [triggers] opens a list that gets shorter while the user types. The arrow keys with Enter or
+/// Tab, or a press, choose, and Escape closes the list. A chosen name is one piece of the text: Backspace deletes all
+/// of it.
 ///
-/// Give the field a [RawMentionsController]: its `mentions` are the pieces,
-/// with their places in the text.
+/// Give the field a [RawMentionsController] to read the chosen ones from its `mentions`.
 ///
 /// ```dart
 /// ApplianceMentions(triggers: const [RawMentionTrigger('@', label: 'People', options: [RawMentionOption('@Ada Lovelace')])], child: const ApplianceTextField(labelText: 'Comment'))
 /// ```
 class ApplianceMentions extends StatelessWidget {
-  /// Mentions for the field in [child].
+  /// Mentions for the text field in [child].
   const ApplianceMentions({
     super.key,
     required this.triggers,
@@ -42,18 +38,16 @@ class ApplianceMentions extends StatelessWidget {
     required this.child,
   });
 
-  /// The signs, and what each offers.
+  /// The signs, with what each offers.
   final List<RawMentionTrigger> triggers;
 
-  /// A piece's colour, for one kind of mention from another; null: the signal's.
+  /// The colour of a chosen name; null uses the accent colour.
   final Color Function(RawMention mention)? colorOf;
 
-  /// Holds the field.
+  /// The text field, or a widget with it.
   final Widget child;
 
-  /// This part's style, over [ApplianceThemeData.mentionsStyle]: `fill`, `foreground`,
-  /// `textStyle`, `edge`, `side`, `shape`, `borderRadius` and `corners`, for the list.
-  /// Under it, [ApplianceThemeData.menuStyle].
+  /// The style of the list, over [ApplianceThemeData.mentionsStyle] and [ApplianceThemeData.menuStyle].
   final ApplianceStyle? style;
 
   @override

@@ -5,16 +5,9 @@ import '../../parts/icon_fill.dart';
 import '../../theme.dart';
 import '../../styled.dart' show Fluent2PartContentStyle;
 
-/// A Fluent glyph in a part's icon slot: [icon], the regular design, and
-/// its filled twin ([filled], or Fluent's own twin of [icon]) where the
-/// part asks for it. A part that fills its icon when hovered, pressed or
-/// chosen says so through [Fluent2IconActive]; the theme's
-/// [Fluent2ThemeData.iconFill] decides what that means (by default the
-/// filled twin while active). Outside such a part it draws [icon].
-///
-/// Drawn in the [IconTheme]'s size and colour unless [size] or [color] is
-/// given, so a part's slot sets them as it set its own icons. Any other
-/// widget in an icon slot is drawn as given.
+/// A Fluent icon that can be drawn filled. In a component it is filled while
+/// that is hovered, pressed or selected; [Fluent2ThemeData.iconFill] changes
+/// this. Elsewhere it is drawn as given.
 ///
 /// ```dart
 /// Fluent2Button(
@@ -24,7 +17,7 @@ import '../../styled.dart' show Fluent2PartContentStyle;
 /// )
 /// ```
 class Fluent2Icon extends StatelessWidget {
-  /// [icon], filling to [filled] (or Fluent's twin) where its part asks.
+  /// The icon [icon].
   const Fluent2Icon(
     this.icon, {
     this.filled,
@@ -34,23 +27,23 @@ class Fluent2Icon extends StatelessWidget {
     super.key,
   });
 
-  /// The regular design.
+  /// The regular icon.
   final IconData icon;
 
-  /// The filled design; Fluent's own twin of [icon] when null.
+  /// The filled icon; Fluent's own for [icon] when null.
   final IconData? filled;
 
-  /// The glyph's size; the [IconTheme]'s when null.
+  /// The size; the [IconTheme]'s when null.
   final double? size;
 
-  /// The glyph's colour; the [IconTheme]'s when null.
+  /// The colour; the [IconTheme]'s when null.
   final Color? color;
 
-  /// What a screen reader says; nothing when null, as most icons in a
-  /// labelled part.
+  /// The name for a screen reader; when null it is left out, which is right
+  /// beside a visible label.
   final String? semanticLabel;
 
-  /// The design drawn for [active] under [fill].
+  /// The icon to draw when [active], with the theme's [fill].
   IconData designFor(bool active, Fluent2IconFill fill) {
     final twin = filled;
     if (twin == null) return fluent2FillWhen(icon, active, fill);
@@ -85,25 +78,24 @@ class Fluent2Icon extends StatelessWidget {
   }
 }
 
-/// Whether the part around a [Fluent2Icon] is active (hovered, pressed or
-/// chosen), as the part says. A part of an app's own wraps its icon slot in
-/// one to fill a [Fluent2Icon] as Fluent's parts do.
+/// Tells the [Fluent2Icon]s below whether their component is hovered, pressed
+/// or selected. Use it for a component of your own.
 ///
 /// ```dart
 /// Fluent2IconActive(active: selected, child: icon)
 /// ```
 class Fluent2IconActive extends InheritedWidget {
-  /// [child] in a part that is [active] or not.
+  /// [child] in a component that is [active] or not.
   const Fluent2IconActive({
     super.key,
     required this.active,
     required super.child,
   });
 
-  /// Whether the part is hovered, pressed or chosen.
+  /// Whether the component is hovered, pressed or selected.
   final bool active;
 
-  /// The nearest part's say, or false outside any part.
+  /// The nearest value, or false when there is none.
   static bool of(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<Fluent2IconActive>()?.active ??
       false;
@@ -119,9 +111,8 @@ class Fluent2IconActive extends InheritedWidget {
   }
 }
 
-/// A part's icon slot: [icon] in [size] and [color] (an [IconTheme] over
-/// it, so an app's own widget takes them as an `Icon` would), in a part
-/// that is [active] or not ([Fluent2IconActive]).
+/// Gives [icon] its [size] and [color], and tells it whether its component is
+/// [active].
 Widget fluent2IconSlot(
   Widget icon, {
   double? size,
@@ -156,8 +147,7 @@ class _IconSlot extends StatelessWidget {
   }
 }
 
-/// Whether a part in [states] is active for its icon: hovered or pressed,
-/// and not disabled (as [fluent2FillOn] reads them).
+/// Whether an icon is active in [states]: hovered or pressed, and not disabled.
 bool fluent2IconActiveOn(Set<WidgetState> states) =>
     !states.contains(WidgetState.disabled) &&
     (states.contains(WidgetState.hovered) ||

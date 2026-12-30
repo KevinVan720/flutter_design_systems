@@ -6,10 +6,7 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 
-/// A list that is read again when it is pulled down from its top.
-///
-/// Words come with the pull. They darken once letting go refreshes the list,
-/// and stay until that is done.
+/// A list that is loaded again when the user pulls it down at its top.
 ///
 /// ```dart
 /// AntRefreshIndicator(
@@ -20,7 +17,7 @@ import 'common.dart';
 ///
 /// {@category Feedback}
 class AntRefreshIndicator extends StatelessWidget {
-  /// [child] refreshed by [onRefresh].
+  /// A list that calls [onRefresh].
   const AntRefreshIndicator({
     super.key,
     required this.onRefresh,
@@ -31,23 +28,25 @@ class AntRefreshIndicator extends StatelessWidget {
     this.style,
   });
 
-  /// Reads the list again; it is busy until this completes.
+  /// Loads the list again. The indicator is shown until the `Future` completes.
   final Future<void> Function() onRefresh;
 
-  /// The scrolling list.
+  /// The list.
   final Widget child;
 
-  /// What it says while it is pulled; "Refresh" in the reader's language when
-  /// null.
+  /// The text while it is pulled; "Refresh" in the app's language when null.
   final String? pullText;
 
-  /// What it says once letting go refreshes the list; [pullText] when null.
+  /// The text once letting go refreshes the list; [pullText] when null.
   final String? releaseText;
 
-  /// What a screen reader calls the action that refreshes it.
+  /// The name of the action for a screen reader; in the app's language when
+  /// null.
   final String? refreshLabel;
 
-  /// Its look over [AntThemeData.refreshIndicatorStyle]: the words.
+  /// Its style, over [AntThemeData.refreshIndicatorStyle].
+  ///
+  /// Uses only `foregroundColor` and `textStyle`.
   final AntStyle? style;
 
   @override

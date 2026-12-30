@@ -12,7 +12,7 @@ An action sheet lists a few commands for one item, with a way to cancel.
 
 ## How it is made
 
-`LedgerActionSheet.show<T>(context, …)` gives `Future<T?>`: Raises `actions` on a sheet titled `title` (on a phone off the bottom edge, at desktop width as a dialog) with Cancel at its foot.
+`LedgerActionSheet.show<T>(context, …)` gives `Future<T?>`: Shows `actions` in a sheet with `title`.
 
 - `BuildContext context`
 - `required String title`: Names the item or set of actions.
@@ -24,10 +24,10 @@ An action sheet lists a few commands for one item, with a way to cancel.
 
 `LedgerSheetAction<T>(label, …)`
 
-- `String label`: Its text.
-- `required T value`: What choosing it answers.
-- `Widget? icon`: A glyph before its text.
-- `bool isDestructiveAction = false`: Whether it cannot be taken back: set in the vermilion.
+- `String label`: Its label.
+- `required T value`: The result when it is chosen.
+- `Widget? icon`: Its icon.
+- `bool isDestructiveAction = false`: Whether it deletes something: it is red.
 
 Used with it: [`LedgerButton`](button.md).
 

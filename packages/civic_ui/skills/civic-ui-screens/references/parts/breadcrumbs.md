@@ -19,10 +19,10 @@ Breadcrumbs show where a page lies and lead back to the levels above it.
 
 `CivicBreadcrumb(…)`
 
-- `required String label`: Its name.
-- `Widget? labelWidget`: What stands in place of `label`'s words (a label with a count, words in two styles); null shows `label`, which stays its name to a screen reader.
-- `VoidCallback? onPressed`: Goes there; null for the page the reader is on, said in plain words.
-- `Uri? url`: The place's address, a route or a web address: with one, the crumb is read as a link to it (`CivicLink.url`); without one, as a button.
+- `required String label`: The label.
+- `Widget? labelWidget`: Shown instead of `label`.
+- `VoidCallback? onPressed`: Called when pressed; null for the current page, which is no link.
+- `Uri? url`: The address of the page, for the browser and a screen reader.
 
 Used with it: [`CivicButton`](button.md).
 

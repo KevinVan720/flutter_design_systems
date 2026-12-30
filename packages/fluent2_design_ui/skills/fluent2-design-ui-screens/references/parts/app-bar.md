@@ -14,12 +14,12 @@ An app bar names the current page and holds its main actions.
 `Fluent2AppBar(…)`
 
 - `Widget? title`: Identifies the current screen.
-- `Widget? caption`: The quiet line over a root's title (the workspace, the month).
-- `Widget? leading`: Replaces the route's own exit; leave null.
-- `String? backLabel`: Where back goes, as the crumb and the back button name it.
+- `Widget? caption`: A small line above the title, only on the first page of a destination.
+- `Widget? leading`: Replaces the back or close button, which appears by itself.
+- `String? backLabel`: The name of the page that back goes to, for the back button.
 - `List<Widget> actions = const []`: Widgets at the action end of the bar.
-- `Key? bellKey`: The walkthrough keys set on the account's bell and avatar.
-- `Key? avatarKey`: The account avatar's key, for tests and tours.
+- `Key? bellKey`: The key of the notifications button, for tests and tours.
+- `Key? avatarKey`: The key of the account's avatar, for tests and tours.
 
 Used with it: [`Fluent2Button`](button.md).
 

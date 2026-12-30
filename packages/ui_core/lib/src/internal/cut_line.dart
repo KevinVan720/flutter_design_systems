@@ -1,18 +1,13 @@
-/// How a paragraph cut short is painted with whole letters. Internal; not
-/// exported.
+/// Paints text that is cut off without losing the bottom of its letters.
+/// Internal; not exported.
 library;
 
 import 'package:flutter/rendering.dart';
 
 import 'label_line.dart';
 
-/// Paints [child] at [offset]; where it is a paragraph cut short, without the
-/// clip that takes the feet and the accents of its letters.
-///
-/// A paragraph with more words than room clips itself to its box, and a line
-/// set lower than its font's letters is a box lower than they are. The words
-/// are laid out again as the paragraph lays them out and painted where it
-/// paints them, so nothing but the missing part of the letters changes.
+/// Paints [child] at [offset]. If it is a text that is cut off, the bottom of
+/// letters such as g and the accents of capital letters stay whole.
 void paintWholeLetters(
   PaintingContext context,
   RenderBox child,

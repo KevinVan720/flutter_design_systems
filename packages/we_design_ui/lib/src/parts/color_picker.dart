@@ -9,7 +9,7 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 
-/// A field of shades with a strip of hues under it, to pick any colour.
+/// An area and a slider to choose any colour, with its code below them.
 ///
 /// ```dart
 /// WeColorPicker(
@@ -20,7 +20,7 @@ import 'common.dart';
 ///
 /// {@category Inputs}
 class WeColorPicker extends StatefulWidget {
-  /// A picker at the colour [value].
+  /// A picker with [value].
   const WeColorPicker({
     super.key,
     required this.value,
@@ -29,17 +29,19 @@ class WeColorPicker extends StatefulWidget {
     this.style,
   });
 
-  /// The colour picked.
+  /// The selected colour.
   final Color value;
 
-  /// Called with the colour as it changes.
+  /// Called with the new colour while it changes.
   final ValueChanged<Color> onChanged;
 
-  /// Whether a second strip sets how clear the colour is.
+  /// Whether the opacity can be set too.
   final bool showAlpha;
 
-  /// Its look over [WeThemeData.pickerStyle]: the words, and the
-  /// knobs' ring as [WeStyle.iconColor].
+  /// Its style, over [WeThemeData.pickerStyle].
+  ///
+  /// Uses only `foregroundColor` and `textStyle`, and `iconColor` for the ring
+  /// of the handles.
   final WeStyle? style;
 
   @override

@@ -4,11 +4,9 @@ import 'package:ui_core/ui_core.dart';
 import '../components/chip/chip.dart';
 import 'option_paper.dart';
 
-/// A calendar with ranges to choose by their names, "Last 7 days": in a list
-/// beside its months, or in a row over them where there is no room for it. Not
-/// exported.
+/// A calendar with a list of ranges such as "Last 7 days".
 class LedgerNamedRanges extends StatelessWidget {
-  /// The [ranges] of [calendar], whose [months] months are [width] wide.
+  /// A [calendar] with [ranges].
   const LedgerNamedRanges({
     super.key,
     required this.controller,
@@ -19,16 +17,16 @@ class LedgerNamedRanges extends StatelessWidget {
     required this.calendar,
   });
 
-  /// What the calendar shows and has chosen.
+  /// What the calendar shows and what is chosen.
   final RawCalendarController controller;
 
   /// The ranges.
   final List<RawNamedDateRange> ranges;
 
-  /// How many months show.
+  /// How many months are shown.
   final int months;
 
-  /// How wide they are at the least beside the list.
+  /// The least width of the months beside the list.
   final double width;
 
   /// Called with the range that is pressed.
@@ -37,7 +35,7 @@ class LedgerNamedRanges extends StatelessWidget {
   /// The months.
   final Widget calendar;
 
-  /// The room the list takes beside the months.
+  /// The width of the list beside the months.
   static const double room = 216;
 
   static const double _gap = 24;

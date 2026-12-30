@@ -16,7 +16,7 @@ A split button joins an action with a menu of its variants.
 - `required Widget label`: Name of the primary action.
 - `required VoidCallback? onPressed`: Saves the current draft.
 - `required List<RawSplitAction> actions`: Supplies the alternate save action.
-- `bool filled = false`: Whether both halves are the signal key.
+- `bool filled = false`: Whether both look as the main button of a page.
 - `String? menuLabel`: Names the control that opens the alternate action.
 
 ## Choose how to save

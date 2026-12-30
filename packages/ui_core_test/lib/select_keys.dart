@@ -1,4 +1,4 @@
-/// A test a design system runs on its select ([testSelectKeys]).
+/// A test for the arrow keys in a design system's select ([testSelectKeys]).
 ///
 /// ```dart
 /// testSelectKeys(
@@ -15,15 +15,11 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-/// Tests that the arrow keys go on from the value of a [select], however its list
-/// was opened: with a click, with Return or with Space. The first Down and Return
-/// choose the option after the value, the first Up and Return the one before it.
+/// Tests that the arrow keys in a [select] start from its value, whether the list was opened with a click, Enter or
+/// Space.
 ///
-/// A list that a click opened often loses the first key: it lands on the value,
-/// and the press looks as if it did nothing.
-///
-/// [app] makes the design system's app with a home. [select] takes the options,
-/// the one that is the value and what is called with the choice.
+/// [app] puts a home page in the design system's app. [select] builds the select with the options, the value and the
+/// callback for a choice.
 void testSelectKeys({
   required Widget Function(Widget home) app,
   required Widget Function(

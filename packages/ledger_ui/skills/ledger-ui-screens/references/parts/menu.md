@@ -16,7 +16,7 @@ A menu is a list of commands or choices that opens from a button.
 
 - `required List<LedgerMenuItem<T>> items`: The menu rows, including their labels and callbacks.
 - `T? value`: The one in force, marked in the list.
-- `ValueChanged<T>? onChanged`: Called with the value of the item pressed, the chosen one's too (a menu closes on any choice); null leaves the menu inert.
+- `ValueChanged<T>? onChanged`: Called with the value of the entry that is pressed, also of the chosen one; null disables the menu.
 - `Widget? head`: Optional heading set above the rows.
 - `String? semanticLabel`: Names the list of commands.
 
@@ -24,11 +24,11 @@ A menu is a list of commands or choices that opens from a button.
 
 `LedgerMenuItem<T>(…)`
 
-- `required T value`: What choosing it gives the menu's `onChanged`.
-- `required String label`: The item's text.
-- `Widget? leading`: A sign before the text.
-- `num? amount`: An amount at the item's end, in the mono.
-- `bool enabled = true`: Whether it can be chosen; a disabled item stands in the muted text colour.
+- `required T value`: What `LedgerMenu.onChanged` is called with.
+- `required String label`: Its label.
+- `Widget? leading`: What is before the label, usually an icon.
+- `num? amount`: An amount at its end.
+- `bool enabled = true`: Whether it can be chosen.
 
 Used with it: [`LedgerButton`](button.md), [`LedgerSheet`](bottom-sheet.md).
 

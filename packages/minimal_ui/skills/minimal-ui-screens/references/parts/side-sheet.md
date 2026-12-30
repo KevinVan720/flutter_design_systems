@@ -12,7 +12,7 @@ A side sheet opens at the side of the window and keeps the page in place beside 
 
 ## How it is made
 
-`showMinimalSheet<T>(context, …)` gives `Future<T?>`: Shows a `MinimalSheet` from `side` over the whole app, on a dimmed page: it slides in on a spring with no overshoot, settling in about 180 ms (fades, under Reduce Motion), focus moves into it and back to the opener when it closes; Escape, a tap on the scrim, a drag toward its edge or its close button closes it.
+`showMinimalSheet<T>(context, …)` gives `Future<T?>`: Opens a `MinimalSheet` at the `side` of the screen, over the app.
 
 - `BuildContext context`
 - `required WidgetBuilder builder`: Builds the content inside the sheet.
@@ -27,11 +27,11 @@ A side sheet opens at the side of the window and keeps the page in place beside 
 
 `MinimalSheetAction(label, …)`
 
-- `Widget label`: What it says.
-- `required VoidCallback? onPressed`: What the button performs; null turns it off.
-- `bool isDefaultAction = false`: The confirming register: the accent button rather than the bordered one.
+- `Widget label`: The label.
+- `required VoidCallback? onPressed`: Called when pressed; null disables it.
+- `bool isDefaultAction = false`: Whether it is the main button, in the accent colour.
 
-`MinimalSheetAction.cancel(…)`: The dismissive action, saying `label`: it closes the sheet, as `Navigator.maybePop` does. Without `onPressed`, `isDefaultAction`.
+`MinimalSheetAction.cancel(…)`: A button labelled `label` that closes the sheet. Without `onPressed`, `isDefaultAction`.
 
 `MinimalSide`: `top`, `bottom`, `start`, `end`
 

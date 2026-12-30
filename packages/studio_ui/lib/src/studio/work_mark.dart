@@ -10,16 +10,12 @@ import 'theme.dart';
 
 export 'package:ui_core/ui_core.dart' show RawWorkState;
 
-/// A mark that says where a piece of work stands: an upload, a build, a step of
-/// a plan. An illuminated push button: unlit with three dots it waits, two bars
-/// in amber are a pause, a check in amber is done; lit amber with a question
-/// mark it needs its reader, and lit red with a cross it has failed. At work it
-/// is the spinner's ring of lamps.
+/// A small mark for the state of some work, as an upload or a step of a plan:
+/// waiting, working, paused, done, failed or with a question for the user. With
+/// Reduce Motion the ring for "working" stands still.
 ///
-/// When [state] changes, one legend goes dark and the next comes on. Under
-/// Reduce Motion the ring stands still. A screen reader hears the state in
-/// words, or [semanticLabel]; beside words that say it already, give an empty
-/// one and the mark is silent.
+/// A screen reader reads the state. When a text beside it says it already, give
+/// an empty [semanticLabel].
 ///
 /// ```dart
 /// const StudioWorkMark(state: RawWorkState.working)
@@ -34,20 +30,21 @@ class StudioWorkMark extends StatelessWidget {
     this.style,
   });
 
-  /// Where the work stands.
+  /// The state of the work.
   final RawWorkState state;
 
-  /// Its side, at the reader's normal text size; it grows with the text.
+  /// The width and height at the normal text size. It grows with the user's
+  /// text size.
   final double size;
 
-  /// What a screen reader hears; null: the state in the reader's language;
-  /// empty: nothing.
+  /// The name for a screen reader; null says the state in the user's language,
+  /// and an empty text says nothing.
   final String? semanticLabel;
 
-  /// This part's style, over [StudioComponentThemes.workMark]: `fill` the unlit
-  /// key, `foreground` the legends on it, `iconColor` the light.
+  /// Its style, over [StudioComponentThemes.workMark].
   ///
-  /// Uses only `fill`, `foreground`, `iconColor` and `motion`.
+  /// Uses only `backgroundColor` for the surface, `foregroundColor` for the
+  /// lines on it, `iconColor` for the light, and `motion`.
   final StudioStyle? style;
 
   @override

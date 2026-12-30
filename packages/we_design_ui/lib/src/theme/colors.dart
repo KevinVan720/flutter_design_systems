@@ -1,12 +1,11 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/painting.dart';
 
-/// WeUI's colours: white on grey, one green for what matters, blue-grey for
-/// words that can be pressed. Each says which of WeUI's tokens it is.
+/// The colours of a theme.
 ///
-/// [careLight] and [careDark] are WeUI's care mode, for readers who need words
-/// and signs to stand out more: a theme takes them when the system asks for
-/// more contrast, or from the start with `care: true`.
+/// [careLight] and [careDark] have stronger colours for text. A user who asked
+/// the device for more contrast gets them, or everybody with `care: true` in
+/// [WeThemeData].
 ///
 /// ```dart
 /// WeThemeData.light().copyWith(
@@ -17,7 +16,7 @@ import 'package:flutter/painting.dart';
 /// {@category Theme}
 @immutable
 class WeColors with Diagnosticable {
-  /// Every colour given.
+  /// Colours with every value given.
   const WeColors({
     required this.brightness,
     required this.page,
@@ -49,7 +48,7 @@ class WeColors with Diagnosticable {
     required this.scrim,
   });
 
-  /// The colours of the light look.
+  /// The colours of the light theme.
   static const WeColors light = WeColors(
     brightness: Brightness.light,
     page: Color(0xFFEDEDED),
@@ -81,7 +80,7 @@ class WeColors with Diagnosticable {
     scrim: Color(0x80000000),
   );
 
-  /// The colours of the dark look.
+  /// The colours of the dark theme.
   static const WeColors dark = WeColors(
     brightness: Brightness.dark,
     page: Color(0xFF111111),
@@ -113,7 +112,7 @@ class WeColors with Diagnosticable {
     scrim: Color(0x80000000),
   );
 
-  /// The light look in care mode: darker words, a deeper green.
+  /// The light colours with darker text and a darker green.
   static const WeColors careLight = WeColors(
     brightness: Brightness.light,
     page: Color(0xFFEDEDED),
@@ -145,7 +144,7 @@ class WeColors with Diagnosticable {
     scrim: Color(0x80000000),
   );
 
-  /// The dark look in care mode: lighter words.
+  /// The dark colours with lighter text.
   static const WeColors careDark = WeColors(
     brightness: Brightness.dark,
     page: Color(0xFF111111),
@@ -177,104 +176,100 @@ class WeColors with Diagnosticable {
     scrim: Color(0x80000000),
   );
 
-  /// Light or dark.
+  /// Whether it is light or dark.
   final Brightness brightness;
 
-  /// The page. WeUI calls it BG-0.
+  /// The background of the page; BG-0 in WeUI.
   final Color page;
 
-  /// A tab bar, and the ground of an action sheet. BG-1.
+  /// The background of a tab bar and an action sheet; BG-1.
   final Color bar;
 
-  /// Rows, cards, dialogs, sheets. BG-2.
+  /// The background of rows, cards, dialogs and sheets; BG-2.
   final Color card;
 
-  /// The block behind the chosen row of a picker. BG-3.
+  /// The background of the selected row of a picker; BG-3.
   final Color block;
 
-  /// The dark square in the middle of the page, and a tooltip. BG-4.
+  /// The background of a toast and a tooltip; BG-4.
   final Color toast;
 
-  /// What stands higher than a sheet: a menu. BG-5.
+  /// The background of a menu; BG-5.
   final Color raised;
 
-  /// Words and icons. FG-0.
+  /// Text and icons; FG-0.
   final Color ink;
 
-  /// The second of two actions. FG-HALF.
+  /// The text of the less important of two buttons; FG-HALF.
   final Color inkHalf;
 
-  /// Labels, second lines, names of groups. FG-1.
+  /// Labels, second lines and the titles of groups; FG-1.
   final Color inkMuted;
 
-  /// Hints, notes, arrows. FG-2.
+  /// Hints, notes and arrows; FG-2.
   final Color inkFaint;
 
-  /// The words of a part that is off. FG-4.
+  /// The text of something disabled; FG-4.
   final Color inkOff;
 
-  /// A line between two things, and what lies over a row while it is held.
-  /// FG-3.
+  /// Lines, and the colour over a pressed row; FG-3.
   final Color line;
 
-  /// The ground of a plain button and of what is off. FG-5.
+  /// The background of a grey button and of something disabled; FG-5.
   final Color fill;
 
-  /// The one main action, the open place, what is on. BRAND.
+  /// The main button, the current page and what is on; BRAND.
   final Color accent;
 
-  /// Words and icons on [accent].
+  /// Text and icons on [accent].
   final Color onAccent;
 
-  /// Words that can be pressed. LINK.
+  /// Text that can be pressed; LINK.
   final Color link;
 
-  /// What is wrong, what destroys something, a badge. RED.
+  /// Errors, buttons that delete something, and badges; RED.
   final Color danger;
 
-  /// What needs a look before it goes wrong. ORANGE.
+  /// Warnings; ORANGE.
   final Color warning;
 
-  /// YELLOW.
+  /// Yellow; YELLOW.
   final Color yellow;
 
-  /// GREEN.
+  /// A light green; GREEN.
   final Color green;
 
-  /// The reader's own words in a talk. LIGHTGREEN, in care mode too: the dark
-  /// green WeUI has there is for signs on white, and black words on it are hard
-  /// to read.
+  /// The background of the user's own messages in a chat; LIGHTGREEN.
   final Color lightGreen;
 
-  /// What is only told. BLUE.
+  /// Information; BLUE.
   final Color blue;
 
-  /// The second line of a chart. INDIGO.
+  /// The second line of a chart; INDIGO.
   final Color indigo;
 
-  /// PURPLE.
+  /// Purple; PURPLE.
   final Color purple;
 
-  /// What lies over a part under a pointer.
+  /// The colour over something under the pointer.
   final Color hover;
 
-  /// What lies over a filled button while it is held.
+  /// The colour over a filled button while it is pressed.
   final Color mask;
 
-  /// What dims the page under a dialog.
+  /// The colour over the page behind a dialog.
   final Color scrim;
 
-  /// Whether these are the colours of the dark look.
+  /// Whether these are dark colours.
   bool get isDark => brightness == Brightness.dark;
 
-  /// [color] with the quiet tone of a pointer over it.
+  /// [color] for something under the pointer.
   Color hovered(Color color) => Color.alphaBlend(hover, color);
 
-  /// [color] with the grey of a finger that holds it.
+  /// [color] for something that is pressed.
   Color held(Color color) => Color.alphaBlend(line, color);
 
-  /// These with [color] in place of the green, and white words on it, or black
-  /// ones where it is light.
+  /// A copy with [color] instead of the green, and white or black text on it.
   WeColors withAccent(Color color) => copyWith(
     accent: color,
     onAccent: color.computeLuminance() > 0.6
@@ -282,7 +277,8 @@ class WeColors with Diagnosticable {
         : const Color(0xFFFFFFFF),
   );
 
-  /// These colours in care mode. One that an app has changed stays as it is.
+  /// A copy with stronger colours for text. Those that you changed stay as they
+  /// are.
   WeColors get care {
     final from = isDark ? dark : light, to = isDark ? careDark : careLight;
     if (this == to) return this;
@@ -323,7 +319,7 @@ class WeColors with Diagnosticable {
     scrim: all[26],
   );
 
-  /// A copy with the colours given changed.
+  /// A copy with the values you give.
   WeColors copyWith({
     Brightness? brightness,
     Color? page,
@@ -445,26 +441,26 @@ class WeColors with Diagnosticable {
   }
 }
 
-/// What a banner, a badge or a tag says about its words.
+/// The kind of a banner, a badge or a tag, which sets its colour.
 ///
 /// {@category Theme}
 enum WeTone {
-  /// Only a name: the greys and the ink.
+  /// Nothing special; grey.
   neutral,
 
-  /// Something to know.
+  /// Information; blue.
   info,
 
-  /// It went well.
+  /// A success; green.
   success,
 
-  /// It needs a look.
+  /// A warning; orange.
   warning,
 
-  /// It is wrong, or destroys something.
+  /// An error, or something that is deleted; red.
   danger;
 
-  /// Its colour among [colors]; the ink for [neutral].
+  /// Its colour in [colors]; that of the text for [neutral].
   Color of(WeColors colors) => switch (this) {
     neutral => colors.ink,
     info => colors.blue,

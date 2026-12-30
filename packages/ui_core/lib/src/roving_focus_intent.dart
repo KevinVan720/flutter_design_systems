@@ -1,6 +1,4 @@
-/// The move the arrow keys make in a [RawSegmentedButton], a [RawTabBar] or
-/// any [RawRovingFocusGroup], as an [Intent], so an app changes a key the
-/// Flutter way.
+/// The intent with which the arrow keys move in a group.
 library;
 
 import 'package:flutter/widgets.dart';
@@ -9,11 +7,11 @@ import 'roving_focus.dart' show RawRovingFocusGroup;
 import 'tabs.dart' show RawTabBar;
 import 'toggle_group.dart' show RawSegmentedButton;
 
-/// Where a [RawRovingFocusIntent] moves the focus in its group.
+/// Where a [RawRovingFocusIntent] moves the focus.
 ///
 /// {@category Accessibility}
 enum RawRovingFocusMove {
-  /// To the next enabled item, in the group's order.
+  /// To the next enabled item.
   next,
 
   /// To the previous enabled item.
@@ -26,15 +24,11 @@ enum RawRovingFocusMove {
   last,
 }
 
-/// Moves the focus to another item of a [RawSegmentedButton] or a
-/// [RawTabBar] (and, in a one-choice toggle group, chooses it).
+/// The intent with which the arrow keys, Home and End move the focus in a [RawRovingFocusGroup], a [RawTabBar] or a
+/// [RawSegmentedButton].
 ///
-/// The group binds its arrows, Home and End to it, with a [Shortcuts] inside
-/// it, as Flutter's `RadioGroup` binds its arrows. To change what a move does, put an [Actions] with an action for
-/// this intent round the group: the group's own action is
-/// [Action.overridable], so the app's runs in its place. To add a key, bind
-/// it to this intent in a [Shortcuts] round the group: the intent is
-/// invoked where the focus is, inside the group.
+/// To change what a key does, put an [Actions] for this intent round the group. To add a key, put a [Shortcuts] for it
+/// there.
 ///
 /// ```dart
 /// Actions(
@@ -52,7 +46,7 @@ enum RawRovingFocusMove {
 ///
 /// {@category Accessibility}
 class RawRovingFocusIntent extends Intent {
-  /// An intent to make [move].
+  /// Moves the focus as [move] says.
   const RawRovingFocusIntent(this.move);
 
   /// Where the focus goes.

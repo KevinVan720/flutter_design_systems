@@ -22,14 +22,14 @@ A select holds one answer from a fixed list that opens when it is pressed.
 - `String? helperText`: The help text under it.
 - `String? errorText`: An error under the field; the red jewel at the window's end lights.
 - `FocusNode? focusNode`: The focus node; null creates one.
-- `StreamlineStyle? menuStyle`: The list's style over `StreamlineThemeData.menuStyle`.
+- `StreamlineStyle? menuStyle`: The style of its list, over `StreamlineThemeData.menuStyle`.
 
 ## Its pieces
 
 `StreamlineSelectItem<T>(…)`
 
 - `required T value`: The value it stands for.
-- `required String label`: Its name.
+- `required String label`: Its label.
 - `bool enabled = true`: Whether it can be chosen.
 
 ## Choose a paper size

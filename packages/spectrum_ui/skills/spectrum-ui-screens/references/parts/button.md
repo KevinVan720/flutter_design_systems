@@ -21,14 +21,14 @@ A button runs an action on the current screen.
 - `SpectrumButtonVariant variant = SpectrumButtonVariant.primary`: What the button is for: `accent` for the one main action of a page, `primary` and `secondary` for others, `negative` for one that deletes.
 - `SpectrumFillStyle? fillStyle`: Filled, or with an outline. When null, the theme's `outlinedButtons` says it.
 - `SpectrumSize size = SpectrumSize.m`: How large it is, from `SpectrumSize.xs` to `SpectrumSize.xl`.
-- `SpectrumStaticColor? staticColor`: Its colour on a picture or a coloured ground.
+- `SpectrumStaticColor? staticColor`: White or black, for a button on a picture or a coloured background.
 - `bool pending = false`: Whether the action is still running. A ring takes the place of the words after a second, and presses are ignored.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
-- `String? semanticLabel`: What a screen reader reads instead of the text.
-- `WidgetStatesController? statesController`: Its states, to read or to set.
+- `String? semanticLabel`: The name for a screen reader; the label when null.
+- `WidgetStatesController? statesController`: The states it shows; null creates a controller.
 
-`SpectrumButton.icon(…)`: A round button that holds one icon. Without `child`.
+`SpectrumButton.icon(…)`: A button with only an icon. Without `child`.
 
 ## Its pieces
 

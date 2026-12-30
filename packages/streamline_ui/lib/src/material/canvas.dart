@@ -4,10 +4,9 @@ import 'package:flutter/widgets.dart';
 
 import 'ink.dart';
 
-/// What a painter in a [StreamlinePaint] draws a part's body with: boxes,
-/// circles and lines in a colour or a gradient, the shadow a box casts and the
-/// shade inside one. On the web all of it is one program, the one Streamline's
-/// own parts are drawn with.
+/// Draws boxes, circles, lines, and the shadows outside and inside a box, as Streamline's components draw them, in the
+/// painter of a [StreamlinePaint]. On the web everything drawn with it uses one shader, which those components have
+/// already prepared.
 ///
 /// ```dart
 /// class SignalLamp extends CustomPainter {
@@ -38,22 +37,20 @@ import 'ink.dart';
 /// }
 /// ```
 ///
-/// It reads a [LinearGradient] and a [RadialGradient] of up to eight colours,
-/// without a [Gradient.transform], a focal point or a [TileMode] other than
-/// [TileMode.clamp]. Anything else, a [SweepGradient] say, is painted as Flutter
-/// paints it, and looks the same: on the web it only takes a program of its own.
-/// So does all of it in a painter that is not in a [StreamlinePaint]. A free path
-/// and words go on the [Canvas] itself.
+/// A [LinearGradient] or [RadialGradient] may have up to eight colours, and no [Gradient.transform], no focal point and
+/// no [TileMode] but [TileMode.clamp]. Any other gradient, such as a [SweepGradient], looks as it does in Flutter but
+/// needs a shader of its own on the web; so does everything in a painter outside a [StreamlinePaint]. Text and other
+/// paths go on the [Canvas] itself.
 ///
 /// {@category Display}
 class StreamlineCanvas {
-  /// Draws on [canvas], in its turn with what is drawn there directly.
+  /// Draws on [canvas], in order with what is drawn on it directly.
   const StreamlineCanvas(Canvas canvas) : _canvas = canvas;
 
   final Canvas _canvas;
 
-  /// [box] filled with [color] or [gradient], or its outline [stroke] wide, half
-  /// of that on each side of its edge. Only what lies inside [within] shows.
+  /// Draws [box] filled with [color] or [gradient], or its outline [stroke] wide, half of it on each side of the edge.
+  /// Only what is inside [within] shows.
   ///
   /// The gradient is laid out on the box, as in a [BoxDecoration].
   void box(
@@ -86,7 +83,7 @@ class StreamlineCanvas {
       ..restore();
   }
 
-  /// A circle of [radius] round [center], as [box].
+  /// Draws a circle of [radius] round [center]; the rest is as in [box].
   void circle(
     Offset center,
     double radius, {
@@ -105,8 +102,7 @@ class StreamlineCanvas {
     within: within,
   );
 
-  /// A straight line of [color] from [from] to [to], [width] wide, its ends as
-  /// [cap] says.
+  /// Draws a straight line of [color] from [from] to [to], [width] wide and with the ends of [cap].
   void line(
     Offset from,
     Offset to, {
@@ -133,8 +129,7 @@ class StreamlineCanvas {
     _canvas.restore();
   }
 
-  /// The [shadow] that [box] casts. It lies under all of the box, so draw it
-  /// before the box.
+  /// Draws the [shadow] that [box] casts. It covers the area under the box too, so draw it before the box.
   void shadow(RRect box, BoxShadow shadow) {
     final cast = box.shift(shadow.offset).inflate(shadow.spreadRadius);
     if (shadow.blurStyle != BlurStyle.normal) {
@@ -146,9 +141,7 @@ class StreamlineCanvas {
     }
   }
 
-  /// The shade that falls into [box] from its edges, as if it were cut out of
-  /// what is round it: all of the box but where [shadow] would lie, turned
-  /// inside out. Draw it after the box.
+  /// Draws a shadow inside [box], along its edges, as if the box were a hole. Draw it after the box.
   void shade(RRect box, BoxShadow shadow) => _canvas.recess(
     box,
     box.shift(shadow.offset).deflate(shadow.spreadRadius),

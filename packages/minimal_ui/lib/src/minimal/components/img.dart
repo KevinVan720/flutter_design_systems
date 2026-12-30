@@ -7,71 +7,64 @@ import '../helpers/styled.dart';
 import '../component_themes.dart';
 import '../theme.dart';
 
-/// What a [MinimalPlaceholderImage] stands for: it picks the placeholder's glyph and
-/// seeds its tint.
+/// What a [MinimalPlaceholderImage] stands for, which gives it its icon.
 enum MinimalMediaKind {
-  /// A dish, a drink, a table.
+  /// Something to eat or drink.
   food,
 
-  /// A place, a stay, a trip.
+  /// A journey or a place to stay.
   travel,
 
-  /// A thing for sale.
+  /// Something to buy.
   product,
 
-  /// A space, a space.
+  /// A room or a house.
   interior,
 
-  /// A pattern, a texture: nothing in particular.
+  /// Nothing in particular.
   abstract,
 
-  /// An avatar.
+  /// A person.
   avatar,
 
-  /// A sport, a workout.
+  /// Sport.
   athletic,
 
-  /// A gathering, a stage, a ticket.
+  /// An event.
   event,
 
-  /// A landscape, a plant, an animal.
+  /// Nature.
   nature,
 }
 
-/// Reference to a placeholder image — never a URL, because network images
-/// are banned so every render is deterministic and offline-safe.
-///
-/// The kind and the index seed the painter, so the same reference always
-/// draws the same placeholder.
+/// A drawn picture for a place where a photo is still missing. The same [kind]
+/// and [index] always give the same one.
 ///
 /// ```dart
 /// MinimalPlaceholderImage(MinimalMediaKind.product, 3)
 /// ```
 @immutable
 class MinimalPlaceholderImage {
-  /// The [index]th placeholder of [kind].
+  /// The drawn picture [index] of [kind].
   const MinimalPlaceholderImage(this.kind, this.index);
 
   /// What it stands for.
   final MinimalMediaKind kind;
 
-  /// Which one: the same index draws the same placeholder.
+  /// Which one it is; they differ a little in their grey.
   final int index;
 }
 
-/// An image in the theme's `shapes.small` inside a hairline: a photograph
-/// ([MinimalMedia.photo]) or Minimal's placeholder, a muted, deterministic
-/// gradient under a faint diagonal hatch, the drafting-table sign for "an
-/// image goes here". A photograph shows the placeholder while it loads and
-/// if it fails.
+/// A picture with a thin border: a photo with [MinimalMedia.photo], or a drawn
+/// one until there is a photo.
 ///
-/// Decorative unless given a [semanticLabel].
+/// A screen reader skips it unless it has a [semanticLabel].
 ///
 /// ```dart
 /// MinimalMedia.photo(AssetImage('assets/bakery.jpg'), height: 180)
 /// ```
 class MinimalMedia extends StatelessWidget {
-  /// The placeholder [src] in a frame.
+  /// The drawn picture [src].
   const MinimalMedia(
     MinimalPlaceholderImage this.src, {
     super.key,
@@ -84,8 +77,8 @@ class MinimalMedia extends StatelessWidget {
     this.style,
   }) : photo = null;
 
-  /// The photograph [photo] in a frame, [placeholder] standing while it
-  /// loads and if it fails.
+  /// The photo [photo]. The [placeholder] shows while it loads and when it
+  /// can't be loaded.
   const MinimalMedia.photo(
     ImageProvider this.photo, {
     super.key,
@@ -99,46 +92,40 @@ class MinimalMedia extends StatelessWidget {
     this.style,
   }) : src = placeholder;
 
-  /// The placeholder it draws: for a photograph, the one that stands while
-  /// it loads and if it fails (a quiet abstract one when null).
+  /// The drawn picture; for a photo, the one that shows until it is loaded, or
+  /// a plain one when null.
   final MinimalPlaceholderImage? src;
 
-  /// The photograph, in the photo form.
+  /// The photo; null for a drawn picture.
   final ImageProvider? photo;
 
-  /// The placeholder a photograph stands on when it names none.
+  /// The placeholder of a photo that gives none.
   static const _quiet = MinimalPlaceholderImage(MinimalMediaKind.abstract, 0);
 
-  /// Its width; null takes all the width the parent allows, in a [Stack] or
-  /// a start-aligned [Column] too, where the width is loose.
+  /// Its width; null uses the whole width.
   final double? width;
 
   /// Its height; null leaves it to the parent.
   final double? height;
 
-  /// One corner radius for this image; null takes [shape].
+  /// The radius of its corners. A [shape] wins over it; when both are null, the
+  /// style's.
   final double? radius;
 
-  /// The frame's outline; null (with no [radius]) takes the theme's
-  /// `shapes.small`, so the image follows the corner setting.
+  /// Its shape; when null, [radius] or the style's.
   final OutlinedBorder? shape;
 
-  /// How a photograph sits in its frame. The placeholder always covers its
-  /// box.
+  /// How a photo fills the space. A drawn picture always fills it.
   final BoxFit fit;
 
-  /// What the image shows, for a screen reader. Null leaves the image
-  /// decorative (silent).
+  /// What the picture shows, for a screen reader; null when it doesn't matter.
   final String? semanticLabel;
 
-  /// The frame's style, over `components.media`: `shape`, `borderRadius`
-  /// and `corners` its outline (under [shape] and [radius]), `side` (or
-  /// `edge`) the hairline over the picture, `fill` the background under it (a
-  /// photo with clear parts), `shadows` and `depth` a lift, and
-  /// `minimumSize`, `maximumSize` and `fixedSize` its size (under [width]
-  /// and [height]). A picture has no space, words or glyph of the look's:
-  /// `padding`, `foreground`, `textStyle`, `iconColor` and `iconSize` do
-  /// not apply.
+  /// Its style, over [MinimalComponentThemes.media]. `backgroundColor` is
+  /// behind the picture.
+  ///
+  /// Doesn't use `foregroundColor`, `padding`, `textStyle`, `iconSize`,
+  /// `overlayColor` and `tapTargetSize`.
   final MinimalStyle? style;
 
   @override
@@ -224,10 +211,7 @@ class MinimalMedia extends StatelessWidget {
   }
 }
 
-/// The placeholder: a flat quiet fill (no light falls on Minimal, so no
-/// gradient; nothing on the page is coloured, so no hue), a step lighter or
-/// darker by index so a grid of them still reads as several pictures, a
-/// faint 45° hatch, and on a small tile the kind's glyph.
+/// The drawn picture: a grey with thin lines, and an icon when it is small.
 class _Placeholder extends StatelessWidget {
   const _Placeholder({required this.src, required this.tokens});
 
@@ -285,7 +269,7 @@ class _Placeholder extends StatelessWidget {
   }
 }
 
-/// A faint 45° hatch, one hairline every [_pitch] px.
+/// Thin diagonal lines, [_pitch] apart.
 class _Hatch extends CustomPainter {
   const _Hatch(this.color);
 

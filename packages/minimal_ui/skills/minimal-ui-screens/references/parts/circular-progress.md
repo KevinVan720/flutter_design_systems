@@ -18,7 +18,7 @@ Circular progress shows in a small space that a task is running.
 - `String? semanticLabel`: Names the operation while it is running.
 - `double? size`: Sets the spinner size.
 - `double strokeWidth = 2`: Sets the ring’s stroke width.
-- `MinimalTone tone = MinimalTone.primary`: Its colour: one of the tones.
+- `MinimalTone tone = MinimalTone.primary`: Its colour.
 
 ## Its pieces
 

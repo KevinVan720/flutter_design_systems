@@ -7,13 +7,13 @@ import '../theme/theme.dart';
 import 'common.dart';
 import 'opening.dart';
 
-/// A piece that opens from a button and holds what the app puts on it: a
-/// filter, a short form, an explanation.
+/// A box with any content that opens from a button, such as a filter or a short
+/// form.
 ///
-/// [builder] builds the button and opens the popover with its anchor's
-/// `toggle`. A press outside, Escape or the `close` that [content] is given
-/// close it, and the focus goes back to the button. For a list of actions take
-/// an [AntDropdown].
+/// [builder] builds the button and opens the popover with `anchor.toggle`. A
+/// press outside or Escape closes it.
+///
+/// For a list of actions, use an [AntDropdown].
 ///
 /// ```dart
 /// AntPopover(
@@ -28,7 +28,7 @@ import 'opening.dart';
 ///
 /// {@category Overlays}
 class AntPopover extends StatelessWidget {
-  /// A popover of [content] that opens from what [builder] builds.
+  /// A popover with [content].
   const AntPopover({
     super.key,
     required this.builder,
@@ -41,10 +41,10 @@ class AntPopover extends StatelessWidget {
     this.style,
   }) : child = null;
 
-  /// A look ahead at what [child] stands for, while a pointer rests on it or it
-  /// has keyboard focus: a person's card over their name.
+  /// A popover that opens while the pointer is on [child] or it has the focus,
+  /// such as a card about a person.
   ///
-  /// A finger never sees it, so nothing may be found only there.
+  /// It doesn't open with a finger, so don't put anything important only there.
   const AntPopover.hover({
     super.key,
     required Widget this.child,
@@ -57,32 +57,34 @@ class AntPopover extends StatelessWidget {
   }) : builder = null,
        semanticLabel = null;
 
-  /// Builds the button.
+  /// Builds the button. Call `toggle` of the anchor when it is pressed.
   final Widget Function(BuildContext context, RawOverlayAnchor anchor)? builder;
 
-  /// What the pointer rests on, for [AntPopover.hover].
+  /// The widget it opens from, for [AntPopover.hover].
   final Widget? child;
 
-  /// Builds what is on it; `close` closes it.
+  /// Builds the content. Call `close` to close the popover.
   final Widget Function(BuildContext context, VoidCallback close) content;
 
-  /// A short name at its top.
+  /// The title.
   final Widget? title;
 
-  /// Its name for a screen reader, where the [title] is not enough.
+  /// The name for a screen reader, when the [title] isn't enough.
   final String? semanticLabel;
 
-  /// Where it stands; across the button where there is no room.
+  /// The side of the button where it opens, or the other side without space
+  /// there.
   final AntPlacement placement;
 
-  /// How wide it is at most.
+  /// The largest width.
   final double width;
 
-  /// Whether an arrow points at the button.
+  /// Whether it has an arrow to the button.
   final bool arrow;
 
-  /// Its look over [AntThemeData.popoverStyle]: the piece, the words, the
-  /// corner and the padding.
+  /// Its style, over [AntThemeData.popoverStyle].
+  ///
+  /// Doesn't use `iconSize`, `minimumSize` and `mouseCursor`.
   final AntStyle? style;
 
   @override

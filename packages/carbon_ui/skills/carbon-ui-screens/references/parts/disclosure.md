@@ -18,8 +18,8 @@ A disclosure hides a detail under a line that opens it.
 - `bool initiallyOpen = false`: Whether it starts open.
 - `ValueChanged<bool>? onOpenChanged`: Called as it opens (true) or closes.
 - `String? semanticLabel`: Its heading's name to a screen reader; null: `title`'s text.
-- `Object? value`: Which section of its `CarbonAccordion` it is: the accordion keeps it open or shut by this value (its `expanded`, `initiallyExpanded`, `multiple`).
-- `int? headingLevel`: Its heading's level to a screen reader, 1 to 6, where the page's outline places it (an accordion under a second-level heading: 3).
+- `Object? value`: What tells it from the others in a `CarbonAccordion`, which then keeps whether it is open.
+- `int? headingLevel`: The level of the title as a heading for a screen reader, from 1 to 6.
 
 ## Read pickup instructions
 

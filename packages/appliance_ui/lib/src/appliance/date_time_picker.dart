@@ -1,5 +1,4 @@
-/// Appliance's date-time picker: [ApplianceDateTimePicker], a day and a time
-/// typed in one well, or picked on one plate and committed once.
+/// [ApplianceDateTimePicker], for a day and a time in one field.
 library;
 
 import 'dart:math' as math;
@@ -20,25 +19,14 @@ import 'shared/field_frame.dart';
 import 'shared/glyphs.dart';
 import 'theme.dart';
 
-/// A day and a time as one value, such as when a call starts: the day's
-/// figures and the time's typed in one moulded well, and a small key at its
-/// end that opens a plate (on a phone, a sheet, as the date picker's does)
-/// with the month, an Enter time well, Cancel and OK. It is the date
-/// picker's calendar and the text field's well together, committed once as
-/// MUI X's and Ant Design's are.
+/// A field for a day and a time, as when a call begins. Both can be typed, and
+/// the button at its end opens a calendar with a field for the time: in a panel
+/// below, or in a sheet on a phone.
 ///
-/// The plate holds a draft: a day picked and a time typed change only the
-/// draft, OK (or Enter in the time) sends it to [onChanged] once, Cancel or
-/// Escape drops it. The well sends a value once both its day and its time
-/// are complete, and null when a figure is cleared. The day is kept between
-/// [firstDate] and [lastDate]; one typed outside them puts the well in
-/// error.
-///
-/// Tab goes through the day's figures and the time's, then to the key; the
-/// figure being typed lights in the signal colour. A screen reader hears
-/// the field's label and its value, the plate as a dialog and each day by
-/// its date. Right to left the figures and the month's days run from the
-/// right; where the well is too narrow the time moves under the day.
+/// What the user picks there is sent to [onChanged] once, with OK. Cancel or
+/// Escape changes nothing. Typing sends the value as soon as the day and the
+/// time are complete, and null when some of it is deleted. A typed day before
+/// [firstDate] or after [lastDate] is an error.
 ///
 /// ```dart
 /// ApplianceDateTimePicker(labelText: 'Call starts', value: DateTime(2026, 11, 12, 9), firstDate: DateTime(2026, 11), lastDate: DateTime(2026, 12, 31), onChanged: (when) {})
@@ -46,7 +34,7 @@ import 'theme.dart';
 ///
 /// {@category Inputs}
 class ApplianceDateTimePicker extends StatefulWidget {
-  /// A date-time field at [value].
+  /// A field with [value].
   const ApplianceDateTimePicker({
     super.key,
     required this.value,
@@ -64,11 +52,11 @@ class ApplianceDateTimePicker extends StatefulWidget {
     this.alwaysUse24HourFormat,
   });
 
-  /// The day and time; null while there is none.
+  /// The day and time; null when there is none.
   final DateTime? value;
 
-  /// A day and a time committed or typed, or null when a figure is cleared;
-  /// null turns the field off.
+  /// Called with the new day and time, or null when some of it was deleted; null
+  /// disables the field.
   final ValueChanged<DateTime?>? onChanged;
 
   /// The first day that can be chosen.
@@ -80,30 +68,29 @@ class ApplianceDateTimePicker extends StatefulWidget {
   /// The label above it.
   final String? labelText;
 
-  /// What the field is, drawn over it in place of [labelText].
+  /// A widget in place of [labelText].
   final Widget? label;
 
   /// The help text under it.
   final String? helperText;
 
-  /// Help under it, in place of [helperText].
+  /// A widget in place of [helperText].
   final Widget? helper;
 
   /// The error text under it.
   final String? errorText;
 
-  /// What is wrong, under it, in place of [errorText]; given, the field is
-  /// wrong.
+  /// A widget in place of [errorText]; with one the field has an error.
   final Widget? error;
 
-  /// The day marked as today; null takes the device's date.
+  /// The day marked as today; null uses today.
   final DateTime? currentDate;
 
-  /// The time the plate offers while [value] is null; null leaves it empty,
-  /// so OK waits for one to be typed.
+  /// The time that the panel shows when [value] is null; with null it is empty,
+  /// and OK waits until one is typed.
   final RawTimeOfDay? initialTime;
 
-  /// Whether the clock runs to 24; null follows the platform.
+  /// Whether the time has 24 hours; null follows the platform.
   final bool? alwaysUse24HourFormat;
 
   @override

@@ -15,10 +15,10 @@ A tooltip is a few words that show while someone points at a control or reaches 
 
 - `required String message`: Hint for the button in its current state.
 - `required Widget child`: The control that owns the hint.
-- `Fluent2TooltipAppearance appearance = Fluent2TooltipAppearance.normal`: Fluent's `appearance`: normal or inverted.
+- `Fluent2TooltipAppearance appearance = Fluent2TooltipAppearance.normal`: The background.
 - `Fluent2TooltipPosition position = Fluent2TooltipPosition.above`: Preferred position relative to the control.
 - `bool withArrow = false`: Draws the pointer toward the control.
-- `bool excludeFromSemantics = false`: Whether a screen reader leaves `message` out, as Material's `Tooltip.excludeFromSemantics` does: for words the control already says.
+- `bool excludeFromSemantics = false`: Whether a screen reader leaves `message` out.
 
 ## Its pieces
 

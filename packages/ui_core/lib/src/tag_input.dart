@@ -1,10 +1,4 @@
-/// A multi-select tag input, headless: chosen values as tags beside a text
-/// field that suggests more as you type (the combobox's keyboard handling:
-/// arrows that wrap, pass over a disabled suggestion and open a closed list
-/// without moving, Enter, Escape), free text made into a tag on Enter or a
-/// separator (a pasted "a, b, c" makes three), Backspace on an empty field
-/// and Left at its start to step onto the tags, Backspace or Delete on a tag
-/// to remove it.
+/// A field in which the user collects several values as tags.
 library;
 
 import 'dart:async';
@@ -16,7 +10,6 @@ import 'package:flutter/widgets.dart';
 
 import 'anchored_overlay.dart' show RawPopoverSide, RawPopoverTapRegion;
 import 'combobox.dart';
-import 'form_field.dart' show RawInputDecorator;
 import 'internal/field_words.dart';
 import 'internal/focus_visible.dart';
 import 'internal/key_owner.dart';
@@ -29,29 +22,29 @@ import 'localizations.dart';
 // suggestions show.
 const Widget _nothing = SizedBox.shrink();
 
-/// One tag, as [RawTagInput.tagBuilder] gets it.
+/// What [RawTagInput.tagBuilder] gets.
 ///
 /// {@category Forms & fields}
 @immutable
 class RawTagDetails {
-  /// A tag; the input makes these.
+  /// Made by the tag input.
   const RawTagDetails({
     required this.focused,
     required this.onDeleted,
     required this.index,
   });
 
-  /// Whether the keyboard is on it (draw its focus ring).
+  /// Whether it has the keyboard focus, for a focus ring.
   final bool focused;
 
-  /// Removes it: for its remove control.
+  /// Removes the tag, for its remove button.
   final VoidCallback onDeleted;
 
-  /// Its place among the tags.
+  /// Its place among the tags, from 0.
   final int index;
 }
 
-/// Paints one tag.
+/// Builds a tag.
 ///
 /// {@category Forms & fields}
 typedef RawTagBuilder<T> = Widget Function(
@@ -60,7 +53,7 @@ typedef RawTagBuilder<T> = Widget Function(
   RawTagDetails tag,
 );
 
-/// Lays out the tags and the field (a wrap, by default).
+/// Lays out the tags and the text field.
 ///
 /// {@category Forms & fields}
 typedef RawTagLayoutBuilder = Widget Function(
@@ -69,25 +62,12 @@ typedef RawTagLayoutBuilder = Widget Function(
   Widget field,
 );
 
-/// Values chosen as tags, with a field that suggests and makes more.
+/// A field that shows its [values] as tags beside a text field, which suggests
+/// [options] while the user types.
 ///
-/// It holds no list of its own: [values] in, [onChanged] out. Its builders
-/// paint each tag ([tagBuilder]), the field ([fieldBuilder]), each
-/// suggestion ([optionBuilder]) and the layout ([layoutBuilder]). The
-/// suggestions open from the whole layout (the visible box round the tags
-/// and the field, when the layout draws one), as wide as it and on its
-/// leading edge, not from the field after the tags.
-///
-/// In a [RawInputDecorator], the text entry reads the field's label, error
-/// and help on its own node, as a lone text field does; each tag keeps its
-/// own node, with its name and its remove action. An entry that is a field
-/// of its own (built on a [RawInputDecorator]) and holds another control
-/// beside its text (a clear key) is not merged: the label, error and help
-/// are read on the entry's node, round the text field's node and the
-/// control's. The entry's node, and the area a tap on it reaches, is at
-/// least a touch target (`RawTapTargets.sizeOn`) about the entry's middle,
-/// inside the tag input and off the tags: a design system's entry may be a
-/// text line as short as its tags' labels.
+/// It doesn't store the values: [onChanged] gives you the new list. With
+/// [onCreate] the user can also make a tag of any text, with Enter or a comma.
+/// Backspace in the empty field goes to the tags, and once more removes one.
 ///
 /// ```dart
 /// RawTagInput<String>(
@@ -109,7 +89,7 @@ typedef RawTagLayoutBuilder = Widget Function(
 ///
 /// {@category Forms & fields}
 class RawTagInput<T extends Object> extends StatefulWidget {
-  /// A tag input over [values].
+  /// A tag input with [values].
   const RawTagInput({
     super.key,
     required this.values,
@@ -140,106 +120,94 @@ class RawTagInput<T extends Object> extends StatefulWidget {
   }) : assert(maxTags == null || maxTags > 0),
        assert(optionsMaxHeight > 0);
 
-  /// The chosen values, in order.
+  /// The selected values, in order.
   final List<T> values;
 
   /// Called with the new list when a tag is added or removed.
   ///
-  /// {@macro design.nullDisables} The field and the tags are drawn so by
-  /// [fieldBuilder] and [tagBuilder].
+  /// {@macro design.nullDisables} Then also disable the text field that
+  /// [fieldBuilder] builds.
   final ValueChanged<List<T>>? onChanged;
 
-  /// Paints the field.
+  /// Builds the text field.
   final RawComboboxFieldBuilder fieldBuilder;
 
-  /// Paints one suggestion.
+  /// Builds a suggestion.
   final RawOptionBuilder<T> optionBuilder;
 
-  /// Paints one tag.
+  /// Builds a tag.
   final RawTagBuilder<T> tagBuilder;
 
-  /// What typing suggests (less what is chosen), when there is no
-  /// [search].
+  /// The suggestions, without those already selected; not used with a [search].
   final Iterable<T> options;
 
-  /// Finds suggestions for a query, in place of filtering [options].
+  /// Finds the suggestions for the typed text, in place of [options].
   final RawOptionSearch<T>? search;
 
-  /// Whether a suggestion can be taken; null: all can. A disabled one shows
-  /// [WidgetState.disabled]; the highlight passes over it, and neither a tap
-  /// nor Enter takes it.
+  /// Whether a suggestion can be selected; null allows all.
   final bool Function(T option)? isOptionEnabled;
 
-  /// Whether the pointer moves the suggestions' highlight, as
-  /// [RawCombobox.highlightFollowsPointer]; off: two places, the
-  /// pointer's [WidgetState.hovered] and the keyboard's [WidgetState.focused].
+  /// Whether the pointer moves the highlight, as
+  /// [RawCombobox.highlightFollowsPointer].
   final bool highlightFollowsPointer;
 
-  /// Whether an option is [WidgetState.focused] only where a key moved the
-  /// highlight, as [RawCombobox.focusedByKeysOnly].
+  /// Whether a suggestion is [WidgetState.focused] only after an arrow key was
+  /// pressed, as [RawCombobox.focusedByKeysOnly].
   final bool focusedByKeysOnly;
 
-  /// A value's text.
+  /// The text of a value. `toString()` by default.
   final String Function(T value) displayStringForOption;
 
-  /// Makes a value of free text, or null to refuse it; null for no free
-  /// text (only suggestions are taken).
+  /// Makes a value of the typed text, or returns null to refuse it. When this
+  /// is null, only suggestions can be selected.
   final T? Function(String text)? onCreate;
 
-  /// Lays out the tags and the field (a visible box round both, when the
-  /// design system draws one); the suggestions open from what it lays out.
+  /// Lays out the tags and the text field; null puts them in a `Wrap`. The
+  /// suggestions open below the whole of it.
   final RawTagLayoutBuilder? layoutBuilder;
 
-  /// Paints the suggestion list's surface. [RawCombobox.sideOf] tells it on which
-  /// side of the field it is.
+  /// Builds the surface round the suggestions. [RawCombobox.sideOf] says on
+  /// which side of the field they are.
   final RawOptionsSurfaceBuilder? surfaceBuilder;
 
   /// The most tags it takes; null for no limit.
   final int? maxTags;
 
-  /// Text that ends a tag as it is typed or pasted.
+  /// The characters that end a tag when they are typed or pasted; a comma by
+  /// default.
   final List<String> separators;
 
-  /// The field's text, when the caller holds it. The caller disposes it;
-  /// null: the tag input makes its own and disposes it.
+  /// The text field's controller, which you dispose; null creates one.
   final TextEditingController? controller;
 
-  /// The field's focus, when the caller holds it. The caller disposes it;
-  /// null: the tag input makes its own and disposes it.
+  /// The text field's focus node, which you dispose; null creates one.
   final FocusNode? focusNode;
 
-  /// The suggestion list's greatest height.
+  /// The greatest height of the suggestions.
   final double optionsMaxHeight;
 
-  /// The room round the options inside what scrolls, for a focus ring that is
-  /// drawn outside its row: the option the keyboard is on is scrolled into view
-  /// with it. It counts in [optionsMaxHeight].
+  /// The space round the suggestions, inside the scroll view. It counts towards
+  /// [optionsMaxHeight].
   final EdgeInsetsGeometry optionsPadding;
 
-  /// What a screen reader calls the suggestions.
+  /// The name of the suggestions for a screen reader.
   final String? semanticLabel;
 
-  /// The screen reader's action that removes a tag; null:
+  /// The name of a screen reader's action that removes a tag; null uses
   /// [RawWidgetsLocalizations.tagInputDeleteLabel].
   final String? deleteLabel;
 
-  /// How long typing rests before [search] runs: a search per pause, not
-  /// per letter. Null (the default) runs it at every change. Filtering
-  /// [options] never waits.
+  /// How long the user must stop typing before [search] runs; null searches at
+  /// every change. Not used for [options].
   final Duration? debounceDuration;
 
-  /// Says that [search] is finding options, in the list's surface, while its
-  /// future is pending (and while [debounceDuration] runs); a screen reader
-  /// hears [RawWidgetsLocalizations.loadingLabel] as it appears. Null (the
-  /// default): the options found last stay until the new ones come.
+  /// Builds the message that [search] is running. Null keeps the last
+  /// suggestions until the new ones arrive.
   final WidgetBuilder? loadingBuilder;
 
-  /// Says that [search] failed, in the list's surface, with a way to try
-  /// again ([RawSearchError.retry]; Down moves the keyboard highlight there,
-  /// Enter runs it); a screen reader hears
-  /// [RawWidgetsLocalizations.searchFailedMessage] as it appears, and the
-  /// focus stays in the field. Null (the default): the list closes and the
-  /// error goes to [FlutterError.reportError].
+  /// Builds the message that [search] failed, with a button that calls
+  /// [RawSearchError.retry]. Null closes the list and reports the error with
+  /// [FlutterError.reportError].
   final RawSearchErrorBuilder? errorBuilder;
 
   @override
@@ -366,8 +334,7 @@ class RawTagInput<T extends Object> extends StatefulWidget {
   }
 }
 
-/// Stands in the suggestions while a search's states show (loading, failed,
-/// found): the list stays open and paints them itself.
+/// Stands for a search that is running, has failed or has ended.
 class _Searching {
   const _Searching();
 }
@@ -467,9 +434,8 @@ class _RawTagInputState<T extends Object> extends State<RawTagInput<T>> {
     }
   }
 
-  /// A value of [text]: a suggestion it names exactly, else [RawTagInput.onCreate]'s;
-  /// null for a disabled suggestion, named or made, so neither a separator,
-  /// a paste nor Enter adds one.
+  /// The value for [text]: the suggestion of that name, or what
+  /// [RawTagInput.onCreate] makes. Null for a disabled suggestion.
   T? _valueOf(String text) {
     final t = text.trim();
     if (t.isEmpty) return null;

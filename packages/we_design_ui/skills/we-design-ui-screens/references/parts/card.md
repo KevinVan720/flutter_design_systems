@@ -19,7 +19,7 @@ A card holds one subject and its actions, apart from the rest of the page.
 - `bool? inset`: Whether it is a block with round corners rather than white from edge to edge; when null, by the window's width.
 - `String? semanticLabel`: What a screen reader says in place of what is on it.
 - `FocusNode? focusNode`: The focus node; null creates one.
-- `WidgetStatesController? statesController`: Its states, to read or to set.
+- `WidgetStatesController? statesController`: The states it shows; null creates a controller.
 
 Used with it: [`WeButton`](button.md).
 

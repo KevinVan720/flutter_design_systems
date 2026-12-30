@@ -5,10 +5,7 @@ import 'package:ui_core/ui_core.dart';
 import 'parts/change.dart';
 import 'theme.dart';
 
-/// A number that moves to its new value: a balance, a score, the items in a
-/// basket. The digits that change roll in their places, from
-/// below as it grows and from above as it falls. A screen reader hears the
-/// value it lands on alone. Under Reduce Motion it changes in place.
+/// A number that rolls to its new value, such as a total or a score.
 ///
 /// ```dart
 /// const CarbonCounter(value: 1204)
@@ -16,7 +13,7 @@ import 'theme.dart';
 ///
 /// {@category Lists and data}
 class CarbonCounter extends StatelessWidget {
-  /// A counter at [value].
+  /// A counter that shows [value].
   const CarbonCounter({
     super.key,
     required this.value,
@@ -28,16 +25,16 @@ class CarbonCounter extends StatelessWidget {
   /// The number.
   final num value;
 
-  /// Writes the number, with the reader's marks and a unit; null: as Dart
-  /// writes it.
+  /// Makes the text for the number, such as with a unit; null shows only the
+  /// number.
   final String Function(num value)? format;
 
-  /// The digits' style, over the [DefaultTextStyle].
+  /// The text style, over the [DefaultTextStyle].
   final TextStyle? textStyle;
 
-  /// This part's style, over [CarbonThemeData.counterStyle].
+  /// Its style, over [CarbonThemeData.counterStyle].
   ///
-  /// Reads only `motion`.
+  /// Uses only `motion`.
   final CarbonStyle? style;
 
   @override

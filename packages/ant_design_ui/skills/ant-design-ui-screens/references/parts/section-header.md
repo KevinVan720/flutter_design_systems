@@ -16,10 +16,10 @@ A section header names the part of the page below it.
 - `AntDividerAlign align = AntDividerAlign.center`: Where `child` stands.
 - `bool dashed = false`: Whether the line is dashed.
 - `bool plain = false`: Whether `child` looks like running text and not like a heading.
-- `AntSize size = AntSize.large`: How much room it has over and under it: 8, 16 or 24.
+- `AntSize size = AntSize.large`: The size, which sets the space above and below it on a desktop.
 - `Widget? child`: The words in it.
 
-`AntDivider.vertical(…)`: A short line between two words in a row. Without `align`, `plain`, `size`, `child`.
+`AntDivider.vertical(…)`: A short vertical line between two texts in a row. Without `align`, `plain`, `size`, `child`.
 
 ## Its pieces
 

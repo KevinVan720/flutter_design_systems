@@ -11,22 +11,25 @@ import 'common.dart';
 import 'opening.dart';
 import 'route_theme.dart';
 
-/// A panel at a phone's foot, as wide as the window, with two round corners.
-/// [showAntPopup] shows one.
+/// A sheet at the bottom of a phone, as wide as the screen.
+///
+/// [showAntPopup] opens one.
 ///
 /// {@category Overlays}
 class AntPopup extends StatelessWidget {
-  /// A panel that holds [child].
+  /// A sheet with [child].
   const AntPopup({super.key, this.onClose, this.style, required this.child});
 
-  /// Closes it: a cross at its corner when given.
+  /// Called when the close button is pressed; null shows no button.
   final VoidCallback? onClose;
 
-  /// Its look over [AntThemeData.popupStyle]: the panel, the corners and the
-  /// padding.
+  /// Its style, over [AntThemeData.popupStyle].
+  ///
+  /// Uses only `backgroundColor`, the border, `borderRadius`, `shadows` and
+  /// `padding`.
   final AntStyle? style;
 
-  /// What it holds.
+  /// The content.
   final Widget child;
 
   @override
@@ -71,12 +74,12 @@ class AntPopup extends StatelessWidget {
   }
 }
 
-/// The cross at a panel's corner. Not exported.
+/// The close button of a sheet.
 class AntPopupCross extends StatelessWidget {
-  /// Calls [onPressed].
+  /// A button that calls [onPressed].
   const AntPopupCross({super.key, required this.onPressed});
 
-  /// Closes the panel.
+  /// Called when pressed.
   final VoidCallback onPressed;
 
   @override
@@ -113,13 +116,13 @@ class AntPopupCross extends StatelessWidget {
   );
 }
 
-/// Shows what [builder] builds on an [AntPopup] that rises from the window's
-/// foot. A drag down closes it.
+/// Opens an [AntPopup] with what [builder] builds. Returns the value given to
+/// `Navigator.pop`, or null.
 ///
-/// It is as high as what it holds, up to the clock, and rises over the keyboard;
-/// put what may be longer in a scroll view.
+/// A drag down closes it.
 ///
-/// Its future ends with what `Navigator.pop` is given, or null.
+/// It is as high as its content, up to the status bar: put a long content in a
+/// scroll view.
 ///
 /// ```dart
 /// showAntPopup<void>(

@@ -17,21 +17,21 @@ An app shell holds the main places of an app and shows the navigation that fits 
 - `required List<Fluent2NavItem> destinations`: The destinations, each an icon and a label, in reading order.
 - `required int selectedIndex`: The place on screen.
 - `required ValueChanged<int>? onDestinationSelected`: Receives the place the reader chooses.
-- `required Widget body`: The app's pages; null with `branches`.
-- `Fluent2ShellAction? action`: The app's one act from every place.
+- `required Widget body`: The page; null with `branches`.
+- `Fluent2ShellAction? action`: The app's main action, available on every destination.
 - `Widget? header`: Names the app beside its navigation on wider windows.
-- `double sidebarWidth = defaultSidebarWidth`: The pane's width.
+- `double sidebarWidth = defaultSidebarWidth`: The width of the pane.
 
-`Fluent2AppShell.branches(…)`: A shell whose places each keep a navigator of their own, starting on its `branches` page: a page pushed on a place keeps the rail or the pane, and back pops it, then goes where `backBehavior` says. Also takes `required List<Widget Function(BuildContext)> branches`, `List<GlobalKey<NavigatorState>>? navigatorKeys`, `RawBranchBackBehavior backBehavior = RawBranchBackBehavior.firstDestination`. Without `body`.
+`Fluent2AppShell.branches(…)`: A shell where each destination has its own navigator and starts on its page in `branches`. Also takes `required List<Widget Function(BuildContext)> branches`, `List<GlobalKey<NavigatorState>>? navigatorKeys`, `RawBranchBackBehavior backBehavior = RawBranchBackBehavior.firstDestination`. Without `body`.
 
 ## Its pieces
 
 `Fluent2NavItem(icon, label, selectedIcon, labelWidget)`
 
-- `Widget icon`: The destination's glyph.
-- `String label`: The destination's word, under the glyph and spoken.
-- `Widget? selectedIcon`: The glyph while selected (Fluent's filled design); null wears `icon`'s filled twin.
-- `Widget? labelWidget`: `label` as a widget of the app's own, drawn in its place; `label` still names it (for a screen reader, search and type-ahead).
+- `Widget icon`: The icon.
+- `String label`: The label, also the name for a screen reader.
+- `Widget? selectedIcon`: The icon while selected; when null, `icon` is drawn filled.
+- `Widget? labelWidget`: Shown instead of `label`, which still names it for a screen reader.
 
 Used with it: [`Fluent2AppBar`](app-bar.md), [`Fluent2Scaffold`](page.md), [`Fluent2ShellAction`](page.md).
 

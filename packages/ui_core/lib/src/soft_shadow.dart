@@ -1,7 +1,5 @@
-/// Soft shadows of rounded boxes that cost no blur: [paintSoftShadow] round a
-/// box, [paintInnerShadow] inside one, [paintSoftBorder] along its edge, and
-/// [RawBoxDecoration] and [RawShapeDecoration], a [BoxDecoration] and a
-/// [ShapeDecoration] that draw their own so.
+/// Shadows that are fast to draw, also in a browser: [paintSoftShadow], [paintInnerShadow], [paintSoftBorder],
+/// [RawBoxDecoration] and [RawShapeDecoration].
 library;
 
 import 'dart:math' as math;
@@ -13,30 +11,13 @@ import 'package:flutter/painting.dart';
 
 import 'shapes.dart' show RawCornerBorder;
 
-/// Paints the shadow [box] casts, moved by [offset] and larger by [spread] on
-/// each side, as [Canvas.drawRRect] does with a [MaskFilter.blur] of [sigma].
+/// Paints a soft shadow of [box], much faster in a browser than [Canvas.drawRRect] with a [MaskFilter.blur] of [sigma].
 ///
-/// It costs a frame no pass of its own. On the web the engine blurs the shadow
-/// of a pill, a key or any small box in several passes, and does so again in
-/// every frame the shadow is in, also while the page only scrolls. Here the
-/// shadow is worked out at the corners of a fine net as it is painted, and the
-/// net is drawn like any other shape.
+/// The shadow is moved by [offset] and is larger than the box by [spread]. With [outside], nothing is painted inside
+/// the box, such as for glass; [pixelRatio] is then the `MediaQueryData.devicePixelRatio`.
 ///
-/// It lies under the whole box, as a shadow drawn with a blur does. With
-/// [outside] nothing is drawn within [box], for a box that lets show what is
-/// behind it, a pane of glass say: no layer is needed to take the shadow out from
-/// under it. Its inner edge is then one pixel of the screen wide, as the box's own
-/// is: [pixelRatio] is how many of them a logical pixel has
-/// (`MediaQuery.devicePixelRatioOf`), 3 where it isn't said, as on most phones.
-///
-/// Corners other than round are the [shape]'s: its outline on [box]'s rectangle
-/// counts then and not [box]'s own, laid out for [textDirection]. With a [shader]
-/// the colours are its own, as strong as [color] is opaque.
-///
-/// What it works out is kept, and drawn again wherever a box of the same form comes
-/// to lie, so that a page that scrolls costs next to nothing. A [shader] lies on
-/// [canvas] as it is: there it is kept only for a [box] whose top left corner is the
-/// canvas's own, so move the canvas to it first.
+/// For another shape than round corners, give a [shape]. A [shader] gives the shadow its colours instead of [color].
+/// With a shader, move the canvas to the box and start the box at (0, 0), or the shadow is worked out again each time.
 ///
 /// ```dart
 /// paintSoftShadow(
@@ -137,19 +118,13 @@ void paintSoftShadow(
   })?.draw(canvas, box.outerRect.topLeft, color, shader);
 }
 
-/// Whether [paintShape] draws nets of points: in a browser.
+/// Whether [paintShape] uses its faster way, which is only for browsers.
 @visibleForTesting
 bool debugShapesAsNets = kIsWeb;
 
-/// Paints [shape] on [rect] with [paint], as [Canvas.drawPath] does its outline: a key
-/// with continuous corners, a card with a gradient, a line [Paint.strokeWidth] wide.
+/// Paints [shape] in [rect], faster in a browser than [Canvas.drawPath].
 ///
-/// It is for shapes many of which are on a page that scrolls. Flutter's web engine
-/// draws an outline that is no rounded box point by point in script, in every frame
-/// that it comes to lie elsewhere in; here it is worked out once for each size and
-/// drawn like a box. A rounded box is drawn as one ([Canvas.drawRRect]), and
-/// everywhere but on the web any other outline as [Canvas.drawPath] draws it, and so
-/// is one with a dent, or a paint with a filter.
+/// Use it for shapes that aren't plain rounded rectangles and that a scrolling page has many of.
 ///
 /// ```dart
 /// paintShape(
@@ -409,20 +384,12 @@ double _whole(double value) => (value * 1024).round() / 1024;
         rect.inflate(by),
       );
 
-/// Paints the shade that falls into [box] from its edges: [color] everywhere
-/// but on [box] moved by [offset] and smaller by [spread] on each side, its
-/// edge as soft as a [MaskFilter.blur] of [sigma] makes it.
+/// Paints a soft shadow inside [box], such as for something pressed in, without the cost of a blur.
 ///
-/// A [shape] is laid out on [box]'s rectangle for [textDirection], and a [shader]
-/// colours it, as in [paintSoftShadow].
+/// The shadow falls from the edges, moved by [offset], and is wider by [spread]. It also covers the corners outside the
+/// shape: set [clip] to true, or clip the canvas yourself.
 ///
-/// The shade fills the box's corners, too: clip [canvas] to [box] or to the shape's
-/// outline first, or let [clip] do it. With a [sigma] of 0 it is a hard band along
-/// the edge, for which a browser then needs no clip.
-///
-/// It costs a frame no pass of its own. Taken out of a layer, or drawn as one
-/// blurred outline with a hole, a shade like this costs several, again in every
-/// frame it is in.
+/// [shape], [textDirection] and [shader] are as in [paintSoftShadow].
 ///
 /// ```dart
 /// final well = RRect.fromRectAndRadius(
@@ -567,13 +534,10 @@ void paintInnerShadow(
   )?.draw(canvas, area.topLeft, color, shader);
 }
 
-/// Paints a line [width] wide along the edge of [box], half of it on either side,
-/// as [Canvas.drawRRect] does with a [PaintingStyle.stroke] and a
-/// [MaskFilter.blur] of [sigma]: a glow along a rim, or, on a canvas clipped to
-/// [box], a rim that rolls away.
+/// Paints a soft line of [width] along the edge of [box], such as for a glow, without the cost of a blur.
 ///
-/// It costs a frame no pass of its own, as [paintSoftShadow] doesn't, and takes a
-/// [shape] and a [shader] as that does.
+/// Half of the line is inside the box and half outside. [shape], [textDirection] and [shader] are as in
+/// [paintSoftShadow].
 ///
 /// ```dart
 /// paintSoftBorder(
@@ -669,11 +633,9 @@ void paintSoftBorder(
   })?.draw(canvas, box.outerRect.topLeft, color, shader);
 }
 
-/// A [BoxDecoration] whose [boxShadow] is drawn by [paintSoftShadow]: the same
-/// look, and no blur in every frame it is in.
+/// A [BoxDecoration] whose shadows are faster to draw in a browser. It looks the same.
 ///
-/// Worth it round what is small or fully round, a pill, a chip, a strip of light,
-/// and round what a page has many of. One card's shadow costs little either way.
+/// Use it for small or completely round boxes, and for many boxes on a page.
 ///
 /// ```dart
 /// const DecoratedBox(
@@ -689,7 +651,7 @@ void paintSoftBorder(
 /// {@category Shapes & painting}
 @immutable
 class RawBoxDecoration extends BoxDecoration {
-  /// A box decoration with these parts, each as in [BoxDecoration].
+  /// The same as [BoxDecoration.new].
   const RawBoxDecoration({
     super.color,
     super.image,
@@ -757,9 +719,7 @@ class RawBoxDecoration extends BoxDecoration {
       _BoxPainter(this, onChanged);
 }
 
-/// A [ShapeDecoration] whose [shadows] are drawn by [paintSoftShadow], as
-/// [RawBoxDecoration] does it for a box: for a shape of any outline, a notched or a
-/// stepped one say, whose shadow the engine always blurs the long way.
+/// A [ShapeDecoration] whose shadows are faster to draw in a browser. It looks the same.
 ///
 /// ```dart
 /// const DecoratedBox(
@@ -777,7 +737,7 @@ class RawBoxDecoration extends BoxDecoration {
 /// {@category Shapes & painting}
 @immutable
 class RawShapeDecoration extends ShapeDecoration {
-  /// A shape decoration with these parts, each as in [ShapeDecoration].
+  /// The same as [ShapeDecoration.new].
   const RawShapeDecoration({
     super.color,
     super.image,

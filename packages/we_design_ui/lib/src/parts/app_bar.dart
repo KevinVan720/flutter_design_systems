@@ -15,11 +15,9 @@ import 'link.dart' show weLinkFace;
 import 'page.dart';
 import 'row_face.dart' show WeRowArrow;
 
-/// The bar at the top of a page: its name in the middle, a way back at the start
-/// and the page's actions at the end.
+/// The bar at the top of a page, with its title, a back button and actions.
 ///
-/// It is as grey as the page. On a page that was opened from another it brings a
-/// button back. For a page that scrolls under it take a [WeSliverAppBar].
+/// For a bar in a scroll view, use a [WeSliverAppBar].
 ///
 /// ```dart
 /// WeAppBar(
@@ -47,25 +45,25 @@ class WeAppBar extends StatelessWidget {
     this.style,
   });
 
-  /// The page's name.
+  /// The title of the page.
   final Widget? title;
 
-  /// What stands before it, in place of the button back.
+  /// Something before the title, instead of the back button.
   final Widget? leading;
 
-  /// Buttons at its end.
+  /// Buttons at the end.
   final List<Widget> actions;
 
-  /// Whether a page that can be left gets a button back.
+  /// Whether it has a back button when there is a page to go back to.
   final bool automaticallyImplyLeading;
 
-  /// How far its name and its buttons stand apart at most: as wide as what the
-  /// page holds, in the middle of the bar. [double.infinity] puts them at the
-  /// bar's ends.
+  /// The greatest width of its content, which should be that of the page.
+  /// [double.infinity] uses the whole bar.
   final double maxWidth;
 
-  /// Its look over [WeThemeData.appBarStyle]: the ground, the title's words
-  /// and the padding.
+  /// Its style, over [WeThemeData.appBarStyle].
+  ///
+  /// Uses only `backgroundColor`, `foregroundColor`, `textStyle` and `padding`.
   final WeStyle? style;
 
   @override
@@ -115,22 +113,22 @@ class WeAppBar extends StatelessWidget {
   }
 }
 
-/// One step of a [WeBreadcrumb].
+/// A page in a [WeBreadcrumb].
 ///
 /// {@category Navigation}
 @immutable
 class WeCrumb {
-  /// A step that reads [label].
+  /// A page with [label].
   const WeCrumb({required this.label, this.onPressed});
 
-  /// Its words.
+  /// The label.
   final String label;
 
-  /// Goes there; null for the page that is open.
+  /// Called when pressed; null for the current page, which is no link.
   final VoidCallback? onPressed;
 }
 
-/// The way from an app's first page to the one that is open.
+/// The path from the first page to the current one, with a link to each page.
 ///
 /// ```dart
 /// WeBreadcrumb(
@@ -143,7 +141,7 @@ class WeCrumb {
 ///
 /// {@category Navigation}
 class WeBreadcrumb extends StatelessWidget {
-  /// The way along [crumbs]; the last is the page that is open.
+  /// The path of [crumbs]; the last one is the current page.
   const WeBreadcrumb({
     super.key,
     required this.crumbs,
@@ -151,14 +149,15 @@ class WeBreadcrumb extends StatelessWidget {
     this.style,
   });
 
-  /// The steps, the first page first.
+  /// The pages, from the first page down to the current one.
   final List<WeCrumb> crumbs;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Its look over [WeThemeData.linkStyle]: the words and the
-  /// padding.
+  /// The style of the links, over [WeThemeData.linkStyle].
+  ///
+  /// Doesn't use `side`, `shadows`, `iconColor`, `iconSize` and `minimumSize`.
   final WeStyle? style;
 
   @override
@@ -264,12 +263,12 @@ class WeBreadcrumb extends StatelessWidget {
   }
 }
 
-/// How high a page's bar is: 44, and more where the text is large. Not exported.
+/// The height of a bar at the top of a page: 44, or more with large text.
 double weBarHeight(BuildContext context) =>
     math.max(44, MediaQuery.textScalerOf(context).scale(17) * 1.4 + 12);
 
-/// What stands in a page's bar: the title in the middle as long as there is
-/// room for that. Not exported.
+/// The content of a bar at the top of a page. The title is in the middle if
+/// there is space.
 Widget weBarRow(
   BuildContext context,
   WePart part, {
@@ -304,8 +303,7 @@ Widget weBarRow(
   ),
 );
 
-/// The button back on a page that can be left; null on one that can't. Not
-/// exported.
+/// The back button; null when there is no page to go back to.
 Widget? weBack(BuildContext context) => ModalRoute.canPopOf(context) ?? false
     ? WeIconButton(
         icon: const WeIcon(WeIcons.back2),

@@ -1,6 +1,4 @@
-/// Where a screen stands, which is what its top bar is drawn from: at the
-/// root of its navigator, pushed over another page, or raised as a sheet
-/// ([RawRoutePresentation]), and the label of its back or close control.
+/// Whether a page is the first one, one that was pushed, or a sheet.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -8,14 +6,8 @@ import 'package:flutter/widgets.dart';
 
 import 'localizations.dart';
 
-/// How a route is presented, which is what a screen derives its bar from:
-/// the title on a [root], the back affordance on a [pushed] page, the
-/// dismiss affordance on a [sheet]. A page never authors its own back or
-/// close; it reads its presentation ([of]) and the label of its dismiss
-/// control ([dismissLabel]).
-///
-/// A design system's top bar, its back or close button labelled in the
-/// app's language:
+/// How a page is shown, which decides what its top bar has: only a title on a
+/// [root] page, a back button on a [pushed] one, a close button on a [sheet].
 ///
 /// ```dart
 /// Builder(
@@ -35,27 +27,20 @@ import 'localizations.dart';
 ///
 /// {@category Overlays & routes}
 enum RawRoutePresentation {
-  /// A route nothing sits beneath in its navigator: a shell branch's root,
-  /// or an app's first page.
+  /// The first page of its navigator, with none below it.
   root,
 
-  /// A route pushed over another.
+  /// A page pushed over another.
   pushed,
 
-  /// A route raised as a sheet or a full-screen cover.
+  /// A sheet, a dialog or a full-screen dialog page.
   sheet;
 
-  /// The presentation in force at [context]: the one a
-  /// [RawRoutePresentationScope] publishes, else the route's own. A route that
-  /// implies no dismissal (nothing stands below it in its navigator) is a
-  /// [root], as is [context] outside any route. One that does is a [sheet]
-  /// when it is raised over the page, as a popup (a bottom or side sheet, a
-  /// dialog) or a full-screen dialog page, whose bar closes it as Material's
-  /// `AppBar` does; else it is [pushed].
+  /// How the page at [context] is shown: what a [RawRoutePresentationScope]
+  /// says, or what its route is. Outside a route it is a [root].
   ///
-  /// Asked of the route, never of the navigator's `canPop`: a sheet raised
-  /// over a root on the same navigator makes `canPop` true for the root
-  /// too, which would give the root a back affordance under the sheet.
+  /// Use this and not the navigator's `canPop`, which is also true for the
+  /// first page while a sheet stands over it.
   ///
   /// ```dart
   /// RawRoutePresentation.of(context)
@@ -70,10 +55,8 @@ enum RawRoutePresentation {
     return raised ? sheet : pushed;
   }
 
-  /// What the dismiss control of a screen presented so says, in the app's
-  /// language ([RawWidgetsLocalizations]): none on a [root], which has no
-  /// dismiss control; [RawWidgetsLocalizations.backButtonTooltip] on a
-  /// [pushed] page; [RawWidgetsLocalizations.closeButtonLabel] on a [sheet].
+  /// The label of the page's back or close button in the app's language; null
+  /// on a [root], which has neither.
   ///
   /// ```dart
   /// RawRoutePresentation.of(context).dismissLabel(context)
@@ -85,11 +68,8 @@ enum RawRoutePresentation {
   };
 }
 
-/// Publishes the [RawRoutePresentation] of the route it stands in, overriding
-/// what the route's position implies. A page that is a sheet but no popup or
-/// full-screen dialog (a design system's own sheet page) wraps its child in
-/// one with [RawRoutePresentation.sheet]; a preview or a hand-built navigator
-/// may publish any presentation.
+/// Says how the page below it is shown, where its route can't tell: a sheet
+/// page that is no dialog, or a preview.
 ///
 /// ```dart
 /// const RawRoutePresentationScope(
@@ -100,17 +80,17 @@ enum RawRoutePresentation {
 ///
 /// {@category Overlays & routes}
 class RawRoutePresentationScope extends InheritedWidget {
-  /// Publishes [presentation] for [child].
+  /// Sets [presentation] for [child].
   const RawRoutePresentationScope({
     required this.presentation,
     required super.child,
     super.key,
   });
 
-  /// The presentation [child] reads, in place of the one its route implies.
+  /// How the page is shown.
   final RawRoutePresentation presentation;
 
-  /// The nearest published presentation, or null when none is.
+  /// The nearest scope's value; null without one.
   static RawRoutePresentation? maybeOf(BuildContext context) => context
       .dependOnInheritedWidgetOfExactType<RawRoutePresentationScope>()
       ?.presentation;

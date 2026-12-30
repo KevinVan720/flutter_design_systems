@@ -15,7 +15,7 @@ An empty state says what belongs in a place that has nothing in it yet.
 - `required Widget title`: What is missing, in a few words.
 - `Widget? message`: How to fill it.
 - `Widget? icon`: An icon behind the porthole's glass.
-- `StreamlineTone? tone`: The icon's ink; soft ink when null.
+- `StreamlineTone? tone`: What the status means, which gives the icon its colour; null uses the soft text colour.
 - `List<Widget> actions = const []`: Keys under the message.
 - `bool compact = false`: A smaller porthole and heading, for a card or a list.
 

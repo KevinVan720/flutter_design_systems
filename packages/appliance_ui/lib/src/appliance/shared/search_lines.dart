@@ -7,8 +7,8 @@ import '../feedback.dart';
 import '../menus.dart';
 import '../theme.dart';
 
-/// A suggestion's row with its text on the field's: the plate's inset and
-/// the row's padding come to the well's ([ApplianceSpacing.medium]).
+/// The style of a suggestion, whose text begins at the same line as that of the
+/// field.
 const ApplianceStyle applianceOnTheWords = ApplianceStyle(
   padding: WidgetStatePropertyAll(
     EdgeInsets.symmetric(
@@ -17,7 +17,7 @@ const ApplianceStyle applianceOnTheWords = ApplianceStyle(
   ),
 );
 
-/// Says, in the list's own plate, that nothing fits the text typed.
+/// The row of a list in which nothing fits the text.
 Widget applianceNothing(BuildContext context, String words) {
   final theme = ApplianceTheme.of(context);
   return SizedBox(
@@ -35,8 +35,7 @@ Widget applianceNothing(BuildContext context, String words) {
   );
 }
 
-/// Says, in the list's plate, that a search is looking: a small ring
-/// turning beside the text. ui_core reads it as the loading word.
+/// The row of a list while it is searching.
 Widget applianceSearching(BuildContext context) {
   final theme = ApplianceTheme.of(context);
   return SizedBox(
@@ -60,8 +59,7 @@ Widget applianceSearching(BuildContext context) {
   );
 }
 
-/// Says, in the list's plate, that a search failed, over a row to try
-/// again: the list's one row, lit while the keys are on it.
+/// The row of a list when a search failed, with a button to try again.
 Widget applianceSearchFailed(BuildContext context, RawSearchError error) {
   final words = RawWidgetsLocalizations.of(context);
   return Column(

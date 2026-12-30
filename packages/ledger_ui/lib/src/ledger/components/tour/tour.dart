@@ -1,6 +1,4 @@
-/// A tour, [LedgerTour]: one step at a time, a slip of paper beside a part
-/// of the page, the rest dimmed, saying what the part does. On ui_core's
-/// [RawTour].
+/// A tour of a page.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -15,16 +13,14 @@ import '../button/button.dart';
 
 export 'package:ui_core/ui_core.dart' show RawPopoverSide;
 
-/// One step of a [LedgerTour]: the part it points at and the words on its
-/// card.
+/// A step of a [LedgerTour].
 ///
 /// ```dart
 /// LedgerTourStep(target: searchKey, title: 'Search', description: const Text('Find any note by its words.'))
 /// ```
 @immutable
 class LedgerTourStep {
-  /// A step pointing at [target]'s widget; with no [target], a card in the
-  /// middle of the screen (a welcome, a last word).
+  /// A step that points at [target].
   const LedgerTourStep({
     this.target,
     required this.title,
@@ -34,44 +30,33 @@ class LedgerTourStep {
     this.targetInteractive = false,
   });
 
-  /// The key of the widget the step points at.
+  /// The key of the widget it points at; null shows the card in the middle of
+  /// the screen.
   final GlobalKey? target;
 
-  /// What the step is about, in a few words; a screen reader hears it with
-  /// the step's place ("Search, Step 1 of 3").
+  /// The title of the card.
   final String title;
 
-  /// What to know about it.
+  /// The text of the card.
   final Widget? description;
 
-  /// A picture over the words.
+  /// A picture above the text.
   final Widget? media;
 
-  /// The side of the target the card takes where there is room; it takes
-  /// the other where there is not.
+  /// The side of the widget the card is at, if there is room.
   final RawPopoverSide side;
 
-  /// Whether the target takes presses through the dim, to be tried while
-  /// the step shows.
+  /// Whether the widget can be used during the step.
   final bool targetInteractive;
 }
 
-/// A tour of a screen: the page dims round one part at a time and a
-/// slip of paper, ruled round, says what it does beside it, with buttons to
-/// go on (the filled one), back and to skip the tour (a text button).
-///
-/// [step] says which step shows (null: no tour); the card's buttons and
-/// Escape move it through [onStepChanged], which gets null as the tour ends,
-/// after [onFinish] (Done on the last step) or [onSkip] (Skip or Escape).
-/// Focus goes to the card's Next and stays in the card until the tour ends,
-/// then returns to where it was; each step is announced by its title and
-/// place. The part a step points at is scrolled into view and followed.
+/// Shows what is on a page, step by step, with a card beside each thing.
 ///
 /// ```dart
 /// LedgerTour(steps: [LedgerTourStep(target: searchKey, title: 'Search', description: const Text('Find any note.'))], step: step, onStepChanged: (s) => setState(() => step = s), child: screen)
 /// ```
 class LedgerTour extends StatelessWidget {
-  /// A tour of [steps] over [child].
+  /// A tour of [child].
   const LedgerTour({
     super.key,
     required this.steps,
@@ -83,25 +68,25 @@ class LedgerTour extends StatelessWidget {
     required this.child,
   });
 
-  /// The steps, in order.
+  /// The steps.
   final List<LedgerTourStep> steps;
 
-  /// The step showing; null when no tour shows.
+  /// The current step; null shows no tour.
   final int? step;
 
-  /// Called with the step to show next, or null as the tour ends.
+  /// Called with the next step, or with null at the end.
   final ValueChanged<int?> onStepChanged;
 
-  /// Called when Done on the last step ends the tour.
+  /// Called when "Done" is pressed on the last step, before [onStepChanged].
   final VoidCallback? onFinish;
 
-  /// Called when Skip or Escape ends the tour.
+  /// Called when the tour is skipped, before [onStepChanged].
   final VoidCallback? onSkip;
 
-  /// The card's widest; it narrows on a narrow screen.
+  /// The greatest width of the card.
   final double width;
 
-  /// The screen the tour is of.
+  /// The page.
   final Widget child;
 
   @override

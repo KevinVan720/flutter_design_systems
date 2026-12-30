@@ -1,4 +1,4 @@
-/// Carbon's chat bubble: [CarbonMessageBubble], one message on a layer.
+/// A message in a chat.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -12,25 +12,11 @@ import 'theme.dart';
 export 'package:ui_core/ui_core.dart'
     show RawChatMessage, RawChatRunPosition, RawChatSide, RawChatStatus;
 
-/// One chat message, as Carbon's AI chat sets one: square, in `body-01`,
-/// an incoming message on `layer-01` edged in `border-subtle-01` at the
-/// reading start, the app user's own on `layer-accent-01` at the end, at
-/// most four fifths of the width.
+/// A message in a chat: yours at the end, another person's at the start.
 ///
-/// A run of one sender's messages ([position]; work it out from a list with
-/// [RawChatMessage.runPositionsOf]) stands close together: the [sender]'s
-/// name in `label-01` over the first incoming one, the time and the
-/// [status] (Carbon's `time`, `checkmark`, `checkmark--outline` or
-/// `checkmark--filled`, and its words, in `helper-text-01`) under the
-/// last, and a step of space after it. A message that could not be sent is
-/// edged in `support-error` and says "Not sent" in `text-error` beside
-/// `warning--filled`, with a ghost Try again button when [onRetry] is
-/// given.
-///
-/// A screen reader hears one node: "Ana, On my way, 9:41 AM" or "You, See
-/// you at six, 9:41 AM, Read"; a failed message with [onRetry] has a Try
-/// again action. Wrap it in a [CarbonContextMenu] for Copy, Reply and
-/// Delete on a long press, a right click or the menu key.
+/// Several in a row from one person look like one block when [position] is set;
+/// [RawChatMessage.runPositionsOf] works it out for a list. For Copy, Reply and
+/// Delete, put it in a [CarbonContextMenu].
 ///
 /// ```dart
 /// CarbonMessageBubble(side: RawChatSide.outgoing, text: 'See you at six', time: sentAt, status: RawChatStatus.read)
@@ -38,7 +24,7 @@ export 'package:ui_core/ui_core.dart'
 ///
 /// {@category Lists and data}
 class CarbonMessageBubble extends StatelessWidget {
-  /// A message reading [text], sent from [side].
+  /// A message that says [text].
   const CarbonMessageBubble({
     super.key,
     required this.side,
@@ -52,36 +38,36 @@ class CarbonMessageBubble extends StatelessWidget {
     this.style,
   });
 
-  /// Whose message it is: [RawChatSide.outgoing] for the app user's own.
+  /// Whose message it is; [RawChatSide.outgoing] for your own.
   final RawChatSide side;
 
-  /// The message's words, drawn and heard.
+  /// The message.
   final String text;
 
-  /// What the bubble shows in place of [text] (a picture, a link's card);
-  /// [text] is still what a screen reader hears.
+  /// Shown in place of [text], such as a picture. A screen reader still reads
+  /// [text].
   final Widget? child;
 
-  /// Where it stands in its sender's run.
+  /// Its place among several in a row from one person.
   final RawChatRunPosition position;
 
-  /// Who sent an incoming message, named over the first of a run.
+  /// Who sent it, shown above the first of several in a row; not for your own.
   final String? sender;
 
-  /// When it was sent, under the last of a run in the reader's clock.
+  /// When it was sent, shown under the last of several in a row.
   final DateTime? time;
 
-  /// How far the app user's own message got.
+  /// What became of your own message, such as sent or read, shown under the
+  /// last of several in a row.
   final RawChatStatus? status;
 
-  /// Sends a failed message again: a Try again button and action.
+  /// Called by a button that sends a failed message again; null leaves the
+  /// button out.
   final VoidCallback? onRetry;
 
-  /// Overrides: its plane ([RawStyle.backgroundColor]), its words
-  /// ([RawStyle.foregroundColor]), its edge ([RawStyle.side]) and the space
-  /// inside it ([RawStyle.padding]).
+  /// Its style. The theme has none for it.
   ///
-  /// Uses only `fill`, `foreground`, `side` and `padding`.
+  /// Uses only `backgroundColor`, `foregroundColor`, `side` and `padding`.
   final CarbonStyle? style;
 
   @override

@@ -19,7 +19,7 @@ Chips are small labels that each turn a filter on or off.
 - `Widget? icon`: An icon before the word.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `String? semanticLabel`: What a screen reader says in place of the word.
-- `WidgetStatesController? statesController`: Its states, to read or to set.
+- `WidgetStatesController? statesController`: The states it shows; null creates a controller.
 - `required Widget child`: The word.
 
 ## Filter saved items

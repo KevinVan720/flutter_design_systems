@@ -1,31 +1,48 @@
 # brutal_ui
 
-Brutalism is a neo-brutalist design system for Flutter: square controls on a 4-pixel grid, 2-pixel rules, one flat block
-of colour a screen and hard shadows under what you can press, across a full set of navigation, forms, lists, overlays
-and charts, in its own palette or yours, in light and dark mode.
+A neo-brutalist design system for Flutter: heavy black lines, square corners, large bold text and a hard shadow under
+what can be pressed. One block of flat colour says what a page is about, and a button sinks into its shadow when it is
+pressed. It suits an app that wants to be loud, such as events, music or a shop.
 
 <p>
 <img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/brutal_ui/screenshots/desktop_light.webp" width="71.9%" alt="Brutalism on a 1024 × 768 desktop in light mode: questions from agents on a block of lime, the running timer on black, buttons with hard shadows.">
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/brutal_ui/screenshots/phone_light.webp" width="26%" alt="Brutalism on a 402 × 874 phone in light mode: the week's hours in large figures, and square bars with today's filled black.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/brutal_ui/screenshots/phone_light.webp" width="26%" alt="Brutalism on a 402 × 874 phone in light mode: the week's hours in large numbers, and square bars with today's filled black.">
 </p>
 <p>
 <img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/brutal_ui/screenshots/desktop_dark.webp" width="71.9%" alt="Brutalism on a 1024 × 768 desktop in dark mode: three projects in ruled boxes, the one that waits for an answer on a block of colour.">
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/brutal_ui/screenshots/phone_dark.webp" width="26%" alt="Brutalism on a 402 × 874 phone in dark mode: the running timer in large figures, over questions from agents on a block of colour.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/brutal_ui/screenshots/phone_dark.webp" width="26%" alt="Brutalism on a 402 × 874 phone in dark mode: the running timer in large numbers, over questions from agents on a block of colour.">
 </p>
 
-[Docs and demo](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal/) · [Try it in
-Stint](https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=brutal) · [API
-reference](https://pub.dev/documentation/brutal_ui/latest/)
+[Docs and demo](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal/) · [Try it in Stint](https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=brutal) · [API reference](https://pub.dev/documentation/brutal_ui/latest/)
+
+[Stint](https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=brutal), a sample app, in light and dark mode:
+
+<p>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=brutal&page=today"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/brutal_ui/screenshots/stint/today_light.webp" width="96" alt="Today, light mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=brutal&page=tasks"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/brutal_ui/screenshots/stint/tasks_light.webp" width="96" alt="Tasks, light mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=brutal&page=detail"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/brutal_ui/screenshots/stint/detail_light.webp" width="96" alt="A task, light mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=brutal&page=projects"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/brutal_ui/screenshots/stint/projects_light.webp" width="96" alt="Projects, light mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=brutal&page=time"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/brutal_ui/screenshots/stint/time_light.webp" width="96" alt="Time, light mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=brutal&page=chats"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/brutal_ui/screenshots/stint/chats_light.webp" width="96" alt="Chats, light mode"></a>
+</p>
+<p>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=brutal&page=today"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/brutal_ui/screenshots/stint/today_dark.webp" width="96" alt="Today, dark mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=brutal&page=tasks"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/brutal_ui/screenshots/stint/tasks_dark.webp" width="96" alt="Tasks, dark mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=brutal&page=detail"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/brutal_ui/screenshots/stint/detail_dark.webp" width="96" alt="A task, dark mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=brutal&page=projects"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/brutal_ui/screenshots/stint/projects_dark.webp" width="96" alt="Projects, dark mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=brutal&page=time"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/brutal_ui/screenshots/stint/time_dark.webp" width="96" alt="Time, dark mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=brutal&page=chats"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/brutal_ui/screenshots/stint/chats_dark.webp" width="96" alt="Chats, dark mode"></a>
+</p>
 
 ## Install
 
 ```sh
-flutter pub add brutal_ui
+flutter pub add brutal_ui lucide_icons_flutter
 ```
 
-The package carries a skill that tells a coding agent which part to use and what makes a screen look like Brutalism:
-`dart run skills@ get --skill brutal-ui-screens` puts it in your app. In an app with no folder of your agent yet, add
-`--agent claude`, `cursor`, `codex` or another the command lists.
+`lucide_icons_flutter` has the icons that the examples use.
+
+For a coding agent, the package has a skill: `dart run skills@ get --skill brutal-ui-screens` puts it in your app.
 
 ## A first app
 
@@ -36,120 +53,39 @@ void main() => runApp(
   const BrutalApp(
     home: BrutalScreen(
       topBar: BrutalAppBar(title: Text('Books')),
-      body: BrutalListGroup(children: [BrutalListTile(title: Text('Stoner'))]),
+      body: BrutalListGroup(children: [BrutalListTile(title: Text('Middlemarch'))]),
     ),
   ),
 );
 ```
 
-`BrutalApp` takes `WidgetsApp`'s parameters (`home`, `routes`, `BrutalApp.router` for a router, `locale`, `builder`
-and the rest, as `CupertinoApp` does) and Brutalism's own: `theme`, `darkTheme`, `palette`, `brightness` (null follows
-the device) and `density`.
+`BrutalApp` is the whole app, with the theme, page transitions and toasts. In a `MaterialApp`, `CupertinoApp` or
+`WidgetsApp`, put a `BrutalHost` in the `builder:`.
 
-`example/lib/main.dart` grows this into Shelf, a reading list: three destinations, a book list that opens
-each book beside it on a wide window and on its own page on a phone, a form that checks itself and takes a date, a
-dialog answered, and settings with Brutalism's palette and two of the app's own.
+## Components
 
-## What's inside
-
-| Group | Parts |
+| Group | Components |
 |---|---|
-| Shell and navigation | app, host, page route, app shell, shell action, screen, scaffold, app bar, split view, navigation bar, navigation rail, side navigation, tab bar, menu bar, breadcrumb, pagination and more |
-| Forms | button, icon button, floating button, split button, button group, link, form field, field label, field message, text field, password field, search field, code field, mentions, slide to confirm, hold to confirm, input group, combobox, tag input, checkbox group, date-time picker, ruler picker, dial picker and more |
-| Lists and data | list group, list tile, section header, swipe row, reorderable list, table, data table, description list, tree, block, surface, disclosure, rule, media, carousel, avatar, accordion, message bubble, animated rows, follow end, code block, sound bars, board, thumbnail and more |
-| Overlays | dialog, menu, popover, tooltip, hover card, tour |
-| Feedback | tag, badge, notice, state view, progress bar, spinner, skeleton, meter, timeline, work mark, swap, counter, arriving text |
-| Charts | line chart, bar chart, area chart, pie chart, sparkline, heatmap, gauge, stat |
+| Actions | button, icon button, floating action button, button group, toolbar, toggle group, split button, slide to confirm, link, keyboard key |
+| Inputs | text field, text area, mentions, search field, password field, input group, one-time code, number field, select, combobox, multi-select, checkbox, checkbox group, radio group, switch, slider, range slider, segmented control, chips, rating, file upload, date picker, date range picker, time picker, date-time picker, inline calendar, wheel picker, ruler picker, dial picker, color picker, form field |
+| Navigation | app bar, bottom navigation bar, navigation rail, navigation drawer, tabs, breadcrumbs, pagination, step progress, page indicator dots, menu bar, command palette, app shell |
+| Containers | card, list row, grouped list, section header, disclosure, accordion, table, data table, divider, scroll area, resizable panels, carousel, reorderable list, board, animated rows, swipe actions, pull to refresh, tree view, timeline, chat bubble, followed list, arriving text, code block, sound bars, avatar, avatar group, count badge, tag, media with fallback, empty state, description list |
+| Overlays | dialog, bottom sheet, side sheet, action sheet, popover, hover card, tooltip, tour, image viewer, menu, toast or snackbar, banner |
+| Feedback | linear progress, circular progress, skeleton, status view, work mark, swap, meter |
+| Charts | line chart, bar chart, area chart, scatter chart, pie or donut chart, heatmap, gauge, sparkline, stat tile, counter |
 
-## Colour
+It also has `BrutalBlock`, a block of colour for what a page is about, and `BrutalRule`, a heavy line.
 
-Brutalism ships one palette, its own, in light and dark mode: a signal orange and a lime lead block on a white page,
-black words on every block (`BrutalColors.light`, `BrutalColors.dark`, `BrutalThemeData.light()` and `.dark()`).
+## Documentation
 
-- **Your brand's signal.** `BrutalThemeData.from(signal:, lead:, brightness:)` builds the look round your signal (the
-  main button's colour) and lead block, with `blue:`, `pink:` and `violet:` for the other blocks.
-- **Every colour your own.** Start from `BrutalColors.light()` or `BrutalColors.dark()` and `copyWith` the page, the
-  surface, the text colours, the signal, the danger and the blocks; `BrutalThemeData(colors:)` wears them.
-- **A palette menu.** `BrutalThemeData.defaultPalette` is Brutalism's own as a `RawNamedPalette` (an `id` to store, a
-  `label` to show, `swatchesFor(brightness)`, its signal first).
+- [Brutalism's page](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal/): its colours, what else can be changed, and how to build an
+  app with it.
+- [Components](https://wenkaifan0720.github.io/flutter_design_systems/docs/): each one live, with its code.
+- [API reference](https://pub.dev/documentation/brutal_ui/latest/)
 
-```dart
-final app = BrutalApp(
-  theme: BrutalThemeData.from(
-    signal: const Color(0xFF4F7BFF),
-    brightness: Brightness.light,
-  ),
-  darkTheme: BrutalThemeData.from(
-    signal: const Color(0xFF6B8FFF),
-    brightness: Brightness.dark,
-  ),
-  home: const BrutalScreen(body: Text('Shelf')),
-);
-```
+It needs Flutter 3.47.0 or later and runs on Android, iOS, web, macOS, Windows and Linux.
 
-## Make it yours
+## Licence
 
-Every value Brutalism draws is open.
-
-- **Light and dark.** `BrutalApp(brightness:)` left null follows the device; `Brightness.light` or `Brightness.dark`
-  pins it.
-- **Density.** `BrutalDensity.standard` (48 px controls), `.comfortable` (44) and `.compact` (40), set by
-  `BrutalApp(density:)` over both brightnesses, or by `BrutalThemeData.light(density:)` and its kin.
-- **The rule.** `BrutalThemeData(borderWidth:)` (2 by default; 0 draws none), `borderColor:` (the text colour when
-  null) and `borderLine:`, `BrutalBorderLine.single` or `.double` (two lines in the rule's width).
-- **The hard shadow.** `shadow: BrutalShadow(offset:, color:, fill:, spacing:, angle:)`: any offset (4, 4 by default,
-  mirrored right to left), any colour (the text colour when null; a block's for a coloured shadow), and a fill.
-- **Shape.** Square by default.
-- **Each part's style.** Every part reads its `style:`, then its part theme (`framedButtonStyle`, `checkboxStyle`,
-  `chipStyle` and the rest), then Brutalism's own, for everything it draws.
-- **Press.** `press: BrutalPress.sink` (a pressed part sinks into its shadow, the default), `.lift` (it rises and the
-  shadow grows) or `.none`.
-- **Focus.** `focusStyle: BrutalFocusStyle(form:, color:, width:, gap:)`: an inset bar (`BrutalFocusForm.bar`, the
-  default), an `.outline` round the part, or `.none` for an app that marks focus its own way.
-- **Typeface.** `BrutalThemeData(typeface:)` and `BrutalThemeData.from(typeface:)` take ui_core's
-  `RawTypeface(family:, package:, fallback:, capHeight:)` for every part and the Material theme under them;
-  `BrutalThemeData.spaceGrotesk` is the look's own.
-- **Motion.** `motion: BrutalMotion(press:, color:, move:, overlay:)`: how a press, a change of colour, a thumb or
-  indicator and an overlay move, each a `RawMotion` (`RawMotion.spring`, `.timed` or `.none`).
-- **Copying a part.** To change a part beyond its style, copy its source into your app, rename it and import
-  `package:brutal_ui/brutal_parts.dart`, the shared helpers; use `brutal_ui.dart` everywhere else.
-
-## Good to know
-
-- **Imports.** `package:brutal_ui/brutal_ui.dart` holds every part and re-exports Flutter's widgets and the ui_core
-  types the parts take, so a page needs no other import; name icons from
-  `package:lucide_icons_flutter/lucide_icons.dart`. `package:brutal_ui/brutal_parts.dart` carries what a part is built
-  from, for parts of your own.
-- **The app and the host.** `BrutalApp` is the one mount: `BrutalHost` (Brutalism's theme in light and dark mode, the
-  palette, the page, the toasts), Brutalism's page change, Brutalism's scroll bar on a desktop (`BrutalScrollBehavior`),
-  the default text style, ui_core's words and Flutter's widget words in the reader's language. Material or Cupertino
-  widgets of your own under it read their own words: give `BrutalApp` their localization delegates.
-- **The shell.** `BrutalAppShell` puts its places (`BrutalDestination`s, each an `icon` widget and a `label`) in a bar
-  at a phone's foot, in a rail down the start from 600 wide and in a side list from 1024, with the app's `brand` (a
-  `BrutalBrand`) at its head.
-- **Pages and rows.** A `BrutalScreen` is a top bar, a body in the page's margins no wider than 1200, and an optional
-  `footer` fixed on a rule at its foot.
-- **Buttons.** `BrutalButton.filled` is the screen's one main action (the signal colour on its hard shadow),
-  `BrutalButton` (framed) any other, `BrutalButton.text` quiet words.
-- **Forms.** Brutalism has no form widget of its own: ui_core's `RawForm` checks every field's `validator` on submit, as
-  Flutter's `Form` does with `TextFormField`.
-- **Keyboard and focus.** Every control reports its role, label, value and state.
-- **Pointer.** Under a mouse pointer a part on a hard shadow slides half way into it, and the press takes it home. A
-  flat part's rule goes heavy: a field, a chip or a checkbox takes a second rule round it, and a segment, a row or a
-  day takes a rule inside its edges, as a menu's row does. Nothing is tinted: Brutalism has two inks, and a held part
-  turns them over.
-- **Touch and motion.** Every control takes at least 40 by 40, for a finger and a pointer alike (ui_core's minimum); a
-  `RawTapTargetScope` above the theme sets an app's own.
-- **Languages and right to left.** Under a right-to-left language rows, fields, menus, charts and navigation turn, the
-  hard shadow falls toward the end, and parameters say start and end.
-
-## Platforms and requirements
-
-Flutter 3.47.0 or later (Dart 3.13), on Android, iOS, web, macOS, Windows and Linux. It depends on ui_core ^3.18.0 and
-lucide_icons_flutter.
-
-## Licence and notices
-
-The package uses the BSD 3-Clause License. Space Grotesk and Space Mono use the SIL Open Font License 1.1. Lucide
-icons use the ISC license (with Feather's MIT), and lucide_icons_flutter the MIT license. Full notices are in
-`THIRD_PARTY_NOTICES/`.
+BSD 3-Clause. Space Grotesk and Space Mono come with the package under the SIL Open Font License 1.1, and the icons
+are Lucide's (ISC and MIT). See [THIRD_PARTY_NOTICES](THIRD_PARTY_NOTICES).

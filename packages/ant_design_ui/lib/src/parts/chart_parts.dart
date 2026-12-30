@@ -34,7 +34,7 @@ const List<Color> _colors = [
   Color(0xFFFFA1E0),
 ];
 
-/// The colour of series [index].
+/// The colour of the series with [index].
 Color antSeriesColor(AntPart part, int index) {
   if (index == 0) {
     if (part.look.backgroundColor case final own?) return own;
@@ -42,13 +42,13 @@ Color antSeriesColor(AntPart part, int index) {
   return _colors[index % _colors.length];
 }
 
-/// How strong a mark is beside one that stands out.
+/// The opacity of the others while one stands out.
 const double antFaded = 0.35;
 
-/// How a chart draws itself in the first time it shows.
+/// The curve of a chart when it appears.
 const Curve antDrawIn = Curves.ease;
 
-/// The small figures and names round a plot.
+/// The style of the small texts around a chart.
 TextStyle antChartLabels(AntPart part) => part.text(
   part.type.base.copyWith(fontSize: 12, height: 1.3),
   part.ink(part.colors.textTertiary),
@@ -58,7 +58,7 @@ TextStyle antChartLabels(AntPart part) => part.text(
 Color antChartGrid(AntColors c) =>
     c.text.withValues(alpha: c.isDark ? 0.25 : 0.1);
 
-/// A dashed line, as those behind the marks.
+/// Draws a dashed line in [color], such as those behind the marks.
 void antDrawGrid(Canvas canvas, Offset from, Offset to, Color color) {
   final way = to - from;
   final length = way.distance;
@@ -75,13 +75,13 @@ void antDrawGrid(Canvas canvas, Offset from, Offset to, Color color) {
   }
 }
 
-/// Counts from 0 to 1 once, as what it holds shows for the first time; there
-/// from the start under Reduce Motion.
+/// Counts from 0 to 1 once, to draw a chart when it first appears. With reduced
+/// motion it is 1 at once.
 class AntDrawIn extends StatelessWidget {
   /// Draws in what [builder] builds.
   const AntDrawIn({super.key, required this.builder});
 
-  /// Builds it at a share of the way.
+  /// Builds the chart; `drawn` goes from 0 to 1.
   final Widget Function(BuildContext context, double drawn) builder;
 
   @override
@@ -93,32 +93,31 @@ class AntDrawIn extends StatelessWidget {
   );
 }
 
-/// One line of a readout: a mark, a name and a value.
+/// A row of the box with the values.
 @immutable
 class AntReadoutRow {
-  /// [value] of [label], with [mark] before it.
+  /// A row with [value].
   const AntReadoutRow({this.mark, this.label, required this.value});
 
-  /// The mark of its series.
+  /// The colour sample of the series.
   final Widget? mark;
 
-  /// Its name.
+  /// The name of the series.
   final String? label;
 
-  /// Its value in words.
+  /// The value as text.
   final String value;
 }
 
-/// The ring round a plot that has the keyboard's focus, clear of the words
-/// round it.
+/// The focus ring around the area of a chart.
 class AntPlotFocus extends StatelessWidget {
-  /// A ring round [plot] while [part] has the focus.
+  /// A focus ring around [plot].
   const AntPlotFocus({super.key, required this.part, required this.plot});
 
   /// The chart, with its states.
   final AntPart part;
 
-  /// Where the marks stand in the chart's stack.
+  /// The area of the chart without the texts.
   final Rect plot;
 
   @override
@@ -136,11 +135,10 @@ class AntPlotFocus extends StatelessWidget {
   );
 }
 
-/// The words of a picked point on a small piece over the chart, which lets the
-/// pointer through.
+/// The box with the values of the picked point.
 class AntReadout extends StatelessWidget {
-  /// [rows] under [title], over [anchor] in the chart's stack, or beside it
-  /// where there is no room over it.
+  /// A box with [title] and [rows], above [anchor], or beside it when there is
+  /// no space.
   const AntReadout({
     super.key,
     required this.part,
@@ -153,16 +151,16 @@ class AntReadout extends StatelessWidget {
   /// The chart.
   final AntPart part;
 
-  /// The mark it speaks of.
+  /// Where the picked point is.
   final Rect anchor;
 
-  /// How far from [anchor] it stands.
+  /// The space between [anchor] and the box.
   final double gap;
 
-  /// The point's place along x.
+  /// The value of x as text.
   final String title;
 
-  /// Its values.
+  /// The values.
   final List<AntReadoutRow> rows;
 
   @override
@@ -274,7 +272,7 @@ class _Over extends SingleChildLayoutDelegate {
       old.anchor != anchor || old.gap != gap || old.direction != direction;
 }
 
-/// The names of a chart's series over it, each after its mark.
+/// The names of the series of a chart, each with a colour sample.
 class AntChartLegend extends StatelessWidget {
   /// The names in [entries].
   const AntChartLegend({super.key, required this.part, required this.entries});
@@ -282,7 +280,7 @@ class AntChartLegend extends StatelessWidget {
   /// The chart.
   final AntPart part;
 
-  /// A mark and a name for each series.
+  /// A colour sample and a name for each series.
   final List<(Widget, String)> entries;
 
   @override
@@ -311,8 +309,7 @@ class AntChartLegend extends StatelessWidget {
   );
 }
 
-/// The mark of a series, a slice or a cell: a small square in its colour, a
-/// short line, or in a readout a dot.
+/// The colour sample of a series: a square, a short line or a dot.
 class AntChartMark extends StatelessWidget {
   /// A mark in [color].
   const AntChartMark(
@@ -322,13 +319,13 @@ class AntChartMark extends StatelessWidget {
     this.isDot = false,
   });
 
-  /// Its colour.
+  /// The colour.
   final Color color;
 
   /// Whether it is a line.
   final bool isLine;
 
-  /// Whether it is round.
+  /// Whether it is a dot.
   final bool isDot;
 
   @override
@@ -344,8 +341,8 @@ class AntChartMark extends StatelessWidget {
   );
 }
 
-/// Writes [words] at [at]: [along] and [across] say which part of the words
-/// stands there, 0 their start and 1 their end.
+/// Draws [words] at the point [at]. [along] and [across] say which point of the
+/// text is there, from 0 for its start to 1 for its end.
 void antDrawWords(
   Canvas canvas,
   TextPainter words,

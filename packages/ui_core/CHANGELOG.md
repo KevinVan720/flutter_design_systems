@@ -53,6 +53,9 @@
 
 ### Fixed
 
+- Enter or Space on a day of a `RawCalendarDatePicker` that can't be chosen calls no `onChanged` any more, in a calendar
+  of one day, of a range and of several days. The controller had refused the day already, but what an app does on a
+  choice, close a popover say, happened.
 - A phone's bar that a `RawAdaptiveShell` has taken away leaves nothing behind. Its shadow, or a page's fade under it, still
   lay over the foot of a page opened from a place, the message field of a chat say. In a browser it also cost as much in
   every frame as a bar that is there.

@@ -4,8 +4,7 @@ part of 'pixel_loader.dart';
 // Copyright Adobe, Apache License 2.0; changed into Dart.
 // See THIRD_PARTY_NOTICES.
 
-/// A small picture of squares, up to seven by seven, for a
-/// [SpectrumPixelLoader].
+/// The pictures of a [SpectrumPixelLoader].
 ///
 /// {@category Icons}
 enum SpectrumPixelPicture {
@@ -15,13 +14,13 @@ enum SpectrumPixelPicture {
   /// An eye.
   eye(2, '253545143454032333436312223252213141'),
 
-  /// A hourglass.
+  /// An hourglass.
   hourglass(
     1,
     '061626364656661525354555142444542333431222324252115100102030405060',
   ),
 
-  /// A magnifier.
+  /// A magnifying glass.
   magnifier(2, '6655142434034302420141102030'),
 
   /// A crop.

@@ -1,6 +1,4 @@
-/// A rating, headless: a row of items (stars, hearts) filled up to a value,
-/// set by a tap, a drag, the keyboard or a screen reader, in whole or half
-/// steps; or shown read-only (an average).
+/// A rating, such as three of five stars.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -17,12 +15,12 @@ import 'internal/key_owner.dart';
 import 'internal/range_cursor.dart';
 import 'localizations.dart';
 
-/// One item of a [RawRating], as [RawRating.itemBuilder] paints it.
+/// What [RawRating.itemBuilder] gets to draw an item, such as a star.
 ///
 /// {@category Forms & fields}
 @immutable
 class RawRatingItemDetails {
-  /// An item's details.
+  /// Made by the rating.
   const RawRatingItemDetails({
     required this.index,
     required this.fill,
@@ -30,26 +28,24 @@ class RawRatingItemDetails {
     required this.states,
   });
 
-  /// Its place in the row, from 0, in reading order.
+  /// The place of the item, from 0.
   final int index;
 
-  /// How much of it the value shown covers, 0 to 1: 0, 0.5 or 1, or any
-  /// fraction of a value such as an average of 3.7.
+  /// How much of the item is filled, from 0 to 1. For a value of 3.7 it is 0.7
+  /// for the fourth item.
   final double fill;
 
-  /// Whether [fill] shows where a hovering pointer would set the rating,
-  /// not its value.
+  /// Whether [fill] shows what a press under the pointer would set, and not the
+  /// value.
   final bool isPreview;
 
-  /// The rating's states: [WidgetState.focused] while its focus shows (after
-  /// a key, not after a pointer's press), [WidgetState.hovered],
-  /// [WidgetState.disabled], [WidgetState.pressed] on the item under
-  /// the held pointer as it presses or drags, and [WidgetState.error] while
-  /// a field round the rating is in error ([RawInputDecorator.isErrorOf]).
+  /// The rating's states: focused (by the keyboard), hovered, disabled, pressed
+  /// (only for the item under the pointer), and error while a
+  /// [RawInputDecorator] round it has an error.
   final Set<WidgetState> states;
 }
 
-/// Paints one item of a rating.
+/// Builds an item of a rating.
 ///
 /// {@category Forms & fields}
 typedef RawRatingItemBuilder = Widget Function(
@@ -57,7 +53,7 @@ typedef RawRatingItemBuilder = Widget Function(
   RawRatingItemDetails details,
 );
 
-/// Lays out a rating's [items], in reading order.
+/// Lays out the [items] of a rating.
 ///
 /// {@category Forms & fields}
 typedef RawRatingLayoutBuilder = Widget Function(
@@ -65,22 +61,12 @@ typedef RawRatingLayoutBuilder = Widget Function(
   List<Widget> items,
 );
 
-/// A rating of [itemCount] items filled up to [value] (0, none, to
-/// [itemCount]): [onChanged] gets the value a tap, a drag, a key or a
-/// screen reader sets.
+/// A row of [itemCount] items, such as stars, with which the user sets a
+/// [value].
 ///
-/// A tap sets the item tapped (its first half, a half, with [allowHalf];
-/// mirrored right to left); a tap on the value already set changes
-/// nothing. Hovering previews the value a tap would set; a drag sweeps
-/// across, changing it as it goes, a step played at each
-/// ([RawHaptics.selectionChanged]). Keyboard (a single tab stop): Right and
-/// Up step up, Left and Down back (Right and Left as drawn, so mirrored
-/// right to left), End sets [itemCount], Home or 0 clears it, a digit
-/// sets that many. A screen reader hears a slider, "Rating, 3 of 5"
-/// ([RawWidgetsLocalizations.ratingValueLabel]), and steps it.
-///
-/// [readOnly] shows a value (an average of 3.7): no input and no tab stop,
-/// read as a value, not as disabled.
+/// A press or a drag sets the value, but not to 0: that takes Home or the 0
+/// key. The arrow keys change it by a step. With [readOnly] it only shows a
+/// value, such as an average of 3.7.
 ///
 /// ```dart
 /// RawRating(
@@ -92,7 +78,7 @@ typedef RawRatingLayoutBuilder = Widget Function(
 ///
 /// {@category Forms & fields}
 class RawRating extends StatefulWidget {
-  /// A rating showing [value].
+  /// A rating at [value].
   const RawRating({
     super.key,
     required this.value,
@@ -112,53 +98,52 @@ class RawRating extends StatefulWidget {
   }) : assert(itemCount > 0),
        assert(value >= 0 && value <= itemCount);
 
-  /// How many items are filled, 0 to [itemCount]; any fraction shows.
+  /// The number of filled items, from 0 to [itemCount]. Any fraction is shown.
   final double value;
 
-  /// Called with each value set, a drag's as it moves.
+  /// Called with the new value, also during a drag.
   ///
   /// {@macro design.nullDisables}
   final ValueChanged<double>? onChanged;
 
-  /// Paints an item.
+  /// Builds an item.
   final RawRatingItemBuilder itemBuilder;
 
-  /// How many items. Defaults to 5.
+  /// The number of items.
   final int itemCount;
 
-  /// Whether a value can end in a half: from where the pointer lands, and
-  /// in the keyboard's and a screen reader's steps. Defaults to false.
+  /// Whether the user can set half an item.
   final bool allowHalf;
 
-  /// Whether it only shows [value]: no input, no tab stop, read as a value
-  /// rather than as disabled. Defaults to false.
+  /// Whether it only shows [value] and the user can't change it. Unlike a
+  /// disabled one, it isn't read as disabled.
   final bool readOnly;
 
-  /// Lays out the items; null: a [Row] in reading order.
+  /// Lays out the items; null uses a [Row].
   final RawRatingLayoutBuilder? layoutBuilder;
 
-  /// Called with the value as a change begins (a press, a drag, a key).
+  /// Called with the value before a change, when a press, a drag or a key
+  /// starts one.
   final ValueChanged<double>? onChangeStart;
 
-  /// Called with the value as a change ends (a release, a key).
+  /// Called with the new value when the change ends.
   final ValueChanged<double>? onChangeEnd;
 
-  /// What a screen reader calls it; null: "Rating"
-  /// ([RawWidgetsLocalizations.ratingLabel]).
+  /// The name for a screen reader; null uses
+  /// [RawWidgetsLocalizations.ratingLabel], "Rating".
   final String? semanticLabel;
 
-  /// How a screen reader says a value; null: "3.5 of 5" in the reader's
-  /// numbers ([RawWidgetsLocalizations.ratingValueLabel]).
+  /// How a screen reader says a value; null uses
+  /// [RawWidgetsLocalizations.ratingValueLabel], such as "3.5 of 5".
   final String Function(double value)? semanticFormatterCallback;
 
-  /// The rating's focus; null: its own.
+  /// The focus node, which you dispose; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether the rating takes focus when it first shows.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// The pointer's cursor over it; null: a click cursor while it takes
-  /// input.
+  /// The mouse cursor; null uses the click cursor when it can be used.
   final MouseCursor? mouseCursor;
 
   @override

@@ -17,10 +17,8 @@ export 'package:ui_core/ui_core.dart' show RawViewerImage;
 
 const Color _white = Color(0xFFFFFFFF);
 
-/// A picture that opens large when it is pressed: one of [images], as large as
-/// the box it is given. An eye comes over it while a pointer rests on it.
-///
-/// The viewer opens out of it, and closes into the picture shown last.
+/// An image that opens large when it is pressed. Its size is that of its
+/// parent.
 ///
 /// ```dart
 /// const AspectRatio(
@@ -38,7 +36,7 @@ const Color _white = Color(0xFFFFFFFF);
 ///
 /// {@category Display}
 class AntImage extends StatelessWidget {
-  /// The picture `images[index]`.
+  /// The image of [images] at [index].
   const AntImage({
     super.key,
     required this.images,
@@ -51,29 +49,31 @@ class AntImage extends StatelessWidget {
     this.style,
   });
 
-  /// The pictures the viewer turns through.
+  /// The images to turn through when it is open.
   final List<RawViewerImage> images;
 
-  /// Which of them this is.
+  /// The index of its image.
   final int index;
 
-  /// Your own small picture, in place of the image's.
+  /// Shown instead of the image, such as a smaller file.
   final Widget? child;
 
-  /// A word beside the eye.
+  /// A text beside the icon that covers it while it is hovered or focused.
   final String? coverText;
 
-  /// What a press does; it opens the viewer when null.
+  /// Called when pressed; null opens the image large.
   final VoidCallback? onPressed;
 
-  /// What a screen reader says; the picture's title when null.
+  /// The name for a screen reader; the title of the image when null.
   final String? semanticLabel;
 
   /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Its look over [AntThemeData.imageStyle]: the corner, the ground while
-  /// there is no picture, and the words and the icon over it.
+  /// Its style, over [AntThemeData.imageStyle]. The text and the icon are those
+  /// shown while it is hovered.
+  ///
+  /// Doesn't use `padding`, `minimumSize` and `mouseCursor`.
   final AntStyle? style;
 
   @override
@@ -165,13 +165,10 @@ class AntImage extends StatelessWidget {
   }
 }
 
-/// Shows [images] over the whole app, one at a time, from the [initialIndex]th
-/// on: turned with a swipe or the arrow keys, zoomed with a pinch, a double tap
-/// or the wheel, put away with a pull, Escape, Space or its cross. Completes
-/// with the index of the picture shown last.
+/// Shows [images] over the whole screen, to turn and to zoom. Returns the index
+/// of the last one shown.
 ///
-/// [actionsBuilder] adds buttons to the bar at the foot for the picture shown,
-/// each an [AntViewerAction].
+/// [actionsBuilder] adds buttons at the bottom, each an [AntViewerAction].
 ///
 /// ```dart
 /// showAntImageViewer(
@@ -420,11 +417,12 @@ class _Viewer extends StatelessWidget {
   }
 }
 
-/// A button in the bar at the foot of [showAntImageViewer].
+/// A button at the bottom of [showAntImageViewer], such as to share or to
+/// delete.
 ///
 /// {@category Display}
 class AntViewerAction extends StatelessWidget {
-  /// A button that shows [icon].
+  /// A button with [icon].
   const AntViewerAction({
     super.key,
     required this.icon,
@@ -432,13 +430,13 @@ class AntViewerAction extends StatelessWidget {
     required this.onPressed,
   });
 
-  /// Its icon.
+  /// The icon.
   final Widget icon;
 
   /// The name for a screen reader.
   final String semanticLabel;
 
-  /// Called on a press; null turns it off.
+  /// Called when pressed; null disables it.
   final VoidCallback? onPressed;
 
   @override

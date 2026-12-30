@@ -21,7 +21,7 @@ A list row shows one item of a list: its name, and a second line where needed.
 - `Widget? value`: A value at the end, before trailing (Monthly, 12 MB).
 - `Widget? trailing`: Places a widget at the trailing edge.
 - `bool chevron = false`: The chevron of a row that opens a page.
-- `Widget? action`: A control after the row's end (its menu button).
+- `Widget? action`: A button at the end that is pressed on its own, such as one for a menu.
 - `VoidCallback? onTap`: What a press on the row does.
 - `VoidCallback? onLongPress`: What a long press does (the row's menu on a phone).
 - `bool selected = false`: Marks the row the page is about (the open thread).

@@ -1,5 +1,4 @@
-/// A data table that sorts, selects, filters and pages its rows itself,
-/// painted on ui_core's data table.
+/// A data table that sorts, filters, selects and pages its rows itself.
 library;
 
 import 'dart:math' as math;
@@ -31,19 +30,18 @@ const double _box = 16;
 const double _check = 40;
 const double _chevron = 32;
 
-/// The sort arrow after a header's label, and the space before it.
+/// The size of the sort arrow, and the gap before it.
 const double _sortGlyph = 12;
 const double _sortGap = 2;
 
-/// One column of a [MinimalDataTable]: its [label], the text a row shows
-/// in it ([value]), and whether a press on its header sorts it.
+/// A column of a [MinimalDataTable].
 ///
 /// ```dart
 /// MinimalDataColumn<({String name, double total})>('Total', value: (o) => '\$${o.total}', sortKey: (o) => o.total, numeric: true)
 /// ```
 @immutable
 class MinimalDataColumn<R> {
-  /// A column headed [label].
+  /// A column labelled [label].
   const MinimalDataColumn(
     this.label, {
     required this.value,
@@ -55,70 +53,46 @@ class MinimalDataColumn<R> {
     this.cellBuilder,
   });
 
-  /// Its heading, printed in capitals.
+  /// Its label, shown in capitals.
   final String label;
 
-  /// The text a row shows in it.
+  /// The text of a row in this column.
   final String Function(R row) value;
 
-  /// What a row sorts by; null with [sortable] sorts by [value].
+  /// What the rows are sorted by; null sorts by the text.
   final Comparable<Object?> Function(R row)? sortKey;
 
-  /// Whether a press on its header sorts it (always, with a [sortKey]).
+  /// Whether pressing its label sorts the rows. With a [sortKey] it always
+  /// does.
   final bool sortable;
 
-  /// Figures: right-aligned, in mono. A figure column is as wide as its
-  /// widest figure (or its header), never cut short.
+  /// Whether it holds numbers: in Geist Mono, at the end, and never cut.
   final bool numeric;
 
-  /// Its values in mono (an id, a code). An id column, like a figure
-  /// column, is as wide as its widest id (or its header), never cut short.
+  /// Whether it holds ids or codes: in Geist Mono and never cut.
   final bool mono;
 
-  /// Its share of the width the figure and id columns leave, over what the
-  /// shared columns' words ask for; [numeric] and [mono] columns take their
-  /// own width instead.
+  /// Its share of the width that is left over. A [numeric] or [mono] column is
+  /// as wide as its content instead.
   final int flex;
 
-  /// Paints a row's cell in place of [value]'s words (a status badge). The
-  /// column is measured as a status badge of [value], and is never cut
-  /// narrower than that.
+  /// Builds a cell in place of the text, such as a status badge. The width of
+  /// the column still comes from the text of [value].
   final Widget Function(BuildContext context, R row)? cellBuilder;
 }
 
-/// The back-office table that does its own work: the rows of [rows] under
-/// [columns], sorted by a press on a sortable header (ascending, descending,
-/// then as given), filtered by [query], [pageSize] at a time with a pager
-/// under them, and selected by a press, Space, Shift for a run or Ctrl/Cmd
-/// with A for the page, with a select-all box in the header.
+/// A table that sorts, filters, selects and pages its rows itself. When your
+/// app or a server does that, use a [MinimalTable].
 ///
-/// [MinimalTable]'s look: a 30 px header on the quiet fill with capital
-/// labels (an arrow after the sorted one), 40 px rows on hairlines, figures
-/// right-aligned in mono; a selected row takes the selection fill. The
-/// cells keep the gutter at each side; past a check column the figures end
-/// as far in as the boxes start (12 px), so the two sides match. Figure
-/// and id columns take their content's width, 16 px apart, and the other
-/// columns share the rest by need: each its text first, then what is over
-/// by [MinimalDataColumn.flex]. Short of space the gaps close to 8 px (the
-/// gap after a figure or id column keeps its 16, so an id never reads as
-/// one string with what follows) and the shared columns' words are cut,
-/// never under 72 px
-/// and never into a
-/// badge; past that (a phone, large text) the table scrolls sideways as one
-/// piece, its text fading at the cut edge while its band and rules run on
-/// to the frame's edge. One tab
-/// stop for the rows: Up and Down move, Home and End to the ends, Enter
-/// opens a row ([onRowActivated]). With [detailBuilder] a row has something
-/// inside: a chevron at its start, or the right and left arrow keys, open it
-/// under the row. The behaviour is ui_core's
-/// ([RawDataTable], [RawDataTableController]); Minimal paints it. A table
-/// the page sorts and pages itself is [MinimalTable].
+/// It is one Tab stop: Up and Down move between the rows, Space selects one,
+/// Enter calls [onRowActivated]. When the columns don't fit, the table scrolls
+/// sideways.
 ///
 /// ```dart
 /// MinimalDataTable<({String name, double total})>(rows: orders, columns: [MinimalDataColumn('Customer', value: (o) => o.name, sortable: true), MinimalDataColumn('Total', value: (o) => '\$${o.total}', sortKey: (o) => o.total, numeric: true)], pageSize: 10, onSelectionChanged: setChosen)
 /// ```
 class MinimalDataTable<R> extends StatefulWidget {
-  /// A table of [rows] in [columns].
+  /// A table of [rows] with [columns].
   const MinimalDataTable({
     super.key,
     required this.rows,
@@ -134,49 +108,42 @@ class MinimalDataTable<R> extends StatefulWidget {
     this.style,
   });
 
-  /// Every row, unsorted.
+  /// All rows, in the order they have when nothing is sorted.
   final List<R> rows;
 
-  /// The columns, in order.
+  /// The columns.
   final List<MinimalDataColumn<R>> columns;
 
-  /// Tells rows apart when [rows] is replaced (the row itself unstated).
+  /// What tells the rows apart when [rows] changes, such as an id; null uses
+  /// the row itself.
   final Object Function(R row)? rowKey;
 
-  /// Rows per page; null shows every row and no pager.
+  /// How many rows a page has; null shows all rows.
   final int? pageSize;
 
-  /// What [filter] keeps rows by; empty keeps every row.
+  /// The text the rows are filtered by; empty shows all rows.
   final String query;
 
-  /// Whether [query] keeps a row; unstated, whether any column's words
-  /// contain it, case aside.
+  /// Whether a row matches [query]; null looks for it in the text of every
+  /// column.
   final bool Function(R row, String query)? filter;
 
   /// Whether rows can be selected.
   final bool selectable;
 
-  /// Called with the selected rows as the selection changes.
+  /// Called with the selected rows when their number changes.
   final ValueChanged<List<R>>? onSelectionChanged;
 
-  /// A row's Enter, or its press when the table does not select.
+  /// Called with the row on Enter, or on a press when it isn't [selectable].
   final ValueChanged<R>? onRowActivated;
 
-  /// What is inside a row; null for a row with nothing inside. A chevron at the
-  /// row's start, or the right and left arrow keys, open it below the row, over
-  /// the table's whole width. Sorting and turning the page keep what is open.
+  /// Builds what opens below a row with the arrow at its start; return null for
+  /// a row that doesn't open.
   final Widget? Function(BuildContext context, R row)? detailBuilder;
 
-  /// The table's style, over `components.table`. For each row's state
-  /// (`selected`, `hovered`, `focused`, `pressed`), `fill` is the row's
-  /// surface (the selection overlay when selected, none otherwise); `side` (or
-  /// `edge`) is the rules under the rows and the header band; `shape`,
-  /// `borderRadius` and `corners` outline a row's surface and overlay;
-  /// `padding`'s start and end are the space at a row's ends (where no check
-  /// column leads); `minimumSize`, `maximumSize` and `fixedSize` hold a
-  /// row's height; `foreground` and `textStyle` the text cells' colour and
-  /// type, measured as drawn; `iconSize` the sort arrow. The header keeps
-  /// its register.
+  /// Its style, over [MinimalComponentThemes.table], as [MinimalTable.style].
+  ///
+  /// Doesn't use `depth`, `shadows`, `overlayColor` and `tapTargetSize`.
   final MinimalStyle? style;
 
   @override
@@ -295,16 +262,12 @@ class _MinimalDataTableState<R> extends State<MinimalDataTable<R>> {
     super.dispose();
   }
 
-  /// The columns last measured, and what they were measured for.
+  /// What the columns need, and what that was measured for.
   List<MinimalPlanColumn>? _plan;
   Object? _measuredFor;
 
-  /// Each column as the width plan sees it, measured over every row, so no
-  /// page cuts one short and the columns keep their places from page to
-  /// page. A figure or id column (with no cell of its own) is as wide as
-  /// its header or its widest value. A column with a cell wants a status
-  /// badge of its widest value, and keeps it whole. Any other column shares
-  /// the rest, wanting its widest words and cut to no less than 72 px.
+  /// What each column needs, measured over all rows, so that the widths are the
+  /// same on every page.
   List<MinimalPlanColumn> _measure(
     BuildContext context,
     TextStyle headerType,

@@ -7,24 +7,14 @@ import 'package:flutter/widgets.dart';
 import 'backdrop_blur.dart';
 import 'status_bar.dart' show SheetStatusBarScrollToTop;
 
-/// The inside of a dialog, a sheet or a popover: a [top] (its title), a
-/// [child] that scrolls (what it holds) and a [bottom] (its buttons).
+/// The inside of a dialog, a sheet or a popover: a title in [top], a [child]
+/// that scrolls and buttons in [bottom].
 ///
-/// While there is room, [top] and [bottom] stand and [child] scrolls between
-/// them, as in a `Column` with a `SingleChildScrollView` in the middle. Where
-/// less than [minChildHeight] is left for [child] (a phone on its side with
-/// its keyboard up, very large text), all three scroll together, so that a
-/// field is never squeezed away between the title and the buttons and every
-/// button can be reached.
+/// When less than [minChildHeight] is left for the child, as on a phone with
+/// its keyboard open, all three scroll together. A text field in it keeps its
+/// focus and stays in view.
 ///
-/// It is one tree in both arrangements: a field keeps its focus, its text and
-/// its caret as the keyboard comes up, and what was in view stays where it
-/// was. As the height shrinks, the field being typed in is brought into view
-/// with its label.
-///
-/// As tall as what it holds, up to the height it is given; [expand] takes all
-/// of that height. As wide as it may be (give it a bounded width); with
-/// neither [top] nor [bottom], as wide as [child].
+/// Give it a limited width.
 ///
 /// ```dart
 /// RawScrollingBody(
@@ -39,7 +29,7 @@ import 'status_bar.dart' show SheetStatusBarScrollToTop;
 ///
 /// {@category Overlays & routes}
 class RawScrollingBody extends StatefulWidget {
-  /// Lays out [top], [child] and [bottom] in one column.
+  /// Puts [top], [child] and [bottom] in a column.
   const RawScrollingBody({
     super.key,
     this.top,
@@ -54,50 +44,41 @@ class RawScrollingBody extends StatefulWidget {
   }) : assert(minChildHeight >= 0),
        assert(childRowHeight == null || childRowHeight > 0);
 
-  /// What stands over [child], the gap to it included. Null: nothing.
+  /// What stands above [child], with the space between them; null for nothing.
   final Widget? top;
 
-  /// What scrolls. It is laid out as tall as it is, so it holds no list
-  /// (`ListView`) of its own along the vertical, unless [childMayScroll].
+  /// The content, which scrolls. It can't hold a `ListView`, unless you set
+  /// [childMayScroll].
   final Widget child;
 
-  /// What stands under [child], the gap to it included. Null: nothing.
+  /// What stands below [child], with the space between them; null for nothing.
   final Widget? bottom;
 
-  /// The least height [child] must have to scroll by itself. With less (and
-  /// more in [child] than fits), [top] and [bottom] scroll too.
+  /// The smallest height in which [child] scrolls alone. With less, [top] and
+  /// [bottom] scroll too.
   ///
-  /// Pass the height of the tallest thing that must be seen whole: a text
-  /// field with its label, at the reader's text size. For a field whose text
-  /// line is 24 at the normal size, with 28 of padding and a label of 20,
-  /// that is `MediaQuery.textScalerOf(context).scale(24 + 20) + 28`.
-  ///
-  /// A list to pick from passes one row.
+  /// Give the height of the tallest thing that must be seen whole, such as a
+  /// field with its label, at the user's text size:
+  /// `MediaQuery.textScalerOf(context).scale(44) + 28`.
   final double minChildHeight;
 
-  /// Whether [child] may hold a list that scrolls by itself (a `ListView`),
-  /// as an app's own content can. [child] is then given the height that is
-  /// left, or [minChildHeight] if that is more, and scrolls here only where
-  /// it would run off. Defaults to false.
+  /// Whether [child] may hold a list that scrolls itself, such as a `ListView`.
   final bool childMayScroll;
 
-  /// The height of a row of [child], for a design system whose lines all
-  /// stand on one grid (a terminal's): where [child] scrolls by itself it
-  /// shows whole rows only, and the three stand as much shorter. Null: all
-  /// the height there is.
+  /// The height of a row in [child], to show only whole rows; null uses all the
+  /// height there is.
   final double? childRowHeight;
 
-  /// The room round the three. It scrolls with them when they all scroll.
+  /// The space round all three.
   final EdgeInsetsGeometry padding;
 
-  /// The controller of [child]'s scroll view: a bottom sheet's
-  /// (`RawBottomSheetDetails.scrollController`), so that a drag moves the
-  /// sheet once the content is at its top. While all three scroll, they
-  /// answer a drag as it would, and it stands at 0.
+  /// The scroll controller of [child], such as
+  /// `RawBottomSheetDetails.scrollController`, so that a drag can move the
+  /// sheet.
   final ScrollController? controller;
 
-  /// Whether it takes all the height it is given, [child] the most of it.
-  /// Defaults to false: as tall as what it holds.
+  /// Whether it takes all the height it gets. When false, it is as high as its
+  /// content.
   final bool expand;
 
   @override
@@ -480,15 +461,17 @@ class _RenderBody extends RenderBox
     markNeedsLayout();
   }
 
-  /// The child's own scroll position.
+  /// The scroll position of the child.
   ViewportOffset? Function() childOffset;
 
-  /// Told, after the frame, that the height shrank or what scrolls changed.
+  /// Called after the height got smaller, or when something else began to
+  /// scroll.
   VoidCallback onLess;
 
   _RenderHeld? Function()? _held;
 
-  /// What holds a child that may scroll by itself. Null: the child does not.
+  /// What limits the height of a child that may scroll itself; null when it
+  /// doesn't.
   set held(_RenderHeld? Function()? value) {
     final other = (value == null) != (_held == null);
     _held = value;
@@ -523,7 +506,7 @@ class _RenderBody extends RenderBox
     markNeedsLayout();
   }
 
-  /// Whether all three scroll.
+  /// Whether all three scroll together.
   bool _together = false;
 
   double _contentHeight = 0;
@@ -700,8 +683,7 @@ class _RenderBody extends RenderBox
 
   bool get _clips => _most > 0;
 
-  /// Whether what it holds is cut at its edges, by the name Flutter's own
-  /// viewports have it.
+  /// How the content is cut at the edges.
   Clip get clipBehavior => _clips ? Clip.hardEdge : Clip.none;
 
   final LayerHandle<ClipRectLayer> _clip = LayerHandle<ClipRectLayer>();

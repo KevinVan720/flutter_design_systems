@@ -24,8 +24,8 @@ import 'strong.dart';
 import 'style.dart';
 import 'text_theme.dart';
 
-/// WeUI's theme: its colours, its type, its corners, and one look for each
-/// kind of part.
+/// The theme: colours, text styles, corners, and a style for each kind of
+/// component.
 ///
 /// ```dart
 /// WeApp(
@@ -45,7 +45,7 @@ import 'text_theme.dart';
 /// {@category Theme}
 @immutable
 class WeThemeData with Diagnosticable {
-  /// Every value given.
+  /// A theme with every value given.
   WeThemeData({
     required this.colors,
     required this.textTheme,
@@ -127,10 +127,7 @@ class WeThemeData with Diagnosticable {
   static WeColors _colors(WeColors colors, Color? accent) =>
       accent == null ? colors : colors.withAccent(accent);
 
-  /// The dark look. [accent] is a colour in place of the green, [typeface] and
-  /// [codeTypeface] are the app's own in place of the system's, and [care] is
-  /// WeUI's care mode, which readers who ask their system for more contrast get
-  /// in any case.
+  /// The dark theme, with the same parameters as [WeThemeData.light].
   factory WeThemeData.dark({
     Color? accent,
     RawTypeface? typeface,
@@ -291,7 +288,13 @@ class WeThemeData with Diagnosticable {
     boardStyle: boardStyle,
   );
 
-  /// The light look, with the same values to give as [WeThemeData.dark].
+  /// The light theme.
+  ///
+  /// [accent] replaces the green, and [typeface] and [codeTypeface] the fonts
+  /// of the device.
+  ///
+  /// With [care] text has stronger colours. A user who asked the device for
+  /// more contrast gets them without it.
   factory WeThemeData.light({
     Color? accent,
     RawTypeface? typeface,
@@ -455,237 +458,234 @@ class WeThemeData with Diagnosticable {
   /// The colours.
   final WeColors colors;
 
-  /// The type.
+  /// The text styles.
   final WeTextTheme textTheme;
 
-  /// The corners of the parts.
+  /// The corners of the components.
   final WeCorners corners;
 
-  /// The glyphs ui_core's parts draw.
+  /// The icons of the components, such as the one to close.
   final RawGlyphs glyphs;
 
-  /// Every [WeButton]'s look.
+  /// The style of every [WeButton].
   final WeStyle? buttonStyle;
 
-  /// Every [WeIconButton]'s look.
+  /// The style of every [WeIconButton].
   final WeStyle? iconButtonStyle;
 
-  /// Every [WeTextField]'s look.
+  /// The style of every [WeTextField].
   final WeStyle? textFieldStyle;
 
-  /// Every [WeCheckbox]'s look.
+  /// The style of every [WeCheckbox].
   final WeStyle? checkboxStyle;
 
-  /// Every [WeRadio]'s look.
+  /// The style of every [WeRadio].
   final WeStyle? radioStyle;
 
-  /// Every [WeSwitch]'s look.
+  /// The style of every [WeSwitch].
   final WeStyle? switchStyle;
 
-  /// Every [WeSlider]'s look.
+  /// The style of every [WeSlider].
   final WeStyle? sliderStyle;
 
-  /// Every [WeSelect]'s field.
+  /// The style of the field of every [WeSelect].
   final WeStyle? selectStyle;
 
-  /// Every menu's look: a [WeMenu]'s and a [WeSelect]'s.
+  /// The style of every menu, such as those of a [WeMenu] and a [WeSelect].
   final WeStyle? menuStyle;
 
-  /// Every [WeTabBar]'s look.
+  /// The style of every [WeTabBar].
   final WeStyle? tabStyle;
 
-  /// Every [WeSegmentedButton]'s look.
+  /// The style of every [WeSegmentedButton].
   final WeStyle? segmentedStyle;
 
-  /// Every [WeChip]'s look.
+  /// The style of every [WeChip].
   final WeStyle? chipStyle;
 
-  /// Every [WeCard]'s look.
+  /// The style of every [WeCard].
   final WeStyle? cardStyle;
 
-  /// Every [WeListTile]'s look.
+  /// The style of every [WeListTile].
   final WeStyle? listTileStyle;
 
-  /// Every [WeDialog]'s look.
+  /// The style of every [WeDialog].
   final WeStyle? dialogStyle;
 
-  /// Every toast's look.
+  /// The style of every toast.
   final WeStyle? toastStyle;
 
-  /// Every [WeProgressBar]'s and [WeSpinner]'s look.
+  /// The style of every [WeProgressBar] and [WeSpinner].
   final WeStyle? progressStyle;
 
-  /// Every [WeScaffold]'s places.
+  /// The style of the navigation of every [WeScaffold].
   final WeStyle? navigationStyle;
 
-  /// Every [WeAvatar]'s look.
+  /// The style of every [WeAvatar].
   final WeStyle? avatarStyle;
 
-  /// How every [WeSwap] moves: its [RawStyle.motion].
+  /// The style of every [WeSwap], which uses only its `motion`.
   final WeStyle? swapStyle;
 
-  /// How the rows of every [WeAnimatedRows] move: its [RawStyle.motion].
+  /// The style of every [WeAnimatedRows], which uses only its `motion`.
   final WeStyle? animatedRowsStyle;
 
-  /// How the digits of every [WeCounter] move: its [RawStyle.motion].
+  /// The style of every [WeCounter], which uses only its `motion`.
   final WeStyle? counterStyle;
 
-  /// Every [WeArrivingText]'s look.
+  /// The style of every [WeArrivingText].
   final WeStyle? arrivingTextStyle;
 
-  /// The look of every [WeFollowEnd]'s button.
+  /// The style of the button of every [WeFollowEnd].
   final WeStyle? followEndStyle;
 
-  /// Every [WeTaskMark]'s look.
+  /// The style of every [WeTaskMark].
   final WeStyle? workMarkStyle;
 
-  /// Every [WeCodeBlock]'s look.
+  /// The style of every [WeCodeBlock].
   final WeStyle? codeBlockStyle;
 
-  /// Every [WeSoundBars]' look.
+  /// The style of every [WeSoundBars].
   final WeStyle? soundBarsStyle;
 
-  /// Every [WeSlideToConfirm]'s and [WeHoldToConfirm]'s look.
+  /// The style of every [WeSlideToConfirm] and [WeHoldToConfirm].
   final WeStyle? confirmStyle;
 
-  /// The list of every [WeMentions], over [menuStyle].
+  /// The style of the list of every [WeMentions], over [menuStyle].
   final WeStyle? mentionsStyle;
 
-  /// The buttons of every image viewer ([showWeImageViewer]).
+  /// The style of the buttons of every image viewer, [showWeImageViewer].
   final WeStyle? imageViewerStyle;
 
-  /// The cards of every [WeBoard].
+  /// The style of the cards of every [WeBoard].
   final WeStyle? boardStyle;
 
-  /// Every [WeDisclosure]'s and [WeAccordion]'s look.
+  /// The style of every [WeDisclosure] and [WeAccordion].
   final WeStyle? disclosureStyle;
 
-  /// Every [WeListGroup]'s look.
+  /// The style of every [WeListGroup].
   final WeStyle? listGroupStyle;
 
-  /// Every [WeSectionHeader]'s words.
+  /// The style of every [WeSectionHeader].
   final WeStyle? sectionHeaderStyle;
 
-  /// Every [WeBadge]'s look.
+  /// The style of every [WeBadge].
   final WeStyle? badgeStyle;
 
-  /// Every [WeTag]'s look.
+  /// The style of every [WeTag].
   final WeStyle? tagStyle;
 
-  /// Every [WeMedia]'s frame.
+  /// The style of every [WeMedia].
   final WeStyle? mediaStyle;
 
-  /// Every [WeDescriptionList]'s words.
+  /// The style of every [WeDescriptionList].
   final WeStyle? descriptionListStyle;
 
-  /// Every [WeTimeline]'s look.
+  /// The style of every [WeTimeline].
   final WeStyle? timelineStyle;
 
-  /// Every [WeTable]'s look.
+  /// The style of every [WeTable].
   final WeStyle? tableStyle;
 
-  /// Every [WeDataTable]'s look.
+  /// The style of every [WeDataTable].
   final WeStyle? dataTableStyle;
 
-  /// Every [WeTree]'s rows.
+  /// The style of the rows of every [WeTree].
   final WeStyle? treeStyle;
 
-  /// Every [WeReorderableList]'s look.
+  /// The style of every [WeReorderableList].
   final WeStyle? reorderableListStyle;
 
-  /// Every [WeSwipeActions]' look.
+  /// The style of every [WeSwipeActions].
   final WeStyle? swipeActionsStyle;
 
-  /// Every [WeRefreshIndicator]'s look.
+  /// The style of every [WeRefreshIndicator].
   final WeStyle? refreshIndicatorStyle;
 
-  /// Every [WeScrollArea]'s bar.
+  /// The style of the scroll bar of every [WeScrollArea].
   final WeStyle? scrollAreaStyle;
 
-  /// Every [WeSplitView]'s divider.
+  /// The style of the line of every [WeSplitView].
   final WeStyle? splitViewStyle;
 
-  /// Every [WeCarousel]'s look.
+  /// The style of every [WeCarousel].
   final WeStyle? carouselStyle;
 
-  /// Every [WeBubble]'s look.
+  /// The style of every [WeBubble].
   final WeStyle? chatBubbleStyle;
 
-  /// Every [WeStatusView]'s look.
+  /// The style of every [WeStatusView].
   final WeStyle? statusViewStyle;
 
-  /// Every [WeSkeleton]'s look.
+  /// The style of every [WeSkeleton].
   final WeStyle? skeletonStyle;
 
-  /// Every [WeMeter]'s look.
+  /// The style of every [WeMeter].
   final WeStyle? meterStyle;
 
-  /// Every chart's look, and a [WeGauge]'s, a [WeHeatmap]'s and
-  /// a [WeSparkline]'s.
+  /// The style of every chart, [WeGauge], [WeHeatmap] and [WeSparkline].
   final WeStyle? chartStyle;
 
-  /// Every [WeStat]'s look.
+  /// The style of every [WeStat].
   final WeStyle? statStyle;
 
-  /// Every [WeFloatingActionButton]'s look.
+  /// The style of every [WeFloatingActionButton].
   final WeStyle? floatingActionButtonStyle;
 
-  /// Every [WeLink]'s and [WeBreadcrumb]'s words.
+  /// The style of every [WeLink] and [WeBreadcrumb].
   final WeStyle? linkStyle;
 
-  /// Every [WeToggleGroup]'s look.
+  /// The style of every [WeToggleGroup].
   final WeStyle? toggleGroupStyle;
 
-  /// Every [WeToolbar]'s bar.
+  /// The style of every [WeToolbar].
   final WeStyle? toolbarStyle;
 
-  /// Every [WeAppBar]'s bar.
+  /// The style of every [WeAppBar].
   final WeStyle? appBarStyle;
 
-  /// Every [WePagination]'s look.
+  /// The style of every [WePagination].
   final WeStyle? paginationStyle;
 
-  /// Every [WePageDots]' look.
+  /// The style of every [WePageDots].
   final WeStyle? pageDotsStyle;
 
-  /// Every [WeStepProgress]' look.
+  /// The style of every [WeStepProgress].
   final WeStyle? stepProgressStyle;
 
-  /// Every [WeTooltip]'s look.
+  /// The style of every [WeTooltip].
   final WeStyle? tooltipStyle;
 
-  /// Every [WePopover]'s, [WeHoverCard]'s and [WeTour]'s
-  /// card.
+  /// The style of every [WePopover] and [WeHoverCard], and of the card of a
+  /// [WeTour].
   final WeStyle? popoverStyle;
 
-  /// Every sheet's look: a [WeSheet]'s, a [WeSideSheet]'s and an
-  /// [WeActionSheet]'s.
+  /// The style of every [WeSheet], [WeSideSheet] and [WeActionSheet].
   final WeStyle? sheetStyle;
 
-  /// Every [WeBanner]'s look.
+  /// The style of every [WeBanner].
   final WeStyle? bannerStyle;
 
-  /// Every [WeCommandPalette]'s look.
+  /// The style of every [WeCommandPalette].
   final WeStyle? commandPaletteStyle;
 
-  /// Every [WeCalendar]'s look, in the date pickers too.
+  /// The style of every [WeCalendar], also of the one that a date field opens.
   final WeStyle? calendarStyle;
 
-  /// Every [WeRulerPicker]'s, [WeDialPicker]'s and
-  /// [WeWheelPicker]'s look.
+  /// The style of every [WeRulerPicker], [WeDialPicker] and [WeWheelPicker].
   final WeStyle? pickerStyle;
 
-  /// Every [WeRating]'s look.
+  /// The style of every [WeRating].
   final WeStyle? ratingStyle;
 
-  /// Every [WeFileUpload]'s look.
+  /// The style of every [WeFileUpload].
   final WeStyle? fileUploadStyle;
 
-  /// Whether this is the dark look.
+  /// Whether this is a dark theme.
   bool get isDark => colors.isDark;
 
-  /// A copy with the values given changed. New [colors] with no [textTheme]
-  /// recolour the text and keep its sizes, weights and typeface.
+  /// A copy with the values you give. New [colors] also change the colours of
+  /// the text styles, unless you give a [textTheme] too.
   WeThemeData copyWith({
     WeColors? colors,
     WeTextTheme? textTheme,
@@ -845,8 +845,7 @@ class WeThemeData with Diagnosticable {
     fileUploadStyle: fileUploadStyle ?? this.fileUploadStyle,
   );
 
-  /// Between [a] and [b] by [t]: colours, type, corners and the parts' styles blend; the
-  /// rest switches at the middle.
+  /// Between [a] and [b], to animate a change of theme.
   static WeThemeData lerp(WeThemeData a, WeThemeData b, double t) {
     if (identical(a, b)) return a;
     final near = t < 0.5 ? a : b;
@@ -1030,23 +1029,22 @@ class WeThemeData with Diagnosticable {
   }
 }
 
-/// Gives a subtree WeUI's theme.
+/// Gives the components below it a theme. A [WeApp] has one already.
 ///
 /// {@category Theme}
 class WeTheme extends StatelessWidget {
-  /// The look in [data] for [child].
+  /// Gives [child] the theme [data].
   const WeTheme({super.key, required this.data, required this.child});
 
   /// The theme.
   final WeThemeData data;
 
-  /// What wears it.
+  /// The widget that gets the theme.
   final Widget child;
 
-  /// The least targets of WeUI's parts: 44 by 44 for a finger, as WeUI gives
-  /// its own small buttons, and 24 by 24 for a pointer. A part drawn smaller
-  /// takes a tap over that much round it. [WeTheme] declares them unless a `RawTapTargetScope` over it
-  /// declares the app's own:
+  /// The least area that can be pressed: 44 by 44 for touch, 24 by 24 for a
+  /// mouse. A smaller component can be pressed next to it too. To change it,
+  /// put a `RawTapTargetScope` above the theme:
   ///
   /// ```dart
   /// RawTapTargetScope(targets: RawTapTargets.material, child: WeApp(home: home))
@@ -1055,14 +1053,14 @@ class WeTheme extends StatelessWidget {
 
   static final WeThemeData _fallback = WeThemeData.light();
 
-  /// The theme above [context], or the light one when there is none.
+  /// The theme above [context]; the light one when there is none.
   static WeThemeData of(BuildContext context) => maybeOf(context) ?? _fallback;
 
-  /// The theme above [context], or null.
+  /// The theme above [context]; null when there is none.
   static WeThemeData? maybeOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<_WeScope>()?.data;
 
-  /// [glyph] as the theme in [context] draws it.
+  /// The icon [glyph] of the theme above [context].
   static Widget glyph(BuildContext context, RawGlyph glyph) =>
       of(context).glyphs.build(context, glyph);
 
@@ -1109,9 +1107,8 @@ class WeTheme extends StatelessWidget {
   }
 }
 
-/// Where a route opened from [context] takes its themes: outside the part of the
-/// look [context] stands in. What a part makes of the theme round it, as for words on
-/// a fill, stays in the part. Not exported.
+/// The context that a route opened from [context] takes its theme from: outside
+/// a coloured component, such as a toast.
 BuildContext weThemesFrom(BuildContext context) {
   var from = context;
   context.visitAncestorElements((element) {
@@ -1155,11 +1152,10 @@ class _WeScope extends InheritedTheme
       !identical(page, old.page) && page != old.page;
 }
 
-/// What stands on a piece filled with [fill] whose words are in [ink]: every
-/// part in [child] takes its tones from the two. With no [fill] it is as on the
-/// page. Not exported.
+/// Gives the components in [child] colours that fit a background in [fill] with
+/// text in [ink]. Without a [fill] they have those of the page.
 class WeOnFill extends StatelessWidget {
-  /// [child] on a piece filled with [fill].
+  /// Gives [child] colours that fit [fill].
   const WeOnFill({
     super.key,
     required this.fill,
@@ -1167,13 +1163,13 @@ class WeOnFill extends StatelessWidget {
     required this.child,
   });
 
-  /// The piece's colour; null for one that is not filled.
+  /// The colour of the background; null when it has none.
   final Color? fill;
 
-  /// The colour of its words.
+  /// The colour of the text on it.
   final Color ink;
 
-  /// What stands on it.
+  /// The content.
   final Widget child;
 
   @override
@@ -1193,16 +1189,16 @@ class WeOnFill extends StatelessWidget {
   }
 }
 
-/// What floats over the page: [builder] gets the page's own theme, also where
-/// it was opened from a filled piece. Not exported.
+/// Gives what [builder] builds the theme of the page, also when it is opened
+/// from a coloured component.
 class WeOverPage extends StatelessWidget {
-  /// Builds with the page's theme.
+  /// Builds with the theme of the page.
   const WeOverPage({super.key, required this.builder});
 
-  /// What floats.
+  /// Builds the content, such as a menu.
   final WidgetBuilder builder;
 
-  /// The page's own theme at [context], for a route that is opened from there.
+  /// The theme of the page at [context], for a route that is opened from there.
   static WeThemeData themeOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<_WeScope>()?.page ??
       WeTheme.of(context);

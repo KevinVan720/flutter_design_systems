@@ -12,7 +12,7 @@ An action sheet lists a few commands for one item, with a way to cancel.
 
 ## How it is made
 
-`showStudioActionSheet<T>(…)` gives `Future<T?>`: Asks which of a few actions to take: a sheet up from the bottom with `title` (and `message`), the `actions` as a column of full-width keys, and a cancel key apart under them.
+`showStudioActionSheet<T>(…)` gives `Future<T?>`: Asks the user to choose one of `actions`, from the bottom of the screen, with a button to cancel.
 
 - `required BuildContext context`
 - `required String title`: Names the item or set of actions.
@@ -25,10 +25,10 @@ An action sheet lists a few commands for one item, with a way to cancel.
 
 `StudioSheetAction<T>(…)`
 
-- `required Widget label`: Its legend.
-- `required T value`: What choosing it gives.
-- `Widget? icon`: A glyph before its legend.
-- `bool isDestructiveAction = false`: Whether it destroys something: its legend in red.
+- `required Widget label`: The label.
+- `required T value`: The value that choosing it gives.
+- `Widget? icon`: An icon before the label.
+- `bool isDestructiveAction = false`: Whether it destroys something; its label is then in the danger colour.
 
 Used with it: [`StudioButton`](button.md).
 

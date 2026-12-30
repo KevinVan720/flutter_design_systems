@@ -2,22 +2,12 @@ import 'package:ui_core/ui_core.dart';
 
 import 'effects.dart';
 
-/// How one Streamline part looks: ui_core's [RawStyle], as a part's `style`
-/// and the theme's styles for each kind of part (such as
-/// [StreamlineThemeData.buttonStyle]) take it. A part reads its own style
-/// first, then its kind's on the theme, then Streamline's own drawing, field
-/// by field.
+/// The style of one component, or of all of its kind in the theme (as [StreamlineThemeData.buttonStyle]). It is
+/// ui_core's [RawStyle]. Each component's `style` says which properties it uses; its own come before the theme's.
 ///
-/// * `backgroundColor` is the catalin a key is cast in. Chrome is metal and
-///   takes none.
-/// * `foregroundColor` is the legend's colour and, without an `iconColor`,
-///   the icon's. On a catalin of your own the legend is black or white,
-///   whichever reads.
-/// * `borderRadius` is one radius for all four corners, its top start one.
-/// * `padding` and `minimumSize` are taken as they are;
-///   [StreamlineThemeData.density] does not change them.
-/// * The part's own light: [StreamlineFinishStyle.asStyle] for how its chrome
-///   is polished, [StreamlineEffects.asStyle] for all of it.
+/// `backgroundColor` colours plastic, not chrome. A label on it is black or white unless you give a `foregroundColor`.
+/// The corners all take the radius of the top start one. [StreamlineFinishStyle.asStyle] sets how the chrome is
+/// polished, [StreamlineEffects.asStyle] all of the shine.
 ///
 /// ```dart
 /// StreamlineButton(
@@ -29,17 +19,15 @@ import 'effects.dart';
 /// )
 /// ```
 ///
-/// Each part's `style` says what it reads.
-///
 /// {@category Theme}
 typedef StreamlineStyle = RawStyle;
 
-/// The light a part's style layers give it.
+/// The effects in a component's style layers.
 ///
 /// {@category Theme}
 extension StreamlineStyleOf on RawStyleOf {
-  /// The part's effects: the nearest layer's [StreamlineEffects], else
-  /// [theme]'s, with the finish of the nearest layer that gives either.
+  /// The effects of the nearest layer that has any, else [theme]'s, with the
+  /// finish of the nearest layer that gives one.
   StreamlineEffects effects(StreamlineEffects theme) {
     var given = theme;
     for (final layer in layers.reversed) {

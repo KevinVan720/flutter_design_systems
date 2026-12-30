@@ -1,9 +1,8 @@
 # ant_design_ui
 
-Ant Design for Flutter: white cards on pale grey, thin lines, one blue for what matters, and the wave after a click. A
-wide window gets Ant Design's parts, a phone gets Ant Design Mobile's.
-
-An independent Flutter version of the open-source Ant Design, not affiliated with or endorsed by Ant Group.
+Ant Design for Flutter: white cards on pale grey, thin lines, small text and one blue, on a phone as Ant Design Mobile.
+The blue is for what is chosen and for the next thing to do. It suits a tool that people work with all day, such as an
+admin panel or a back office.
 
 <p>
 <img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/ant_design_ui/screenshots/desktop_light.webp" width="71.9%" alt="Ant Design on a 1024 × 768 desktop in light mode: a board of tasks in four grey columns of white cards, beside a deep blue side menu.">
@@ -14,9 +13,28 @@ An independent Flutter version of the open-source Ant Design, not affiliated wit
 <img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/ant_design_ui/screenshots/phone_dark.webp" width="26%" alt="Ant Design on a 402 × 874 phone in dark mode: projects on cards with a tag for the stage, bars for their hours, people and agents.">
 </p>
 
-[Docs and demo](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/ant/) · [Try it in
-Stint](https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=ant) · [API
-reference](https://pub.dev/documentation/ant_design_ui/latest/)
+[Docs and demo](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/ant/) · [Try it in Stint](https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=ant) · [API reference](https://pub.dev/documentation/ant_design_ui/latest/)
+
+[Stint](https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=ant), a sample app, in light and dark mode:
+
+<p>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=ant&page=today"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/ant_design_ui/screenshots/stint/today_light.webp" width="96" alt="Today, light mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=ant&page=tasks"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/ant_design_ui/screenshots/stint/tasks_light.webp" width="96" alt="Tasks, light mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=ant&page=detail"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/ant_design_ui/screenshots/stint/detail_light.webp" width="96" alt="A task, light mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=ant&page=projects"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/ant_design_ui/screenshots/stint/projects_light.webp" width="96" alt="Projects, light mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=ant&page=time"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/ant_design_ui/screenshots/stint/time_light.webp" width="96" alt="Time, light mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=ant&page=chats"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/ant_design_ui/screenshots/stint/chats_light.webp" width="96" alt="Chats, light mode"></a>
+</p>
+<p>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=ant&page=today"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/ant_design_ui/screenshots/stint/today_dark.webp" width="96" alt="Today, dark mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=ant&page=tasks"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/ant_design_ui/screenshots/stint/tasks_dark.webp" width="96" alt="Tasks, dark mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=ant&page=detail"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/ant_design_ui/screenshots/stint/detail_dark.webp" width="96" alt="A task, dark mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=ant&page=projects"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/ant_design_ui/screenshots/stint/projects_dark.webp" width="96" alt="Projects, dark mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=ant&page=time"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/ant_design_ui/screenshots/stint/time_dark.webp" width="96" alt="Time, dark mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=ant&page=chats"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/ant_design_ui/screenshots/stint/chats_dark.webp" width="96" alt="Chats, dark mode"></a>
+</p>
+
+An independent Flutter version of the open-source Ant Design, not affiliated with or endorsed by Ant Group.
 
 ## Install
 
@@ -24,11 +42,7 @@ reference](https://pub.dev/documentation/ant_design_ui/latest/)
 flutter pub add ant_design_ui
 ```
 
-The package carries a skill that tells a coding agent which part to use and what makes a screen look like Ant Design:
-`dart run skills@ get --skill ant-design-ui-screens` puts it in your app. In an app with no folder of your agent yet, add
-`--agent claude`, `cursor`, `codex` or another the command lists.
-
-The words are in the device's own typeface, as Ant Design's are. 563 of its icons come with the package.
+For a coding agent, the package has a skill: `dart run skills@ get --skill ant-design-ui-screens` puts it in your app.
 
 ## A first app
 
@@ -36,112 +50,48 @@ The words are in the device's own typeface, as Ant Design's are. 563 of its icon
 import 'package:ant_design_ui/ant_design_ui.dart';
 
 void main() => runApp(
-  AntApp(
-    title: 'Hello',
-    theme: AntThemeData.light(),
-    darkTheme: AntThemeData.dark(),
-    home: Builder(
-      builder: (context) => Center(
-        child: AntButton(
-          type: AntButtonType.primary,
-          onPressed: () => showAntMessage(context, const Text('Saved')),
-          child: const Text('Save'),
-        ),
+  const AntApp(
+    home: AntLayout(
+      header: AntNavBar(title: Text('Books')),
+      navBar: AntNavBar(title: Text('Books')),
+      child: AntList(
+        children: [AntListItem(title: Text('Middlemarch'))],
       ),
     ),
   ),
 );
 ```
 
-## Making it yours
+`AntApp` is the whole app, with the theme, page transitions and toasts. In a `MaterialApp`, `CupertinoApp` or
+`WidgetsApp`, put an `AntHost` in the `builder:`.
 
-```dart
-AntThemeData.light(
-  primary: AntHue.purple.color, // or any colour: its ten steps are worked out
-  density: AntDensity.compact, // the compact look, on a computer
-  formFactor: AntFormFactor.desktop, // the same parts at every width
-)
-```
+## Components
 
-A style changes one kind of part in the theme, or one part where it stands, and the nearest one wins:
-
-```dart
-// Every card.
-AntThemeData.light(
-  cardStyle: AntStyle.from(borderRadius: BorderRadius.circular(4)),
-)
-
-// One card.
-AntCard(
-  style: AntStyle.from(backgroundColor: const Color(0xFFFAFAFA)),
-  title: const Text('Harbour film'),
-)
-```
-
-## Using it well
-
-- Give a page one button of `AntButtonType.primary`, for what the page is for. The others keep the plain edge, or are
-  `AntButtonType.text` in a row of tools.
-- Put what belongs together in an `AntCard`, and leave the page behind the cards pale grey.
-- Say what happened with `showAntMessage`, a line at the top that goes by itself. Keep `AntAlert` for what must stay on
-  the page, and `showAntConfirm` for what can't be undone.
-- Use the state colours only for what they say: green for done, yellow for care, red for wrong.
-
-## Pages
-
-`AntApp` is the whole app, and `AntApp.router` takes a router. `AntLayout` puts the app's places in a side menu and a
-header, and on a phone in a bar at the foot. `AntLayout.branches` makes both from one list and keeps the pages opened in
-each place. A page opens with `AntPageRoute`, or as an `AntPage` in a router's list.
-
-In an app that stands on another app widget, one `AntHost` goes round every page:
-
-```dart
-CupertinoApp(
-  localizationsDelegates: RawWidgetsLocalizations.delegates,
-  builder: (context, page) => AntHost(child: page!),
-  home: const Today(),
-)
-```
-
-A page's content reads best at most 1200 wide, in the middle of a wide window, and a form at most 760.
-
-## Computer and phone
-
-Below 600 the window has the phone's parts and sizes; `formFactor` keeps one of the two at every width. The code stays the
-same: an `AntSelect` opens a list on a computer and a wheel in a sheet on a phone.
-
-- Every part is used from the keyboard, with a line round what has the focus, as in Ant Design.
-- A screen reader hears each control by its own name. A button with only an icon needs a `semanticLabel`.
-- Under a right-to-left `Directionality` every part mirrors. The parts speak ui_core's languages; an app adds its own
-  words in `localizationsDelegates`.
-- Text up to 200 % makes a control taller; it does not cut its words.
-- With Reduce Motion pages and dialogs change without moving. With more contrast asked for, lines and words get stronger.
-
-## What's inside
-
-| Group | Parts |
+| Group | Components |
 |---|---|
-| App and navigation | app, host, layout, side menu, page route, menu, menu bar, nav bar, tab bar, tabs, breadcrumb, pagination, steps, toolbar, action bar |
-| Actions | button, button group, link, dropdown, float button, slide and hold to confirm |
-| Forms | form, input, search, password, number, one-time code, mentions, sender, select, multi-select, autocomplete, checkbox, checkbox group, radio group, switch, slider, range slider, rate, segmented, checkable tag, upload, colour picker, wheel, dial and ruler pickers |
-| Dates and times | calendar, date picker, range picker, time picker |
-| Lists and data | card, list, collapse, table, data table, descriptions, statistic, tree, timeline, board, reorderable list, swipe actions, pull to refresh |
-| Pictures and small parts | avatar, avatar group, badge, tag, divider, key, image viewer, carousel, scroll area, splitter |
-| Over the page | modal, confirm, drawer, popup, action sheet, popover, tooltip, tour, context menu, command palette, message |
-| Feedback | alert, result, empty, progress, spin, skeleton, meter |
-| People and agents | chat bubble, arriving text, code block, sound bars, work mark, follow end, animated rows, counter, swap |
-| Charts | line, bar, area, scatter and pie chart, heatmap, gauge, sparkline |
+| Actions | button, icon button, floating action button, button group, toolbar, toggle group, split button, slide to confirm, link, keyboard key |
+| Inputs | text field, text area, mentions, search field, password field, input group, one-time code, number field, select, combobox, multi-select, checkbox, checkbox group, radio group, switch, slider, range slider, segmented control, chips, rating, file upload, date picker, date range picker, time picker, date-time picker, inline calendar, wheel picker, ruler picker, dial picker, color picker, form field |
+| Navigation | app bar, bottom navigation bar, navigation rail, navigation drawer, tabs, breadcrumbs, pagination, step progress, page indicator dots, menu bar, command palette, app shell |
+| Containers | card, list row, grouped list, section header, disclosure, accordion, table, data table, divider, scroll area, resizable panels, carousel, reorderable list, board, animated rows, swipe actions, pull to refresh, tree view, timeline, chat bubble, followed list, arriving text, code block, sound bars, avatar, avatar group, count badge, tag, media with fallback, empty state, description list |
+| Overlays | dialog, bottom sheet, side sheet, action sheet, popover, hover card, tooltip, tour, image viewer, menu, toast or snackbar, banner |
+| Feedback | linear progress, circular progress, skeleton, status view, work mark, swap, meter |
+| Charts | line chart, bar chart, area chart, scatter chart, pie or donut chart, heatmap, gauge, sparkline, stat tile, counter |
 
-Most of them are Ant Design's own. Those it does not have, such as the board and the heatmap, are drawn with its colours,
-sizes and movements.
+`AntIcons` has 563 of its icons. The few components that Ant Design doesn't have, such as the board, have its colours and
+sizes.
 
-## Platforms and requirements
+## Documentation
 
-Flutter 3.47.0 or later (Dart 3.13), on Android, iOS, web, macOS, Windows and Linux. It depends on ui_core ^3.18.0.
+- [Ant Design's page](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/ant/): its colours, what else can be changed, and how to build an
+  app with it.
+- [Components](https://wenkaifan0720.github.io/flutter_design_systems/docs/): each one live, with its code.
+- [API reference](https://pub.dev/documentation/ant_design_ui/latest/)
+
+It needs Flutter 3.47.0 or later and runs on Android, iOS, web, macOS, Windows and Linux.
 
 ## Licence
 
-BSD 3-Clause. The values, shapes and icons come from [Ant Design](https://github.com/ant-design/ant-design), [Ant Design
-Mobile](https://github.com/ant-design/ant-design-mobile) and [Ant Design
-Icons](https://github.com/ant-design/ant-design-icons), all under the MIT licence; the typeface for code is DejaVu Sans
-Mono. Their licences are in [THIRD_PARTY_NOTICES](THIRD_PARTY_NOTICES).
+BSD 3-Clause. The colours, shapes and icons come from [Ant Design](https://github.com/ant-design/ant-design), [Ant
+Design Mobile](https://github.com/ant-design/ant-design-mobile) and [Ant Design
+Icons](https://github.com/ant-design/ant-design-icons), all under the MIT License, and the typeface for code is DejaVu
+Sans Mono. See [THIRD_PARTY_NOTICES](THIRD_PARTY_NOTICES).

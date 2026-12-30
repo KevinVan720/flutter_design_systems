@@ -7,14 +7,7 @@ import '../../theme.dart';
 import '../checkbox/checkbox.dart';
 import '../text-field/text_field.dart';
 
-/// A box for a password, its characters hidden, with a "Show password"
-/// checkbox under it: ticked, the password shows, so a reader can check
-/// what they typed (and a reader who types slowly or with a switch can see
-/// a mistake before sending it). The text is the reader's language's.
-///
-/// The box reads [CivicStyle] as [CivicTextField] does: [style], then
-/// [CivicThemeData.textFieldStyle]; the checkbox reads
-/// [CivicThemeData.checkboxStyle].
+/// A field for a password, with a "Show password" checkbox under it.
 ///
 /// ```dart
 /// CivicPasswordField(
@@ -25,7 +18,7 @@ import '../text-field/text_field.dart';
 /// )
 /// ```
 class CivicPasswordField extends StatefulWidget {
-  /// A password box.
+  /// A field for a password.
   const CivicPasswordField({
     super.key,
     this.controller,
@@ -41,23 +34,23 @@ class CivicPasswordField extends StatefulWidget {
     this.style,
   });
 
-  /// The text; null creates a controller.
+  /// The controller of the text; null creates one.
   final TextEditingController? controller;
 
   /// {@macro civic.focusNode}
   final FocusNode? focusNode;
 
-  /// What the field asks: Password, Create a password.
+  /// The label.
   final String? labelText;
 
-  /// What a password takes.
+  /// The help text under the label.
   final String? helperText;
 
-  /// What is wrong and how to put it right; null while it is fine.
+  /// The error text; null when there is no error.
   final String? errorText;
 
-  /// Whether it makes a password rather than asks for one: the platform
-  /// offers to make and keep one.
+  /// Whether the user chooses a new password. The device then offers to make
+  /// and save one.
   final bool isNewPassword;
 
   /// Whether it can be used.
@@ -66,15 +59,17 @@ class CivicPasswordField extends StatefulWidget {
   /// {@macro civic.autofocus}
   final bool autofocus;
 
-  /// Called with the password as it is typed.
+  /// Called with the text while it changes.
   final ValueChanged<String>? onChanged;
 
-  /// Called with the password when the keyboard submits it.
+  /// Called with the text when the user presses the button for done on the
+  /// keyboard.
   final ValueChanged<String>? onSubmitted;
 
-  /// Overrides for the box's look.
+  /// The style of the text field, over [CivicThemeData.textFieldStyle]. The
+  /// checkbox uses [CivicThemeData.checkboxStyle].
   ///
-  /// `iconSize` doesn't apply: it shows no glyph (its reveal is a checkbox).
+  /// Doesn't use `iconSize`.
   final CivicStyle? style;
 
   @override

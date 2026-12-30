@@ -1,12 +1,10 @@
 // How crowded labels thin: a chart's steps along its foot, its figures up
 // its scale.
 
-/// The stride (every label, every other, every third...) at which [n]
-/// labels in a row stand evenly with space between them: the least at which
-/// [fits] holds, so as many stand as there is space for, then widened as far
-/// as it keeps as many, so they reach as near the far end as they can (a
-/// week with space for two keeps Mon and Sun, not Mon and Sat; a scale, 0
-/// and its top). Null when not even the first fits alone.
+/// Which of [n] labels to show so that they don't touch: 1 for every one, 2 for
+/// every second and so on. It is the least for which [fits] is true, made
+/// larger as long as it shows as many, so that the last label stands near the
+/// end. Null when not even the first fits.
 int? studioLabelStride(int n, bool Function(int every) fits) {
   for (var every = 1; every <= (n < 1 ? 1 : n); every++) {
     if (!fits(every)) continue;

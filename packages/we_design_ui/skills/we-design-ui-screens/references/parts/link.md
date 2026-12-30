@@ -16,7 +16,7 @@ A link is text that takes people somewhere else.
 - `FocusNode? focusNode`: Its focus; its own when null.
 - `bool autofocus = false`: Whether it takes the focus when the page opens.
 - `String? semanticLabel`: What a screen reader says in place of the words.
-- `WidgetStatesController? statesController`: Its states, to read or to set.
+- `WidgetStatesController? statesController`: The states it shows; null creates a controller.
 - `required Widget child`: The words.
 
 Used with it: [`WePageRoute`](page.md).

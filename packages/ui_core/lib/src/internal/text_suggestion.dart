@@ -5,18 +5,18 @@ import 'dart:math' as math;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
-/// [inner] with what [tail] gives drawn after its text.
+/// A controller that shows a suggestion after the text of the field. Not
+/// exported.
 ///
-/// The spans after the text are no part of it: what would put the caret in
-/// them (the End key, a drag of the handle) puts it at the text's end.
+/// The suggestion isn't in the text, and the cursor can't move into it.
 class SuggestingController extends TextEditingController {
-  /// Draws [tail] after [inner]'s text.
+  /// Shows what [tail] returns after the text of [inner].
   SuggestingController(this.inner, this.tail);
 
-  /// The field's own controller, which holds the text.
+  /// The controller of the field, with the text.
   final TextEditingController inner;
 
-  /// What stands after the text, in the text's style; empty for nothing.
+  /// Returns the suggestion in the style of the text; an empty list for none.
   final List<InlineSpan> Function(TextStyle? style) tail;
 
   @override
@@ -78,10 +78,9 @@ class SuggestingController extends TextEditingController {
   }
 }
 
-/// A widget after a field's text that its semantics leave out: a placeholder
-/// would be read as a character of the text.
+/// A widget in the text that a screen reader skips.
 class UnreadWidgetSpan extends WidgetSpan {
-  /// [child] in the middle of its line.
+  /// [child], in the middle of its line.
   const UnreadWidgetSpan({required super.child})
     : super(alignment: PlaceholderAlignment.middle);
 
@@ -91,10 +90,10 @@ class UnreadWidgetSpan extends WidgetSpan {
   ) {}
 }
 
-/// One line of text with a button right behind its last word, or at the line's
-/// end where the words go on past it. The line is as tall as the text.
+/// A line of text with a button directly after it, or at the end when the text
+/// is longer than the line.
 class SuggestionLine extends MultiChildRenderObjectWidget {
-  /// [button] after [text], whose words end where [wordsEnd] says.
+  /// [text] with [button] after it.
   SuggestionLine({
     super.key,
     required this.wordsEnd,
@@ -102,7 +101,7 @@ class SuggestionLine extends MultiChildRenderObjectWidget {
     required Widget button,
   }) : super(children: [text, button]);
 
-  /// Where the words end in the text's box, along the line.
+  /// Where the text ends in its box.
   final double? Function() wordsEnd;
 
   @override
@@ -125,13 +124,13 @@ class RenderSuggestionLine extends RenderBox
     with
         ContainerRenderObjectMixin<RenderBox, MultiChildLayoutParentData>,
         RenderBoxContainerDefaultsMixin<RenderBox, MultiChildLayoutParentData> {
-  /// A line whose words end where [wordsEnd] says.
+  /// A line whose text ends at [wordsEnd].
   RenderSuggestionLine(this.wordsEnd, this._textDirection);
 
-  /// Where the words end in the text's box, along the line.
+  /// Where the text ends in its box.
   double? Function() wordsEnd;
 
-  /// The side the line starts from.
+  /// The direction of the line.
   TextDirection get textDirection => _textDirection;
   TextDirection _textDirection;
   set textDirection(TextDirection value) {

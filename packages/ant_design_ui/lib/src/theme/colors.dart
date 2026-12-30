@@ -3,13 +3,13 @@ import 'package:flutter/painting.dart';
 
 import 'palette.dart';
 
-/// One meaning's colours (the main one's, or what went wrong's): the colour, how
-/// it changes under a pointer and a press, and its pale grounds and lines.
+/// The colours for one meaning, such as an error: the colour, how it changes
+/// when hovered and pressed, and its pale backgrounds and borders.
 ///
 /// {@category Theme}
 @immutable
 class AntTone with Diagnosticable {
-  /// Every colour given.
+  /// Colours with every value given.
   const AntTone({
     required this.base,
     required this.hover,
@@ -22,10 +22,10 @@ class AntTone with Diagnosticable {
     required this.outline,
   });
 
-  /// The tones of [color] by Ant Design's rule for a computer.
+  /// The desktop colours made from [color], by Ant Design's rule.
   ///
-  /// Under a pointer a main colour gets lighter by one step; one that only
-  /// informs [isQuiet] and goes by two.
+  /// When hovered, the colour gets lighter by one step, or by two with
+  /// [isQuiet].
   factory AntTone.from(
     Color color, {
     bool dark = false,
@@ -46,8 +46,8 @@ class AntTone with Diagnosticable {
     );
   }
 
-  /// The tones of [color] on a phone, which knows no pointer: a press lays a
-  /// veil over the colour instead of changing it.
+  /// The phone colours made from [color]. Nothing is hovered there, and the
+  /// colour stays the same when pressed.
   factory AntTone.mobile(
     Color color, {
     Color? bg,
@@ -72,31 +72,32 @@ class AntTone with Diagnosticable {
     );
   }
 
-  /// The colour itself.
+  /// The colour.
   final Color base;
 
-  /// It under a pointer.
+  /// The colour when hovered.
   final Color hover;
 
-  /// It under a press.
+  /// The colour when pressed.
   final Color active;
 
-  /// A pale ground, for a chosen row or a message.
+  /// The pale background of a selected row or a message.
   final Color bg;
 
-  /// That ground under a pointer.
+  /// The pale background when hovered.
   final Color bgHover;
 
-  /// That ground under a press.
+  /// The pale background when pressed.
   final Color bgActive;
 
-  /// The line round a pale ground, and the ring of keyboard focus.
+  /// The border on a pale background. The one of the main colour is also the
+  /// focus ring.
   final Color border;
 
-  /// That line under a pointer.
+  /// That border when hovered.
   final Color borderHover;
 
-  /// The clear glow round a field that is typed in.
+  /// The band around a focused field.
   final Color outline;
 
   /// Between [a] and [b].
@@ -115,7 +116,7 @@ class AntTone with Diagnosticable {
     );
   }
 
-  /// A copy with the colours given changed.
+  /// A copy with the values you give.
   AntTone copyWith({
     Color? base,
     Color? hover,
@@ -169,13 +170,12 @@ class AntTone with Diagnosticable {
   }
 }
 
-/// Ant Design's colours, by what they are for. A part names a use, never a
-/// step of a palette.
+/// The colours of a theme, by what they are for.
 ///
 /// {@category Theme}
 @immutable
 class AntColors with Diagnosticable {
-  /// Every colour given.
+  /// Colours with every value given.
   const AntColors({
     required this.brightness,
     this.isStrong = false,
@@ -209,11 +209,11 @@ class AntColors with Diagnosticable {
     required this.sider,
   });
 
-  /// The usual blue.
+  /// Ant Design's blue, the main colour by default.
   static const Color daybreak = Color(0xFF1677FF);
 
-  /// The colours of a computer's parts on a light page, or on a dark one when
-  /// [dark], computed from a few: the main one and four that say how things
+  /// The colours of the desktop, or with [dark] those of its dark mode. The
+  /// others are made from the main colour and from four that say how something
   /// went.
   factory AntColors.desktop({
     bool dark = false,
@@ -272,15 +272,13 @@ class AntColors with Diagnosticable {
     );
   }
 
-  /// The colours of a phone's parts, which are Ant Design Mobile's: other
-  /// greys, and another green, orange and red.
+  /// The colours of a phone, as in Ant Design Mobile, or with [dark] those of
+  /// its dark mode.
   ///
-  /// The main colour of a dark page is a little lighter than on a light one;
-  /// give [success], [warning] and [error] for an app's own.
+  /// In dark mode the colours you give get a little lighter.
   ///
-  /// The four fills, [fill] to [fillQuaternary], are greys of their own, not
-  /// shares of the ink as a computer's: an app whose page has another colour
-  /// gives them with [copyWith] too.
+  /// For a page with another background, change the four greys too, [fill] to
+  /// [fillQuaternary], with [copyWith].
   factory AntColors.mobile({
     bool dark = false,
     Color primary = daybreak,
@@ -338,107 +336,106 @@ class AntColors with Diagnosticable {
     );
   }
 
-  /// Light or dark.
+  /// Whether it is light or dark.
   final Brightness brightness;
 
-  /// Whether they are the stronger ones for someone who asks for more contrast.
+  /// Whether they are the stronger colours for high contrast.
   final bool isStrong;
 
-  /// The app's main colour: the main button, what is chosen.
+  /// The main colour, for the main button and what is selected.
   final AntTone primary;
 
-  /// What went well.
+  /// The colour for a success.
   final AntTone success;
 
-  /// What needs care.
+  /// The colour for a warning.
   final AntTone warning;
 
-  /// What went wrong, and what destroys something.
+  /// The colour for an error or a destructive action.
   final AntTone error;
 
-  /// What is worth knowing.
+  /// The colour for information.
   final AntTone info;
 
-  /// A link.
+  /// The colour of a link.
   final AntTone link;
 
-  /// Words.
+  /// The text.
   final Color text;
 
-  /// Words of less weight.
+  /// Less important text.
   final Color textSecondary;
 
   /// Notes, and the icons in a field.
   final Color textTertiary;
 
-  /// Words in an empty field, and what is turned off.
+  /// The text in an empty field, and disabled text.
   final Color textQuaternary;
 
-  /// Words on a filled piece.
+  /// The text on a filled background.
   final Color onSolid;
 
-  /// The strongest grey ground: one that is pressed.
+  /// The strongest grey background, for something pressed.
   final Color fill;
 
-  /// A grey ground under a pointer, a track.
+  /// The grey background of something hovered, and of a track.
   final Color fillSecondary;
 
-  /// A grey ground at rest.
+  /// A grey background.
   final Color fillTertiary;
 
-  /// The faintest grey ground.
+  /// The faintest grey background.
   final Color fillQuaternary;
 
-  /// A piece filled with black, or with white on a dark page.
+  /// A black background, or a white one in dark mode.
   final Color solid;
 
-  /// It under a pointer.
+  /// That background when hovered.
   final Color solidHover;
 
-  /// It under a press.
+  /// That background when pressed.
   final Color solidActive;
 
-  /// Words on a [solid] piece.
+  /// The text on [solid].
   final Color onNeutral;
 
-  /// The page.
+  /// The background of a page.
   final Color layout;
 
-  /// Cards, fields and buttons on the page.
+  /// The background of cards, fields and buttons.
   final Color container;
 
-  /// Menus, dialogs and what else stands over the page.
+  /// The background of what is above the page, such as a menu or a dialog.
   final Color elevated;
 
-  /// A tooltip.
+  /// The background of a tooltip.
   final Color spotlight;
 
-  /// The line round a field or a button.
+  /// The border of a field or a button.
   final Color border;
 
-  /// The line round a card, or between two parts of one.
+  /// The border of a card, and the lines in it.
   final Color borderSecondary;
 
-  /// A line between two things on any ground.
+  /// A line between two things, on any background.
   final Color split;
 
-  /// What lies over the page under a dialog.
+  /// The layer over the page behind a dialog.
   final Color mask;
 
-  /// The ground of a dark side menu, the same in both looks.
+  /// The background of a dark side menu, the same in light and dark mode.
   final Color sider;
 
-  /// Whether this is the dark look.
+  /// Whether these are the colours of dark mode.
   bool get isDark => brightness == Brightness.dark;
 
-  /// The steps of [hue] as this look draws them.
+  /// The steps of [hue], in light or dark mode as these colours are.
   AntPalette hue(AntHue hue) {
     final own = AntPalette.of(hue, dark: isDark);
     return isStrong ? own.strong(dark: isDark) : own;
   }
 
-  /// These colours for someone who asks for more contrast: quiet words, lines
-  /// and filled pieces are stronger.
+  /// These colours with stronger texts and borders, for high contrast.
   AntColors get strong {
     final ink = isDark ? const Color(0xFFFFFFFF) : const Color(0xFF000000);
     AntTone deep(AntTone tone) {
@@ -473,7 +470,7 @@ class AntColors with Diagnosticable {
     );
   }
 
-  /// A copy with the colours given changed.
+  /// A copy with the values you give.
   AntColors copyWith({
     bool? isStrong,
     AntTone? primary,

@@ -1,4 +1,4 @@
-/// The page's side of tab_way_out.dart, on the web.
+/// Prepares a web page for tab_way_out.dart.
 library;
 
 import 'dart:js_interop';
@@ -58,8 +58,7 @@ extension type _Key._(JSObject _) implements JSObject {
   external bool get defaultPrevented;
 }
 
-/// Hears each key on its way back up, once for the page's life. The engine hears
-/// it on its way down, and prevents one that Flutter took.
+/// Listens to Tab on the page, only once.
 void openTabWayOut() {
   final document = _document;
   if (document.tabWayOut?.toDart ?? false) return;

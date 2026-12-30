@@ -1,4 +1,4 @@
-/// A chat message: [MinimalMessageBubble].
+/// A message in a chat.
 library;
 
 import 'dart:math' as math;
@@ -14,22 +14,10 @@ import 'button.dart';
 
 export 'package:ui_core/ui_core.dart' show RawChatRunPosition, RawChatStatus;
 
-/// One message of a conversation: yours at the end on the primary fill,
-/// another's at the start on the muted fill, at most four fifths of the
-/// thread's width.
+/// A message in a chat: yours at the end, another person's at the start.
 ///
-/// Every corner takes the medium radius, except where a run of messages from
-/// one sender continues: there the sender's side tightens to 4, or to the
-/// medium radius where that is less, so a run reads as one block. The sender's
-/// name stands over the first incoming message of a run; the time and, for
-/// yours, what became of it (sending, sent, delivered, read, not sent) stand
-/// under the last. A message that failed says so in the destructive colour,
-/// with a Try again button when [onRetry] is given.
-///
-/// A screen reader hears one sentence per message ("Ana, On my way, 9:41 AM";
-/// "You, See you at six, 9:41 AM, Read"), from ui_core's [RawChatMessage]. Work
-/// out [position] for a list with [RawChatMessage.runPositionsOf], and where
-/// a time heading goes with [RawChatMessage.breaksOf].
+/// Several in a row from one person look like one block when [position] is set;
+/// [RawChatMessage.runPositionsOf] works it out for a list.
 ///
 /// ```dart
 /// MinimalMessageBubble(text: 'On my way', sender: 'Ana', time: sentAt)
@@ -37,7 +25,7 @@ export 'package:ui_core/ui_core.dart' show RawChatRunPosition, RawChatStatus;
 ///
 /// {@category Display}
 class MinimalMessageBubble extends StatelessWidget {
-  /// A message bubble that shows [text].
+  /// A message that says [text].
   const MinimalMessageBubble({
     super.key,
     required this.text,
@@ -53,27 +41,27 @@ class MinimalMessageBubble extends StatelessWidget {
   /// The message.
   final String text;
 
-  /// Whether you sent it: at the end, on the primary fill.
+  /// Whether it is yours.
   final bool outgoing;
 
-  /// Where it sits in a run of messages from one sender.
+  /// Its place among several in a row from one person.
   final RawChatRunPosition position;
 
-  /// Who sent an incoming message, over the first of its run.
+  /// Who sent it, shown above the first of several in a row; not for your own.
   final String? sender;
 
-  /// When it was sent, under the last of its run, on the reader's clock.
+  /// When it was sent, shown under the last of several in a row.
   final DateTime? time;
 
-  /// What became of an outgoing message, under the last of its run; an
-  /// incoming message ignores it.
+  /// What became of your own message, such as sent or read, shown under the
+  /// last of several in a row.
   final RawChatStatus? status;
 
-  /// Sends a failed message again: a Try again button under it, and the same
-  /// action for a screen reader.
+  /// Called by a button that sends a failed message again; null leaves the
+  /// button out.
   final VoidCallback? onRetry;
 
-  /// Whether the time prints on a 24-hour clock; null follows the platform.
+  /// Whether it shows 24 hours instead of AM and PM; null follows the platform.
   final bool? alwaysUse24HourFormat;
 
   @override

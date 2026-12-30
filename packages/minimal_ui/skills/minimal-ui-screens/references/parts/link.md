@@ -14,8 +14,8 @@ A link is text that takes people somewhere else.
 
 - `Widget label`: Destination name shown to the reader.
 - `VoidCallback? onPressed`: Opens the guide or returns to the library.
-- `bool external = false`: The link leaves the app (a web page, the mail app): an arrow out ends it.
-- `TextStyle? textStyle`: The text style before the link's colour and underline; null takes the theme's body.
+- `bool external = false`: Whether the link leaves the app, which adds a small arrow.
+- `TextStyle? textStyle`: The text style to start from; `MinimalThemeData.body` when null.
 - `FocusNode? focusNode`
 - `bool autofocus = false`
 

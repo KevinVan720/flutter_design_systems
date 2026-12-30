@@ -1,22 +1,18 @@
-/// Where Appliance's typeface comes from. The `appliance_ui` package bundles
-/// Barlow and sets [applianceFontPackage] to its own name; a host app that
-/// bundles the typeface itself leaves it null.
+/// Appliance's fonts, Barlow and Overpass Mono, and [applianceLoadFonts] for
+/// tests.
 library;
 
 import 'package:ui_core/ui_core.dart' show rawLoadFonts;
 
-/// The package that bundles Appliance's typeface, or null when the app does.
-/// Every Appliance text style names its family under it, as Flutter registers it.
+/// The package that has the fonts; null when the app itself has them.
 // ignore: unnecessary_nullable_for_final_variable_declarations, the package's build names it.
 const String? applianceFontPackage = 'appliance_ui';
 
-/// Appliance's one typeface: Barlow, a quiet grotesk with rounded terminals,
-/// close to the legend printed on a control panel. Regular, Medium and
-/// SemiBold are bundled.
+/// The font of all text: Barlow, in Regular, Medium and SemiBold.
 const String applianceFontFamily = 'Barlow';
 
-/// Barlow's capitals as a fraction of its size (its OS/2 cap height, 700,
-/// over its 1000 units per em): what `RawCapCenter` centres a label by.
+/// The height of Barlow's capitals, as a part of the font size. Labels are
+/// centred by it.
 const double applianceCapHeightFactor = 0.7;
 
 const Map<int, String> _weights = {
@@ -25,13 +21,13 @@ const Map<int, String> _weights = {
   600: 'Barlow-SemiBold.ttf',
 };
 
-/// The typeface of code, every letter as wide as the next: Overpass Mono, from road signs, as Barlow is, in one weight (400). It holds
-/// Latin with its accents, punctuation, arrows and box lines; other scripts fall back as in every Appliance text.
+/// The font for code, in which all letters are equally wide: Overpass Mono, in
+/// one weight. It has Latin letters, arrows and lines.
 const String applianceCodeFontFamily = 'OverpassMono';
 
-/// [family] under the name Flutter registers it by: `Barlow` when the app
-/// bundles it, `packages/appliance_ui/Barlow` from the package. A test that
-/// loads the typeface itself loads it under this name.
+/// The name under which Flutter knows the font [family]:
+/// `packages/appliance_ui/Barlow` for Barlow. A test that loads the font itself
+/// needs it.
 ///
 /// ```dart
 /// final loader = FontLoader(applianceRegisteredFamily(applianceFontFamily));
@@ -40,19 +36,13 @@ String applianceRegisteredFamily(String family) => applianceFontPackage == null
     ? family
     : 'packages/$applianceFontPackage/$family';
 
-/// Loads the typeface Appliance bundles and Lucide, the glyphs its parts draw
-/// ([LucideIcons]) into a widget test.
-///
-/// An app needs no call: Flutter registers a package's fonts as it starts, and
-/// on the web before the first frame. `flutter_test` doesn't, and draws text in
-/// its test font until a test loads them, as a golden does:
+/// Loads Appliance's fonts and Lucide's icons in a test, so that a golden shows
+/// them. An app doesn't need it. A font that can't be loaded is reported, and
+/// the others still load.
 ///
 /// ```dart
 /// setUpAll(applianceLoadFonts);
 /// ```
-///
-/// A font file that can't be loaded is reported by name, and the rest still
-/// load: an app that waits for this before `runApp` always starts.
 Future<void> applianceLoadFonts() => rawLoadFonts({
   applianceRegisteredFamily(applianceFontFamily): [
     for (final file in _weights.values)

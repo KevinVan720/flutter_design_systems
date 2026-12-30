@@ -1,25 +1,10 @@
 part of '../checks.dart';
 
-/// Whether each text field keeps its semantics nodes as its text changes:
-/// its text entry is the same node, and every node it had is still there,
-/// in its role, after the first letter (a clear key that shows then is a
-/// node added beside them).
+/// Finds text fields whose semantics nodes change while the user types. Such a
+/// field can lose letters in a browser, and a screen reader loses its place.
 ///
-/// On the web a text field's node is the browser's input. A field whose entry
-/// moves to another node as its text changes (one node merging the entry, then
-/// a group with the entry apart once a clear key joins) gets a new input on the
-/// first key press, and what is typed while it is made is lost while the field
-/// still looks focused. A screen reader on any platform loses its place.
-///
-/// - **The same entry**: `a field "Search tasks": its text entry moved from
-///   node #4 to node #5 as its text changed`.
-/// - **The same nodes**: `a field "Search tasks": node #4, a text entry,
-///   is now a group`.
-///
-/// It reads the semantics tree, which a widget test has unless it turns it
-/// off (`tester.ensureSemantics()` turns it on), and maps it to the
-/// fields' boxes as a debug build does. A test reads the fields, types,
-/// then checks them:
+/// It checks only fields built with a [RawInputDecorator]. Read the fields,
+/// type something, then check them:
 ///
 /// ```dart
 /// const check = DesignFieldNodesCheck(label: 'Mine');
@@ -30,22 +15,21 @@ part of '../checks.dart';
 /// ```
 @immutable
 class DesignFieldNodesCheck {
-  /// A check whose messages name [label].
+  /// Creates the check.
   const DesignFieldNodesCheck({
     String? label,
     @Deprecated(_renamedToLabel) String? look,
   }) : label = label ?? look ?? '';
 
-  /// What the check's messages call what it checks: the design system, the
-  /// screen or the part.
+  /// The name of what is checked, for the messages.
   final String label;
 
-  /// [label]'s former name.
+  /// The old name of [label].
   @Deprecated(_renamedToLabel)
   String get look => label;
 
-  /// The nodes of every text field's [RawInputDecorator] shown under
-  /// [context], for [check] to compare.
+  /// Reads the fields under [context], for [check]. Throws a [StateError] if
+  /// semantics are off.
   DesignFieldNodes read(BuildContext context) {
     final root = context.findRenderObject();
     if (root == null ||
@@ -69,8 +53,8 @@ class DesignFieldNodesCheck {
     return DesignFieldNodes._(fields);
   }
 
-  /// Checks the fields read in [before] against them as they are now
-  /// under [context].
+  /// Compares the fields in [before] with the same fields now. One that is gone
+  /// isn't reported.
   DesignReport check(DesignFieldNodes before, BuildContext context) {
     final now = read(context)._fields;
     final problems = <String>[];
@@ -99,15 +83,15 @@ class DesignFieldNodesCheck {
   }
 }
 
-/// The semantics nodes of the text fields under a screen, as
-/// [DesignFieldNodesCheck.read] found them.
+/// The semantics nodes of the fields on a screen, from
+/// [DesignFieldNodesCheck.read].
 @immutable
 class DesignFieldNodes {
   const DesignFieldNodes._(this._fields);
 
   final Map<Element, _FieldNodes> _fields;
 
-  /// How many text fields were read.
+  /// How many fields were found.
   int get length => _fields.length;
 }
 

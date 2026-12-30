@@ -1,4 +1,4 @@
-/// A chart kept inside its box: [RawChartBounds].
+/// [RawChartBounds], which keeps a chart inside its space.
 ///
 /// {@category Data display}
 library;
@@ -9,20 +9,15 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
-/// Keeps a chart, with the key and the button under it, inside any box: a
-/// card, a split pane dragged to nothing, a tile that animates open from 0.
+/// Makes a chart fit in any space, however small. The chart gets lower first,
+/// down to [minPlotHeight]; what still doesn't fit is cut off, without an
+/// overflow error.
 ///
-/// With the room [child] wants, this changes nothing. With less height the
-/// plot gives way first, down to [minPlotHeight]: the child is laid out that
-/// much shorter, its plot a [Flexible] in its [Column]. What still doesn't
-/// fit is cut at the box's edge, from the reading start and the top, without
-/// an overflow error. Below [minWidth] the child is laid out at [minWidth]
-/// and cut too, so a swatch beside a name never has to fit 3 pixels. A box
-/// with no width or no height draws nothing.
+/// Put the chart in a [Flexible] in the [Column] that also holds its legend,
+/// and give its height as [plotHeight] or [plotAspectRatio].
 ///
-/// Short of room, the child is laid out twice: first with all the height it
-/// wants, then with the box's. A [LayoutBuilder] in it builds the same
-/// widgets for both, or their state, such as a focused point, is lost.
+/// A [LayoutBuilder] in [child] must build the same widgets at every height, or
+/// they lose their state.
 ///
 /// ```dart
 /// RawChartBounds(
@@ -39,7 +34,7 @@ import 'package:flutter/widgets.dart';
 ///
 /// {@category Data display}
 class RawChartBounds extends SingleChildRenderObjectWidget {
-  /// Keeps [child] inside the box it is given.
+  /// Fits [child] into the space there is.
   const RawChartBounds({
     super.key,
     this.plotHeight = 0,
@@ -52,18 +47,18 @@ class RawChartBounds extends SingleChildRenderObjectWidget {
        assert(minPlotHeight >= 0),
        assert(minWidth >= 0);
 
-  /// The height of the plot in [child], a [Flexible] there; 0, the default,
-  /// for a child none of whose parts give way.
+  /// The height of the chart in [child]; 0 when nothing in it can get lower.
   final double plotHeight;
 
-  /// The plot's width over its height, for a plot as tall as its width makes
-  /// it (an [AspectRatio]); null, the default, for one of [plotHeight].
+  /// The width of the chart divided by its height, for one in an [AspectRatio];
+  /// null uses [plotHeight].
   final double? plotAspectRatio;
 
-  /// The least the plot shrinks to before the child is cut.
+  /// The height down to which the chart gets lower, before the child is cut
+  /// off.
   final double minPlotHeight;
 
-  /// The least width the child is laid out at.
+  /// The width below which the child is cut off and doesn't get narrower.
   final double minWidth;
 
   @override

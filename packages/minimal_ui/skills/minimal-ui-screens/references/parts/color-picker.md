@@ -15,8 +15,8 @@ A colour picker takes a colour and shows its hex code.
 - `required Color value`: The current colour.
 - `ValueChanged<Color>? onChanged`: Receives the chosen colour.
 - `bool showAlpha = false`: Includes a control for opacity.
-- `List<Color> swatches = const []`: Colours to pick at a press, under the field.
-- `double? areaHeight`: The area's height; null takes the style's size, else 160.
+- `List<Color> swatches = const []`: Colours to choose with one press, below the hex field.
+- `double? areaHeight`: The height of the area; null uses the style's size, or 160.
 
 ## Choose a colour
 

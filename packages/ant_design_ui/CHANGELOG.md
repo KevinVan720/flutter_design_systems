@@ -14,6 +14,8 @@
 - A button at the end of an `AntInput` takes the field's height. It made the field up to 18 px higher.
 - An `AntButton` in an `AntInput` is a small one, 24 high in a field of 32, and leaves the field's edge free.
 - At 200 % text size an `AntMultiSelect` is as high as an `AntInput`. It was 2 px higher.
+- On a phone the spinner over a picture that `AntUploadPictures` is sending is white. It was grey on its dark layer, and
+  with high contrast black, so that nobody saw it.
 
 ## 1.2.0
 

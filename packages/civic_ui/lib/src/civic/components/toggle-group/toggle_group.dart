@@ -10,11 +10,10 @@ import '../../parts/fit_row.dart';
 import '../../parts/style_slots.dart';
 import '../../theme.dart';
 
-/// One choice of a [CivicToggleGroup] or a [CivicSegmentedControl]: its
-/// [value], the [label] it says and an optional [icon] before the text.
+/// An option of a [CivicToggleGroup] or a [CivicSegmentedControl].
 @immutable
 class CivicSegment<T> {
-  /// A choice saying [label].
+  /// An option with [label].
   const CivicSegment({
     required this.value,
     required this.label,
@@ -24,46 +23,31 @@ class CivicSegment<T> {
     this.semanticLabel,
   });
 
-  /// What choosing it gives the group.
+  /// The value it stands for.
   final T value;
 
-  /// Its text. Always shown: a glyph alone says nothing to many readers.
+  /// The label.
   final String label;
 
-  /// What stands in place of [label]'s words (a label with a count, words in
-  /// two styles); null shows [label], which stays its name to a screen
-  /// reader.
+  /// Shown instead of [label], which still names it for a screen reader.
   final Widget? labelWidget;
 
-  /// A glyph before the text.
+  /// An icon before the label.
   final Widget? icon;
 
-  /// Whether it can be chosen.
+  /// Whether it can be selected.
   final bool enabled;
 
-  /// What a screen reader says for it where its text says less ("Small"
-  /// for "S"); null says [label].
+  /// The name for a screen reader; [label] when null.
   final String? semanticLabel;
 }
 
-/// Several choices that each turn on or off: a row of surfaces in the
-/// button's material, each saying what it does, those turned on solid in
-/// the action colour with a tick before their words. Use it for settings
-/// that act at once and combine (Show closed, Show drafts); for one answer
-/// of several use [CivicSegmentedControl] or radios, for a question on a
-/// form use checkboxes.
+/// Buttons that are each on or off, such as to show closed items and drafts in
+/// a list.
 ///
-/// Tab reaches the group once; the arrow keys move along it, Space and
-/// Enter turn the surface on or off. Where the surfaces do not fit one row (a
-/// phone, large text) they wrap into the fewest rows that hold them,
-/// balanced (four as two and two, never three and one), each row the whole
-/// width; where no two fit side by side they stack, one to a row. No word is
-/// ever cut.
-///
-/// Reads [CivicStyle]'s fill, foreground and edge by state (selected among
-/// them), padding, textStyle and corners (or shape): its `style:`, then
-/// [CivicThemeData.toggleStyle]. The surfaces' solid edge, the tick and the
-/// focus are the look's.
+/// When only one can be on, use a [CivicSegmentedControl]. For a question in a
+/// form, use a [CivicCheckboxGroup]. Buttons that don't fit go to the next
+/// line.
 ///
 /// ```dart
 /// CivicToggleGroup<String>(
@@ -77,7 +61,7 @@ class CivicSegment<T> {
 /// )
 /// ```
 class CivicToggleGroup<T> extends StatelessWidget {
-  /// A group of toggles.
+  /// A group of buttons that are each on or off.
   const CivicToggleGroup({
     super.key,
     required this.segments,
@@ -91,33 +75,32 @@ class CivicToggleGroup<T> extends StatelessWidget {
     this.style,
   });
 
-  /// The choices, in reading order.
+  /// The options, in order.
   final List<CivicSegment<T>> segments;
 
-  /// The values turned on.
+  /// The values that are on.
   final Set<T> selected;
 
-  /// Called with the values on after a press; null disables the group.
+  /// Called with all the values that are on after a press; null disables it.
   final ValueChanged<Set<T>>? onSelectionChanged;
 
-  /// What the group sets; a screen reader names the group with it.
+  /// The label.
   final String? labelText;
 
-  /// The help text under it.
+  /// The help text under the label.
   final String? helperText;
 
-  /// What to fix; null while the choice is fine.
+  /// The error text; null when there is no error.
   final String? errorText;
 
-  /// Whether the label is a question of its own on a page that asks a few
-  /// (Which days suit you?): it stands at a fieldset's legend size, as a
-  /// question's does; else in the body's weight, as every field's label.
+  /// Whether the label is larger, for a question that isn't one of several
+  /// fields in a form.
   final bool isQuestion;
 
-  /// Whether every surface may be turned off.
+  /// Whether all of them can be off.
   final bool emptySelectionAllowed;
 
-  /// Overrides for the surfaces' look.
+  /// Its style, over [CivicThemeData.toggleStyle].
   ///
   /// Also uses `depth` and `tapTargetSize`.
   final CivicStyle? style;
@@ -156,8 +139,7 @@ class CivicToggleGroup<T> extends StatelessWidget {
   }
 }
 
-/// The toggle group and the segmented control, as one: the surfaces, their
-/// layout and their frame. Plumbing.
+/// Builds both [CivicToggleGroup] and [CivicSegmentedControl].
 class _CivicChoiceGroup<T> extends StatelessWidget {
   const _CivicChoiceGroup({
     super.key,
@@ -367,15 +349,14 @@ class _CivicChoiceGroup<T> extends StatelessWidget {
   }
 }
 
-/// Home or End: choose the first answer that can be chosen, or the last.
+/// Selects the first or the last option that can be selected.
 class _CivicEndIntent extends Intent {
   const _CivicEndIntent({required this.last});
 
   final bool last;
 }
 
-/// A segmented control's answers as a radio group. It owns a node for each
-/// answer so that Home and End can move focus to the answer they choose.
+/// The options of a [CivicSegmentedControl], with a focus node for each.
 class _CivicSegmentRadios<T> extends StatefulWidget {
   const _CivicSegmentRadios({
     required this.values,
@@ -472,24 +453,11 @@ class _CivicSegmentRadiosState<T> extends State<_CivicSegmentRadios<T>> {
   );
 }
 
-/// One answer of a few (two to five, said in a word or two each), all shown
-/// at once as one band of surfaces: the chosen surface solid in the action colour
-/// with a tick before its text, the others the action's tint. Use it to
-/// switch what a page shows (Week, Month, Year); for a question on a form
-/// use radios, which hold a hint for each answer.
+/// Buttons side by side, of which one is selected, such as to see a week, a
+/// month or a year.
 ///
-/// Tab reaches the band once, at the answer chosen; the arrow keys choose
-/// as they move, as a platform's segmented control does. The surfaces share
-/// the band equally where that fits; where it does not but every answer's
-/// words do, the band stays one row and each surface takes its text and a
-/// share of the space left, so three one-word answers (System, Light, Dark)
-/// stay one row on a phone. Where one row does not hold them, the answers
-/// wrap into the fewest rows that do, balanced (four as two and two), each
-/// row the whole width; where no two fit side by side they stack.
-///
-/// Reads [CivicStyle]'s fill, foreground and edge by state (selected among
-/// them), padding, textStyle and corners (or shape, the band's outer
-/// corners): its `style:`, then [CivicThemeData.toggleStyle].
+/// Use it for two to five short labels. For a question in a form, use a
+/// [CivicRadioGroup]. Buttons that don't fit go to the next line.
 ///
 /// ```dart
 /// CivicSegmentedControl<String>(
@@ -503,7 +471,7 @@ class _CivicSegmentRadiosState<T> extends State<_CivicSegmentRadios<T>> {
 /// )
 /// ```
 class CivicSegmentedControl<T> extends StatelessWidget {
-  /// A segmented control.
+  /// Buttons of which one is selected.
   const CivicSegmentedControl({
     super.key,
     required this.segments,
@@ -516,30 +484,29 @@ class CivicSegmentedControl<T> extends StatelessWidget {
     this.style,
   });
 
-  /// The answers, in reading order.
+  /// The options, in order.
   final List<CivicSegment<T>> segments;
 
-  /// The answer chosen; null while none is.
+  /// The selected value; null for none.
   final T? value;
 
-  /// Called with the answer chosen; null disables the control.
+  /// Called with the new value; null disables it.
   final ValueChanged<T>? onChanged;
 
-  /// What the control sets; a screen reader names the group with it.
+  /// The label.
   final String? labelText;
 
-  /// The help text under it.
+  /// The help text under the label.
   final String? helperText;
 
-  /// What to fix; null while the answer is fine.
+  /// The error text; null when there is no error.
   final String? errorText;
 
-  /// Whether the label is a question of its own on a page that asks a few
-  /// (Which days suit you?): it stands at a fieldset's legend size, as a
-  /// question's does; else in the body's weight, as every field's label.
+  /// Whether the label is larger, for a question that isn't one of several
+  /// fields in a form.
   final bool isQuestion;
 
-  /// Overrides for the surfaces' look.
+  /// Its style, over [CivicThemeData.toggleStyle].
   ///
   /// Also uses `depth` and `tapTargetSize`.
   final CivicStyle? style;

@@ -1,35 +1,21 @@
-/// Whether a design system's own part shows its focus, as ui_core's parts
-/// decide it: [RawFocusShown].
+/// When a control shows that it has the focus.
 library;
 
 import 'package:flutter/widgets.dart';
 
 import 'internal/focus_visible.dart';
 
-/// Whether a part shows its focus, as ui_core's own parts decide it and a
-/// browser's `:focus-visible` does: shown after a key, hidden after a
-/// pointer's press (a mouse, a finger, a pen) and after a click that reaches
-/// the app as a semantics action (on the web with semantics on), until the
-/// next key.
+/// Whether a control should show its focus: yes after a key, no after a click
+/// or a tap. You need it only for a control of your own on a
+/// [FocusableActionDetector].
 ///
-/// `RawButton` and the other ui_core parts show their focus by it, and a
-/// design system's own pressable on a [FocusableActionDetector] takes it
-/// too. The detector's [FocusableActionDetector.onShowFocusHighlight]
-/// follows Flutter's focus highlight mode, which a mouse leaves traditional,
-/// so a row a click focused, or one a click-opened menu gives the focus back
-/// to, keeps its ring after use. And the detector reads that mode as it is
-/// built: a mouse that connects before any input (a trackpad on an iPad, a
-/// mouse on Android) turns it traditional without telling the detector, so
-/// its highlight never comes, even for a Tab. Give the detector's
-/// [FocusableActionDetector.onFocusChange] to [onFocusChange], paint the
-/// focus by what [onChanged] hears, and [dispose] it with the part's state.
+/// Give the detector's [FocusableActionDetector.onFocusChange] to
+/// [onFocusChange], and draw the focus from [onChanged]. Don't use
+/// [FocusableActionDetector.onShowFocusHighlight], which also shows the focus
+/// after a click.
 ///
-/// Make it as the part's state is made, in `initState`: it hears which input
-/// came last from then on. Made at the part's first focus (a `late final`
-/// field with an initializer, first read in a focus callback), it misses
-/// the key that brought that focus, or the press that did: on a page where
-/// nothing else hears the input, the first Tab onto the part shows nothing
-/// and a click's focus can show.
+/// Create it in `initState`, not later, or it misses the first key. You dispose
+/// it.
 ///
 /// ```dart
 /// class LookPressable extends StatefulWidget {
@@ -73,11 +59,10 @@ import 'internal/focus_visible.dart';
 ///
 /// {@category Accessibility}
 class RawFocusShown {
-  /// Tells [onChanged] whether the part shows its focus, hearing the input
-  /// until [dispose].
+  /// Calls [onChanged] until [dispose].
   RawFocusShown(this.onChanged) : _hearing = RawFocusVisible.hold();
 
-  /// Hears whether the part shows its focus, as it changes.
+  /// Called with whether the focus should show.
   final ValueChanged<bool> onChanged;
 
   RawFocusHearing? _hearing;
@@ -85,12 +70,12 @@ class RawFocusShown {
   bool _focused = false;
   bool _value = false;
 
-  /// Whether the part shows its focus.
+  /// Whether the focus should show.
   bool get value => _value;
 
-  /// Whether the part has the focus: what a
-  /// [FocusableActionDetector.onFocusChange] or a [Focus.onFocusChange]
-  /// says. [onChanged] hears whether it shows, as the last input decides.
+  /// Takes whether the control has the focus, from
+  /// [FocusableActionDetector.onFocusChange] or [Focus.onFocusChange]. Calls
+  /// [onChanged] each time.
   void onFocusChange(bool on) {
     if (on != _focused) {
       _focused = on;
@@ -109,7 +94,7 @@ class RawFocusShown {
     onChanged(value);
   }
 
-  /// Stops hearing the input.
+  /// Stops listening.
   void dispose() {
     RawFocusVisible.removeListener(_update);
     _hearing?.release();

@@ -14,15 +14,15 @@ A work mark says how a piece of work stands: waiting, working, needs you, paused
 
 `MinimalStatusIcon(status, …)`
 
-- `MinimalTaskStatus status`: The status it shows; of a mark for `work`, the one nearest to its state.
-- `double? size`: Its size; null takes the style's `iconSize`, else 18.
-- `VoidCallback? onPressed`: Makes the glyph a control; null leaves it a mark.
+- `MinimalTaskStatus status`: The status it shows; with `work`, the one closest to it.
+- `double? size`: Its width and height, which grow with the reader's text size; null uses the style's, or 18.
+- `VoidCallback? onPressed`: Called when pressed; null for an icon that can't be pressed.
 - `String? semanticLabel`: What a screen reader says in place of the state.
-- `bool? checked`: Whether the control reads as checked; null takes `status == MinimalTaskStatus.done`.
+- `bool? checked`: Whether it is checked, with `onPressed`.
 - `FocusNode? focusNode`
 - `bool autofocus = false`
 
-`MinimalStatusIcon.work(…)`: The mark of work in the state `work`: a ring while it waits, the ring with its half disc turning while it works, two bars while it is paused, and a full disc with a question mark, a check or a cross cut out of it where it needs the reader, is done or has failed. Also takes `RawWorkState work`. Without `status`, `onPressed`, `checked`, `focusNode`, `autofocus`.
+`MinimalStatusIcon.work(…)`: The icon of work that runs by itself: it waits, runs, is paused, done or failed, or needs the reader. Also takes `RawWorkState work`. Without `status`, `onPressed`, `checked`, `focusNode`, `autofocus`.
 
 ## Its pieces
 

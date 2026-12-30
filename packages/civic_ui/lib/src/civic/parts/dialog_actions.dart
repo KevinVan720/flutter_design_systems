@@ -4,23 +4,17 @@ import 'package:ui_core/ui_core.dart';
 import '../theme.dart';
 import 'button_stretch.dart';
 
-/// How tall a field with its label stands at the reader's text size: what a
-/// sheet leaves its content before all of it scrolls.
+/// The height of a field with its label at the user's text size.
 double civicFieldRoom(BuildContext context) =>
     28 + 56 * MediaQuery.textScalerOf(context).scale(16) / 16;
 
-/// A dialog's or a sheet's actions in Civic's order, the one that does what
-/// the title asks first. On a phone they stand one under another, each the
-/// whole width (as Civic's buttons are there), the first on top. Wider, they
-/// stand side by side from the start while they fit, else in one column of
-/// one width with the first on top: ui_core's RawActionBar lays them out,
-/// and as it puts its last action on top once they stack, the bar hands it
-/// Civic's order reversed while they stack.
+/// The buttons of a dialog or a sheet, the most important first. On a phone, or
+/// when they don't fit, they are one below the other.
 class CivicDialogActions extends StatefulWidget {
-  /// A bar of [actions], the one that does what the title asks first.
+  /// A row of [actions].
   const CivicDialogActions({super.key, required this.actions});
 
-  /// The actions, in Civic's order.
+  /// The buttons, the most important first.
   final List<Widget> actions;
 
   @override

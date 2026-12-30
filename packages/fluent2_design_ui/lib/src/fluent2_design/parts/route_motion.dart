@@ -4,9 +4,7 @@ import 'package:flutter/widgets.dart';
 
 import '../chrome_metrics.dart';
 
-/// [child] as Fluent's dialog enters on [presence]: a fade from nothing and a
-/// scale from .95 to its size. Under Reduce Motion ui_core's dialog route
-/// holds [presence] at 1 and fades the page itself.
+/// Fades and scales [child] in with [presence], as a dialog opens.
 Widget fluent2DialogRise(Animation<double> presence, Widget child) =>
     AnimatedBuilder(
       animation: presence,
@@ -20,7 +18,7 @@ Widget fluent2DialogRise(Animation<double> presence, Widget child) =>
       child: child,
     );
 
-/// [child] faded by [presence]: a centred sheet's entrance.
+/// Fades [child] in with [presence].
 Widget fluent2Fade(Animation<double> presence, Widget child) => AnimatedBuilder(
   animation: presence,
   builder: (context, child) =>
@@ -28,11 +26,8 @@ Widget fluent2Fade(Animation<double> presence, Widget child) => AnimatedBuilder(
   child: child,
 );
 
-/// [child], a bottom sheet's card, where it stands on ui_core's bottom sheet
-/// route: across a phone, centred over the window's foot from 600 at most
-/// Fluent's dialog width ([Fluent2ChromeMetrics.dialogWidth]), at most
-/// [maxHeight] tall; as tall as its content, or with [fill] as tall as the
-/// route lays it out (a page sheet's resting size).
+/// Places a bottom sheet's [child]: at the bottom, at most 600 wide and
+/// [maxHeight] tall; with [fill] it takes all the height it is offered.
 Widget fluent2BottomSheetPlace({
   required double maxHeight,
   required Widget child,

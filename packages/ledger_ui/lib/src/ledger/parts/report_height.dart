@@ -2,18 +2,16 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 
-/// Reports its child's laid-out height to [onHeight] after the frame that
-/// changed it (the shell's measured allowance). Plumbing of the shell and
-/// the preview.
+/// Reports the height of its child.
 class LedgerReportHeight extends SingleChildRenderObjectWidget {
-  /// Reports its child's height to [onHeight].
+  /// Reports the height to [onHeight].
   const LedgerReportHeight({
     required this.onHeight,
     required super.child,
     super.key,
   });
 
-  /// Called with the child's height after it changes.
+  /// Called with the new height after a change.
   final ValueChanged<double> onHeight;
 
   @override

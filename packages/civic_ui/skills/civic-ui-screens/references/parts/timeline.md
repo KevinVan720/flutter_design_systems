@@ -19,10 +19,10 @@ A timeline lists events in the order they happened.
 
 `CivicTimelineEntry(…)`
 
-- `required String title`: What happened: Application received, Permit approved.
-- `required String date`: When, in words: 3 November 2026, 10:42am.
-- `Widget? child`: What more there is to say or do.
-- `Widget? mark`: A mark of your own on the line in the dot's place, such as a `CivicWorkMark`; null: the dot.
+- `required String title`: The title, such as "Application received".
+- `required String date`: The date as text, such as "3 November 2026, 10:42am".
+- `Widget? child`: Something below the date, such as a text or a link.
+- `Widget? mark`: Shown instead of the dot, such as a `CivicWorkMark`; the dot when null.
 
 Used with it: [`CivicButton`](button.md).
 

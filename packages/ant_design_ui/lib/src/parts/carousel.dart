@@ -11,16 +11,15 @@ import '../theme/theme.dart';
 import 'common.dart';
 import 'pagination.dart';
 
-/// Turns a [AntCarousel] from outside.
+/// Turns the pages of an [AntCarousel] from outside.
 ///
 /// {@category Data}
 typedef AntCarouselController = RawCarouselController;
 
-/// Pictures or cards, one at a time, with a short line for each at their foot.
-/// The line of the one that shows is longer.
+/// Pictures or cards, shown one at a time and turned with a swipe or the arrow
+/// keys.
 ///
-/// It turns by a swipe, by those lines and by the arrow keys, and with
-/// [showArrows] by two arrows at its sides.
+/// A line for each page is at the bottom; pressing it shows that page.
 ///
 /// ```dart
 /// AntCarousel(
@@ -33,7 +32,7 @@ typedef AntCarouselController = RawCarouselController;
 ///
 /// {@category Data}
 class AntCarousel extends StatelessWidget {
-  /// [itemCount] slides from [itemBuilder].
+  /// A carousel with [itemCount] pages.
   const AntCarousel({
     super.key,
     required this.itemCount,
@@ -51,47 +50,50 @@ class AntCarousel extends StatelessWidget {
     this.style,
   });
 
-  /// How many slides there are.
+  /// The number of pages.
   final int itemCount;
 
-  /// A slide.
+  /// Builds a page.
   final IndexedWidgetBuilder itemBuilder;
 
-  /// Turns it from outside.
+  /// Turns the pages from outside; null creates one.
   final AntCarouselController? controller;
 
-  /// The slide it opens on.
+  /// The index of the page shown at first.
   final int initialPage;
 
-  /// How much of the width a slide takes; under 1 its neighbours show beside
-  /// it.
+  /// The width of a page, as a fraction of the carousel; below 1 the next pages
+  /// are partly visible.
   final double viewportFraction;
 
-  /// Whether the last slide leads on to the first.
+  /// Whether the first page follows the last.
   final bool loop;
 
-  /// How often it turns by itself; never when null. It waits while a pointer
-  /// or the keyboard is on it, and when the reader asked for less motion.
+  /// The time after which it turns by itself; null for never. It waits while
+  /// the pointer or the focus is on it, and never turns when the user asked for
+  /// less motion.
   final Duration? autoplayInterval;
 
-  /// Called with the slide it turns to.
+  /// Called with the index of the page when it changes.
   final ValueChanged<int>? onPageChanged;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Whether the short lines stand at its foot.
+  /// Whether a line for each page is shown at the bottom.
   final bool showIndicator;
 
-  /// Whether arrows stand at its sides, for a pointer.
+  /// Whether arrows are shown at the sides, on a desktop.
   final bool showArrows;
 
-  /// How tall a slide is. When null it fills the height it is given, or takes
-  /// 220 where that has no end.
+  /// The height of a page; when null, the available height, or 220 where that
+  /// has no limit.
   final double? height;
 
-  /// Its look over [AntThemeData.carouselStyle]: the corner of the slides
-  /// and the arrows.
+  /// Its style, over [AntThemeData.carouselStyle]. `borderRadius` is for the
+  /// pages.
+  ///
+  /// Uses only this, `backgroundColor`, `sideColor`, `side` and `shadows`.
   final AntStyle? style;
 
   @override

@@ -1,9 +1,5 @@
-/// A value handle, headless: the focusable thumb of a slider, a range slider, a
-/// split view's divider or a colour picker's channel. It holds the keyboard
-/// handling (arrows by [RawValueHandle.step], Page Up and Down by
-/// [RawValueHandle.pageStep], Home and End to the ends), the screen reader's
-/// slider (its value, increase and decrease) and the visible box's states; its
-/// parent turns pointer drags into values, since only it knows the track.
+/// The focusable thumb that sliders, split views and colour pickers are built
+/// on.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -17,10 +13,9 @@ import 'haptics.dart';
 import 'internal/key_owner.dart';
 import 'internal/range_cursor.dart';
 import 'localizations.dart';
-import 'pressable.dart' show RawButton;
 
-/// Builds a handle's visible box for its [states] (focused while the keyboard
-/// is on it, hovered, pressed and dragged while dragged, disabled).
+/// Draws a handle for its [states]. It is pressed and dragged while it is
+/// dragged.
 ///
 /// {@category Forms & fields}
 typedef RawHandleBuilder = Widget Function(
@@ -28,14 +23,13 @@ typedef RawHandleBuilder = Widget Function(
   Set<WidgetState> states,
 );
 
-/// A focusable value between [min] and [max].
+/// A value between [min] and [max] that the keyboard and a screen reader can
+/// change: a slider's thumb or a split view's divider. The parent handles
+/// dragging.
 ///
-/// A screen reader hears its value as a whole percentage of the range, as
-/// Material's `Slider` says it, unless [semanticFormatterCallback] words
-/// it ("12 books"), the values its increase and decrease reach too.
-///
-/// Along a horizontal [axis], Right and Up raise the value (Left in right
-/// to left). Along a vertical one, the arrow toward [growsToward] raises it.
+/// The arrow keys move by [step], Page Up and Page Down by [pageStep], Home and
+/// End to the ends. On a vertical [axis] the arrow toward [growsToward] raises
+/// the value.
 ///
 /// ```dart
 /// RawValueHandle(
@@ -83,68 +77,65 @@ class RawValueHandle extends StatefulWidget {
        assert(step == null || step > 0),
        assert(pageStep == null || pageStep > 0);
 
-  /// The value the handle stands at, between [min] and [max].
+  /// The value, between [min] and [max].
   final double value;
 
-  /// A key's or a screen reader's new value.
+  /// Called with the new value from the keyboard or a screen reader.
   ///
   /// {@template design.nullDisables}
-  /// Null disables it, with no second switch, as Flutter's controls do: it
-  /// leaves the focus order and a screen reader reads it as disabled.
+  /// Null disables it.
   /// {@endtemplate}
   final ValueChanged<double>? onChanged;
 
-  /// Paints the handle.
+  /// Draws the handle.
   final RawHandleBuilder builder;
 
-  /// The least value.
+  /// The smallest value.
   final double min;
 
-  /// The greatest value.
+  /// The largest value.
   final double max;
 
-  /// An arrow's change; null: a division, else a hundredth of the range.
+  /// How far an arrow key moves it. Null: one of the [divisions], or a
+  /// hundredth of the range.
   final double? step;
 
-  /// A page key's change; null: a tenth of the range (at least a [step]).
+  /// How far Page Up and Page Down move it, at least one [step]. Null: a tenth
+  /// of the range.
   final double? pageStep;
 
-  /// How many steps the range snaps to; null: none.
+  /// How many equal steps the range has; null for none.
   final int? divisions;
 
-  /// Limits a snapped value before it is announced or sent to [onChanged].
-  /// A range slider uses this to keep a thumb clear of its neighbour while
-  /// keeping both thumbs on the same scale. The callback must be pure.
+  /// Limits a value before it goes to [onChanged], as a range slider does to
+  /// keep its two thumbs apart. It must not have side effects.
   final double Function(double value)? clampValue;
 
-  /// Which way the track runs.
+  /// The direction of the track.
   final Axis axis;
 
-  /// Which way the value grows along a vertical track.
+  /// Which way the value grows on a vertical track.
   final VerticalDirection growsToward;
 
-  /// Called before a key changes the value.
+  /// Called with the old value before a key or a screen reader changes it.
   final ValueChanged<double>? onChangeStart;
 
-  /// Called after a key changed the value.
+  /// Called with the new value after a key or a screen reader has changed it.
   final ValueChanged<double>? onChangeEnd;
 
-  /// Whether the parent is dragging it ([WidgetState.dragged], and
-  /// [WidgetState.pressed] as before it). As it turns on (a press on the track
-  /// the design system paints), the handle takes the focus, as a press on the
-  /// handle itself does: the arrows that follow move it, as a browser's range
-  /// input takes them, and a pointer's press shows no focus ring.
+  /// Whether the parent is dragging it. When it becomes true, the handle takes
+  /// the focus.
   final bool dragging;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// What a screen reader hears for a value, as
-  /// `Slider.semanticFormatterCallback`; null: a whole percentage of the
-  /// range, formatted in the reader's locale.
+  /// The value as a screen reader reads it, as
+  /// `Slider.semanticFormatterCallback`. Null: a percentage of the range, in
+  /// the user's language.
   final String Function(double value)? semanticFormatterCallback;
 
-  /// The node through which it takes the keyboard focus.
+  /// The focus node.
   ///
   /// {@macro design.focusNode}
   final FocusNode? focusNode;
@@ -152,20 +143,18 @@ class RawValueHandle extends StatefulWidget {
   /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// The cursor over it; null: a grab cursor ([SystemMouseCursors.grab]),
-  /// grabbing ([SystemMouseCursors.grabbing]) while [dragging], and the
-  /// basic arrow when disabled.
+  /// The mouse cursor. Null: a grabbing hand, closed while [dragging], and an
+  /// arrow when disabled.
   final MouseCursor? mouseCursor;
 
-  /// The least size of its target.
+  /// The smallest size of the tap target.
   final Size minimumSize;
 
-  /// Keys it does not handle itself (Enter on a split view's divider).
+  /// Called for keys the handle doesn't use, such as Enter on a divider.
   final KeyEventResult Function(FocusNode node, KeyEvent event)? onKeyEvent;
 
-  /// The states, when the caller watches or drives them itself, as
-  /// [RawButton.statesController]. The caller's, who disposes it; null:
-  /// the handle makes its own and disposes it.
+  /// Its states, to watch or set from outside. You dispose the one you give;
+  /// null creates one.
   final WidgetStatesController? statesController;
 
   @override

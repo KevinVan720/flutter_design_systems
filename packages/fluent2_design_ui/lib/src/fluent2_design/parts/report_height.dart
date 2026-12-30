@@ -3,18 +3,16 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 
-/// Reports its child's laid-out height to [onHeight] after the frame that
-/// changed it (the shell's measured allowance). Plumbing of the shell and
-/// the preview.
+/// Calls [onHeight] when the height of its child has changed.
 class Fluent2ReportHeight extends SingleChildRenderObjectWidget {
-  /// Reports [child]'s height to [onHeight].
+  /// Reports the height of [child].
   const Fluent2ReportHeight({
     required this.onHeight,
     required super.child,
     super.key,
   });
 
-  /// Called with the child's height after a frame that changed it.
+  /// Called with the new height, after the frame that changed it.
   final ValueChanged<double> onHeight;
 
   @override

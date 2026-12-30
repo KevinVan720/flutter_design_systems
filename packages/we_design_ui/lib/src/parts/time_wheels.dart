@@ -9,10 +9,9 @@ import 'calendar.dart' show WeSpread;
 import 'foot.dart';
 import 'pickers.dart';
 
-/// Wheels for the hours, the minutes and AM and PM, in the reader's own order,
-/// with a button that takes the time. Not exported.
+/// Wheels to choose a time, with buttons to cancel and to confirm.
 class WeTimeWheels extends StatefulWidget {
-  /// Wheels turned to [initialValue].
+  /// Wheels that start at [initialValue].
   const WeTimeWheels({
     super.key,
     required this.initialValue,
@@ -23,22 +22,22 @@ class WeTimeWheels extends StatefulWidget {
     this.style,
   });
 
-  /// The time they start at; the device's when null.
+  /// The time at the start; the current time when null.
   final RawTimeOfDay? initialValue;
 
   /// Whether there is a wheel for the seconds.
   final bool showSeconds;
 
-  /// Whether the hours go to 24.
+  /// Whether the hours are from 0 to 23, without AM and PM.
   final bool alwaysUse24HourFormat;
 
-  /// Called with the time that is taken.
+  /// Called with the chosen time.
   final ValueChanged<RawTimeOfDay> onCommit;
 
-  /// Called when the time stays as it was.
+  /// Called when the user cancels.
   final VoidCallback onCancel;
 
-  /// The buttons' look.
+  /// The style of the buttons.
   final WeStyle? style;
 
   @override

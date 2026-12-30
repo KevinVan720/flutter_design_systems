@@ -1,10 +1,6 @@
-/// Studio's app frame: what an app's pages stand in. [StudioApp], the app
-/// itself, on Flutter's widgets layer; [StudioHost] once over the navigator
-/// of any other app; [StudioScreen] round each page, a panel of brushed metal;
-/// [StudioPage] the route a push slides one in on (a sheet's is
-/// `StudioSheetPage`); [StudioLoadingState] and [StudioErrorState] a page
-/// whose data is on its way or lost; [StudioAppShell] and
-/// [StudioShellAction] an app's places and its one act.
+/// What the pages of an app stand in: [StudioApp], [StudioHost], [StudioScreen]
+/// and its routes, a page that is loading or has failed, and [StudioAppShell]
+/// for the navigation.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -25,36 +21,22 @@ import 'transitions.dart';
 import 'words.dart';
 import 'lettering.dart';
 
-/// An app in Studio on Flutter's widgets layer, as `CupertinoApp` is an app
-/// in Cupertino: it installs everything an app needs from the look, so
-/// nothing else is set up.
+/// An app in Studio, as `CupertinoApp` is one in Cupertino. It uses [theme] or
+/// [darkTheme], as [brightness] or the platform says, and brings the
+/// background, the toasts, Studio's page transitions and scroll behaviour.
 ///
-/// - **The look.** A [StudioHost] under the navigator: [theme] in light mode and
-///   [darkTheme] in dark mode (Studio's own when null), picked by [brightness]
-///   or the device, moving between them smoothly, both at [density] when
-///   one is given, the chassis under every page, the text's style and
-///   colour, and the toasts.
-/// - **Pages.** [home], [routes] and named routes change in Studio's way
-///   (the next panel slides in over the last, iOS's edge swipe included).
-/// - **Scrolling.** [StudioScrollBehavior], unless [scrollBehavior] is given.
-/// - **Words.** ui_core's text ([RawWidgetsLocalizations]) and Studio's own
-///   ([StudioLocalizations]) in the app's [locale], with Flutter's widgets
-///   words in ui_core's languages and the language's reading direction
-///   (right to left in Arabic, Hebrew, Persian, Urdu and the other languages
-///   written so), and the text a text field's selection menu says. A
-///   delegate in [localizationsDelegates] wins over these. An app with
-///   Material or Cupertino widgets of its own gives their words itself.
+/// The components' own texts are in the user's language, with its reading
+/// direction. For Material or Cupertino widgets, add their delegates to
+/// [localizationsDelegates].
 ///
-/// [StudioApp.router] takes a [RouterConfig] (go_router's, say), or a
-/// [Router]'s delegates, in place of the navigator's routes; a router's
-/// pages change in Studio's way with [StudioPage].
+/// [StudioApp.router] takes a [RouterConfig], as of go_router. Use [StudioPage]
+/// for its pages.
 ///
 /// ```dart
 /// const StudioApp(home: StudioScreen(topBar: StudioAppBar(title: Text('Episodes')), body: StudioListTile(title: Text('Room tone'))))
 /// ```
 class StudioApp extends StatefulWidget {
-  /// An app whose navigator opens on [home], or on [initialRoute] among
-  /// [routes].
+  /// An app that opens with [home], or with [initialRoute] from [routes].
   const StudioApp({
     super.key,
     this.navigatorKey,
@@ -93,8 +75,8 @@ class StudioApp extends StatefulWidget {
        backButtonDispatcher = null,
        routerConfig = null;
 
-  /// An app whose pages a [Router] gives: [routerConfig], or
-  /// [routerDelegate] with the parts that go with it.
+  /// An app whose pages come from a [Router], with a [routerConfig] or a
+  /// [routerDelegate].
   const StudioApp.router({
     super.key,
     this.routeInformationProvider,
@@ -139,17 +121,16 @@ class StudioApp extends StatefulWidget {
   /// {@macro flutter.widgets.widgetsApp.home}
   final Widget? home;
 
-  /// The theme in light mode; Studio's own ([StudioThemeData.light]) when null.
+  /// The theme in light mode; null uses [StudioThemeData.light].
   final StudioThemeData? theme;
 
-  /// The theme in dark mode; Studio's own ([StudioThemeData.dark]) when null.
+  /// The theme in dark mode; null uses [StudioThemeData.dark].
   final StudioThemeData? darkTheme;
 
-  /// Light or dark; null follows the platform.
+  /// Whether it is in light or dark mode; null follows the platform.
   final Brightness? brightness;
 
-  /// How tight the controls stand, in light and dark mode alike; each theme's
-  /// own when null.
+  /// The density for both themes; null keeps that of each.
   final StudioDensity? density;
 
   /// {@macro flutter.widgets.widgetsApp.routes}
@@ -189,8 +170,7 @@ class StudioApp extends StatefulWidget {
   /// {@macro flutter.widgets.widgetsApp.routerConfig}
   final RouterConfig<Object>? routerConfig;
 
-  /// Wraps the navigator (or the router's pages) under Studio's host: its
-  /// context reads [StudioTheme].
+  /// Builds something round all pages, inside [StudioTheme].
   ///
   /// {@macro flutter.widgets.widgetsApp.builder}
   final TransitionBuilder? builder;
@@ -201,8 +181,8 @@ class StudioApp extends StatefulWidget {
   /// {@macro flutter.widgets.widgetsApp.onGenerateTitle}
   final GenerateAppTitle? onGenerateTitle;
 
-  /// The app's colour in the platform's task switcher; the light theme's
-  /// indicator when null.
+  /// The app's colour in the platform's app switcher; null uses the light
+  /// theme's [StudioColors.indicator].
   final Color? color;
 
   /// {@macro flutter.widgets.widgetsApp.locale}
@@ -239,7 +219,7 @@ class StudioApp extends StatefulWidget {
   /// {@macro flutter.widgets.widgetsApp.restorationScopeId}
   final String? restorationScopeId;
 
-  /// How the app's scroll views scroll; [StudioScrollBehavior] when null.
+  /// How the app's scroll views scroll; null uses [StudioScrollBehavior].
   final ScrollBehavior? scrollBehavior;
 
   @override
@@ -385,12 +365,10 @@ class _StudioAppState extends State<StudioApp> {
   }
 }
 
-/// Studio's scroll behaviour, the one [StudioApp] installs: on a desktop a
-/// fine thumb in the slot's tone (on a display, in its supporting text's)
-/// along a scroll view's edge, standing while it scrolls or a pointer is
-/// over it; on Android the page stretching at
-/// its end; elsewhere the platform's own. A [StudioScrollArea] draws its own
-/// slot and cap in place of it.
+/// How scroll views behave in Studio. [StudioApp] uses it. On a desktop they
+/// have a thin scroll bar, which shows while they scroll or the pointer is over
+/// them; on Android they stretch at the end; elsewhere they behave as on the
+/// platform.
 ///
 /// ```dart
 /// const StudioApp(scrollBehavior: StudioScrollBehavior(), home: StudioScreen(body: SizedBox()))
@@ -442,23 +420,18 @@ class StudioScrollBehavior extends ScrollBehavior {
   };
 }
 
-/// Studio for [child] by the light it is read in: [theme] in light mode,
-/// [darkTheme] in dark mode (the platform's, a preview frame's, or [brightness]
-/// when given), each Studio's own ([StudioThemeData.light],
-/// [StudioThemeData.dark]) when left out, with its toasts and the chassis
-/// under every page. It sets both at [density] when one is given, and moves
-/// to a new brightness or theme smoothly, every colour at once
-/// ([AnimatedStudioTheme]; at once under Reduce Motion).
+/// Gives an app Studio's theme, background and toasts. It uses [theme] or
+/// [darkTheme], as [brightness] or the platform says, and changes between them
+/// smoothly, or at once with Reduce Motion.
 ///
-/// [StudioApp] puts it under its navigator; an app on `WidgetsApp`,
-/// `MaterialApp` or `CupertinoApp` puts it in their `builder:`.
+/// [StudioApp] already has one. In a `WidgetsApp`, `MaterialApp` or
+/// `CupertinoApp`, put it in the `builder:`.
 ///
 /// ```dart
 /// WidgetsApp(color: const Color(0xFFFFAE3A), pageRouteBuilder: <T>(settings, page) => StudioPageRoute<T>(settings: settings, builder: page), builder: (context, child) => StudioHost(child: child!), home: const StudioScreen(body: SizedBox()))
 /// ```
 class StudioHost extends StatelessWidget {
-  /// Hosts [child] in [theme] or [darkTheme], as [brightness] (or the
-  /// platform) asks.
+  /// Studio for [child].
   const StudioHost({
     super.key,
     this.theme,
@@ -468,18 +441,17 @@ class StudioHost extends StatelessWidget {
     required this.child,
   });
 
-  /// The theme in light mode; Studio's own ([StudioThemeData.light]) when null.
+  /// The theme in light mode; null uses [StudioThemeData.light].
   final StudioThemeData? theme;
 
-  /// The theme in dark mode; Studio's own ([StudioThemeData.dark]) when null.
+  /// The theme in dark mode; null uses [StudioThemeData.dark].
   final StudioThemeData? darkTheme;
 
-  /// The brightness to draw in; null follows the preview's or the
-  /// platform's.
+  /// Whether it is in light or dark mode; null follows the platform.
   final Brightness? brightness;
 
-  /// How tight the controls stand, in light and dark mode alike, whatever the
-  /// window's width; null keeps each theme's own.
+  /// The density for both themes, whatever the width of the window; null keeps
+  /// that of each.
   ///
   /// ```dart
   /// StudioHost(density: StudioDensity.compact, child: child!)
@@ -559,18 +531,15 @@ SystemUiOverlayStyle _statusBarOver(Color ground) {
   );
 }
 
-/// A page: a panel of brushed metal with its [topBar] (a pushed page's way
-/// back stands in it), its [body] in the page's margins on the 4 px grid, no
-/// wider than [maxWidth], and its [footer] fixed at its foot on the bar's
-/// metal. On a wide window the bar's title and actions, the body and the
-/// footer's action share that one centred column. In a sheet it is as tall
-/// as its content allows and stands on the sheet's own panel.
+/// A page: a metal panel with [topBar], [body] and [footer]. In a wide window,
+/// the content of all three stands in one column in the middle, at most
+/// [maxWidth] wide. In a sheet it is only as high as its content.
 ///
 /// ```dart
 /// StudioScreen(topBar: const StudioAppBar(title: Text('Episode')), body: const Text('Recorded in one take.'))
 /// ```
 class StudioScreen extends StatelessWidget {
-  /// A page of [body].
+  /// A page with [body].
   const StudioScreen({
     super.key,
     required this.body,
@@ -586,29 +555,27 @@ class StudioScreen extends StatelessWidget {
   /// Its style, over [StudioComponentThemes.screen].
   final StudioStyle? style;
 
-  /// The page's content.
+  /// The content of the page.
   final Widget body;
 
-  /// The bar over it, usually a [StudioAppBar]; null on a root that opens
-  /// on its own head.
+  /// The bar at the top, usually a [StudioAppBar]; null has none.
   final Widget? topBar;
 
-  /// What stands fixed at the foot: the page's one action.
+  /// What stands fixed at the bottom, usually the page's main action.
   final Widget? footer;
 
-  /// Whether the page scrolls; false gives [body] the height left, to
-  /// scroll itself.
+  /// Whether the page scrolls. When false, [body] gets the height that is left
+  /// and can scroll by itself.
   final bool scroll;
 
-  /// Whether [body] takes the whole width with no margins of the page's.
+  /// Whether [body] fills the width, without the margins of the page.
   final bool fullBleed;
 
   /// The page's scroll controller.
   final ScrollController? scrollController;
 
-  /// The page's measure: the widest its column stands on a wide window, the
-  /// bar's title and actions, the body and the footer's action on it. A
-  /// form's page might take 600.
+  /// The largest width of the content in a wide window. For a form, 600 is
+  /// good.
   final double maxWidth;
 
   @override
@@ -821,17 +788,15 @@ class _RenderBarOverPage extends RenderFlex {
       (child.parentData! as FlexParentData).offset;
 }
 
-/// The router's page for a route pushed over a root: its screen slid in on
-/// its rails in Studio's way ([StudioPageTransitionsBuilder]), the page it
-/// covers dimming; going back is the reverse. On iOS it pops with iOS's
-/// swipe back from the leading edge too. A go_router route's `pageBuilder`
-/// returns it with the route's `state.pageKey`.
+/// A page for a router that opens with Studio's transition
+/// ([StudioPageTransitionsBuilder]). On iOS a swipe from the edge goes back. In
+/// go_router, return it from `pageBuilder` with `state.pageKey`.
 ///
 /// ```dart
 /// StudioPage<void>(key: state.pageKey, child: const EpisodePage())
 /// ```
 class StudioPage<T> extends Page<T> {
-  /// A page of [child].
+  /// A page with [child].
   const StudioPage({
     required this.child,
     this.fullscreenDialog = false,
@@ -841,11 +806,11 @@ class StudioPage<T> extends Page<T> {
     super.restorationId,
   });
 
-  /// The page's screen, usually a [StudioScreen].
+  /// The content, usually a [StudioScreen].
   final Widget child;
 
-  /// Whether it is raised as a whole-screen dialog (rising from below),
-  /// closed rather than gone back from.
+  /// Whether it comes up from the bottom as a dialog over the whole screen,
+  /// with a close button in place of a back button.
   final bool fullscreenDialog;
 
   @override
@@ -868,17 +833,16 @@ class StudioPage<T> extends Page<T> {
   }
 }
 
-/// A page pushed in Studio's way: the next panel slides in over the last
-/// ([StudioPageTransitionsBuilder]), iOS's swipe back from the leading edge
-/// round it, whatever theme an app's other libraries keep. [StudioApp]
-/// opens its routes and named routes on it, [StudioPage] is its page for a
-/// router, and an app pushes one with `Navigator.push`.
+/// A route that opens a page with Studio's transition
+/// ([StudioPageTransitionsBuilder]). On iOS a swipe from the edge goes back.
+/// [StudioApp] uses it for its routes, and [StudioPage] is the same for a
+/// router.
 ///
 /// ```dart
 /// Navigator.of(context).push(StudioPageRoute<void>(builder: (context) => const StudioScreen(topBar: StudioAppBar(title: Text('Episode')), body: Text('Recorded in one take.'))))
 /// ```
 class StudioPageRoute<T> extends PageRoute<T> with RawPageRouteTimes<T> {
-  /// A route to the page [builder] builds.
+  /// A route to the page that [builder] builds.
   StudioPageRoute({
     required this.builder,
     super.settings,
@@ -933,24 +897,18 @@ class StudioPageRoute<T> extends PageRoute<T> with RawPageRouteTimes<T> {
       .buildTransitions<T>(this, context, animation, secondaryAnimation, child);
 }
 
-/// The app's navigation shell (a bottom bar, a rail or a sidebar, and a
-/// floating main action): its places and its one act round its pages:
-/// [StudioScaffold]'s key bank on a phone, its rail on a tablet, its side
-/// panel on a desk, and
-/// the act a [StudioFloatingKey] over a root page's bottom end, which the
-/// page's [StudioScreen] keeps clear.
+/// An app's navigation: a bar at the bottom on a phone, a rail on a tablet and
+/// a sidebar on a desktop, with the app's main [action] as a floating button.
 ///
-/// [StudioAppShell.branches] gives each place a navigator of its own: a page
-/// pushed on one keeps the rail or the side panel while the phone's key bank
-/// steps away for it, and back pops it before it leaves the place. The plain
-/// constructor stands [child], the app's own page or navigator, beside the
-/// places.
+/// [StudioAppShell.branches] gives each destination its own pages. A page
+/// opened there covers the bar on a phone and stands beside the rail or the
+/// sidebar.
 ///
 /// ```dart
 /// StudioAppShell(destinations: const [StudioDestination(icon: Icon(LucideIcons.house), label: Text('Home')), StudioDestination(icon: Icon(LucideIcons.mic), label: Text('Record'))], selectedIndex: 0, onSelected: (i) {}, child: const HomePage())
 /// ```
 class StudioAppShell extends StatelessWidget {
-  /// [child] with the app's [destinations].
+  /// Navigation with [destinations] for [child].
   const StudioAppShell({
     super.key,
     required this.destinations,
@@ -970,8 +928,8 @@ class StudioAppShell extends StatelessWidget {
   /// Doesn't use `depth`.
   final StudioStyle? style;
 
-  /// A shell whose places each keep a navigator of their own, starting on
-  /// its [branches] page; the act stands over each place's first page.
+  /// Navigation in which each destination keeps its own pages, starting with
+  /// its page in [branches]. The main [action] shows on these first pages only.
   ///
   /// ```dart
   /// StudioAppShell.branches(destinations: const [StudioDestination(icon: Icon(LucideIcons.house), label: Text('Home')), StudioDestination(icon: Icon(LucideIcons.mic), label: Text('Record'))], selectedIndex: 0, onSelected: (i) {}, branches: [(context) => const HomePage(), (context) => const RecordPage()])
@@ -990,38 +948,36 @@ class StudioAppShell extends StatelessWidget {
   }) : child = null,
        showPlaces = true;
 
-  /// The app's places, each a [StudioDestination]: its glyph (a Widget, an
-  /// [Icon] of [LucideIcons] as Studio's own), its name and its key.
+  /// The destinations, in order.
   final List<StudioDestination> destinations;
 
-  /// The place shown.
+  /// The index of the selected destination.
   final int selectedIndex;
 
-  /// Called with the place chosen.
+  /// Called with the index of the destination the user pressed.
   final ValueChanged<int> onSelected;
 
-  /// The page, or the app's own navigator; null with [branches].
+  /// The page, or your own navigator; null with [branches].
   final Widget? child;
 
-  /// Each place's first page; null with [child].
+  /// The first page of each destination; null with [child].
   final List<WidgetBuilder>? branches;
 
-  /// The places' navigators' keys, to push onto a place from outside it;
-  /// null keeps the shell's own.
+  /// A key for the navigator of each destination, to open a page there from
+  /// outside; null makes them.
   final List<GlobalKey<NavigatorState>>? navigatorKeys;
 
-  /// Where back goes from a place's first page.
+  /// Where back goes from the first page of a destination.
   final RawBranchBackBehavior backBehavior;
 
-  /// The app's one act.
+  /// The app's main action.
   final StudioShellAction? action;
 
-  /// The app's name, at the head of the rail or the side panel.
+  /// The app's name, at the top of the rail or the sidebar.
   final Widget? brand;
 
-  /// Whether a phone's key bank stands: false while a page pushed over the
-  /// root covers it (a rail or a side panel stays). The branches form steps
-  /// it away itself.
+  /// Whether the bar shows on a phone. Set it to false while another page
+  /// covers [child]; [StudioAppShell.branches] does that by itself.
   final bool showPlaces;
 
   @override
@@ -1084,8 +1040,7 @@ class StudioAppShell extends StatelessWidget {
   }
 }
 
-/// The app's name at the head of its places: engraved in the title type on
-/// a side panel, its first letter where a rail is too narrow for it.
+/// The app's name at the top of the navigation, in a smaller text on a rail.
 class _Brand extends StatelessWidget {
   const _Brand(this.name);
 
@@ -1137,8 +1092,7 @@ class _Brand extends StatelessWidget {
   }
 }
 
-/// A root page with the shell's act over its bottom end, the page keeping
-/// clear of it.
+/// A first page with the app's main action over its bottom end.
 class _ActOverRoot extends StatelessWidget {
   const _ActOverRoot({required this.action, required this.child});
 
@@ -1168,15 +1122,14 @@ class _ActOverRoot extends StatelessWidget {
   }
 }
 
-/// The shell's act: the graphite floating key, its glyph and lamp lit, when
-/// it is the app's standing invitation ([StudioShellAction.accent]); an
-/// aluminium one, unlit, when not.
+/// The app's main action as a floating button. It looks as the main button does
+/// when [StudioShellAction.accent] is true.
 class _ActKey extends StatelessWidget {
   const _ActKey(this.action);
 
   final StudioShellAction action;
 
-  /// The key's side.
+  /// The width and height of the button.
   static const double side = 56;
 
   @override
@@ -1199,17 +1152,15 @@ class _ActKey extends StatelessWidget {
   }
 }
 
-/// The app's primary action (a floating action button).
-/// The app's one act beside its places (record, write, add): the graphite
-/// floating key over a root page's bottom end, lit when [accent], an
-/// aluminium one when not.
+/// The app's main action in a [StudioAppShell]: a floating button over the
+/// bottom end of the first pages.
 ///
 /// ```dart
 /// StudioShellAction(icon: const Icon(LucideIcons.mic), accent: true, onPressed: (context) => startRecording(context))
 /// ```
 @immutable
 class StudioShellAction with Diagnosticable {
-  /// An act wearing [icon].
+  /// An action with [icon].
   const StudioShellAction({
     required this.icon,
     required this.onPressed,
@@ -1218,20 +1169,20 @@ class StudioShellAction with Diagnosticable {
     this.key,
   });
 
-  /// The glyph it wears: a Widget, usually an [Icon] (Studio's own glyphs
-  /// are [LucideIcons]), sized and coloured by the key's [IconTheme].
+  /// Its icon, usually an [Icon], which gets the button's size and colour.
   final Widget icon;
 
-  /// What it does, run with a context under the app's navigator.
+  /// Called when pressed, with a context below the app's navigator.
   final void Function(BuildContext context) onPressed;
 
-  /// Its text, its tooltip and its spoken name; null says "New".
+  /// Its name, for the tooltip and a screen reader; null says "New" in the
+  /// user's language.
   final String? label;
 
-  /// Whether it is the app's standing invitation: the graphite key, lit.
+  /// Whether it looks as the main button does.
   final bool accent;
 
-  /// The key on its floating key.
+  /// The key of the floating button.
   final Key? key;
 
   @override
@@ -1244,14 +1195,13 @@ class StudioShellAction with Diagnosticable {
   }
 }
 
-/// While a page's data is on its way: the chasing lamps over their word,
-/// centred.
+/// A page that is loading: a spinner over a text, in the middle.
 ///
 /// ```dart
 /// const StudioLoadingState()
 /// ```
 class StudioLoadingState extends StatelessWidget {
-  /// The page waiting.
+  /// A page that is loading.
   const StudioLoadingState({super.key, this.label, this.style});
 
   /// Its style, over [StudioComponentThemes.loadingState].
@@ -1259,8 +1209,8 @@ class StudioLoadingState extends StatelessWidget {
   /// Doesn't use `depth`.
   final StudioStyle? style;
 
-  /// The word under the lamps, which a screen reader says too; null takes
-  /// Studio's label ("Loading").
+  /// The text below the spinner, which a screen reader reads too; null says
+  /// "Loading" in the user's language.
   final Widget? label;
 
   @override
@@ -1312,15 +1262,14 @@ class StudioLoadingState extends StatelessWidget {
   }
 }
 
-/// When a page's data could not load: what happened, and one way forward
-/// ([onRetry]'s key, or an [action] of the app's), in a [StudioStatusView]'s
-/// dish with its red lamp.
+/// A page that could not load: what happened, and a button to try again or
+/// another [action].
 ///
 /// ```dart
 /// StudioErrorState(title: Text('Could not load'), message: Text('Check your connection.'), onRetry: reload)
 /// ```
 class StudioErrorState extends StatelessWidget {
-  /// The page that failed.
+  /// A page that failed.
   const StudioErrorState({
     super.key,
     required this.title,
@@ -1336,19 +1285,20 @@ class StudioErrorState extends StatelessWidget {
   /// Doesn't use `depth`.
   final StudioStyle? style;
 
-  /// What happened, in a few words.
+  /// What happened, in short.
   final Widget title;
 
   /// What to do about it.
   final Widget? message;
 
-  /// Tries again; null draws no retry.
+  /// Called by the button to try again; null shows no button.
   final VoidCallback? onRetry;
 
-  /// The retry's label; null takes Studio's ("Try again").
+  /// The label of the button to try again; null says "Try again" in the user's
+  /// language.
   final Widget? retryLabel;
 
-  /// An action of the app's in place of the retry.
+  /// A button of your own, in place of the one to try again.
   final Widget? action;
 
   @override

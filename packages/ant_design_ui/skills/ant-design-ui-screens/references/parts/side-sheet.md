@@ -12,7 +12,7 @@ A side sheet opens at the side of the window and keeps the page in place beside 
 
 ## How it is made
 
-`showAntDrawer<T>(…)` gives `Future<T?>`: Shows what `builder` builds on an `AntDrawer` that slides in from `edge`.
+`showAntDrawer<T>(…)` gives `Future<T?>`: Opens an `AntDrawer` that slides in from `edge` and shows what `builder` builds.
 
 - `required BuildContext context`: The context of the page it opens over.
 - `required WidgetBuilder builder`: Builds what is in it.

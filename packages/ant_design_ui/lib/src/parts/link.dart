@@ -9,9 +9,9 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 
-/// Words that lead somewhere, in blue.
+/// A link, alone or in a sentence.
 ///
-/// In a sentence it takes the sentence's type:
+/// In a sentence it has the style of the text around it:
 ///
 /// ```dart
 /// Text.rich(
@@ -33,7 +33,7 @@ import 'common.dart';
 ///
 /// {@category Actions}
 class AntLink extends StatelessWidget {
-  /// A link that reads [child].
+  /// A link with [child].
   const AntLink({
     super.key,
     required this.onPressed,
@@ -46,10 +46,11 @@ class AntLink extends StatelessWidget {
     required this.child,
   });
 
-  /// Called on a press; null turns it off.
+  /// Called when pressed; null disables it.
   final VoidCallback? onPressed;
 
-  /// Whether it leads to something that can't be taken back: red.
+  /// Whether it leads to something destructive, such as deleting. It is then
+  /// red.
   final bool danger;
 
   /// The focus node; null creates one.
@@ -58,17 +59,18 @@ class AntLink extends StatelessWidget {
   /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// What a screen reader reads instead of the text.
+  /// The name for a screen reader; the text when null.
   final String? semanticLabel;
 
-  /// Its states, to read or to set.
+  /// The states it shows; null creates a controller.
   final WidgetStatesController? statesController;
 
-  /// Its look over [AntThemeData.linkStyle]: the words, the corner of the ring
-  /// and the padding.
+  /// Its style, over [AntThemeData.linkStyle].
+  ///
+  /// Doesn't use `iconColor`, `iconSize` and `minimumSize`.
   final AntStyle? style;
 
-  /// The words.
+  /// The text.
   final Widget child;
 
   @override

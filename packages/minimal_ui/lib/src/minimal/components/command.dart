@@ -1,5 +1,4 @@
-/// Every action a page can run, searchable from one field, painted on
-/// ui_core's command palette.
+/// A command palette.
 library;
 
 import 'dart:async';
@@ -22,9 +21,7 @@ import 'code.dart';
 import 'search.dart';
 import 'states.dart';
 
-/// The palette's measure: the tallest the result list grows (as a share of
-/// the screen, and absolutely), a result row's side padding and the shown
-/// palette's width.
+/// Sizes of the palette.
 abstract final class _CommandMetrics {
   static const double listShare = 0.55;
   static const double listMax = 420;
@@ -32,19 +29,14 @@ abstract final class _CommandMetrics {
   static const double width = 560;
 }
 
-/// One action a [MinimalCommand] offers: its [label], an optional glyph,
-/// the [group] it is listed under, its keyboard [shortcut] printed as key
-/// caps, and the extra [keywords] a search should also match.
-///
-/// [onSelected] runs when the action is chosen; an action without one is
-/// listed but disabled.
+/// A command in a [MinimalCommand].
 ///
 /// ```dart
 /// MinimalCommandItem('New habit', icon: Icon(LucideIcons.plus), group: 'Habits', shortcut: 'N', onSelected: create)
 /// ```
 @immutable
 class MinimalCommandItem {
-  /// A command saying [label].
+  /// A command labelled [label].
   const MinimalCommandItem(
     this.label, {
     this.icon,
@@ -55,40 +47,37 @@ class MinimalCommandItem {
     this.onSelected,
   });
 
-  /// What the command says, and what a query matches first.
+  /// The label.
   final String label;
 
-  /// A glyph before the label.
+  /// An icon before the label.
   final Widget? icon;
 
-  /// The heading the action is listed under; actions keep the order their
-  /// groups first appear in.
+  /// The heading it is listed under.
   final String? group;
 
-  /// A quiet second word after the label (`HAB-4`, `Morning`).
+  /// A second text after the label, such as an id. The search finds it too.
   final String? detail;
 
-  /// The action's shortcut as a chord of space-separated keys (`'⌘ K'`,
-  /// `'G T'`), printed as caps by [MinimalKbd.chord] — the same shape a
-  /// [MinimalMenuItem] and a [MinimalSearchField] take.
+  /// The keys of its shortcut with spaces between them, such as `'⌘ K'`. They
+  /// are only shown: your app sets up the shortcut itself.
   final String? shortcut;
 
-  /// The chord's keys, one per cap.
+  /// The keys of [shortcut].
   List<String> get _keys => shortcut == null
       ? const <String>[]
       : shortcut!.split(' ').where((k) => k.isNotEmpty).toList();
 
-  /// More words a search matches the action by.
+  /// More words the search finds it by.
   final List<String> keywords;
 
-  /// What choosing the action does; null lists it disabled.
+  /// Called when it is chosen; null disables it.
   final VoidCallback? onSelected;
 
-  /// Whether it can run: it has an [onSelected].
+  /// Whether it can be chosen.
   bool get enabled => onSelected != null;
 
-  /// What ui_core's palette lists: its text, and the group and detail as
-  /// more words a search matches.
+  /// The command as ui_core's palette takes it.
   RawCommand _design() => RawCommand(
     label: label,
     onPressed: onSelected,
@@ -100,35 +89,14 @@ class MinimalCommandItem {
   );
 }
 
-/// Minimal's command palette — every action a page can run, searchable
-/// from one field: type to filter (the best matches first, by words and
-/// initials), arrow keys to move the highlight, Enter to run it; a pointer
-/// moves the highlight too. Results are listed under their groups, each
-/// row a glyph, the label and its shortcut as key caps; nothing matching
-/// prints an empty state, and a screen reader hears how many match. The
-/// field is a [MinimalSearchField], clear cap and all. Result rows are the
-/// dense 36 px register (`t.rowHeightCompact`), grown with larger text —
-/// with the menu's and time columns' 32, the dense-list exception to the
-/// minimum tap target: a palette is walked by keyboard and read
-/// far more than it is tapped.
-///
-/// [show] presents it in a card over the app and runs the chosen action
-/// once the card has closed and focus is back. Compose the widget directly
-/// for a palette that lives in a panel; [onSelected] then hears the choice
-/// (and the action's own `onSelected` is the caller's to run). The
-/// behaviour is ui_core's ([RawCommandPalette]); Minimal paints it.
-///
-/// [style] dresses this palette's result rows, `components.command` every
-/// palette's, resolved with [WidgetState.selected] on the highlighted one:
-/// fill (the highlight), foreground (the glyph), overlay, shape (else
-/// `shapes.small`) and padding. The card [show] stands it in is a dialog's:
-/// its fill, edge, outline and shadow are `components.dialog`'s.
+/// A command palette: a search field over a list of everything a page or an app
+/// can do. Open it with [show], or put it in the page itself.
 ///
 /// ```dart
 /// MinimalCommand.show(context, actions: [MinimalCommandItem('New habit', icon: const Icon(LucideIcons.plus), shortcut: 'N', onSelected: create)])
 /// ```
 class MinimalCommand extends StatefulWidget {
-  /// A palette of [actions].
+  /// A command palette with [actions].
   const MinimalCommand({
     super.key,
     required this.actions,
@@ -141,40 +109,41 @@ class MinimalCommand extends StatefulWidget {
     this.style,
   });
 
-  /// The search field's focus, when the app moves it.
+  /// The focus node of the search field; null creates one.
   final FocusNode? focusNode;
 
-  /// The commands, in the order they list.
+  /// The commands.
   final List<MinimalCommandItem> actions;
 
-  /// The chosen action.
+  /// Called with the chosen command.
   final ValueChanged<MinimalCommandItem>? onSelected;
 
-  /// The search field's placeholder.
+  /// Shown while the search field is empty; [MinimalLocalizations.commandHint]
+  /// when null.
   final String? hintText;
 
-  /// The search the palette opens with.
+  /// The text in the search field at first.
   final String initialQuery;
 
-  /// Focus the search field at once, so typing filters and the arrow keys
-  /// move the highlight. Off, the palette waits for a tap or Tab (a
-  /// palette composed in a page that should not scroll to it).
+  /// Whether the search field takes the focus when it first appears.
   final bool autofocus;
 
-  /// The empty state's title when nothing matches.
+  /// Shown when nothing is found; [MinimalLocalizations.noMatchingCommands]
+  /// when null.
   final Widget? emptyTitle;
 
-  /// This palette's result rows, over `components.command`.
-  /// It reads `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle` and `iconSize`.
+  /// The style of a command, over [MinimalComponentThemes.command];
+  /// [WidgetState.selected] is the one that Enter chooses. `foregroundColor` is
+  /// the icon's.
+  ///
+  /// Doesn't use `depth`, `shadows` and `tapTargetSize`.
   final MinimalStyle? style;
 
-  /// Present the palette in a card over the whole app, a third of the way
-  /// down, on a dimmed page. The chosen action's `onSelected` runs after
-  /// the card has closed, and the future completes with that action (null
-  /// when dismissed). [title] is what a screen reader calls it; [subtitle]
-  /// (what it acts in) stands as a pill over the field.
+  /// Opens the palette over the app. It closes when a command is chosen, calls
+  /// it, and returns it; null when nothing was chosen.
+  ///
+  /// [title] is its name for a screen reader, [subtitle] a text above the
+  /// search field. The card around it uses [MinimalComponentThemes.dialog].
   static Future<MinimalCommandItem?> show(
     BuildContext context, {
     required List<MinimalCommandItem> actions,
@@ -258,7 +227,7 @@ class MinimalCommand extends StatefulWidget {
   }
 }
 
-/// ui_core's palette, Minimal's paint.
+/// ui_core's palette with Minimal's look.
 RawCommandPalette _palette(
   BuildContext context, {
   required List<MinimalCommandItem> actions,
@@ -362,9 +331,8 @@ class _MinimalCommandState extends State<MinimalCommand> {
   }
 }
 
-/// The space a search field's band (the minimum tap target in force) keeps over its
-/// box at the theme's density and text size (none once the box fills the
-/// band).
+/// The space that the search field keeps free above and below its box, for a
+/// finger.
 double _fieldAir(BuildContext context) {
   final t = context.minimalTheme;
   final box = minimalGrownHeight(
@@ -374,9 +342,7 @@ double _fieldAir(BuildContext context) {
   return math.max(0, (minimalTapTargetHeight(context) - box) / 2);
 }
 
-/// The shown palette's card, a dialog's: the surface on `shapes.large` with its
-/// border and the large shadow, or as `components.dialog` draws them; at most
-/// 560 px wide, padded 8 px; [subtitle] as a pill over the field.
+/// The card around the palette, with [subtitle] above the search field.
 class _Card extends StatelessWidget {
   const _Card({required this.child, this.subtitle});
 

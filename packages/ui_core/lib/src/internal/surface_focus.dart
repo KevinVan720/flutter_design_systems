@@ -1,8 +1,5 @@
-/// How an anchored surface was opened (the keyboard, a pointer, or neither:
-/// a screen reader or the app), which decides where its focus starts, and
-/// what an open surface shares with the menu rows inside it: its own focus,
-/// whether the pointer or the keyboard moved last, and its key events while
-/// no row has the focus. Inside ui_core; not exported.
+/// How a surface was opened, and what it shares with the menu items in it.
+/// Inside ui_core; not exported.
 library;
 
 import 'package:flutter/services.dart';
@@ -10,23 +7,18 @@ import 'package:flutter/widgets.dart';
 
 /// What opened a surface.
 enum RawOpenedBy {
-  /// A key: focus starts on the first item.
+  /// A key. The first item gets the focus.
   keys,
 
-  /// A pointer (a press, a right click, a long press, a hover): focus
-  /// starts on the surface itself and no item is highlighted; Down goes to
-  /// the first, Up to the last.
+  /// A pointer. The surface gets the focus, and no item is highlighted.
   pointer,
 
-  /// Neither: a screen reader's tap, or the app. Focus starts on the first
-  /// item, as for the keyboard: a screen reader follows focus.
+  /// A screen reader or the app. The first item gets the focus.
   other,
 }
 
-/// What opened a surface now: a pointer pressed on its anchor ([pressed]),
-/// else a key held, else a pointer resting on the anchor ([hovered]: on the
-/// web with semantics on, a click arrives as a semantics tap with no press,
-/// and a mouse has moved over the anchor first), else neither.
+/// What opens a surface now: a press on its anchor, a key, a pointer over the
+/// anchor, or something else.
 RawOpenedBy rawOpenedBy({required bool pressed, required bool hovered}) {
   if (pressed) return RawOpenedBy.pointer;
   if (HardwareKeyboard.instance.logicalKeysPressed.isNotEmpty) {
@@ -35,18 +27,17 @@ RawOpenedBy rawOpenedBy({required bool pressed, required bool hovered}) {
   return hovered ? RawOpenedBy.pointer : RawOpenedBy.other;
 }
 
-/// The key of an anchored overlay whose anchor is a region, not a control
-/// (a context menu's): focus goes back where it was when its surface
-/// closes, never to the region's first control.
+/// The key of an overlay whose anchor is an area, not a control. When it
+/// closes, the focus goes back to where it was, and not to the first control in
+/// the area.
 class RawRegionAnchorKey extends ValueKey<String> {
-  /// Marks an overlay's anchor as a region; all instances are equal.
+  /// Marks the anchor as an area. All of these keys are equal.
   const RawRegionAnchorKey() : super('region anchor');
 }
 
-/// What an open surface shares with the rows inside it.
+/// What an open surface shares with the menu items in it.
 class RawSurfaceFocus extends InheritedWidget {
-  /// Shares [focusSurface], [byPointer], [onKey] and [openedBy] with
-  /// [child].
+  /// Shares its fields with [child].
   const RawSurfaceFocus({
     super.key,
     required this.focusSurface,
@@ -59,21 +50,17 @@ class RawSurfaceFocus extends InheritedWidget {
   /// What opened the surface.
   final RawOpenedBy openedBy;
 
-  /// Gives the focus to the surface itself: no row highlighted, keyboard
-  /// focus still on the surface.
+  /// Focuses the surface itself, with no item highlighted.
   final VoidCallback focusSurface;
 
-  /// Whether the pointer moved last in the surface (else the keyboard). A
-  /// list that takes keyboard focus below the surface (a select's) sets it
-  /// false as it does.
+  /// Whether the pointer moved last, not the keyboard.
   final ValueNotifier<bool> byPointer;
 
-  /// Where a row-less surface's key events go: a menu's typed letters register
-  /// here, since a key on the surface itself never passes the rows' own
-  /// handlers below it.
+  /// Handles the keys pressed while the surface itself has the focus, such as
+  /// to find an item by its first letters.
   final ValueNotifier<FocusOnKeyEventCallback?> onKey;
 
-  /// The nearest surface's, or null outside one.
+  /// The nearest surface, or null.
   static RawSurfaceFocus? maybeOf(BuildContext context) =>
       context.getInheritedWidgetOfExactType<RawSurfaceFocus>();
 
@@ -85,11 +72,8 @@ class RawSurfaceFocus extends InheritedWidget {
       openedBy != oldWidget.openedBy;
 }
 
-/// The states a row is painted with when the highlight follows the pointer:
-/// one current row highlighted, the one with the focus ([current]), hovered
-/// when the pointer moved last ([byPointer]) and focused when the keyboard
-/// did (as [states] says: in the keyboard's highlight mode); no other row
-/// hovered or focused.
+/// The states of a menu item when only one is highlighted: the [current] item
+/// is hovered or focused, the others neither.
 Set<WidgetState> rawMenuRowStates(
   Set<WidgetState> states, {
   required bool current,

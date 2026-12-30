@@ -3,18 +3,16 @@ import 'package:ui_core/ui_core.dart';
 
 import '../surface/surface.dart';
 
-/// How a piece takes another's place: one movement, so that the old one is as
-/// far gone as the new one is there. Not exported.
+/// How something takes the place of something else.
 const RawMotion spectrumChangeMotion = RawMotion.timed(
   duration: Duration(milliseconds: 200),
   curve: spectrumEaseOut,
   reverseCurve: FlippedCurve(spectrumEaseOut),
 );
 
-/// [child] coming up to its place as [presence] runs from 0 to 1: from [rise]
-/// under it (below 0: from over it), and clear before it stands. Not exported.
+/// Fades [child] in while it moves up to its place.
 class SpectrumRise extends StatelessWidget {
-  /// [child], as far there as [presence] says.
+  /// Fades [child] in.
   const SpectrumRise({
     super.key,
     required this.presence,
@@ -22,13 +20,13 @@ class SpectrumRise extends StatelessWidget {
     required this.child,
   });
 
-  /// How far it is there.
+  /// How visible it is, from 0 to 1.
   final Animation<double> presence;
 
-  /// How far under its place it starts.
+  /// How far below its place it starts; less than 0 is above it.
   final double rise;
 
-  /// What comes.
+  /// The widget that appears.
   final Widget child;
 
   // Two pieces in one place are hardly ever both to be seen.

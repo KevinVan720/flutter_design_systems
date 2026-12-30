@@ -1,4 +1,4 @@
-/// A notice standing in the page's flow, in Ledger's hand.
+/// A message on the page.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -16,28 +16,25 @@ import '../../parts/content.dart';
 
 import '../../parts/end_glyph.dart';
 
-/// What a [LedgerBanner] says: news, a thing done, a thing to mind, or a
-/// thing gone wrong.
+/// What a [LedgerBanner] is about, which sets its colour and its icon.
 enum LedgerBannerTone {
-  /// News (a statement is ready): the text colour.
+  /// News.
   note,
 
-  /// A thing done (the transfer cleared): the green.
+  /// Something that went well.
   done,
 
-  /// A thing to mind (a bill due before payday): the amber.
+  /// Something to look at.
   mind,
 
-  /// A thing gone wrong (the card was declined): the vermilion.
+  /// Something that went wrong.
   wrong,
 }
 
-/// A notice in the page's flow (a statement ready, a card declined): the raised
-/// paper in the rule with a stroke of its [tone] down its reading start, the
-/// tone's glyph, [title] in the medium and [text] in the secondary text colour;
-/// [actionLabel] a text button under them (pressing it calls [onAction]),
-/// [onDismiss] the ringed close at its end. A screen reader hears it as it
-/// appears when it is [LedgerBannerTone.wrong] or [LedgerBannerTone.mind].
+/// A message that stays on the page, such as a declined card.
+///
+/// A screen reader reads it as it appears if [tone] is [LedgerBannerTone.mind]
+/// or [LedgerBannerTone.wrong].
 ///
 /// ```dart
 /// LedgerBanner(title: Text('Your October statement is ready'), tone: LedgerBannerTone.note, actionLabel: Text('Open'), onAction: () {})
@@ -47,7 +44,7 @@ class LedgerBanner extends StatelessWidget {
   // point below the line's top.
   static const double _glyphDrop = 1;
 
-  /// A notice titled [title].
+  /// A banner with [title].
   const LedgerBanner({
     required this.title,
     this.text,
@@ -62,25 +59,24 @@ class LedgerBanner extends StatelessWidget {
   /// What happened.
   final Widget title;
 
-  /// The line under it.
+  /// More about it, below the title.
   final Widget? text;
 
-  /// What kind of notice it is.
+  /// What it is about, which sets its colour and its icon.
   final LedgerBannerTone tone;
 
-  /// The text of the action under it.
+  /// The label of its button. Give [onAction] with it.
   final Widget? actionLabel;
 
-  /// What the action does.
+  /// Called when its button is pressed. Give [actionLabel] with it.
   final VoidCallback? onAction;
 
-  /// What its close does; null shows none.
+  /// Called by the close button; null shows none.
   final VoidCallback? onDismiss;
 
-  /// The banner's look, over `components.banner`. Its `foreground` is its
-  /// title's colour and `textStyle` its title's; a [LedgerBannerTone.wrong] banner
-  /// is in the `error` state. The tone's stroke and glyph keep their colours: they
-  /// carry its meaning.
+  /// Its style, over [LedgerComponentThemes.banner]. `foregroundColor` and
+  /// `textStyle` are the title's; [tone] keeps its colour. With
+  /// [LedgerBannerTone.wrong] it has the state `error`.
   final LedgerStyle? style;
 
   @override

@@ -9,59 +9,50 @@ import '../../styled.dart';
 import '../../parts/ring_painter.dart';
 import '../../parts/words.dart';
 
-/// A spinner's size, Fluent's `size`: 16, 20, 24, 28, 32 (the default),
-/// 36, 40 and 44 across.
+/// The size of a [Fluent2Spinner].
 enum Fluent2SpinnerSize {
-  /// 16 across.
+  /// 16 wide.
   extraTiny(16, 2),
 
-  /// 20 across.
+  /// 20 wide.
   tiny(20, 2),
 
-  /// 24 across.
+  /// 24 wide.
   extraSmall(24, 2),
 
-  /// 28 across.
+  /// 28 wide.
   small(28, 3),
 
-  /// 32 across.
+  /// 32 wide, the default.
   medium(32, 3),
 
-  /// 36 across.
+  /// 36 wide.
   large(36, 3),
 
-  /// 40 across.
+  /// 40 wide.
   extraLarge(40, 4),
 
-  /// 44 across.
+  /// 44 wide.
   huge(44, 4);
 
-  /// A size of these measures.
+  /// A size from its measures.
   const Fluent2SpinnerSize(this.side, this.stroke);
 
-  /// Its diameter.
+  /// The width and height.
   final double side;
 
-  /// Its ring's width.
+  /// The thickness of the ring.
   final double stroke;
 }
 
-/// Fluent 2's Spinner: a ring in the brand's contrast stroke with the
-/// brand's arc running round it (on a brand fill, [inverted]: the light
-/// arc on a faint ring), and its [label] after it or under it ([below]) in
-/// body1. While Reduce Motion is on it stands still at a
-/// quarter. Read as "[label]" (Loading by default), a live region.
-///
-/// With a [value] it is a determinate ring, as WinUI's ProgressRing: the
-/// arc stands at that share from the top and eases to each new value (a
-/// meter: storage used, a goal's progress), read as [label] with the share
-/// as its value.
+/// A ring that turns while something loads. With a [value] it shows how far
+/// something is instead. For a bar, use [Fluent2ProgressBar].
 ///
 /// ```dart
 /// Fluent2Spinner(label: Text('Loading files'))
 /// ```
 class Fluent2Spinner extends StatefulWidget {
-  /// A spinner: work under way of unknown length.
+  /// A spinner that turns, or a ring filled to [value].
   const Fluent2Spinner({
     this.size = Fluent2SpinnerSize.medium,
     this.label,
@@ -78,24 +69,21 @@ class Fluent2Spinner extends StatefulWidget {
   /// Fluent's `size`: how large it turns.
   final Fluent2SpinnerSize size;
 
-  /// The text beside it, also spoken; null says "Loading" in the app's
-  /// language.
+  /// The text next to the ring; when null, a screen reader says "Loading" in
+  /// the app's language.
   final Widget? label;
 
-  /// The label under the ring; false sets it after.
+  /// Whether the label is below the ring; false puts it after the ring.
   final bool below;
 
-  /// Drawn on a brand fill.
+  /// Whether it is on the brand colour, which makes it light.
   final bool inverted;
 
-  /// How far along, 0 to 1: the arc stands at that share from the top and the
-  /// ring stops turning. Null turns.
+  /// How far it is, from 0 to 1; null lets it turn.
   final double? value;
 
-  /// How it looks over its component theme
-  /// ([Fluent2ComponentThemes.spinner]): a plate, border, outline, padding and
-  /// least size round the whole part, and the text colour of the text and icons it
-  /// leaves unstyled ([Fluent2Styled]).
+  /// Its style, over [Fluent2ComponentThemes.spinner], around the whole
+  /// component; see [Fluent2Styled].
   final Fluent2Style? style;
 
   @override

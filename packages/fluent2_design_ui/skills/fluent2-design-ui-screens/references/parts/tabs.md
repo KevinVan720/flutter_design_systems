@@ -22,17 +22,17 @@ Tabs switch between the sections of one page.
 - `bool vertical = false`: Lays tabs out in a column.
 - `String? semanticLabel`: Provides an accessible name for the tab list.
 
-`Fluent2TabList.items(…)`: A tab per `Fluent2Tab` in `items`: words with a glyph, or a tab out of use. Also takes `required List<Fluent2Tab> items`. Without `tabs`.
+`Fluent2TabList.items(…)`: Tabs from `items`, which can have icons. Also takes `required List<Fluent2Tab> items`. Without `tabs`.
 
 ## Its pieces
 
 `Fluent2Tab(label, …)`
 
-- `String label`: Its text.
-- `Widget? labelWidget`: `label` as a widget of the app's own, drawn in its place; `label` still names it (for a screen reader, search and type-ahead).
-- `Widget? icon`: A glyph before the text.
-- `Widget? selectedIcon`: The glyph while it is the selected tab; null wears `icon`'s filled twin, which it also wears under the pointer.
-- `bool enabled = true`: False draws it inert in the disabled text colour.
+- `String label`: The label.
+- `Widget? labelWidget`: Shown instead of `label`, which still names it for a screen reader.
+- `Widget? icon`: An icon before the text.
+- `Widget? selectedIcon`: The icon while the tab is selected; when null, the filled version of a `Fluent2Icon`.
+- `bool enabled = true`: Whether it can be selected.
 
 `Fluent2TabAppearance`: `transparent`, `subtle`, `subtleCircular`, `filledCircular`
 

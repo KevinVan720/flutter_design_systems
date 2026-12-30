@@ -22,11 +22,11 @@ Linear progress shows how far a task has come, as a bar that fills.
 - `double? thickness`: How thick the line is; by its size when null.
 - `int? steps`: How many pieces a bar is cut in.
 - `String? semanticLabel`: What a screen reader calls it; the localized "Loading" when null.
-- `Widget? info`: What stands in place of the share.
+- `Widget? info`: What is shown instead of the percentage.
 
-`AntProgress.circle(…)`: A ring at `value`, 0 to 1. Also takes `double? dimension`. Without `steps`.
+`AntProgress.circle(…)`: A ring with `value`, from 0 to 1. Also takes `double? dimension`. Without `steps`.
 
-`AntProgress.dashboard(…)`: A ring open at its foot, as a dial is. Also takes `double? dimension`. Without `steps`.
+`AntProgress.dashboard(…)`: A ring that is open at the bottom, with `value` from 0 to 1. Also takes `double? dimension`. Without `steps`.
 
 ## Its pieces
 

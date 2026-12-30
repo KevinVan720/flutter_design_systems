@@ -23,8 +23,8 @@ A dial picker sets a number by turning a knob, as on a thermostat.
 - `double size = 160`: How wide it is.
 - `String Function(double, RawWidgetsLocalizations)? format`: The words of a number, such as "21.5°".
 - `String? semanticLabel`: Its name for a screen reader.
-- `ValueChanged<double>? onChangeStart`: Called as a drag begins.
-- `ValueChanged<double>? onChangeEnd`: Called as a drag ends.
+- `ValueChanged<double>? onChangeStart`: Called with the value when the user starts to change it.
+- `ValueChanged<double>? onChangeEnd`: Called with the value when the user is done.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
 

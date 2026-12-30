@@ -81,8 +81,8 @@ import 'strong.dart';
 import 'style.dart';
 import 'text_theme.dart';
 
-/// Spectrum's theme: its colours, its type, its corners, how large it is drawn,
-/// and one look for each kind of part.
+/// The theme: colours, text styles, corners, sizes, and a style for each kind
+/// of component.
 ///
 /// ```dart
 /// SpectrumApp(
@@ -98,7 +98,7 @@ import 'text_theme.dart';
 /// {@category Theme}
 @immutable
 class SpectrumThemeData with Diagnosticable {
-  /// Every value given.
+  /// A theme with every value given.
   SpectrumThemeData({
     required this.colors,
     required this.textTheme,
@@ -182,10 +182,11 @@ class SpectrumThemeData with Diagnosticable {
     this.imageViewerStyle,
   }) : glyphs = glyphs ?? spectrumGlyphs;
 
-  /// The light look. [accent] is one of Spectrum's hues, or
-  /// [accentColor] an app's own colour; [typeface] the app's own in place of
-  /// the bundled one. [scale] is a pointer's or a finger's size for every
-  /// device; the device's own when null.
+  /// The light theme.
+  ///
+  /// Give [accent] for one of the hues, or [accentColor] for your own colour,
+  /// not both. [typeface] replaces the bundled font. With [scale] the size is
+  /// the same on every device; without it, it fits the device.
   factory SpectrumThemeData.light({
     SpectrumHue? accent,
     Color? accentColor,
@@ -369,7 +370,7 @@ class SpectrumThemeData with Diagnosticable {
     );
   }
 
-  /// The dark look, with the same values to give as [SpectrumThemeData.light].
+  /// The dark theme, with the same parameters as [SpectrumThemeData.light].
   factory SpectrumThemeData.dark({
     SpectrumHue? accent,
     Color? accentColor,
@@ -556,15 +557,15 @@ class SpectrumThemeData with Diagnosticable {
   /// The colours.
   final SpectrumColors colors;
 
-  /// The type.
+  /// The text styles.
   final SpectrumTextTheme textTheme;
 
-  /// The corners of the parts.
+  /// The corners of the components.
   final SpectrumCorners corners;
 
-  /// The variants of a [SpectrumButton] and a [SpectrumSplitButton] that have an
-  /// edge alone where a button gives no [SpectrumButton.fillStyle]; the others
-  /// are filled. The first Spectrum's:
+  /// The kinds of [SpectrumButton] and [SpectrumSplitButton] that have only a
+  /// border, unless a button sets [SpectrumButton.fillStyle]; the others are
+  /// filled. In the first version of Spectrum it was the main button:
   ///
   /// ```dart
   /// SpectrumThemeData.light(
@@ -577,239 +578,245 @@ class SpectrumThemeData with Diagnosticable {
   /// ```
   final Set<SpectrumButtonVariant> outlinedButtons;
 
-  /// How large everything is drawn; [SpectrumScale.of] the device when null.
+  /// The size of everything; when null, the one for the device,
+  /// [SpectrumScale.of].
   final SpectrumScale? scale;
 
-  /// The glyphs ui_core's parts draw.
+  /// The icons of the components, such as the one to close.
   final RawGlyphs glyphs;
 
-  /// Every [SpectrumButton]'s look.
+  /// The style of every [SpectrumButton].
   final SpectrumStyle? buttonStyle;
 
-  /// Every [SpectrumActionButton]'s and [SpectrumCloseButton]'s look.
+  /// The style of every [SpectrumActionButton] and [SpectrumCloseButton].
   final SpectrumStyle? actionButtonStyle;
 
-  /// Every [SpectrumToggleButton]'s and [SpectrumToggleButtonGroup]'s look.
+  /// The style of every [SpectrumToggleButton] and [SpectrumToggleButtonGroup].
   final SpectrumStyle? toggleButtonStyle;
 
-  /// Every [SpectrumProgressBar]'s and [SpectrumProgressCircle]'s look.
+  /// The style of every [SpectrumProgressBar] and [SpectrumProgressCircle].
   final SpectrumStyle? progressStyle;
 
-  /// Every [SpectrumTextField]'s and [SpectrumSearchField]'s look.
+  /// The style of every [SpectrumTextField] and [SpectrumSearchField].
   final SpectrumStyle? textFieldStyle;
 
-  /// Every [SpectrumCheckbox]'s look.
+  /// The style of every [SpectrumCheckbox].
   final SpectrumStyle? checkboxStyle;
 
-  /// Every [SpectrumRadio]'s look.
+  /// The style of every [SpectrumRadio].
   final SpectrumStyle? radioStyle;
 
-  /// Every [SpectrumSwitch]'s look.
+  /// The style of every [SpectrumSwitch].
   final SpectrumStyle? switchStyle;
 
-  /// Every [SpectrumPicker]'s look.
+  /// The style of every [SpectrumPicker].
   final SpectrumStyle? pickerStyle;
 
-  /// Every menu's: a [SpectrumMenu]'s, a [SpectrumPicker]'s look.
+  /// The style of every menu, such as those of a [SpectrumMenu] and a
+  /// [SpectrumPicker].
   final SpectrumStyle? menuStyle;
 
-  /// Every [SpectrumPopover]'s and [SpectrumHoverCard]'s look.
+  /// The style of every [SpectrumPopover] and [SpectrumHoverCard].
   final SpectrumStyle? popoverStyle;
 
-  /// Every [SpectrumTabs]'s look.
+  /// The style of every [SpectrumTabs].
   final SpectrumStyle? tabStyle;
 
-  /// Every [SpectrumSegmentedControl]'s look.
+  /// The style of every [SpectrumSegmentedControl].
   final SpectrumStyle? segmentedStyle;
 
-  /// Every [SpectrumDialog]'s look.
+  /// The style of every [SpectrumDialog].
   final SpectrumStyle? dialogStyle;
 
-  /// Every [SpectrumCard]'s look.
+  /// The style of every [SpectrumCard].
   final SpectrumStyle? cardStyle;
 
-  /// Every [SpectrumList]'s look.
+  /// The style of every [SpectrumList].
   final SpectrumStyle? listStyle;
 
-  /// Every [SpectrumListTile]'s look.
+  /// The style of every [SpectrumListTile].
   final SpectrumStyle? listTileStyle;
 
-  /// Every toast's in a [SpectrumToaster] look.
+  /// The style of every toast of a [SpectrumToaster].
   final SpectrumStyle? toastStyle;
 
-  /// Every [SpectrumLink]'s look.
+  /// The style of every [SpectrumLink].
   final SpectrumStyle? linkStyle;
 
-  /// Every [SpectrumBadge]'s and [SpectrumNotificationBadge]'s look.
+  /// The style of every [SpectrumBadge] and [SpectrumNotificationBadge].
   final SpectrumStyle? badgeStyle;
 
-  /// Every [SpectrumStatusLight]'s look.
+  /// The style of every [SpectrumStatusLight].
   final SpectrumStyle? statusLightStyle;
 
-  /// Every [SpectrumAvatar]'s look.
+  /// The style of every [SpectrumAvatar].
   final SpectrumStyle? avatarStyle;
 
-  /// Every [SpectrumMeter]'s look.
+  /// The style of every [SpectrumMeter].
   final SpectrumStyle? meterStyle;
 
-  /// Every [SpectrumTag]'s look.
+  /// The style of every [SpectrumTag].
   final SpectrumStyle? tagStyle;
 
-  /// Every [SpectrumTooltip]'s look.
+  /// The style of every [SpectrumTooltip].
   final SpectrumStyle? tooltipStyle;
 
-  /// Every [SpectrumInlineAlert]'s look.
+  /// The style of every [SpectrumInlineAlert].
   final SpectrumStyle? inlineAlertStyle;
 
-  /// Every [SpectrumDisclosure]'s title's look.
+  /// The style of the title of every [SpectrumDisclosure].
   final SpectrumStyle? disclosureStyle;
 
-  /// Every [SpectrumIllustratedMessage]'s look.
+  /// The style of every [SpectrumIllustratedMessage].
   final SpectrumStyle? illustratedMessageStyle;
 
-  /// Every [SpectrumDropZone]'s look.
+  /// The style of every [SpectrumDropZone].
   final SpectrumStyle? dropZoneStyle;
 
-  /// Every [SpectrumSkeleton]'s look.
+  /// The style of every [SpectrumSkeleton].
   final SpectrumStyle? skeletonStyle;
 
-  /// How every [SpectrumCounter] moves look.
+  /// The style of every [SpectrumCounter].
   final SpectrumStyle? counterStyle;
 
-  /// Every [SpectrumMedia]'s look.
+  /// The style of every [SpectrumMedia].
   final SpectrumStyle? mediaStyle;
 
-  /// Every box's of a [SpectrumSelectBoxes] look.
+  /// The style of every box of a [SpectrumSelectBoxes].
   final SpectrumStyle? selectBoxStyle;
 
-  /// Every [SpectrumCalendar]'s, and the calendar's a date field opens look.
+  /// The style of every [SpectrumCalendar], also of the one that a date field
+  /// opens.
   final SpectrumStyle? calendarStyle;
 
-  /// Every [SpectrumSlider]'s and [SpectrumRangeSlider]'s look.
+  /// The style of every [SpectrumSlider] and [SpectrumRangeSlider].
   final SpectrumStyle? sliderStyle;
 
-  /// Every [SpectrumColorPicker]'s look.
+  /// The style of every [SpectrumColorPicker].
   final SpectrumStyle? colorPickerStyle;
 
-  /// Every [SpectrumTable]'s and [SpectrumDataTable]'s look.
+  /// The style of every [SpectrumTable] and [SpectrumDataTable].
   final SpectrumStyle? tableStyle;
 
-  /// Every [SpectrumTree]'s look.
+  /// The style of every [SpectrumTree].
   final SpectrumStyle? treeStyle;
 
-  /// Every [SpectrumTimeline]'s look.
+  /// The style of every [SpectrumTimeline].
   final SpectrumStyle? timelineStyle;
 
-  /// Every [SpectrumStat]'s look.
+  /// The style of every [SpectrumStat].
   final SpectrumStyle? statStyle;
 
-  /// Every [SpectrumStepProgress]'s look.
+  /// The style of every [SpectrumStepProgress].
   final SpectrumStyle? stepProgressStyle;
 
-  /// Every [SpectrumPagination]'s look.
+  /// The style of every [SpectrumPagination].
   final SpectrumStyle? paginationStyle;
 
-  /// Every [SpectrumPageDots]'s look.
+  /// The style of every [SpectrumPageDots].
   final SpectrumStyle? pageDotsStyle;
 
-  /// Every [SpectrumRating]'s look.
+  /// The style of every [SpectrumRating].
   final SpectrumStyle? ratingStyle;
 
-  /// Every [SpectrumToolbar]'s look.
+  /// The style of every [SpectrumToolbar].
   final SpectrumStyle? toolbarStyle;
 
-  /// Every [SpectrumSplitView]'s handle's look.
+  /// The style of the handle of every [SpectrumSplitView].
   final SpectrumStyle? splitViewStyle;
 
-  /// Every [SpectrumSectionHeader]'s look.
+  /// The style of every [SpectrumSectionHeader].
   final SpectrumStyle? sectionHeaderStyle;
 
-  /// Every [SpectrumSparkline]'s look.
+  /// The style of every [SpectrumSparkline].
   final SpectrumStyle? sparklineStyle;
 
-  /// The places' of every [SpectrumScaffold], [SpectrumNavigationBar] and [SpectrumSideNavigation] look.
+  /// The style of the items of every [SpectrumScaffold],
+  /// [SpectrumNavigationBar] and [SpectrumSideNavigation].
   final SpectrumStyle? navigationStyle;
 
-  /// Every [SpectrumAppBar]'s and [SpectrumSliverAppBar]'s look.
+  /// The style of every [SpectrumAppBar] and [SpectrumSliverAppBar].
   final SpectrumStyle? appBarStyle;
 
-  /// Every [SpectrumSheet]'s and [SpectrumSideSheet]'s look.
+  /// The style of every [SpectrumSheet] and [SpectrumSideSheet].
   final SpectrumStyle? sheetStyle;
 
-  /// Every [SpectrumFloatingActionButton]'s look.
+  /// The style of every [SpectrumFloatingActionButton].
   final SpectrumStyle? floatingActionButtonStyle;
 
-  /// Every [SpectrumCommandPalette]'s look.
+  /// The style of every [SpectrumCommandPalette].
   final SpectrumStyle? commandPaletteStyle;
 
-  /// The button of every [SpectrumFollowEnd] look.
+  /// The style of the button of every [SpectrumFollowEnd].
   final SpectrumStyle? followEndStyle;
 
-  /// Every action's of a [SpectrumSwipeActions] look.
+  /// The style of every action of a [SpectrumSwipeActions].
   final SpectrumStyle? swipeActionsStyle;
 
-  /// Every [SpectrumReorderableList]'s rows look.
+  /// The style of the rows of every [SpectrumReorderableList].
   final SpectrumStyle? reorderableListStyle;
 
-  /// Every [SpectrumRefreshIndicator]'s look.
+  /// The style of every [SpectrumRefreshIndicator].
   final SpectrumStyle? refreshIndicatorStyle;
 
-  /// Every [SpectrumCarousel]'s look.
+  /// The style of every [SpectrumCarousel].
   final SpectrumStyle? carouselStyle;
 
-  /// Every [SpectrumScrollArea]'s bar and edge look.
+  /// The style of the scroll bar of every [SpectrumScrollArea].
   final SpectrumStyle? scrollAreaStyle;
 
-  /// How every [SpectrumSwap] moves look.
+  /// The style of every [SpectrumSwap].
   final SpectrumStyle? swapStyle;
 
-  /// How the rows of every [SpectrumAnimatedRows] move look.
+  /// The style of every [SpectrumAnimatedRows].
   final SpectrumStyle? animatedRowsStyle;
 
-  /// Every chart's, from a [SpectrumLineChart]'s on look.
+  /// The style of every chart, such as a [SpectrumLineChart].
   final SpectrumStyle? chartStyle;
 
-  /// Every [SpectrumPixelLoader]'s look.
+  /// The style of every [SpectrumPixelLoader].
   final SpectrumStyle? pixelLoaderStyle;
 
-  /// Every [SpectrumPromptField]'s look.
+  /// The style of every [SpectrumPromptField].
   final SpectrumStyle? promptFieldStyle;
 
-  /// Every [SpectrumChatBubble]'s look.
+  /// The style of every [SpectrumChatBubble].
   final SpectrumStyle? chatBubbleStyle;
 
-  /// Every [SpectrumWorkMark]'s look.
+  /// The style of every [SpectrumWorkMark].
   final SpectrumStyle? workMarkStyle;
 
-  /// How the words of every [SpectrumArrivingText] come look.
+  /// The style of every [SpectrumArrivingText].
   final SpectrumStyle? arrivingTextStyle;
 
-  /// Every [SpectrumCodeBlock]'s look.
+  /// The style of every [SpectrumCodeBlock].
   final SpectrumStyle? codeBlockStyle;
 
-  /// Every [SpectrumSoundBars]'s look.
+  /// The style of every [SpectrumSoundBars].
   final SpectrumStyle? soundBarsStyle;
 
-  /// Every [SpectrumWheelPicker]'s, [SpectrumRulerPicker]'s and [SpectrumDialPicker]'s look.
+  /// The style of every [SpectrumWheelPicker], [SpectrumRulerPicker] and
+  /// [SpectrumDialPicker].
   final SpectrumStyle? valuePickerStyle;
 
-  /// Every [SpectrumActionBar]'s look.
+  /// The style of every [SpectrumActionBar].
   final SpectrumStyle? actionBarStyle;
 
-  /// Every [SpectrumSlideToConfirm]'s and [SpectrumHoldToConfirm]'s look.
+  /// The style of every [SpectrumSlideToConfirm] and [SpectrumHoldToConfirm].
   final SpectrumStyle? confirmStyle;
 
-  /// Every card's of a [SpectrumBoard] look.
+  /// The style of every card of a [SpectrumBoard].
   final SpectrumStyle? boardStyle;
 
-  /// The buttons of every image viewer that a [SpectrumThumbnail] or showSpectrumImageViewer opens look.
+  /// The style of the buttons of every image viewer, which a
+  /// [SpectrumThumbnail] or showSpectrumImageViewer opens.
   final SpectrumStyle? imageViewerStyle;
 
-  /// Whether this is the dark look.
+  /// Whether this is a dark theme.
   bool get isDark => colors.isDark;
 
-  /// A copy with the values given changed. New [colors] with no [textTheme]
-  /// recolour the text and keep its sizes, weights and typeface.
+  /// A copy with the values you give. New [colors] also change the colours of
+  /// the text styles, unless you give a [textTheme] too.
   SpectrumThemeData copyWith({
     SpectrumColors? colors,
     SpectrumTextTheme? textTheme,
@@ -980,7 +987,7 @@ class SpectrumThemeData with Diagnosticable {
     imageViewerStyle: imageViewerStyle ?? this.imageViewerStyle,
   );
 
-  /// Between [a] and [b], for a change of theme that takes a while.
+  /// Between [a] and [b], to animate a change of theme.
   static SpectrumThemeData lerp(
     SpectrumThemeData a,
     SpectrumThemeData b,
@@ -1105,23 +1112,22 @@ class SpectrumThemeData with Diagnosticable {
   }
 }
 
-/// Gives a subtree Spectrum's theme.
+/// Gives the components below it a theme. A [SpectrumApp] has one already.
 ///
 /// {@category Theme}
 class SpectrumTheme extends StatelessWidget {
-  /// The look in [data] for [child].
+  /// Gives [child] the theme [data].
   const SpectrumTheme({super.key, required this.data, required this.child});
 
   /// The theme.
   final SpectrumThemeData data;
 
-  /// What wears it.
+  /// The widget that gets the theme.
   final Widget child;
 
-  /// The least targets of Spectrum's parts: 40 by 40 for a finger, as large as
-  /// its buttons are drawn, and 24 by 24 for a pointer. A part drawn smaller
-  /// takes a tap over that much round it. [SpectrumTheme] declares them unless
-  /// a `RawTapTargetScope` over it declares the app's own:
+  /// The least area that can be pressed: 40 by 40 for touch, 24 by 24 for a
+  /// mouse. A smaller component can be pressed next to it too. To change it,
+  /// put a `RawTapTargetScope` above the theme:
   ///
   /// ```dart
   /// RawTapTargetScope(targets: RawTapTargets.material, child: SpectrumApp(home: home))
@@ -1130,15 +1136,15 @@ class SpectrumTheme extends StatelessWidget {
 
   static final SpectrumThemeData _fallback = SpectrumThemeData.light();
 
-  /// The theme above [context], or the light one when there is none.
+  /// The theme above [context]; the light one when there is none.
   static SpectrumThemeData of(BuildContext context) =>
       maybeOf(context) ?? _fallback;
 
-  /// The theme above [context], or null.
+  /// The theme above [context]; null when there is none.
   static SpectrumThemeData? maybeOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<_SpectrumScope>()?.data;
 
-  /// [glyph] as the theme in [context] draws it.
+  /// The icon [glyph] of the theme above [context].
   static Widget glyph(BuildContext context, RawGlyph glyph) =>
       of(context).glyphs.build(context, glyph);
 
@@ -1169,16 +1175,15 @@ class SpectrumTheme extends StatelessWidget {
   }
 }
 
-/// The words, icons and marks of [data] for what names no style of its own. Not
-/// exported.
+/// Sets the style of text and icons that have none of their own.
 class SpectrumDefaults extends StatelessWidget {
-  /// Sets them for [child].
+  /// Sets the text and icon styles of [data] for [child].
   const SpectrumDefaults({super.key, required this.data, required this.child});
 
   /// The theme.
   final SpectrumThemeData data;
 
-  /// What takes them.
+  /// The widget that gets them.
   final Widget child;
 
   @override
@@ -1204,7 +1209,7 @@ class SpectrumDefaults extends StatelessWidget {
     );
   }
 
-  /// The step of the accent behind chosen words.
+  /// The step of the accent for the background of selected text.
   static int selectionStep(SpectrumColors colors) => colors.isDark ? 500 : 300;
 }
 

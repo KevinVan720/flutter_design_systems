@@ -9,24 +9,13 @@ import '../theme/theme.dart';
 import 'common.dart';
 import 'rise.dart';
 
-/// Where a piece of work stands: what a [WeTaskMark] shows.
+/// The state of a task, for a [WeTaskMark].
 ///
 /// {@category Feedback}
 typedef WeTaskState = RawWorkState;
 
-/// A mark that says where a piece of work stands: an upload, a build, a step
-/// of a plan. An empty ring waits, and turns at work; two bars in
-/// it are a pause; a check on green is done, a cross on red has failed, and a
-/// question mark on orange needs its reader.
-///
-/// It is the mark of an agent's work, and of any other, that ui_core calls
-/// `RawWorkMark`.
-///
-/// When [state] changes one sign is drawn as the other goes. Under Reduce
-/// Motion nothing turns and the states fade into each other.
-///
-/// A screen reader hears the state in words, or [semanticLabel]; beside words
-/// that say it already, give an empty one and the mark is silent.
+/// A small icon for the state of a task: waiting, running, paused, done, failed
+/// or waiting for the user.
 ///
 /// ```dart
 /// const WeTaskMark(state: WeTaskState.working)
@@ -34,7 +23,7 @@ typedef WeTaskState = RawWorkState;
 ///
 /// {@category Feedback}
 class WeTaskMark extends StatelessWidget {
-  /// A mark for work in [state].
+  /// A mark for [state].
   const WeTaskMark({
     super.key,
     required this.state,
@@ -43,18 +32,21 @@ class WeTaskMark extends StatelessWidget {
     this.style,
   });
 
-  /// Where the work stands.
+  /// The state.
   final WeTaskState state;
 
-  /// Its side, at the reader's normal text size; it grows with the text.
+  /// The width and height. It grows with the user's text size.
   final double size;
 
-  /// What a screen reader hears; null: the state in words; empty: nothing.
+  /// The name for a screen reader; the state in the app's language when null.
+  /// Use an empty one when a text beside it says the same.
   final String? semanticLabel;
 
-  /// Its look over [WeThemeData.workMarkStyle]:
-  /// [RawStyle.backgroundColor] the disc of a state that has one,
-  /// [RawStyle.foregroundColor] the ring and the bars.
+  /// Its style, over [WeThemeData.workMarkStyle]. `backgroundColor` is for the
+  /// marks of a task that is done, has failed or needs an answer, and
+  /// `foregroundColor` for the others.
+  ///
+  /// Uses only these and `motion`.
   final WeStyle? style;
 
   @override

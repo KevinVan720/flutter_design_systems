@@ -9,11 +9,11 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 
-/// A place in dashes where files are dropped.
+/// An area to drop files on.
 ///
-/// What drops the files is the app's (a plugin): it says through [isDropTarget]
-/// that some are held over it. A button inside opens the files for everyone who
-/// does not drag.
+/// It only shows the area. To receive files use a plugin, and set
+/// [isDropTarget] while files are over it. Put a button into it too, for those
+/// who don't drag.
 ///
 /// ```dart
 /// SpectrumDropZone(
@@ -30,7 +30,7 @@ import 'common.dart';
 ///
 /// {@category Inputs}
 class SpectrumDropZone extends StatelessWidget {
-  /// A place round [child].
+  /// An area with [child].
   const SpectrumDropZone({
     super.key,
     required this.child,
@@ -40,21 +40,23 @@ class SpectrumDropZone extends StatelessWidget {
     this.style,
   });
 
-  /// What is in it: usually a `SpectrumIllustratedMessage`.
+  /// The content, usually a [SpectrumIllustratedMessage].
   final Widget child;
 
-  /// Whether files are held over it.
+  /// Whether files are over it.
   final bool isDropTarget;
 
-  /// Words over [child] while files are held over it, where they would take the
-  /// place of what is there.
+  /// A text over [child] while files are over it, such as that they replace the
+  /// old ones.
   final String? replaceMessage;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Its look over [SpectrumThemeData.dropZoneStyle]: the ground, the dashes,
-  /// the corner and the padding.
+  /// Its style, over [SpectrumThemeData.dropZoneStyle].
+  ///
+  /// Uses only `backgroundColor`, `sideColor`, `side`, `borderRadius` and
+  /// `padding`.
   final SpectrumStyle? style;
 
   @override

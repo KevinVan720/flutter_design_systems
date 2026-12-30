@@ -4,143 +4,129 @@
 // Fluent 2's mobile guidance where only a phone has it (the tab bar, the
 // top bar, the bottom sheet's handle). A constant Fluent 2 derives says so.
 
-/// The bars, panes and parts of Fluent 2's chrome, in logical pixels.
+/// The sizes and spaces of bars, panes, sheets, menus and dialogs, in logical
+/// pixels.
 abstract final class Fluent2ChromeMetrics {
   // --- the page ---------------------------------------------------------------
 
-  /// The page gutter: 16 on a phone, 24 on the desktop.
+  /// The space at a page's sides on a phone.
   static const double gutter = 16;
 
-  /// The page gutter on the desktop.
+  /// The space at a page's sides on the desktop.
   static const double gutterWide = 24;
 
-  /// The space under a page's last part: 24 on a phone, 40 on the desktop.
+  /// The space under a page's content on a phone.
   static const double pageBottom = 24;
 
-  /// The space under a desktop page's last part.
+  /// The space under a page's content on the desktop.
   static const double pageBottomWide = 40;
 
-  /// The widest a desktop page's column runs: a reading measure for a single
-  /// column of cards and forms.
+  /// The largest width of a page's content on the desktop.
   static const double pageMaxWidth = 1120;
 
   // --- the top bar ------------------------------------------------------------
 
-  /// A phone top bar: 56 tall (Fluent 2 Android's app bar), its parts 4 in
-  /// from the gutter's edge (the back's 40 hit box carries its own space),
-  /// 8 between its controls.
+  /// The height of a top bar on a phone.
   static const double barHeight = 56;
 
-  /// The space between a phone top bar's controls.
+  /// The space between the buttons of a top bar on a phone.
   static const double barGap = 8;
 
-  /// A bar's command: Fluent's medium icon-only subtle button, 32 square
-  /// with its glyph 20, standing in a 40 hit box on a phone.
+  /// The tap area of a button in a top bar on a phone.
   static const double barControl = 40;
 
-  /// The desktop bar: 28 over its text and 16 under them, in the page.
+  /// The space above the text of a desktop top bar.
   static const double barTopWide = 28;
 
-  /// The space under the desktop bar's words.
+  /// The space below the text of a desktop top bar.
   static const double barBottomWide = 16;
 
-  /// The caption over a desktop title, 4 above it.
+  /// The space between a desktop title and the caption above it.
   static const double captionGap = 4;
 
-  /// The crumb over a desktop detail's title: its glyph 16, 4 from its
-  /// word; the title 4 under it.
+  /// The size of the icon in the link back above a desktop title.
   static const double crumbGlyph = 16;
 
-  /// The space between the crumb's glyph and its word, and under the crumb.
+  /// The space between that icon and its text, and below them.
   static const double crumbGap = 4;
 
   // --- the tab bar ------------------------------------------------------------
 
-  /// The phone tab bar: 56 over the device inset, its glyph 24 (Fluent's
-  /// mobile tab bar), 2 over its word, the bar's top a hairline.
+  /// The height of the tab bar on a phone, without the device's own bottom
+  /// inset.
   static const double tabBarHeight = 56;
 
-  /// A phone tab's glyph size.
+  /// The size of a tab's icon on a phone.
   static const double tabGlyph = 24;
 
-  /// The space between a phone tab's glyph and its word.
+  /// The space between a tab's icon and its label on a phone.
   static const double tabGap = 2;
 
-  /// The least space each side of a phone tab's word, within its tab: the
-  /// end tabs' words stand at least this far from the screen's edges.
+  /// The least space at each side of a tab's label on a phone.
   static const double tabLabelSide = 8;
 
-  /// The selected tab's mark, its height: a pill laid along the bar's top
-  /// edge, a step slimmer than Fluent's 4 by 20 nav indicator.
+  /// The height of the mark on the selected tab.
   static const double tabMarkHeight = 3;
 
-  /// The selected tab's mark, its width.
+  /// The width of the mark on the selected tab.
   static const double tabMarkWidth = 20;
 
-  /// The shell's act on a phone: Fluent 2 mobile's floating action button,
-  /// 56 across with its glyph 24, 16 from the screen's end and over the
-  /// tab bar; with a word it is a pill 48 tall (the extended button).
+  /// The size of a round floating action button.
   static const double fab = 56;
 
-  /// The height of the floating action button with a word (the extended pill).
+  /// The height of a floating action button with a label.
   static const double fabExtended = 48;
 
-  /// The floating action button's glyph size.
+  /// The size of a floating action button's icon.
   static const double fabGlyph = 24;
 
-  /// The floating action button's space from the screen's end.
+  /// The space between a floating action button and the edges of the screen.
   static const double fabInset = 16;
 
-  /// What docks over the tab bar stands 8 over it.
+  /// The space between the tab bar and what is on top of it.
   static const double accessoryGap = 8;
 
   // --- the nav pane -----------------------------------------------------------
 
-  /// The desktop nav pane (`NavDrawer`): 260 wide, collapsed to a 48 rail
-  /// by its hamburger; its items 40 tall (10 over and under a 20 line),
-  /// 10 in at their start and 8 at their end, their glyph 20 and 16
-  /// before the word, 4 corners; the selection indicator 4 by 20 at 16
-  /// before the item's start, in the brand.
+  /// The width of the desktop navigation pane.
   static const double paneWidth = 260;
 
-  /// The nav pane's width collapsed to a rail.
+  /// The width of the navigation pane when it is collapsed to icons.
   static const double paneRail = 48;
 
-  /// The space round the nav pane's items.
+  /// The space around the navigation pane's items.
   static const double paneInset = 4;
 
-  /// A nav pane item's height.
+  /// The height of a navigation pane item.
   static const double paneItem = 40;
 
-  /// The space at a nav pane item's start.
+  /// The space at the start of a navigation pane item.
   static const double paneItemStart = 10;
 
-  /// The space at a nav pane item's end.
+  /// The space at the end of a navigation pane item.
   static const double paneItemEnd = 8;
 
-  /// The space between a nav pane item's glyph and its word.
+  /// The space between a navigation pane item's icon and its label.
   static const double paneItemGap = 16;
 
-  /// The nav pane's selection indicator, its width.
+  /// The width of the mark on the selected navigation pane item.
   static const double paneIndicatorWidth = 4;
 
-  /// The nav pane's selection indicator, its height.
+  /// The height of the mark on the selected navigation pane item.
   static const double paneIndicatorHeight = 20;
 
-  /// The pane's head: the hamburger (a 40 square subtle button) and the
-  /// app's name, 48 tall; the content layer's top-start corner 8, the
-  /// layer standing 0 from the pane and 0 from the window's top.
+  /// The height of the navigation pane's header.
   static const double paneHead = 48;
 
   // --- sheets and dialogs -----------------------------------------------------
 
-  /// A bottom sheet's handle, its width.
+  /// The width of a bottom sheet's handle.
   static const double handleWidth = 36;
 
-  /// A bottom sheet's handle, its height.
+  /// The height of a bottom sheet's handle.
   static const double handleHeight = 4;
 
-  /// The space over a bottom sheet's handle.
+  /// The space above a bottom sheet's handle.
   static const double handleTop = 8;
 
   /// The space at a bottom sheet's sides.
@@ -149,114 +135,97 @@ abstract final class Fluent2ChromeMetrics {
   /// The space at a bottom sheet's top.
   static const double sheetTop = 8;
 
-  /// The space at a bottom sheet's foot.
+  /// The space at a bottom sheet's bottom.
   static const double sheetBottom = 16;
 
-  /// The most of the screen's height a bottom sheet takes.
+  /// The largest share of the screen's height a bottom sheet takes.
   static const double sheetMaxFraction = 0.9;
 
-  /// A sheet's head: at least 48 tall; its body 8 under it, its foot 16
-  /// under that.
+  /// The least height of a sheet's header.
   static const double sheetHead = 48;
 
-  /// The space between a sheet's head and its body.
+  /// The space between a sheet's header and its content.
   static const double sheetBodyGap = 8;
 
-  /// The space between a sheet's body and its foot.
+  /// The space between a sheet's content and its actions.
   static const double sheetFootGap = 16;
 
-  /// The desktop dialog (`DialogSurface`): at most 600 wide, 24 round its
-  /// parts, its corners 8, 48 from the window's edges at most; its title
-  /// 8 over the body, its actions 24 under it, 8 apart.
+  /// The largest width of a dialog.
   static const double dialogWidth = 600;
 
-  /// The space round a dialog's parts.
+  /// The space inside a dialog's edges.
   static const double dialogPadding = 24;
 
-  /// The most space a dialog keeps from the window's edges.
+  /// The space a centred sheet keeps from the window's edges.
   static const double dialogMargin = 48;
 
-  /// The space between a dialog's title and its body.
+  /// The space between a dialog's title and its content.
   static const double dialogGap = 8;
 
-  /// The space over a dialog's actions.
+  /// The space above a dialog's actions.
   static const double dialogActionsGap = 24;
 
-  /// The desktop drawer (`OverlayDrawer`, size medium): 592 wide at the
-  /// window's end, 24 round its header and body.
+  /// The width of a desktop drawer.
   static const double drawerWidth = 592;
 
-  /// The space round a desktop drawer's header and body.
+  /// The space inside a desktop drawer's edges.
   static const double drawerPadding = 24;
 
   // --- toasts and menus -------------------------------------------------------
 
-  /// A toast (`Toast`): 12 round its parts, at most 292 wide (on a phone, gutter
-  /// to gutter), its corners 4, 16 above what stands at the foot; its glyph 16, 8
-  /// before its title.
+  /// The space inside a toast's edges.
   static const double toastPadding = 12;
 
-  /// A toast's greatest width on the desktop.
+  /// The largest width of a toast on the desktop.
   static const double toastWidth = 292;
 
-  /// The space under a toast, over what stands at the foot.
+  /// The space under a toast.
   static const double toastGap = 16;
 
-  /// A toast's glyph size.
+  /// The size of a toast's icon.
   static const double toastGlyph = 16;
 
-  /// A menu (`MenuPopover`): 4 round its items, at least 138 and at most
-  /// 300 wide, its corners 4; an item (`MenuItem`) at least 32 tall, 6
-  /// round its parts, 4 between them (its glyph 20), its text and its
-  /// secondary words each 2 in from their sides (`content`'s padding). Under
-  /// a finger too; where an app raises the minimum touch target past 32 an item stands
-  /// the base.
+  /// The space around a menu's items.
   static const double menuPadding = 4;
 
-  /// The narrowest a menu stands.
+  /// The least width of a menu.
   static const double menuMinWidth = 138;
 
-  /// The widest a menu stands.
+  /// The largest width of a menu.
   static const double menuMaxWidth = 300;
 
-  /// A menu item's least height, Fluent's 32, under a finger too; where an
-  /// app raises the minimum touch target past it an item stands the base
-  /// (`Fluent2Layout.controlExtent`), so a row's surface fills its target and
-  /// the row's fill stands as far from the menu's top and foot as from its
-  /// sides.
+  /// The least height of a menu item. Where an app raises the minimum tap
+  /// target above it, an item is as tall as that.
   static const double menuItem = 32;
 
-  /// The space round a menu item's parts: Fluent's spacingHorizontalSNudge
-  /// (6), one of its nudges between the 4-pt steps.
+  /// The space inside a menu item's edges.
   static const double menuItemPadding = 6;
 
-  /// The space between a menu item's parts.
+  /// The space between a menu item's icon and its text.
   static const double menuItemGap = 4;
 
-  /// The space at either side of a menu item's words.
+  /// The space at each side of a menu item's text.
   static const double menuItemTextInset = 2;
 
   // --- states -----------------------------------------------------------------
 
-  /// A state's glyph (48) 16 over its title, the text 4 under the title,
-  /// the act 20 under the text; at most 360 wide.
+  /// The size of the icon in an empty, error or loading state.
   static const double stateGlyph = 48;
 
-  /// The space between a state's glyph and its title.
+  /// The space between that icon and its title.
   static const double stateGap = 16;
 
-  /// The widest a state's words run.
+  /// The largest width of the text of an empty, error or loading state.
   static const double stateWidth = 360;
 
   // --- the focus ring ---------------------------------------------------------
 
-  /// Fluent's focus indicator: a 2 stroke in `strokeFocus2` on the
-  /// control's own edge with a 1 stroke of `strokeFocus1` inside it.
+  /// The width of the focus indicator's outer line.
   static const double focusOuter = 2;
 
-  /// The focus indicator's inner stroke.
+  /// The width of the focus indicator's inner line.
   static const double focusInner = 1;
 
-  /// A hairline: Fluent's `strokeWidthThin`.
+  /// The width of a thin line.
   static const double hairline = 1;
 }

@@ -7,13 +7,12 @@ import 'package:flutter/widgets.dart';
 // rule there straddles two device rows and blurs. Plumbing of the
 // components; a page's own pictures keep `AspectRatio`.
 
-/// An [AspectRatio] whose height is a whole pixel: the width it is given
-/// over [aspectRatio], rounded.
+/// An [AspectRatio] whose height is a whole pixel.
 class LedgerWholeAspect extends SingleChildRenderObjectWidget {
-  /// A box of [aspectRatio] whose height is whole.
+  /// A box with [aspectRatio].
   const LedgerWholeAspect({required this.aspectRatio, super.child, super.key});
 
-  /// Width over height.
+  /// The width divided by the height.
   final double aspectRatio;
 
   @override
@@ -45,11 +44,9 @@ class _RenderWholeAspect extends RenderAspectRatio {
       super.computeMaxIntrinsicHeight(width).roundToDouble();
 }
 
-/// Its [child] at its own size, standing in a box of the nearest whole
-/// height (the child at its top; a fraction over hangs, unclipped). For a
-/// row whose parts of other surfaces share a baseline.
+/// A box whose height is a whole pixel.
 class LedgerWholeHeight extends SingleChildRenderObjectWidget {
-  /// Stands its child in a box of whole height.
+  /// A box around its child.
   const LedgerWholeHeight({super.child, super.key});
 
   @override

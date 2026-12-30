@@ -22,11 +22,11 @@ A meter shows how much of a limited amount is in use.
 - `String? labelText`: What is measured, above the bar.
 - `String? valueText`: The amount in words, at the end of the line above the bar.
 - `SpectrumTone tone = SpectrumTone.informative`: The colour of the bar where `low`, `high` and `optimum` do not set it.
-- `SpectrumSize size = SpectrumSize.m`: How thick the bar and how large the words are.
-- `SpectrumStaticColor? staticColor`: Its colour on a picture or a coloured ground.
+- `SpectrumSize size = SpectrumSize.m`: How thick the bar and how large the text is.
+- `SpectrumStaticColor? staticColor`: White or black, for a meter on a picture or a coloured background.
 - `String? semanticLabel`: What is measured, for a screen reader.
 
-`SpectrumMeter.parts(…)`: A meter of several `parts` of one whole, like what fills a disk: each in a colour of its own, side by side, and under them a line for each with its name and its value. Also takes `List<RawMeterPart> parts`, `double? total`, `String? freeLabel`, `String Function(double)? formatValue`, `bool legend = true`, `ValueChanged<int?>? onActivePartChanged`. Without `value`, `min`, `max`, `low`, `high`, `optimum`, `valueText`, `tone`, `staticColor`.
+`SpectrumMeter.parts(…)`: A meter for several `parts` of a whole, such as what fills a disk. Also takes `List<RawMeterPart> parts`, `double? total`, `String? freeLabel`, `String Function(double)? formatValue`, `bool legend = true`, `ValueChanged<int?>? onActivePartChanged`. Without `value`, `min`, `max`, `low`, `high`, `optimum`, `valueText`, `tone`, `staticColor`.
 
 ## Its pieces
 

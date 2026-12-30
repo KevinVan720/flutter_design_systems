@@ -17,10 +17,10 @@ A form field puts a label, a hint and an error message around one input.
 - `String? labelText`: Visible name for the entry.
 - `String? helperText`: Instruction displayed beside the entry.
 - `String? errorText`: Validation message for a one-letter project name.
-- `bool required = false`: Whether it must be filled: an asterisk, and "required" said after the name.
-- `bool enabled = true`: Whether the control takes input; the text dims with it.
-- `FocusNode? focusNode`: The control's focus: a tap on the label requests it.
-- `bool group = false`: A group of controls the label names (radios), rather than one control that takes the label as its own name.
+- `bool required = false`: Whether it has to be filled in: it shows an asterisk after the label.
+- `bool enabled = true`: Whether it looks enabled.
+- `FocusNode? focusNode`: The control's focus node, so that pressing the label moves the focus to it.
+- `bool group = false`: Whether `child` is a group of controls, such as radios, and not one control.
 
 Used with it: [`MinimalTextField`](text-field.md).
 

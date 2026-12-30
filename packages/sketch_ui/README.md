@@ -1,9 +1,8 @@
 # sketch_ui
 
-Sketch is a design system for Flutter drawn in pencil on calm paper: every line, circle and icon drawn by a steady
-hand (each frame round a regular shape: a box, a pill or a circle, never a blob), titles and keys hand-lettered, text
-and numbers in a calm print, the main action, an error and the chosen option drawn twice, across navigation, forms,
-lists, overlays and charts, in light and dark mode.
+A hand-drawn design system for Flutter: every line, circle and icon in pencil on calm paper, with hand lettering for
+titles and buttons. What matters is drawn twice or hatched, not filled. It suits an app that should feel personal or
+unfinished on purpose, such as notes, a recipe book or an early version to show people.
 
 <p>
 <img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/sketch_ui/screenshots/desktop_light.webp" width="71.9%" alt="Sketch on a 1024 × 768 desktop in light mode: a ring-bound notebook open at the day, a hand-drawn clock, and questions in dashed boxes.">
@@ -14,9 +13,26 @@ lists, overlays and charts, in light and dark mode.
 <img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/sketch_ui/screenshots/phone_dark.webp" width="26%" alt="Sketch on a 402 × 874 phone in dark mode: a page of a notepad with a hand-drawn clock for the timer and questions in dashed boxes.">
 </p>
 
-[Docs and demo](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/sketch/) · [Try it in
-Stint](https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=sketch) · [API
-reference](https://pub.dev/documentation/sketch_ui/latest/)
+[Docs and demo](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/sketch/) · [Try it in Stint](https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=sketch) · [API reference](https://pub.dev/documentation/sketch_ui/latest/)
+
+[Stint](https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=sketch), a sample app, in light and dark mode:
+
+<p>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=sketch&page=today"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/sketch_ui/screenshots/stint/today_light.webp" width="96" alt="Today, light mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=sketch&page=tasks"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/sketch_ui/screenshots/stint/tasks_light.webp" width="96" alt="Tasks, light mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=sketch&page=detail"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/sketch_ui/screenshots/stint/detail_light.webp" width="96" alt="A task, light mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=sketch&page=projects"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/sketch_ui/screenshots/stint/projects_light.webp" width="96" alt="Projects, light mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=sketch&page=time"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/sketch_ui/screenshots/stint/time_light.webp" width="96" alt="Time, light mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=sketch&page=chats"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/sketch_ui/screenshots/stint/chats_light.webp" width="96" alt="Chats, light mode"></a>
+</p>
+<p>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=sketch&page=today"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/sketch_ui/screenshots/stint/today_dark.webp" width="96" alt="Today, dark mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=sketch&page=tasks"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/sketch_ui/screenshots/stint/tasks_dark.webp" width="96" alt="Tasks, dark mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=sketch&page=detail"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/sketch_ui/screenshots/stint/detail_dark.webp" width="96" alt="A task, dark mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=sketch&page=projects"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/sketch_ui/screenshots/stint/projects_dark.webp" width="96" alt="Projects, dark mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=sketch&page=time"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/sketch_ui/screenshots/stint/time_dark.webp" width="96" alt="Time, dark mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=sketch&page=chats"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/sketch_ui/screenshots/stint/chats_dark.webp" width="96" alt="Chats, dark mode"></a>
+</p>
 
 ## Install
 
@@ -24,17 +40,7 @@ reference](https://pub.dev/documentation/sketch_ui/latest/)
 flutter pub add sketch_ui
 ```
 
-That is all an app needs: `SketchApp` is the app, so it needs no other design system. A project made from
-Flutter 3.50's template imports material_ui in `lib/main.dart`; replace that file with the first app below.
-`SketchIcon(SketchIcons.bookOpen)` draws one of Lucide's icons by hand, as
-Sketch's own parts draw theirs; `SketchIcons` holds about a hundred (navigation, actions, status), and they are
-Lucide's `IconData`, so no icon package is needed for them. For the rest of Lucide, `flutter pub add
-lucide_icons_flutter` and import `package:lucide_icons_flutter/lucide_icons.dart`: a `SketchIcon` draws any other
-icon as given.
-
-The package carries a skill that tells a coding agent which part to use and what makes a screen look like Sketch:
-`dart run skills@ get --skill sketch-ui-screens` puts it in your app. In an app with no folder of your agent yet, add
-`--agent claude`, `cursor`, `codex` or another the command lists.
+For a coding agent, the package has a skill: `dart run skills@ get --skill sketch-ui-screens` puts it in your app.
 
 ## A first app
 
@@ -45,115 +51,40 @@ void main() => runApp(
   const SketchApp(
     home: SketchScreen(
       topBar: SketchAppBar(title: Text('Books')),
-      body: SketchListTile(title: Text('Stoner')),
+      body: SketchListTile(title: Text('Middlemarch')),
     ),
   ),
 );
 ```
 
-`SketchApp` is an app on Flutter's widgets layer, as `CupertinoApp` is: it lays Sketch's light and dark themes,
-its page change for `home`, `routes` and named routes (push a `SketchPageRoute` for any other page), its scroll
-behaviour, the toasts, and ui_core's localizations in the app's language (right to left in Arabic and Hebrew).
+`SketchApp` is the whole app, with the theme, page transitions and toasts. In a `MaterialApp`, `CupertinoApp` or
+`WidgetsApp`, put a `SketchHost` in the `builder:`.
 
-`example/lib/main.dart` grows this into Shelf, a reading list in one file to copy as the start of an app.
+## Components
 
-## What's inside
-
-| Group | Parts |
+| Group | Components |
 |---|---|
-| Shell and navigation | app, host, page route, page, scroll behavior, scaffold, screen, app bar, navigation bar, navigation rail, side navigation, tab bar, breadcrumb, pagination, step progress, page dots, toolbar and more |
-| Forms | button, icon button, button group, split button, link, kbd, text field, search field, password field, input group, otp field, number field, select, combobox, tag input, file upload, checkbox group, date-time picker, ruler picker, dial picker, slide to confirm, hold to confirm, mentions and more |
-| Lists and data | card, list tile, list group, section header, disclosure, table, data table, divider, scroll area, split view, carousel, reorderable list, swipe row, pull to refresh, tree, timeline, accordion, message bubble, animated rows, followed list, code block, sound bars, board, thumbnail and more |
-| Overlays | dialog, sheet, popover, hover card, tooltip, menu, context menu, tour, image viewer |
-| Feedback | toaster, banner, badge, tag, progress bar, spinner, skeleton, status view, meter, work mark, swap, counter, arriving text |
-| Charts | line chart, area chart, bar chart, pie chart, sparkline, scatter chart, heatmap, gauge, stat |
+| Actions | button, icon button, floating action button, button group, toolbar, toggle group, split button, slide to confirm, link, keyboard key |
+| Inputs | text field, text area, mentions, search field, password field, input group, one-time code, number field, select, combobox, multi-select, checkbox, checkbox group, radio group, switch, slider, range slider, segmented control, chips, rating, file upload, date picker, date range picker, time picker, date-time picker, inline calendar, wheel picker, ruler picker, dial picker, color picker, form field |
+| Navigation | app bar, bottom navigation bar, navigation rail, navigation drawer, tabs, breadcrumbs, pagination, step progress, page indicator dots, menu bar, command palette, app shell |
+| Containers | card, list row, grouped list, section header, disclosure, accordion, table, data table, divider, scroll area, resizable panels, carousel, reorderable list, board, animated rows, swipe actions, pull to refresh, tree view, timeline, chat bubble, followed list, arriving text, code block, sound bars, avatar, avatar group, count badge, tag, media with fallback, empty state, description list |
+| Overlays | dialog, bottom sheet, side sheet, action sheet, popover, hover card, tooltip, tour, image viewer, menu, toast or snackbar, banner |
+| Feedback | linear progress, circular progress, skeleton, status view, work mark, swap, meter |
+| Charts | line chart, bar chart, area chart, scatter chart, pie or donut chart, heatmap, gauge, sparkline, stat tile, counter |
 
-## Colour
+`SketchIcon` draws about a hundred icons by hand (`SketchIcons`), and `SketchFrame` a frame round something of your own.
 
-Sketch ships one palette, its own, in light and dark mode: warm paper, a graphite pencil and a blue pen
-(`SketchColors.light` and `SketchColors.dark`, which `SketchThemeData.light()` and `.dark()` wear and `SketchApp` uses
-when it is given no theme).
+## Documentation
 
-```dart
-final light = SketchThemeData(
-  colors: SketchColors.light.copyWith(accent: const Color(0xFF0F766E)),
-);
-final dark = SketchThemeData(
-  colors: SketchColors.dark.copyWith(
-    accent: const Color(0xFF6FD1C4),
-    onAccent: const Color(0xFF07211E),
-  ),
-);
-runApp(SketchApp(theme: light, darkTheme: dark, home: const SketchScreen(body: SizedBox())));
-```
+- [Sketch's page](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/sketch/): its colours, what else can be changed, and how to build an
+  app with it.
+- [Components](https://wenkaifan0720.github.io/flutter_design_systems/docs/): each one live, with its code.
+- [API reference](https://pub.dev/documentation/sketch_ui/latest/)
 
-## Make it yours
+It needs Flutter 3.47.0 or later and runs on Android, iOS, web, macOS, Windows and Linux.
 
-Start from a preset below, or from Sketch's own theme, and change what you need.
+## Licence
 
-- **Light and dark mode.** `SketchApp(brightness:)` (or `SketchHost(brightness:)`) left null follows the device;
-  `Brightness.light` or `Brightness.dark` pins it.
-- **Your own colours and typefaces.** `SketchThemeData.from(brightness:, accent:)` builds the colours from a brand's
-  colour and can set the typefaces, each apart, as `RawTypeface`s.
-- **The pen.** `SketchThemeData.pen` is the tool every frame's line, its second pass and every rule is drawn with.
-- **The paper.** `SketchThemeData.paper` is the sheet a `SketchScreen` stands on: `SketchPaper.plain` (the look's),
-  `SketchPaper.ruled(gap:, margin:)`, `.grid(gap:)`, `.dots(gap:)` or `.image(DecorationImage)` (kraft, a board, a
-  photo of a page).
-- **Effects.** `SketchThemeData.effects` (or `SketchHost(effects:)`) holds the decorative layers.
-- **Hatching.** `SketchEffects.hatch` is a `SketchHatch`: its `pattern` (`hachure`, the look's, `crossHatch`,
-  `zigzag`, `dots`, `dashed` or `solid`, a flat tint), its strokes' `spacing` and `weight` (shares of each patch's
-  own) and the `angle` they rise at.
-- **A drawn shadow.** `SketchThemeData.shadow` (none by default: paper lies flat) gives raised parts (a card, a list
-  group, a dialog, a sheet, a menu's panel, a toast) their outline again under them, `offset` toward the inline end
-  and down (mirrored right to left), filled solid or hatched with a `SketchHatch`, in the part's line unless you give
-  a `color`.
-- **Corners.** Sketch's own corners are square: every step of its scale (`SketchShapes.scheme`) is 0, and only
-  `RawCorner.full` rounds (a pill, a circle).
-- **Sizes.** `SketchThemeData.metrics` holds the parts' heights and sizes (`SketchMetrics.standard`: 44 high keys, 48
-  high fields, a 20 checkbox, a 50 by 28 switch...), each taken as given, and `density` moves the controls together.
-- **Icons.** `SketchIcon` is an `Icon` that draws one of `SketchIcons` with the pencil (a line a little off its
-  course, a circle not quite closed).
-- **The pencil.** `SketchFrame` draws any widget's frame from a `SketchDecoration` (its paper, its line, a second pass, a
-  tint, hatching and a drawn shadow), and `SketchRule` one line along a side.
-- **Presets.** `example/lib/presets/sketch_presets.dart` builds seven from the public API, as code to copy: Marker,
-  Draftsman, Print hand, Notebook, Blueprint, Charcoal and Screen print.
-
-## Good to know
-
-- **Imports.** `package:sketch_ui/sketch_ui.dart` holds every part and re-exports Flutter's widgets and the ui_core
-  types the parts take, so a page needs no other import; name icons from
-  `package:lucide_icons_flutter/lucide_icons.dart`. `package:sketch_ui/sketch_parts.dart` carries what a part is built
-  from, for parts of your own.
-- **Icons are `IconData`.** Sketch draws its icons itself: a part that shows a glyph (a destination, a menu item, a
-  segment, a chip, a banner) takes the glyph's `IconData` and draws it in pencil through `SketchIcon`, so the same
-  wobble, weight and plain-effects setting reach every icon on the page.
-- **On MaterialApp.** An app that keeps `MaterialApp` (or `CupertinoApp`, or `WidgetsApp`) puts `SketchHost` in its
-  `builder` above the navigator.
-- **Fonts.** Caveat (the hand), Shantell Sans (the print) and Fantasque Sans Mono (code) come with the package and need
-  no setup.
-- **The shell.** `SketchScaffold` puts its destinations (`SketchDestination`s) at a phone's foot, in a rail from 600
-  and in a side column from 1024.
-- **Pages and rows.** A `SketchScreen` holds its top bar, its body and its `footer` on one column, `maxWidth` wide, in
-  the middle of a wide window; `alignment` stands it elsewhere.
-- **Row actions.** `SketchSwipeRow` holds a row's actions behind it; in a `SketchListGroup` it slides inside the
-  group's line, which stays whole.
-- **Forms.** `SketchTextField` (one line or many) and `SketchPasswordField` are form fields themselves and validate
-  themselves.
-- **Menus, tooltips and the palette.** A `SketchTooltip` round a `SketchMenu`'s or a `SketchPopover`'s key stays
-  hidden while the menu or the popover is open, and hides when its control is pressed until the pointer or the focus
-  leaves it.
-- **Focus and accessibility.** Focus after a key is drawn in the part, never a ring.
-- **Languages and right to left.** Give `SketchApp` the locales the app speaks (`supportedLocales`).
-
-## Platforms and requirements
-
-Flutter 3.47.0 or later (Dart 3.13), on Android, iOS, web, macOS, Windows and Linux. It depends on ui_core
-^3.18.0 and lucide_icons_flutter. An app with Material or Cupertino widgets of its own gives their words itself,
-as the 5.0.0 changelog shows.
-
-## Licence and notices
-
-The package uses the BSD 3-Clause License. Caveat, Shantell Sans, Fantasque Sans Mono and Noto Sans Arabic use the SIL
-Open Font License 1.1. Lucide icons use the ISC license (with Feather's MIT), and lucide_icons_flutter the MIT license;
-`SketchIcons` carries the strokes of 105 Lucide icons, redrawn by the pencil, under the same notices. Full notices are
-in `THIRD_PARTY_NOTICES/`.
+BSD 3-Clause. Caveat, Shantell Sans, Fantasque Sans Mono and Noto Sans Arabic come with the package under the SIL Open
+Font License 1.1, and the icons are Lucide's, drawn again (ISC and MIT). See
+[THIRD_PARTY_NOTICES](THIRD_PARTY_NOTICES).

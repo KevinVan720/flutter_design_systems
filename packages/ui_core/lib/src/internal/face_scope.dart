@@ -1,14 +1,12 @@
-/// Inside the visible box of a button that has words of its own, where a tap
-/// target is no node: the button drops the box's words that repeat its name,
-/// and it can't look into a node.
+/// Tells a widget that it is inside a button with a name.
 library;
 
 import 'package:flutter/widgets.dart';
 
-/// Marks [child], a named button's visible box, whose words all merge into
-/// the button's one node.
+/// Marks [child] as the visible box of a button with a name, for a screen
+/// reader.
 class FaceScope extends InheritedWidget {
-  /// [child], in a named button.
+  /// Marks [child].
   const FaceScope({super.key, required super.child});
 
   /// Whether [context] is in one.

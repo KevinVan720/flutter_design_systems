@@ -7,8 +7,8 @@ import 'ink.dart';
 
 export 'ink.dart' show Ink, StreamlinePaint, Inking, Outline;
 
-/// A soft shadow under [r]; what is painted over it next, all opaque, is
-/// [under].
+/// Draws a soft shadow under [r]. [under] is what is drawn over it next, where
+/// the shadow can be left out.
 void softShadow(
   Canvas c,
   RRect r, {
@@ -24,13 +24,13 @@ void softShadow(
   under: under,
 );
 
-/// A shadow cast inside [r] from its top edge (the part is set into a rim).
+/// Draws a shadow inside [r] from its top edge.
 void innerShadowTop(Canvas c, RRect r, double depth, Color color) {
   if (depth <= 0) return;
   c.recess(r, r.shift(Offset(0, depth)), depth * 0.9, color);
 }
 
-/// A shadow cast inside [r] from every edge (a recess).
+/// Draws a shadow inside [r] from every edge, as in a recess.
 void innerShadowAll(
   Canvas c,
   RRect r,
@@ -39,14 +39,14 @@ void innerShadowAll(
   double dy = 1,
 }) => c.recess(r, r.shift(Offset(0, dy)).deflate(0.5), blur, color);
 
-/// A plain fill.
+/// A paint of one [color].
 Paint fill(Color color) => Paint()..color = color;
 
-/// A top-to-foot gradient over [r].
+/// A gradient over [r] from top to bottom.
 Ink vgrad(Rect r, List<Color> colors, [List<double>? stops]) =>
     Ink.along(r.topCenter, r.bottomCenter, colors, stops);
 
-/// A start-to-end gradient over [r], left to right.
+/// A gradient over [r] from left to right.
 Ink hgrad(Rect r, List<Color> colors, [List<double>? stops]) =>
     Ink.along(r.centerLeft, r.centerRight, colors, stops);
 
@@ -68,12 +68,12 @@ RRect rr(Rect r, double radius) => RRect.fromRectAndRadius(
   Radius.circular(math.min(radius, r.shortestSide / 2)),
 );
 
-/// [c] with its alpha scaled by [a].
+/// [c] with its opacity multiplied by [a].
 Color withA(Color c, double a) =>
     c.withValues(alpha: (c.a * a).clamp(0.0, 1.0));
 
-/// [c] toward white by [t].
+/// [c] mixed with white by [t].
 Color lighten(Color c, double t) => Color.lerp(c, const Color(0xFFFFFFFF), t)!;
 
-/// [c] toward black by [t].
+/// [c] mixed with black by [t].
 Color darken(Color c, double t) => Color.lerp(c, const Color(0xFF000000), t)!;

@@ -15,10 +15,10 @@ An app bar names the current page and holds its main actions.
 `StudioAppBar(…)`
 
 - `Widget? title`: Identifies the current screen.
-- `Widget? leading`: What stands at its start in place of the back key.
+- `Widget? leading`: A widget at the start, in place of the button to go back.
 - `List<Widget> actions = const []`: Widgets at the action end of the bar.
-- `Widget? bottom`: What stands under the title: a `StudioTabBar`.
-- `bool automaticallyImplyLeading = true`: Whether a pushed page gets a back key (a sheet a close key) when `leading` is null.
+- `Widget? bottom`: A widget below the title, usually a `StudioTabBar`.
+- `bool automaticallyImplyLeading = true`: Whether it shows `autoLeading` when `leading` is null.
 
 Used with it: [`StudioButton`](button.md).
 

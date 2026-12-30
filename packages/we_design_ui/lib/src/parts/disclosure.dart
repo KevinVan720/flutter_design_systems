@@ -11,11 +11,9 @@ import 'row_face.dart';
 import 'row_layout.dart';
 import 'row_place.dart';
 
-/// A row that opens what stands under it.
+/// A title that shows or hides its content when pressed.
 ///
-/// Alone it keeps its own state, or takes [expanded] from the app. In an
-/// `WeAccordion` it needs a [value], and the accordion says which are
-/// open.
+/// Put several into a [WeAccordion], and give each a [value].
 ///
 /// ```dart
 /// const WeDisclosure(
@@ -26,7 +24,7 @@ import 'row_place.dart';
 ///
 /// {@category Containers}
 class WeDisclosure extends StatelessWidget {
-  /// A row that says [title] and opens [child].
+  /// A row with [title] that opens [child].
   const WeDisclosure({
     super.key,
     required this.title,
@@ -43,41 +41,43 @@ class WeDisclosure extends StatelessWidget {
     this.style,
   });
 
-  /// The row's words.
+  /// The title.
   final Widget title;
 
-  /// What it opens.
+  /// The content.
   final Widget child;
 
-  /// What stands before the words.
+  /// What is before the title, such as an icon.
   final Widget? leading;
 
-  /// What stands after them, before the arrow.
+  /// What is after the title, before the arrow.
   final Widget? trailing;
 
-  /// What the accordion round it calls it.
+  /// The value of the row in a [WeAccordion].
   final Object? value;
 
-  /// Whether it is open; its own state when null.
+  /// Whether it is open; when null, it keeps this itself.
   final bool? expanded;
 
-  /// Whether it is open at first, while it keeps its own state.
+  /// Whether it is open at first, when [expanded] is null.
   final bool initiallyExpanded;
 
-  /// Called with whether it opens or closes.
+  /// Called with the new value when it is opened or closed.
   final ValueChanged<bool>? onExpansionChanged;
 
   /// Whether it can be used.
   final bool enabled;
 
-  /// The level of the heading its row is, from 1 to 6; none is said when null.
+  /// The heading level of the title for a screen reader, from 1 to 6; null for
+  /// a heading without one.
   final int? headingLevel;
 
-  /// Whether what it opens keeps its state while it is closed.
+  /// Whether the content keeps its state while it is closed.
   final bool maintainState;
 
-  /// Its look over [WeThemeData.disclosureStyle]: the row's
-  /// ground, the words, the icons, the corner, the padding, which what it opens keeps at the sides, the least size and the cursor.
+  /// The style of the row, over [WeThemeData.disclosureStyle].
+  ///
+  /// Doesn't use `side`, `shadows` and `iconSize`.
   final WeStyle? style;
 
   static const _room = EdgeInsets.symmetric(horizontal: 16, vertical: 16);

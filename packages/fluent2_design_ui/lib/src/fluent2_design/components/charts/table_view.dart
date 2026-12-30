@@ -6,15 +6,9 @@ import '../../theme.dart';
 import '../accordion/accordion.dart'
     show Fluent2Accordion, Fluent2AccordionItem;
 
-/// A chart and, on request, its readings as a table under it: a screen
-/// reader's "Show data table" opens it, and with [toggle] a disclosure
-/// under the chart opens and closes it for anyone. Once open, the disclosure
-/// stays to close it.
-///
-/// Plumbing of the charts; pages never place one.
+/// A chart that can show its values as a table below it.
 class Fluent2ChartTableFrame extends StatefulWidget {
-  /// [chart], and [table] under it once asked for (always offered with
-  /// [toggle]).
+  /// [chart] with [table] below it.
   const Fluent2ChartTableFrame({
     super.key,
     required this.chart,
@@ -24,20 +18,19 @@ class Fluent2ChartTableFrame extends StatefulWidget {
     this.minHeight = 96,
   });
 
-  /// The chart, handed what opens the table (for its screen-reader action).
+  /// Builds the chart, with a function that opens the table.
   final Widget Function(VoidCallback showTable) chart;
 
-  /// The table, built once open.
+  /// Builds the table.
   final Widget Function() table;
 
-  /// Whether the disclosure shows before the table is asked for.
+  /// Whether there is a button to open the table.
   final bool toggle;
 
-  /// The plot's height, which gives way in a short box down to [minHeight];
-  /// 0, the default, for a chart that keeps its size (a pie).
+  /// The height of the chart; 0 when it has its own.
   final double height;
 
-  /// The least the plot shrinks to before the chart is cut.
+  /// The least height the chart shrinks to.
   final double minHeight;
 
   @override
@@ -89,9 +82,7 @@ class _Fluent2ChartTableFrameState extends State<Fluent2ChartTableFrame> {
   );
 }
 
-/// A cell of a chart's table as Fluent's table sets its cells: headings in
-/// caption1Strong, rows on neutralStroke2, figures at the end in tabular
-/// widths.
+/// A cell of the table.
 Widget fluent2ChartTableCell(
   BuildContext context,
   RawChartTableCellDetails cell,

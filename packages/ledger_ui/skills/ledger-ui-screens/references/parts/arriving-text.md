@@ -16,9 +16,9 @@ Arriving text shows words as they come in, without moving what is already there.
 - `String text`: All the text so far.
 - `required bool done`: Whether that is all of it.
 - `bool isNew = false`: Whether the words it starts with come in as well.
-- `TextStyle? textStyle`: The text's own style, over the `DefaultTextStyle`.
+- `TextStyle? textStyle`: The style of the text, over the `DefaultTextStyle`.
 
-`LedgerArrivingText.rich(…)`: `span`, all of it so far: words in several styles, links, small widgets in the line. Also takes `InlineSpan span`. Without `text`.
+`LedgerArrivingText.rich(…)`: `span`, as far as it is written, for several styles, links or small widgets. Also takes `InlineSpan span`. Without `text`.
 
 Used with it: [`LedgerButton`](button.md).
 

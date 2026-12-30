@@ -1,9 +1,4 @@
-/// A heading that is a control: one node on a phone or a desktop, a heading
-/// round a button on the web, where one node can't be both.
-///
-/// @docImport 'data_table.dart';
-/// @docImport 'disclosure.dart';
-/// @docImport 'pressable.dart';
+/// A heading that can be pressed ([RawPressableHeading]).
 library;
 
 import 'package:flutter/foundation.dart';
@@ -12,21 +7,11 @@ import 'package:flutter/widgets.dart';
 import 'internal/browser_menu.dart';
 import 'internal/heading_level.dart';
 
-/// Tells a screen reader that [child], a control, is a heading too: an
-/// accordion's header, a table's sortable column, a list section that folds.
+/// Tells a screen reader that a control is a heading too, such as the heading
+/// of an accordion or of a table's column.
 ///
-/// On iOS, Android and the desktops the two are one node, a button that is a
-/// heading, found by swiping from heading to heading. A web page has no such
-/// element: Flutter's web engine makes the node a plain `<h2>`, which takes
-/// the focus but says neither that it can be pressed nor whether it is open,
-/// and does nothing when a screen reader presses it. There this is a heading
-/// with the button inside it, as WAI-ARIA's accordion has them.
-///
-/// Don't also set `Semantics.header` inside [child]: it would make the button
-/// a heading again. `expanded`, `controlsNodes` and a value belong to the
-/// button, inside [child].
-///
-/// [RawDisclosure] (with its `heading`) and [RawDataTable] hold one already.
+/// Don't set `Semantics.header` inside [child] as well. `RawDisclosure` (with
+/// `heading`) and `RawDataTable` already do this for you.
 ///
 /// ```dart
 /// RawPressableHeading(
@@ -43,19 +28,18 @@ import 'internal/heading_level.dart';
 ///
 /// {@category Controls}
 class RawPressableHeading extends StatelessWidget {
-  /// [child] as a heading.
+  /// Makes [child] a heading.
   const RawPressableHeading({super.key, this.level, required this.child})
     : assert(
         level == null || (level >= 1 && level <= 6),
         'a heading level is 1 to 6',
       );
 
-  /// The heading's level in the page's outline, 1 to 6. Null: 2 on the web,
-  /// an `<h2>`, and on Android, where TalkBack goes from heading to heading
-  /// only where they have a level; elsewhere a heading with no level.
+  /// The level of the heading, from 1 to 6; null is 2 on the web and Android,
+  /// and none on other platforms.
   final int? level;
 
-  /// The control: a [RawButton], or another one that is pressed.
+  /// The control, such as a `RawButton`.
   final Widget child;
 
   @override

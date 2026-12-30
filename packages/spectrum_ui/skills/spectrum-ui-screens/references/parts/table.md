@@ -24,9 +24,9 @@ A table sets the same facts of several items side by side.
 
 `SpectrumTableColumn(…)`
 
-- `required Widget label`: Its name.
-- `bool numeric = false`: Whether it holds numbers: they stand at its end, one under another.
-- `double flex = 1`: Its share of the room that is left over.
+- `required Widget label`: The title.
+- `bool numeric = false`: Whether it has numbers, which are aligned at the end.
+- `double flex = 1`: Its share of the free width.
 
 `SpectrumTableDensity`: `compact`, `regular`, `spacious`
 

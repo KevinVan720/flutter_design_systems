@@ -23,21 +23,21 @@ A slider sets a value by moving a handle along a track.
 - `bool showTicks = false`: Whether each of the `divisions` has a dot on the line.
 - `double? fillFrom`: Where the filled part starts; at `min` when null. For a value that goes both ways, such as an exposure, give it the middle.
 - `String Function(double)? tooltip`: What the bubble says for a value; the number when null.
-- `bool showTooltip = true`: Whether there is a bubble; on a phone the thumb of a finger hides it, and there is none.
+- `bool showTooltip = true`: Whether the value is shown above a handle under the pointer or while it is dragged; never on a phone.
 - `String? semanticLabel`: What a screen reader calls it.
 - `String Function(double)? semanticFormatterCallback`: What a screen reader says for a value; the bubble's words when null.
-- `ValueChanged<double>? onChangeStart`: Called as a drag begins.
-- `ValueChanged<double>? onChangeEnd`: Called as a drag ends.
+- `ValueChanged<double>? onChangeStart`: Called when a drag begins.
+- `ValueChanged<double>? onChangeEnd`: Called when a drag ends.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
-- `WidgetStatesController? statesController`: Its states, to read or to set.
+- `WidgetStatesController? statesController`: The states it shows; null creates a controller.
 
 ## Its pieces
 
 `AntSliderMark(value, label)`
 
-- `double value`: Where it stands.
-- `String label`: Its words.
+- `double value`: The value.
+- `String label`: The label.
 
 ## Set the volume
 

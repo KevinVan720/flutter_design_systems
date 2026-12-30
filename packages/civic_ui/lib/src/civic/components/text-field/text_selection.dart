@@ -8,10 +8,8 @@ import '../../parts/menu_row.dart';
 import '../../parts/paint.dart';
 import '../../theme.dart';
 
-/// Civic's menu over a selection: Cut, Copy, Paste, Select all and what else
-/// the platform offers, in the app's language. On a phone or a tablet a row of
-/// menu rows above the selection, on a desktop a column of them at the pointer,
-/// both on Civic's menu panel.
+/// The menu for selected text, with entries such as copy and paste. The text
+/// fields use it by themselves.
 ///
 /// ```dart
 /// RawTextField(contextMenuBuilder: CivicTextSelectionMenu.editable)
@@ -24,14 +22,13 @@ class CivicTextSelectionMenu extends StatelessWidget {
     required this.buttonItems,
   });
 
-  /// Where the selection is ([EditableTextState.contextMenuAnchors]).
+  /// Where the selected text is, from [EditableTextState.contextMenuAnchors].
   final TextSelectionToolbarAnchors anchors;
 
-  /// The entries ([EditableTextState.contextMenuButtonItems]).
+  /// The entries, from [EditableTextState.contextMenuButtonItems].
   final List<ContextMenuButtonItem> buttonItems;
 
-  /// The menu for [editableTextState]'s selection, for a field's
-  /// `contextMenuBuilder`.
+  /// The menu for a field, for its `contextMenuBuilder`.
   static Widget editable(
     BuildContext context,
     EditableTextState editableTextState,
@@ -125,15 +122,14 @@ class CivicTextSelectionMenu extends StatelessWidget {
   }
 }
 
-/// Civic's selection handles: a disc in the action colour, ringed in the text
-/// colour, on a stem under each end of the selection. On a desktop there are
-/// none, as a pointer selects by dragging.
+/// The handles of selected text on a touch device. The text fields use them by
+/// themselves.
 ///
 /// ```dart
 /// RawTextField(selectionControls: CivicTextSelectionControls.forPlatform(RawPlatformScope.of(context)))
 /// ```
 abstract final class CivicTextSelectionControls {
-  /// The handles for a phone or a tablet.
+  /// The handles for a touch device.
   static final TextSelectionControls touch = RawTextSelectionControls(
     handleSize: (lineHeight) => const Size(24.0, 26.0),
     handleBuilder: (context, type, lineHeight) {
@@ -175,22 +171,22 @@ class _HandlePainter extends CustomPainter {
       oldDelegate.fill != fill || oldDelegate.ring != ring;
 }
 
-/// Civic's lens over the text under a drag on Android and iOS: the menu panel's
-/// corners, hairline and shadow, placed and moved as the platform's own.
+/// The magnifier over text while a finger moves in it, on Android and iOS. The
+/// text fields use it by themselves.
 ///
 /// ```dart
 /// RawTextField(magnifierConfiguration: CivicTextMagnifier.configuration)
 /// ```
 class CivicTextMagnifier extends StatelessWidget {
-  /// A lens over the drag [magnifierInfo] tells of.
+  /// A magnifier for [magnifierInfo].
   const CivicTextMagnifier({
     super.key,
     required this.magnifierInfo,
     this.controller,
   });
 
-  /// The lens on Android and iOS, none elsewhere (the platform in force,
-  /// [RawPlatformScope.of]): a field's `magnifierConfiguration`.
+  /// For a field's `magnifierConfiguration`: the magnifier on Android and iOS,
+  /// none elsewhere.
   static const TextMagnifierConfiguration configuration =
       TextMagnifierConfiguration(magnifierBuilder: _build);
 
@@ -206,10 +202,10 @@ class CivicTextMagnifier extends StatelessWidget {
     _ => null,
   };
 
-  /// Where the drag is, from the configuration's builder.
+  /// Where the finger is.
   final ValueNotifier<MagnifierInfo> magnifierInfo;
 
-  /// Shows and hides the lens, from the configuration's builder.
+  /// Shows and hides the magnifier.
   final MagnifierController? controller;
 
   @override

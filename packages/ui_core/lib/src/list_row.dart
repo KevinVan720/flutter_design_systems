@@ -1,4 +1,4 @@
-/// A list's row that presses, with a control of its own at the row's end.
+/// A list row that can be pressed, with a separate control on it.
 library;
 
 import 'dart:math' as math;
@@ -10,22 +10,14 @@ import 'package:flutter/widgets.dart';
 
 import 'backdrop_blur.dart';
 
-/// A list's row that presses, and the [control] that stands on it, at its end in
-/// most rows: a menu button, a switch, a remove button.
+/// A list row that can be pressed, with a separate [control] on it, such as a
+/// menu button or a switch.
 ///
-/// The row is as wide as the list, so whatever it draws for a pointer, a press,
-/// the focus or a selection runs to the end, under the control. The two are
-/// separate: a screen reader and the Tab key reach the row, then the control,
-/// and a press on the control doesn't press the row or show it pressed. A
-/// pointer on the control is still on the row, which stays hovered.
+/// [builder] builds the row, usually a `RawButton`. It gets an empty space as
+/// large as the control: put that where the control should stand. A press on
+/// the control doesn't press the row.
 ///
-/// [builder] builds the row, a `RawButton` in most cases. It is handed the room
-/// for the control, a widget as large as the control, to put among the row's
-/// content: the control stands centred on it. A room squeezed to no height (in a
-/// `SizedBox(height: 0)`) lets the control stand over the row's own padding.
-///
-/// The row is at least as high as the control. Like a [Row] with an [Expanded]
-/// child, it needs a bounded width.
+/// Give it a limited width, as for a [Row] with an [Expanded].
 ///
 /// ```dart
 /// RawListRow(
@@ -53,13 +45,14 @@ import 'backdrop_blur.dart';
 ///
 /// {@category Layout}
 class RawListRow extends StatelessWidget {
-  /// A row that presses, with [control] on it.
+  /// A row with [control] on it.
   const RawListRow({super.key, required this.builder, required this.control});
 
-  /// Builds the row at the full width, with the room for [control] in it.
+  /// Builds the row. Put `room` where the control should stand; in a
+  /// `SizedBox(height: 0)` it doesn't make the content higher.
   final Widget Function(BuildContext context, Widget room) builder;
 
-  /// What stands on the row, with its own press, focus and semantics.
+  /// The control, which is pressed and focused apart from the row.
   final Widget control;
 
   @override

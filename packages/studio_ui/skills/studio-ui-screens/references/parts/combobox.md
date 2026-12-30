@@ -15,24 +15,24 @@ A combobox is a field that suggests matching items from a list as people type.
 `StudioCombobox<T>(…)`
 
 - `Iterable<T> options = const []`: The three city suggestions.
-- `RawOptionSearch<T>? search`: Finds the options for the text typed, in place of filtering `options` (a lookup on a server).
-- `Duration? debounceDuration`: How long the typing rests before `search` runs; null runs it at once.
-- `required String Function(T) labelOf`: Each option's text.
-- `Widget Function(BuildContext, T)? optionBuilder`: An option's text in the list, in place of `labelOf`'s (which stays its name for typing and a screen reader): a `Text` in the row's lettering, or any widget.
-- `T? value`: The option chosen.
+- `RawOptionSearch<T>? search`: Finds the options for the typed text, in place of `options`.
+- `Duration? debounceDuration`: How long the typing has to stop before `search` runs; null runs it at once.
+- `required String Function(T) labelOf`: The text of an option.
+- `Widget Function(BuildContext, T)? optionBuilder`: Builds an option in the list in place of the text of `labelOf`, which stays its name.
+- `T? value`: The chosen option.
 - `ValueChanged<T>? onSelected`: Commits the chosen city to the destination.
 - `String? labelText`: Names the field.
 - `String? hintText`: Shown while it is empty.
 - `String? helperText`: The help text under it.
 - `String? errorText`: The error text under it.
-- `Widget? label`: The label as a widget, in `labelText`'s place (the widget wins): a `Text` is printed as the label is, any other widget as given.
-- `Widget? hint`: The hint as a widget, in `hintText`'s place (the widget wins).
-- `Widget? helper`: The note under it as a widget, in `helperText`'s place (the widget wins).
-- `Widget? error`: What is wrong as a widget, in `errorText`'s place (the widget wins); it marks the field invalid.
-- `String? emptyText`: What the list says when nothing matches; when null, the localized `StudioLocalizations.comboboxEmptyLabel` ("Nothing matches").
-- `bool requireSelection = true`: Whether only an option may stand in it.
+- `Widget? label`: A widget in place of `labelText`.
+- `Widget? hint`: A widget in place of `hintText`.
+- `Widget? helper`: A widget in place of `helperText`.
+- `Widget? error`: A widget in place of `errorText`.
+- `String? emptyText`: The text of the list when nothing matches; null says "Nothing matches" in the user's language.
+- `bool requireSelection = true`: Whether it can only hold an option, and not other text.
 - `bool enabled = true`: Whether it can be used.
-- `bool Function(T)? isOptionEnabled`: Whether `option` may be taken.
+- `bool Function(T)? isOptionEnabled`: Whether an option can be chosen; null allows all.
 
 ## Find a city
 

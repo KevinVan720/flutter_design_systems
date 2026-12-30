@@ -11,13 +11,13 @@ import '../theme/effects.dart';
 import '../theme/style.dart';
 import '../theme/theme.dart';
 
-/// Sound as bars: a voice message to play and move through, or one being
-/// recorded. The slots of a loudspeaker's grille, lit from behind as far as it
-/// was heard. It plays and records nothing itself: give it the [levels] and
-/// where the player stands, and put the play button and the time beside it. A
-/// press, a drag, the arrow keys (a second) and the page keys (five) move
-/// through it when [onSeek] is given; a screen reader hears the time and the
-/// length.
+/// Sound shown as bars, for a voice message to play or one being recorded. The
+/// part that was played is lit.
+///
+/// It plays and records nothing itself. Give it the [levels] and the player's
+/// position, and put a play button and the time beside it. With [onSeek], a
+/// press, a drag, the arrow keys (one second) and the page keys (five) move
+/// through the sound. A screen reader says the position and the length.
 ///
 /// ```dart
 /// StreamlineSoundBars(
@@ -27,7 +27,7 @@ import '../theme/theme.dart';
 /// )
 /// ```
 class StreamlineSoundBars extends StatelessWidget {
-  /// Sound of [levels], heard as far as [position].
+  /// Bars for [levels], played up to [position].
   const StreamlineSoundBars({
     super.key,
     required this.levels,
@@ -38,8 +38,8 @@ class StreamlineSoundBars extends StatelessWidget {
     this.style,
   }) : level = null;
 
-  /// Sound coming in now, at [level], 0 to 1: a bar comes in at the end ten
-  /// times a second and the others move over.
+  /// Bars of a sound being recorded, whose loudness now is [level], from 0 to
+  /// 1. Ten times a second a new bar comes in at the end.
   const StreamlineSoundBars.recording(
     double this.level, {
     super.key,
@@ -50,29 +50,29 @@ class StreamlineSoundBars extends StatelessWidget {
        duration = Duration.zero,
        onSeek = null;
 
-  /// How loud it is through its length, 0 to 1, as many as there are.
+  /// The loudness along the sound, from 0 to 1, in any number.
   final List<double> levels;
 
-  /// Where the player stands.
+  /// The position of the player.
   final Duration position;
 
-  /// The whole length.
+  /// The length of the sound.
   final Duration duration;
 
-  /// Told where to play from; null: it can't be moved through.
+  /// Called with the position to play from; null shows the bars without input.
   final ValueChanged<Duration>? onSeek;
 
-  /// How loud it is now, while recording.
+  /// The loudness now, while it is being recorded.
   final double? level;
 
-  /// What a screen reader calls it; null: a voice message or a recording, in
-  /// the reader's language.
+  /// The name for a screen reader; null says that it is a voice message or a
+  /// recording, in the user's language.
   final String? semanticLabel;
 
-  /// This part's style, over [StreamlineThemeData.soundBarsStyle]: `fill` the
-  /// slots that were heard, `edge` the others.
-  ///
-  /// Reads only `fill`, `edge` and [StreamlineFinishStyle.asStyle].
+  /// Its style, over [StreamlineThemeData.soundBarsStyle]. Uses
+  /// `backgroundColor` for the bars that were played, `sideColor` for the
+  /// others, and its effects ([StreamlineFinishStyle.asStyle],
+  /// [StreamlineEffects.asStyle]).
   final StreamlineStyle? style;
 
   @override

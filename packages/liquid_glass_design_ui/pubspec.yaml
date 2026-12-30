@@ -1,7 +1,7 @@
 name: liquid_glass_design_ui
 description: >-
-  A glass surface for Flutter that bends, scatters and lights the page behind it. An independent package, not affiliated with or
-  endorsed by Apple.
+  A design system for Flutter in the manner of Apple's Liquid Glass: controls of glass that bend and blur the page
+  under them. Not affiliated with or endorsed by Apple.
 version: 1.1.0
 homepage: https://wenkaifan0720.github.io/flutter_design_systems/liquid_glass/
 documentation: https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/liquid_glass/
@@ -14,13 +14,13 @@ topics:
   - glassmorphism
   - shaders
 screenshots:
-  - description: "Liquid Glass on a 1024 × 768 desktop in light mode: a project's talk with three pictures under glass tabs, beside a glass sidebar."
+  - description: "Liquid Glass on a 1024 × 768 desktop in light mode: a project's chat with three pictures under glass tabs, beside a glass sidebar."
     path: screenshots/desktop_light.webp
-  - description: "Liquid Glass on a 402 × 874 phone in light mode: questions from agents on white cards, the running timer and the places on bars of glass over them."
+  - description: "Liquid Glass on a 402 × 874 phone in light mode: questions from agents on white cards, the running timer and the main pages on bars of glass over them."
     path: screenshots/phone_light.webp
   - description: "Liquid Glass on a 1024 × 768 desktop in dark mode: the week's hours as blue bars, the running timer on a bar of glass, beside a glass sidebar."
     path: screenshots/desktop_dark.webp
-  - description: "Liquid Glass on a 402 × 874 phone in dark mode: tasks that show through the glass of the running timer and the bar of places."
+  - description: "Liquid Glass on a 402 × 874 phone in dark mode: tasks that show through the glass of the running timer and the bar of main pages."
     path: screenshots/phone_dark.webp
 
 environment:

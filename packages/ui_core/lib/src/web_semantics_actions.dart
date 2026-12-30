@@ -1,5 +1,5 @@
-/// Custom semantics actions on the web: each a button a screen reader finds,
-/// since Flutter's web engine offers none of them.
+/// Makes custom actions for a screen reader work on the web
+/// ([RawWebSemanticsActions]).
 library;
 
 import 'package:flutter/foundation.dart';
@@ -8,23 +8,12 @@ import 'package:flutter/widgets.dart';
 
 import 'internal/browser_menu.dart';
 
-/// Gives a screen reader on the web the custom actions it would otherwise
-/// not have.
+/// Gives a screen reader on the web a button for each of [actions].
 ///
-/// VoiceOver and TalkBack offer a node's `Semantics.customSemanticsActions`
-/// in a menu of their own. A browser has no such menu, and Flutter's web
-/// engine leaves the actions out, so what only they do (archive a row, show a
-/// chart's data table) can't be done there. This gives each of [actions] a
-/// button of its own on the web: found after [child] (or before it,
-/// [before]), named by the action, with nothing to see and no stop for the
-/// Tab key. Anywhere else it is [child] alone.
-///
-/// Put it round the `Semantics` that offers the actions, with the same ones:
-/// a map from a `CustomSemanticsAction(label: 'Archive')` to what it does.
-/// Leave out an action a control on the screen already does, so it is said
-/// once.
-///
-/// ui_core's swipe rows, charts and pull to refresh hold one already.
+/// Flutter doesn't support `Semantics.customSemanticsActions` there. Put this
+/// round that `Semantics`, with the same actions. The buttons can't be seen,
+/// and on other platforms it does nothing. Leave out what a visible button
+/// already does.
 ///
 /// ```dart
 /// RawWebSemanticsActions(
@@ -39,7 +28,7 @@ import 'internal/browser_menu.dart';
 ///
 /// {@category Controls}
 class RawWebSemanticsActions extends StatelessWidget {
-  /// [actions] round [child], for the web.
+  /// Adds [actions] to [child] on the web.
   const RawWebSemanticsActions({
     super.key,
     required this.actions,
@@ -47,15 +36,13 @@ class RawWebSemanticsActions extends StatelessWidget {
     required this.child,
   });
 
-  /// The actions, as `Semantics.customSemanticsActions` takes them. One made
-  /// with `CustomSemanticsAction.overridingAction` has no name and is left
-  /// out.
+  /// The actions, each with a label, as in `Semantics.customSemanticsActions`.
   final Map<CustomSemanticsAction, VoidCallback> actions;
 
-  /// Whether a screen reader finds the buttons before [child], not after it.
+  /// Whether the buttons come before [child] for a screen reader, not after it.
   final bool before;
 
-  /// What the actions act on.
+  /// What the actions are for.
   final Widget child;
 
   @override

@@ -13,15 +13,15 @@ A time picker takes a time of day.
 
 `MinimalTimePicker(…)`
 
-- `required String labelText`: What it picks.
+- `required String labelText`: The label.
 - `required DateTime value`: Hour and minute of the reminder.
 - `ValueChanged<DateTime>? onChanged`: Receives the updated reminder time.
-- `bool wheel = false`: Stand the hour and minute columns on the page rather than a row that opens them.
-- `bool use24HourFormat = true`: Whether it prints the 24-hour clock.
-- `bool confirmSelection = false`: Raise the columns in a sheet that commits only on Done at every width; under `MinimalLayout.compact` they always open in it.
-- `Widget? icon`: A glyph before the row's label.
-- `String? errorText`: What is wrong, under the picker in the destructive colour, as `MinimalDatePicker.errorText` prints it.
-- `bool invalid = false`: Whether the time is wrong with no message of its own, as `MinimalDatePicker.invalid`.
+- `bool wheel = false`: Whether the columns with hours and minutes stand in the page, instead of a row that opens them.
+- `bool use24HourFormat = true`: Whether it shows 24 hours instead of AM and PM.
+- `bool confirmSelection = false`: Whether the choice has to be confirmed with Done.
+- `Widget? icon`: An icon before the label.
+- `String? errorText`: The error text under it.
+- `bool invalid = false`: Whether the time is wrong: the border is red, without an error text.
 
 ## Set a reminder time
 

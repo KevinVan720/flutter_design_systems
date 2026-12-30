@@ -23,11 +23,9 @@ const double _wideFrom = 700;
 // What the lamps under the small pictures take, with the air under them.
 const double _lampRoom = 14;
 
-/// A small picture that opens the image viewer at itself: one of [images],
-/// behind glass in a chrome rim, as large as the box it is given.
-///
-/// The viewer opens out of it, and closes into the small picture of the image
-/// shown last.
+/// A small picture, one of [images], that opens the image viewer. It fills the
+/// space it is given. The viewer grows out of it, and closes into the thumbnail
+/// of the image shown last.
 ///
 /// ```dart
 /// const AspectRatio(
@@ -46,7 +44,7 @@ const double _lampRoom = 14;
 ///
 /// {@category Display}
 class StreamlineThumbnail extends StatelessWidget {
-  /// The small picture of `images[index]`.
+  /// The thumbnail of `images[index]`.
   const StreamlineThumbnail({
     super.key,
     required this.images,
@@ -59,19 +57,19 @@ class StreamlineThumbnail extends StatelessWidget {
     this.style,
   });
 
-  /// The images the viewer turns through.
+  /// The images in the viewer.
   final List<RawViewerImage> images;
 
-  /// Which of them this is.
+  /// The index of this one in [images].
   final int index;
 
-  /// Your own small picture, in place of the image's.
+  /// Your own small picture, in place of the image.
   final Widget? child;
 
-  /// What a press does; null: it opens the viewer.
+  /// Called when pressed; null opens the viewer.
   final VoidCallback? onPressed;
 
-  /// What a screen reader says; null: the image's title.
+  /// The name for a screen reader; null uses the image's title.
   final String? semanticLabel;
 
   /// The focus node; null creates one.
@@ -80,8 +78,9 @@ class StreamlineThumbnail extends StatelessWidget {
   /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// Its style over [StreamlineThemeData.mediaStyle]: `borderRadius`, and its
-  /// own light ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
+  /// Its style, over [StreamlineThemeData.mediaStyle]. Uses `borderRadius` and
+  /// its effects ([StreamlineFinishStyle.asStyle],
+  /// [StreamlineEffects.asStyle]).
   final StreamlineStyle? style;
 
   static const double _rim = 3.4, _corner = 14;
@@ -208,16 +207,15 @@ class _Picture extends StatelessWidget {
   }
 }
 
-/// Shows [images] over the whole app, one at a time, from the [initialIndex]th
-/// on: turned with a swipe or the arrow keys, zoomed with a pinch, a double tap
-/// or the wheel, put away with a pull, Escape, Space or its key. Completes with
-/// the index of the image shown last.
+/// Shows [images] over the whole app, one at a time, beginning with the one at
+/// [initialIndex]. A swipe or the arrow keys turn them; a pinch, a double tap
+/// or the wheel zooms; pulling down, Escape, Space or the button closes it. It
+/// returns the index of the image shown last.
 ///
-/// The images stand under an enamel bar with their title and the keys, and over
-/// a row with all of them small. It opens out of the image's
-/// [StreamlineThumbnail], where one is on the page, and closes into that of the
-/// image shown last. [actionsBuilder] adds keys at the top (share, delete) for
-/// the image shown.
+/// A bar at the top has the title and the buttons, and a row at the bottom
+/// shows all images small. It grows out of the image's [StreamlineThumbnail],
+/// when the page has one. [actionsBuilder] adds buttons at the top for the
+/// image shown, as to share it.
 ///
 /// ```dart
 /// showStreamlineImageViewer(

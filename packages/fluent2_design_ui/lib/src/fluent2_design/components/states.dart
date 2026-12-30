@@ -15,23 +15,19 @@ import '../styled.dart';
 import 'icon/icon.dart';
 import '../parts/words.dart';
 
-/// What a page shows while its content loads: Fluent's medium spinner
-/// with its [message] under it, centred in the space it has.
+/// A spinner with a text in the middle of a page while its content loads.
 ///
 /// ```dart
 /// Fluent2LoadingState(message: Text('Loading files'))
 /// ```
 class Fluent2LoadingState extends StatelessWidget {
-  /// A spinner over [message], centred in its space.
+  /// A spinner with [message] below it.
   const Fluent2LoadingState({this.message, this.style, super.key});
 
-  /// The text under the spinner; null is "Loading" in the app's language.
+  /// The text; "Loading" in the app's language when null.
   final Widget? message;
 
-  /// How it looks over its component theme
-  /// ([Fluent2ComponentThemes.statusView]): a plate, border, outline, padding and
-  /// least size round the whole part, and the text colour of the text and icons it
-  /// leaves unstyled ([Fluent2Styled]).
+  /// Its style, over [Fluent2ComponentThemes.statusView], around the whole component; see [Fluent2Styled].
   final Fluent2Style? style;
 
   @override
@@ -62,9 +58,7 @@ class Fluent2LoadingState extends StatelessWidget {
   }
 }
 
-/// The parts of a state, centred: the glyph (48, filled) on its tint's
-/// disc (88 across), the title in subtitle1 16 under it, the text in body1 and the second text colour 4 under that, the
-/// act 20 under them; at most 360 wide. Plumbing of the states.
+/// The icon, the title, the text and the button, centred.
 class _Centred extends StatelessWidget {
   const _Centred({
     required this.glyph,
@@ -138,15 +132,13 @@ class _Centred extends StatelessWidget {
   }
 }
 
-/// What a page shows when its content failed to load: the error glyph in
-/// the danger text colour on the danger tint's disc, the [title], the [message] and, with [onRetry], the
-/// Try again button.
+/// What a page shows when its content couldn't be loaded, with a button to try again.
 ///
 /// ```dart
 /// Fluent2ErrorState(title: Text("Couldn't load your files"), message: Text('Check your connection, then try again.'), onRetry: reload)
 /// ```
 class Fluent2ErrorState extends StatelessWidget {
-  /// An error state: [title], its [message], and a retry when [onRetry] is set.
+  /// An error with [title].
   const Fluent2ErrorState({
     required this.title,
     this.message,
@@ -156,22 +148,19 @@ class Fluent2ErrorState extends StatelessWidget {
     super.key,
   });
 
-  /// What went wrong, in a line.
+  /// What went wrong, in one line.
   final Widget title;
 
-  /// What to do about it; null shows no line.
+  /// What the user can do about it.
   final Widget? message;
 
-  /// Called by the retry button; null shows none.
+  /// Called when "Try again" is pressed; null shows no button.
   final VoidCallback? onRetry;
 
-  /// The retry's words; null is "Try again" in the app's language.
+  /// The label of the button; "Try again" in the app's language when null.
   final Widget? retryLabel;
 
-  /// How it looks over its component theme
-  /// ([Fluent2ComponentThemes.statusView]): a plate, border, outline, padding and
-  /// least size round the whole part, and the text colour of the text and icons it
-  /// leaves unstyled ([Fluent2Styled]).
+  /// Its style, over [Fluent2ComponentThemes.statusView], around the whole component; see [Fluent2Styled].
   final Fluent2Style? style;
 
   @override
@@ -216,9 +205,9 @@ class Fluent2ErrorState extends StatelessWidget {
   }
 }
 
-/// How a [Fluent2StatusView] stands.
+/// What a [Fluent2StatusView] shows.
 enum Fluent2StatusKind {
-  /// Still working.
+  /// It is loading.
   loading,
 
   /// It failed.
@@ -228,14 +217,14 @@ enum Fluent2StatusKind {
   success,
 }
 
-/// The shared name for a page's loading, error and success states: Fluent's
-/// spinner, or the status glyph over the [title], the [message] and one act.
+/// What a page shows while it loads, when it failed or when it is done, with a title, a text and a button. For a page
+/// without content yet, use [Fluent2EmptyState].
 ///
 /// ```dart
 /// Fluent2StatusView.success(title: Text('Invitation sent'), message: Text('Sam will get an email.'))
 /// ```
 class Fluent2StatusView extends StatelessWidget {
-  /// A status of [kind].
+  /// A view for [kind].
   const Fluent2StatusView({
     this.style,
     super.key,
@@ -246,14 +235,14 @@ class Fluent2StatusView extends StatelessWidget {
     this.onAction,
   });
 
-  /// Still working, saying [message].
+  /// A spinner with [message]; "Loading" in the app's language when null.
   const Fluent2StatusView.loading({this.style, super.key, this.message})
     : kind = Fluent2StatusKind.loading,
       title = null,
       actionLabel = null,
       onAction = null;
 
-  /// It failed; [onAction] tries again.
+  /// An error, with a button to try again when [onAction] is set.
   const Fluent2StatusView.error({
     this.style,
     super.key,
@@ -263,7 +252,7 @@ class Fluent2StatusView extends StatelessWidget {
     this.onAction,
   }) : kind = Fluent2StatusKind.error;
 
-  /// It worked; [onAction] is what's next.
+  /// A success, with a button when [actionLabel] and [onAction] are set.
   const Fluent2StatusView.success({
     this.style,
     super.key,
@@ -273,25 +262,22 @@ class Fluent2StatusView extends StatelessWidget {
     this.onAction,
   }) : kind = Fluent2StatusKind.success;
 
-  /// How it stands.
+  /// What it shows.
   final Fluent2StatusKind kind;
 
-  /// What happened.
+  /// The title. Not shown while loading.
   final Widget? title;
 
-  /// More about it.
+  /// The text under the title.
   final Widget? message;
 
-  /// The act's words; null is the error's "Try again".
+  /// The label of the button. When null, an error has "Try again" and a success has no button.
   final Widget? actionLabel;
 
-  /// What the act does; null draws no act.
+  /// Called when the button is pressed; null shows none.
   final VoidCallback? onAction;
 
-  /// How it looks over its component theme
-  /// ([Fluent2ComponentThemes.statusView]): a plate, border, outline, padding and
-  /// least size round the whole part, and the text colour of the text and icons it
-  /// leaves unstyled ([Fluent2Styled]).
+  /// Its style, over [Fluent2ComponentThemes.statusView], around the whole component; see [Fluent2Styled].
   final Fluent2Style? style;
 
   @override
@@ -348,17 +334,13 @@ class Fluent2StatusView extends StatelessWidget {
   }
 }
 
-/// What a page shows when it has nothing to show yet: the glyph of what it
-/// holds, filled in the brand's text colour on a soft brand disc, as Fluent's apps
-/// open an empty view, the [title], the [body] and, with [onAction],
-/// one primary act (Upload a file, Clear filters).
+/// What a page shows when there is nothing in it yet, with a button to add something.
 ///
 /// ```dart
 /// Fluent2EmptyState(title: Text('No files yet'), body: Text('Files you upload or share appear here.'), icon: Fluent2Icon(Fluent2Icons.folder), actionLabel: Text('Upload'), actionIcon: Fluent2Icon(Fluent2Icons.arrowUpload), onAction: upload)
 /// ```
 class Fluent2EmptyState extends StatelessWidget {
-  /// An empty state: [icon] over [title] and [body], with an act when
-  /// [onAction] is set.
+  /// An empty page with [title].
   const Fluent2EmptyState({
     required this.title,
     this.body,
@@ -371,31 +353,28 @@ class Fluent2EmptyState extends StatelessWidget {
     super.key,
   });
 
-  /// What is empty, in a line.
+  /// What is empty, in one line.
   final Widget title;
 
-  /// What would fill it; null shows no line.
+  /// What the user can do about it.
   final Widget? body;
 
-  /// The glyph over [title].
+  /// The icon above the title.
   final Widget icon;
 
-  /// The act's words; null shows no act.
+  /// The label of the button; null shows none.
   final Widget? actionLabel;
 
-  /// The act's glyph; null shows none.
+  /// The icon of the button.
   final Widget? actionIcon;
 
-  /// Called by the act; null shows no act.
+  /// Called when the button is pressed; null disables it.
   final VoidCallback? onAction;
 
-  /// The act button's key, for tests and tours.
+  /// The key of the button, as for a test.
   final Key? actionKey;
 
-  /// How it looks over its component theme
-  /// ([Fluent2ComponentThemes.statusView]): a plate, border, outline, padding and
-  /// least size round the whole part, and the text colour of the text and icons it
-  /// leaves unstyled ([Fluent2Styled]).
+  /// Its style, over [Fluent2ComponentThemes.statusView], around the whole component; see [Fluent2Styled].
   final Fluent2Style? style;
 
   @override
@@ -452,5 +431,5 @@ class Fluent2EmptyState extends StatelessWidget {
   }
 }
 
-/// The disc a state's glyph stands on.
+/// The size of the circle behind the icon.
 const double _disc = 88;

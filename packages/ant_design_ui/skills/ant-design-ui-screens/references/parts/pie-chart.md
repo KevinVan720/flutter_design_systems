@@ -20,11 +20,11 @@ A pie or donut chart shows how a whole is divided.
 - `Widget? center`: What stands in the open middle: a total.
 - `bool legend = true`: Whether the names of the slices stand over it.
 - `AntChartValueFormat? valueFormat`: How the amounts are written.
-- `int? highlighted`: The slice that stands out while none is picked.
-- `String? semanticSummary`: What a screen reader hears of the data; null, a sentence made from it.
-- `AntChartInteraction interaction = AntChartInteraction.tapAndDrag`: Which touches and clicks pick a slice.
+- `int? highlighted`: The index of the slice that stands out while none is picked.
+- `String? semanticSummary`: A sentence about the values, for a screen reader; when null, one is made from them.
+- `AntChartInteraction interaction = AntChartInteraction.tapAndDrag`: Which gestures pick a slice.
 - `ValueChanged<int?>? onActiveSliceChanged`: Called with the picked slice's place, or null when it is let go.
-- `VoidCallback? onShowTable`: Shows the data as a table: offered to a screen reader.
+- `VoidCallback? onShowTable`: Called when a screen reader asks for the values as a table; null doesn't offer it.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
 

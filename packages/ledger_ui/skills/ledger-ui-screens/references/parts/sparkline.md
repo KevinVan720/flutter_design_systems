@@ -15,10 +15,10 @@ A sparkline is a small line without axes that shows where a value is heading.
 
 - `required String label`: Names the series and period.
 - `required List<double> values`: Daily counts in chronological order.
-- `bool baseline = false`: Whether a dotted rule marks the first value.
+- `bool baseline = false`: Whether there is a dotted line at the first value.
 - `double width = 96`: Sets the width of the small plot.
 - `double height = 28`: Sets the height of the small plot.
-- `String Function(double)? format`: How a value prints to a screen reader; null: as a number.
+- `String Function(double)? format`: Writes a value for a screen reader; null writes the number with two decimals.
 
 Used with it: [`LedgerButton`](button.md).
 

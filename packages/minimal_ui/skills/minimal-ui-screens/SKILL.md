@@ -1,15 +1,15 @@
 ---
 name: minimal-ui-screens
 description: >-
-  Builds, changes and checks Flutter screens with the minimal_ui package, the Minimal design system: which part to use for what, its exact names and parameters, how a page is put together on a phone and a desktop, in light and dark, and a checklist to finish with. Use it whenever a Flutter app depends on minimal_ui or imports package:minimal_ui/minimal_ui.dart and any screen, form, list, settings page, dialog, menu, chart, dashboard, navigation or theme is to be made, changed or reviewed.
+  Builds, changes and checks Flutter screens with the minimal_ui package, the Minimal design system: which component to use for what, its exact names and parameters, how a page is laid out on a phone and a desktop, in light and dark mode, and a checklist to finish with. Use it whenever a Flutter app depends on minimal_ui or imports package:minimal_ui/minimal_ui.dart and any screen, form, list, settings page, dialog, menu, chart, dashboard, navigation or theme is to be made, changed or reviewed.
 metadata:
   install-from: package
 ---
 
 # Screens with minimal_ui
 
-Minimal is neutral surfaces, thin lines in place of boxes, small dense type and one accent colour. Rows and forms stand
-straight on the page; what a page is about is said by order, weight and figures that align, not by frames or colour.
+Minimal has neutral backgrounds, thin lines in place of boxes, small text and one accent colour. Rows and forms are directly
+on the page; order, font weight and aligned numbers show what matters, not frames or colour.
 
 ## The order of work
 
@@ -43,11 +43,12 @@ void main() => runApp(
 );
 ```
 
-`MinimalApp` is the whole app: light and dark after the device, page motion, toasts, the words of every part. Put no
-other app widget around it. For a brand colour give it two themes: `MinimalThemeData.from(primary: …)` as `light:` and
+`MinimalApp` is the whole app: light and dark mode as the device has it, page transitions, toasts and ui_core's texts. Put no
+other app widget around it. For your own accent colour give it two themes: `MinimalThemeData.from(primary: …)` as `light:` and
 the same with `brightness: Brightness.dark` as `dark:`.
 
-Icons are `LucideIcons`, handed to a part as `Icon(LucideIcons.plus)`: the part sets their size, stroke and colour.
+Icons are `LucideIcons`, given to a component as `Icon(LucideIcons.plus)`: it sets their size, stroke and
+colour.
 
 ## A page
 
@@ -167,15 +168,15 @@ class _IssuesPageState extends State<IssuesPage> {
 }
 ```
 
-- The body scrolls by itself: put no `ListView` or `SingleChildScrollView` round it. For hundreds of rows set
+- The body scrolls by itself: put no `ListView` or `SingleChildScrollView` around it. For hundreds of rows set
   `scroll: false` on `MinimalScaffold` and give it a `ListView.builder`.
 - Because the body scrolls, its height has no end: a `Row` in it keeps `crossAxisAlignment: CrossAxisAlignment.start`.
-- A page to look through has its act at the end of `MinimalAppBar`, in `actions:`. A form has it in the `footer:` of
-  `MinimalScaffold`; with a sum or a count beside it, as a `MinimalActionBar`. There is no floating button.
-- Two to five main places: `MinimalAppShell.branches` with a `MinimalScaffold` for each. It is a tab bar on a phone, a
+- A page to look through has its main action at the end of `MinimalAppBar`, in `actions:`. A form has it in the `footer:` of
+  `MinimalScaffold`; with a total or a count beside it, as a `MinimalActionBar`. There is no floating button.
+- Two to five main pages: `MinimalAppShell.branches` with a `MinimalScaffold` for each. It is a tab bar on a phone, a
   rail from 600 and a sidebar from 960.
 - Another page: `Navigator.of(context).push(MinimalPageRoute<void>(builder: (context) => const IssuesPage()))`. The bar
-  shows its way back by itself.
+  shows its back button by itself.
 
 ## Which part
 
@@ -221,13 +222,13 @@ class _IssuesPageState extends State<IssuesPage> {
 | A trend inside a row or a tile | `MinimalSparkline` | `MinimalLineChart` |
 | A page of settings | `MinimalFormSection` for each subject, with `MinimalFormRow` in it: the label, and a `MinimalSwitch` or the value as `trailing:` | a `MinimalCard` for each setting |
 | One of two to four short words, all in view | `MinimalSegmentedButton` | `MinimalSelect`: it hides them |
-| One of a few options that need a line of words each | `MinimalSelectionGroup` with `MinimalChoiceRow` | `MinimalSegmentedButton` |
+| One of a few options that need a line of text each | `MinimalSelectionGroup` with `MinimalChoiceRow` | `MinimalSegmentedButton` |
 | Fields of a form | `MinimalTextFormField` in a `MinimalForm`, sent with `MinimalForm.submit(context)` | `MinimalTextField` with checks of your own |
 | The properties of a new thing (due, priority, project) | `MinimalPropertyBar` with `MinimalPropertyPill` | a field with a label for each |
 | Filters over a list | `MinimalFilterBar` | `MinimalTabBar` |
 | Where a piece of work stands | `MinimalStatusIcon` before its title | a coloured row or a coloured title |
-| How one record stands (Paid, Late) | `MinimalTag` or `MinimalStatusBadge` with a `tone:` | words in a colour |
-| The figures of a page | `MinimalStatRow.joined` with two to four `MinimalStat` | a `MinimalCard` for each figure |
+| The status of a record (Paid, Late) | `MinimalTag` or `MinimalStatusBadge` with a `tone:` | coloured text |
+| The main numbers of a page | `MinimalStatRow.joined` with two to four `MinimalStat` | a `MinimalCard` for each number |
 
 Every part, by group, is in [references/parts.md](references/parts.md). A part missing there is missing in the package:
 build it from the parts that exist, in the theme's colours and text styles. Paint one only for a shape that nothing else
@@ -253,32 +254,32 @@ for all other code.
 
 Each rule has a way to check it.
 
-1. **Lines, not boxes.** `MinimalListSection`, `MinimalFormSection`, `MinimalSection`, `MinimalTable` and charts stand
-   straight on the page. `MinimalCard` is for one thing that stands apart (a plan, a note, an order's sum).
-   *Check: no list, form, table or chart stands in a `MinimalCard`, and no card in a card.*
-2. **The accent is spent once.** The plain `MinimalButton` is the page's one act. Others take
+1. **Lines, not boxes.** `MinimalListSection`, `MinimalFormSection`, `MinimalSection`, `MinimalTable` and charts are
+   directly on the page. `MinimalCard` is for one thing that is separate (a plan, a note, an order's total).
+   *Check: no list, form, table or chart is in a `MinimalCard`, and no card in a card.*
+2. **One main action.** The plain `MinimalButton` has the accent colour: it is the page's main action. Others take
    `variant: MinimalButtonVariant.secondary` or `variant: MinimalButtonVariant.ghost`; what deletes takes
    `variant: MinimalButtonVariant.destructive`. *Check: on any page at most one plain `MinimalButton` can be seen.*
-3. **Colour says a state.** It comes from a `MinimalTone` on a `MinimalTag`, a `MinimalStatusBadge` or a `MinimalStat`,
-   always with a word or a figure. *Check: no row, title or surface is coloured for its looks.*
-4. **Figures align.** Money, days and times come from `MinimalFormat`; an id, a time or a code stands in
-   `theme.text.mono`, a leading figure in `theme.text.figure`. In a list they stand in `meta:` of `MinimalListTile`, with one
-   `metaWidth:` for all rows, so that what stands before them aligns too. *Check: go down the end of a list: marks stand
-   under marks and figures end on one line.*
-5. **Small headings.** `MinimalSection`, `MinimalFormSection` and `MinimalSectionHeader` print their title in small
-   capitals by themselves: write it as a sentence begins. `theme.text.h1` and larger are for a page that is one text.
-   *Check: no words typed in capitals; no heading larger than the bar's title on a page of lists.*
+3. **Colour shows a state.** It comes from a `MinimalTone` on a `MinimalTag`, a `MinimalStatusBadge` or a `MinimalStat`,
+   always with a word or a number. *Check: no row, title or background is coloured as decoration.*
+4. **Numbers align.** Money, days and times come from `MinimalFormat`; an id, a time or a code is in `theme.text.mono`, a
+   number that matters in `theme.text.figure`. In a list they are in `meta:` of `MinimalListTile`, with one `metaWidth:` for
+   all rows, so that what is before them aligns too. *Check: go down the end of a list: icons are below icons, and numbers
+   end on one line.*
+5. **Small headings.** `MinimalSection`, `MinimalFormSection` and `MinimalSectionHeader` show their title in small
+   capitals by themselves: write it in sentence case. `theme.text.h1` and larger are for a page that is one text.
+   *Check: no text typed in capitals; no heading larger than the bar's title on a page of lists.*
 6. **Dense, and the same everywhere.** A `MinimalListTile` is 44 high, with `dense: true` 36; a button, a field and a select in one
-   line share their height. For more or less room set `density:` on `MinimalApp`, never a height on one part.
-   *Check: no `SizedBox` with a height and no `Padding` round a row, a field or a button.*
-7. **Quiet words are quiet by role.** A second line, a note and a caption take `theme.text.caption` or
-   `theme.colors.mutedForeground`; no third grey. *Check: no `TextStyle(`, no opacity on words.*
-8. **Its own distances.** `MinimalSpacing.s24` between parts of a page, `MinimalSpacing.s16` between fields,
+   line share their height. For more or less space set `density:` on `MinimalApp`, never a height on one component.
+   *Check: no `SizedBox` with a height and no `Padding` around a row, a field or a button.*
+7. **Supporting text has its own style.** A second line, a note and a caption take `theme.text.caption` or
+   `theme.colors.mutedForeground`; no third grey. *Check: no `TextStyle(`, no opacity on text.*
+8. **Its own spacing.** `MinimalSpacing.s24` between sections of a page, `MinimalSpacing.s16` between fields,
    `MinimalSpacing.s8` between things in a row, `MinimalSpacing.s40` between two columns.
    *Check: no other number in a `SizedBox`, a `Padding` or the `spacing:` of a `Row` or `Column`.*
 9. **A width for reading.** `MinimalScaffold` takes `maxWidth: MinimalLayout.contentWidth(context)` for one list and
    `maxWidth: MinimalLayout.formWidth(context)` for a form or settings; a page of two columns goes to 1200.
-   *Check at 1440: a label and its control are never more than 640 apart, and no page of several parts is one narrow
+   *Check at 1440: a label and its control are never more than 640 apart, and no page of several sections is one narrow
    column beside an empty half.*
 
 ## Never
@@ -292,9 +293,9 @@ Each rule has a way to check it.
 - No copy by hand of a part that exists: no `GestureDetector` or `Container` made into a button, a chip, a card, a tag or
   a bar. The part brings the keyboard, the screen reader, the states and the touch size; the copy brings none.
 - No colour, shadow, gradient, corner, font size or font weight of your own where the theme has one.
-- No shadow on the page: only what floats (a menu, a dialog, a toast) casts one, and it brings its own.
+- No shadow on the page: only what floats (a menu, a dialog, a toast) has one, and it brings its own.
 - No filled panel behind a group, no icon in a coloured square, no emoji, no gradient.
-- No second accent. A colour of a category stands in a small dot or a chart.
+- No second accent colour. The colour of a category is a small dot or a chart.
 
 ## Check until every line passes
 

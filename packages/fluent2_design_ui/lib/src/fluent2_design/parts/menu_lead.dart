@@ -1,11 +1,5 @@
-/// One current row in an open menu, as Fluent's menus and Windows' keep one:
-/// the hand that moved last leads. Opened by a key, the keys lead and the
-/// row in focus shows Fluent's focus ring; opened by a pointer, no row
-/// lights until the pointer or a key moves. A pointer moving over a row
-/// lights it in the hover fill and takes the focus there, so the keys go on
-/// from it; a key leads again, the ring on its row and the pointer's fill
-/// put out until the pointer moves. Plumbing of the menus; pages never
-/// place one.
+/// Decides which row of an open menu is highlighted: the focused one after a
+/// key press, the hovered one after a mouse move.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -16,10 +10,8 @@ import 'package:flutter/widgets.dart';
 bool _keysLast = false;
 bool _routed = false;
 
-/// Watches which hand moves last, a key or a pointer, for a menu that opens
-/// a frame after the key or click that opened it (a split button):
-/// its control calls this as it builds. Idempotent; it watches again after
-/// the keyboard's handlers are cleared (as between tests).
+/// Starts watching whether the last input was a key or the mouse. Safe to call
+/// more than once.
 void fluent2WatchInput() {
   HardwareKeyboard.instance
     ..removeHandler(_key)
@@ -29,9 +21,7 @@ void fluent2WatchInput() {
   GestureBinding.instance.pointerRouter.addGlobalRoute(_pointer);
 }
 
-/// Whether a key, not a pointer, moved last ([fluent2WatchInput]), or a key
-/// is held as it is asked (a menu opened in the key's own handler): a
-/// browser's `:focus-visible`, for an open menu's first highlighted row.
+/// Whether the last input was a key rather than the mouse.
 bool fluent2KeysLed() =>
     _keysLast ||
     HardwareKeyboard.instance.logicalKeysPressed.any(
@@ -64,21 +54,18 @@ void _pointer(PointerEvent event) {
   if (event is PointerDownEvent) _keysLast = false;
 }
 
-/// The rows of an open menu in [child], one of them current: the keys lead
-/// first when [keys] (the menu opened by a key). Each row's surface reads
-/// [Fluent2MenuLead.of] for what to draw.
+/// Highlights one row at a time in the menu [child].
 class Fluent2MenuLead extends StatefulWidget {
-  /// The lead of the menu in [child].
+  /// Highlights the rows of [child].
   const Fluent2MenuLead({required this.keys, required this.child, super.key});
 
-  /// Whether the keys lead as it opens.
+  /// Whether the menu was opened with a key.
   final bool keys;
 
   /// The menu's rows.
   final Widget child;
 
-  /// The lead of the menu round [context]; null outside an open menu (a
-  /// menu drawn in place on a page), where a row draws what its states say.
+  /// The state of the open menu around [context]; null outside one.
   static Fluent2MenuLeadState? of(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<_Lead>()?.state;
 
@@ -92,7 +79,7 @@ class Fluent2MenuLead extends StatefulWidget {
   }
 }
 
-/// What an open menu's rows draw: [shown] filters a row's states.
+/// Which rows of an open menu are highlighted.
 class Fluent2MenuLeadState extends State<Fluent2MenuLead> {
   late bool _keys = widget.keys;
   // Whether the pointer has moved over the menu since it opened: a menu
@@ -110,17 +97,15 @@ class Fluent2MenuLeadState extends State<Fluent2MenuLead> {
     super.dispose();
   }
 
-  /// A row's [states] as the lead draws them: the focus ring only while the
-  /// keys lead, the pointer's fill only while the pointer does.
+  /// [states] of a row without the focus or the hover that shouldn't show now.
   Set<WidgetState> shown(Set<WidgetState> states) {
     if (_keys) return states.difference(const {WidgetState.hovered});
     if (_moved) return states.difference(const {WidgetState.focused});
     return states.difference(const {WidgetState.hovered, WidgetState.focused});
   }
 
-  /// The pointer moved over the row holding [node]: it leads, and the
-  /// focus follows it there when the menu holds the focus (a field's menu
-  /// leaves it in the field).
+  /// Tells that the mouse moved over the row with [node], which then takes the
+  /// focus.
   void pointed(FocusNode? node) {
     if (_keys || !_moved) {
       setState(() {

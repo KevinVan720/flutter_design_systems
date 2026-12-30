@@ -18,12 +18,12 @@ A number field takes a number, typed or changed in steps.
 - `required ValueChanged<int>? onChanged`: Keeps the field and the total in sync.
 - `int min = 0`: Smallest quantity allowed.
 - `int max = 99`: Largest quantity allowed.
-- `int step = 1`: How far one press of a key moves the number: one by default.
+- `int step = 1`: How much a button changes it.
 - `String? semanticLabel`: Identifies the quantity being adjusted.
-- `String? decreaseLabel`: What a screen reader calls the minus key, before `semanticLabel`; null names it by its step in the reader's digits, after `semanticLabel` ("Quantity −1").
-- `String? increaseLabel`: What a screen reader calls the plus key, before `semanticLabel`; null names it by its step in the reader's digits, after `semanticLabel` ("Quantity +1").
-- `String Function(int)? valueText`: A number as the window shows it and a screen reader hears it ("45 min"); the number in the reader's digits otherwise.
-- `String? errorText`: What is wrong with the number, under the stepper beside a red lamp, as a text field shows it; the window says it is invalid.
+- `String? decreaseLabel`: The name of the button for less, for a screen reader, which reads `semanticLabel` after it; null reads `semanticLabel` with the step, as "Quantity −1".
+- `String? increaseLabel`: The name of the button for more, for a screen reader, which reads `semanticLabel` after it; null reads `semanticLabel` with the step, as "Quantity +1".
+- `String Function(int)? valueText`: Writes the number, as "45 min"; null writes it in the user's language.
+- `String? errorText`: The error text under it.
 
 ## Choose a quantity
 

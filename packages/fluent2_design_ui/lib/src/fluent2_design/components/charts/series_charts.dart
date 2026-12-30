@@ -17,28 +17,27 @@ import '../../theme.dart';
 import 'charts.dart';
 import '../../styled.dart';
 
-/// One line or area of a [Fluent2LineChart] or [Fluent2AreaChart].
+/// A series of a [Fluent2LineChart] or a [Fluent2AreaChart].
 ///
 /// ```dart
 /// Fluent2ChartSeries('Sent', const [3, 5, 4, 7])
 /// ```
 @immutable
 class Fluent2ChartSeries {
-  /// A series called [name].
+  /// A series with [name] and [values].
   const Fluent2ChartSeries(this.name, this.values, {this.hue});
 
-  /// What it is; its legend entry and its card's line.
+  /// The name, shown in the legend.
   final String name;
 
-  /// Its value at each label, the same count as the chart's labels.
+  /// The values, one for each label of the chart. Below zero they are drawn as zero.
   final List<double> values;
 
-  /// Its colour; null takes the next of the fixed order, or the brand when it
-  /// stands alone.
+  /// The colour; when null, the next of the charts, or the brand colour for a single series.
   final Fluent2ChartHue? hue;
 }
 
-/// The round number at or over [v].
+/// A round number of [v] or more, for the top of the axis.
 double _niceTop(double v) {
   if (v <= 0) return 1;
   final power = math.pow(10, (math.log(v) / math.ln10).floor()).toDouble();
@@ -94,7 +93,7 @@ class _Plot extends StatelessWidget {
   final String Function(double value)? valueLabel;
   final Color? ground;
 
-  /// The chart's own style, read by its crosshair's card.
+  /// The chart's style.
   final Fluent2Style? style;
 
   String _say(BuildContext context, double v) =>
@@ -448,8 +447,7 @@ class _PlotPainter extends CustomPainter {
   final List<String> labels;
   final List<Color> colors;
 
-  /// Fluent's focus ring (its outer and inner strokes) round the point the
-  /// keys are on; null while the focus doesn't show.
+  /// The colours of the focus ring; null when it isn't shown.
   final (Color, Color)? focus;
   final double top;
   final List<String> ticks;
@@ -473,7 +471,7 @@ class _PlotPainter extends CustomPainter {
     maxLines: 1,
   )..layout();
 
-  /// What [read] takes from [words]' painter, the painter disposed.
+  /// A measure of [words] in [style].
   double _measure(
     String words,
     TextStyle style,
@@ -651,11 +649,8 @@ class _PlotPainter extends CustomPainter {
   }
 }
 
-/// Lines across a shared run of [labels]: one axis from zero, a recessive
-/// grid, 2 lines in the data hues, the last or the hovered point marked with an
-/// 8 dot ringed in the background. Two or more series get a legend, and up to four
-/// their names at the line ends. Hover or a drag shows a crosshair and a card
-/// of the values. Read as [semanticLabel], then where each series starts and ends.
+/// Lines for values over time or another order. Hovering or dragging shows the values at a point. The axis starts at
+/// zero.
 ///
 /// ```dart
 /// Fluent2LineChart(semanticLabel: 'Files shared', labels: const ['Mon', 'Tue', 'Wed'], series: const [Fluent2ChartSeries('You', [3, 5, 4])])
@@ -678,36 +673,31 @@ class Fluent2LineChart extends StatelessWidget {
   /// The lines.
   final List<Fluent2ChartSeries> series;
 
-  /// The run along the bottom.
+  /// The labels along the bottom, one for each value.
   final List<String> labels;
 
-  /// What it shows.
+  /// What the chart shows, for a screen reader.
   final String? semanticLabel;
 
-  /// The plot's height, axis labels included.
+  /// The height, with the labels but without the legend.
   final double height;
 
-  /// A value's words; null says the number.
+  /// Writes a value as text; the plain number when null.
   final String Function(double value)? valueLabel;
 
-  /// The colour it stands on (the marks' ring); null is the surface.
+  /// The background it is on, for the ring around the points; the surface colour when null.
   final Color? background;
 
-  /// How it looks over its component theme
-  /// ([Fluent2ComponentThemes.charts]): a plate, border, outline, padding and
-  /// least size round the whole part, and the text colour of the text and icons it
-  /// leaves unstyled ([Fluent2Styled]).
+  /// Its style, over [Fluent2ComponentThemes.charts], around the whole component; see [Fluent2Styled].
   ///
   /// Also uses `depth` and `shadows`.
   final Fluent2Style? style;
 
-  /// Whether a "Show data table" disclosure under the chart opens its
-  /// values as a table for anyone. A screen reader's "Show data table"
-  /// opens the table either way.
+  /// Whether a "Show data table" button under the chart shows the values as a table. A screen reader can always ask for
+  /// the table.
   final bool showTableToggle;
 
-  /// The table's first column heading (what the rows are: "Month"); none
-  /// when null.
+  /// The heading of the table's first column, such as "Month".
   final String? labelHeader;
 
   @override
@@ -759,8 +749,7 @@ class Fluent2LineChart extends StatelessWidget {
   }
 }
 
-/// [Fluent2LineChart] with each line washed down to the baseline at 16% of its
-/// hue: how much, more than where it went.
+/// A [Fluent2LineChart] with the area below each line coloured, for amounts.
 ///
 /// ```dart
 /// Fluent2AreaChart(semanticLabel: 'Storage used', labels: const ['Jan', 'Feb', 'Mar'], series: const [Fluent2ChartSeries('Used', [12, 18, 21])])
@@ -783,36 +772,31 @@ class Fluent2AreaChart extends StatelessWidget {
   /// The areas.
   final List<Fluent2ChartSeries> series;
 
-  /// The run along the bottom.
+  /// The labels along the bottom, one for each value.
   final List<String> labels;
 
-  /// What it shows.
+  /// What the chart shows, for a screen reader.
   final String? semanticLabel;
 
-  /// The plot's height, axis labels included.
+  /// The height, with the labels but without the legend.
   final double height;
 
-  /// A value's words; null says the number.
+  /// Writes a value as text; the plain number when null.
   final String Function(double value)? valueLabel;
 
-  /// The colour it stands on (the marks' ring); null is the surface.
+  /// The background it is on, for the ring around the points; the surface colour when null.
   final Color? background;
 
-  /// How it looks over its component theme
-  /// ([Fluent2ComponentThemes.charts]): a plate, border, outline, padding and
-  /// least size round the whole part, and the text colour of the text and icons it
-  /// leaves unstyled ([Fluent2Styled]).
+  /// Its style, over [Fluent2ComponentThemes.charts], around the whole component; see [Fluent2Styled].
   ///
   /// Also uses `depth` and `shadows`.
   final Fluent2Style? style;
 
-  /// Whether a "Show data table" disclosure under the chart opens its
-  /// values as a table for anyone. A screen reader's "Show data table"
-  /// opens the table either way.
+  /// Whether a "Show data table" button under the chart shows the values as a table. A screen reader can always ask for
+  /// the table.
   final bool showTableToggle;
 
-  /// The table's first column heading (what the rows are: "Month"); none
-  /// when null.
+  /// The heading of the table's first column, such as "Month".
   final String? labelHeader;
 
   @override
@@ -864,40 +848,38 @@ class Fluent2AreaChart extends StatelessWidget {
   }
 }
 
-/// One part of a [Fluent2PieChart].
+/// A slice of a [Fluent2PieChart].
 ///
 /// ```dart
 /// Fluent2PieSlice('Documents', 40)
 /// ```
 @immutable
 class Fluent2PieSlice {
-  /// A part called [label], worth [value].
+  /// A slice with [label] and [value].
   const Fluent2PieSlice(this.label, this.value, {this.valueText, this.hue})
     : assert(value >= 0, 'a slice is never negative');
 
-  /// What it is.
+  /// The name.
   final String label;
 
-  /// Its share, against the others'.
+  /// How large it is, compared with the others.
   final double value;
 
-  /// Its value's words; null says the number.
+  /// The value as text, such as "42%"; the plain number when null.
   final String? valueText;
 
-  /// Its colour; null takes the next of the fixed order.
+  /// The colour; the next of the charts when null.
   final Fluent2ChartHue? hue;
 }
 
-/// Parts of a whole as a donut: the data hues in fixed order with 2 gaps
-/// between them, past five parts the rest folded into a neutral "Other", a
-/// legend of every part with its value beside it. The pointer on a part sets
-/// the others back and says it in the hole. Read as [semanticLabel], then each part.
+/// A ring that shows how a whole is divided, with a legend. When there are more than five slices, it shows the first
+/// four and puts the rest together as "Other".
 ///
 /// ```dart
 /// Fluent2PieChart(semanticLabel: 'Storage', slices: const [Fluent2PieSlice('Documents', 40), Fluent2PieSlice('Photos', 25)])
 /// ```
 class Fluent2PieChart extends StatefulWidget {
-  /// A donut of [slices].
+  /// A ring with [slices].
   const Fluent2PieChart({
     this.style,
     super.key,
@@ -911,37 +893,32 @@ class Fluent2PieChart extends StatefulWidget {
     this.labelHeader,
   });
 
-  /// The parts, largest first reads best.
+  /// The slices. Put the largest first.
   final List<Fluent2PieSlice> slices;
 
-  /// What it shows.
+  /// What the chart shows, for a screen reader.
   final String? semanticLabel;
 
-  /// The donut's side.
+  /// The width and height of the ring.
   final double size;
 
-  /// The ring's thickness.
+  /// The thickness of the ring.
   final double thickness;
 
-  /// What stands in the hole when nothing is hovered.
+  /// Shown in the middle while no slice is picked.
   final Widget? center;
 
-  /// The colour it stands on; null is the surface.
+  /// The background it is on; the surface colour when null.
   final Color? background;
 
-  /// How it looks over its component theme
-  /// ([Fluent2ComponentThemes.charts]): a plate, border, outline, padding and
-  /// least size round the whole part, and the text colour of the text and icons it
-  /// leaves unstyled ([Fluent2Styled]).
+  /// Its style, over [Fluent2ComponentThemes.charts], around the whole component; see [Fluent2Styled].
   final Fluent2Style? style;
 
-  /// Whether a "Show data table" disclosure under the chart opens its
-  /// values as a table for anyone. A screen reader's "Show data table"
-  /// opens the table either way.
+  /// Whether a "Show data table" button under the chart shows the values as a table. A screen reader can always ask for
+  /// the table.
   final bool showTableToggle;
 
-  /// The table's first column heading (what the rows are: "Month"); none
-  /// when null.
+  /// The heading of the table's first column, such as "Month".
   final String? labelHeader;
 
   @override
@@ -1164,12 +1141,10 @@ class _DonutPainter extends CustomPainter {
     required this.focus,
   });
 
-  /// Fluent's focus ring (its outer and inner strokes) round the part the
-  /// keys are on; null while the focus doesn't show.
+  /// The colours of the focus ring; null when it isn't shown.
   final (Color, Color)? focus;
 
-  /// ui_core's slices: each part's angles from the top, clockwise (the other
-  /// way right to left).
+  /// The slices with their angles.
   final List<RawPieSliceDetails> slices;
   final List<Color> colors;
   final double thickness;

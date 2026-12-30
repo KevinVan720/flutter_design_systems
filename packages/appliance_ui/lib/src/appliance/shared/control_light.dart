@@ -4,17 +4,15 @@ import '../finish.dart';
 import '../material.dart';
 import '../theme.dart';
 
-/// Intensity of the pilot light for the control's current state: lit under
-/// the keyboard's focus. A pointer passing over lights nothing: an appliance
-/// doesn't answer a hand that hasn't touched it.
+/// How bright the light of a control is for [states]: it is on only with the
+/// keyboard focus, not under the pointer.
 double applianceControlLight(Set<WidgetState> states) {
   if (states.contains(WidgetState.disabled)) return 0;
   return states.contains(WidgetState.focused) ? 0.78 : 0;
 }
 
-/// The focus backlight of a part whose lamp is already [lit]: a brighter
-/// lamp would barely show, so the part's light leaks from under it instead.
-/// Clear when the part is unfocused, disabled or its lamp is out.
+/// The light below a control whose own light is already [lit], when it has the
+/// keyboard focus; transparent otherwise.
 Color applianceLitFocus(
   ApplianceColors c,
   Set<WidgetState> states, {
@@ -26,9 +24,9 @@ Color applianceLitFocus(
     ? c.focus
     : c.focus.withValues(alpha: 0);
 
-/// Brightens the lens without changing its latched state or its housing.
+/// The small light of a control, which gets brighter with the keyboard focus.
 class ApplianceControlLamp extends StatelessWidget {
-  /// A pilot lens showing the latched value and current input state.
+  /// A light for a control in [states].
   const ApplianceControlLamp({
     super.key,
     required this.lit,
@@ -37,17 +35,17 @@ class ApplianceControlLamp extends StatelessWidget {
     this.size,
   });
 
-  /// Whether the indicator is latched on.
+  /// Whether it is on.
   final bool lit;
 
-  /// The interaction states of the surrounding control.
+  /// The states of the control.
   final Set<WidgetState> states;
 
-  /// The lens colour, or the theme signal when omitted.
+  /// The colour; null uses the accent colour.
   final Color? color;
 
-  /// A round lens's diameter, a long one's height; the theme's
-  /// [ApplianceLampStyle.size] when null.
+  /// The diameter, or the height of a long one; null uses
+  /// [ApplianceLampStyle.size] of the theme.
   final double? size;
 
   @override

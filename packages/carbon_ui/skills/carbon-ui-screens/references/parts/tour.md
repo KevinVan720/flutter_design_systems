@@ -14,22 +14,22 @@ A tour leads people through a screen, one part at a time.
 `CarbonTour(…)`
 
 - `required List<CarbonTourStep> steps`: The steps in order, each a CarbonTourStep: the key of the part it points at (none: a card in the middle of the screen, as the last word here), its title and its words, and a picture over the title if it has one.
-- `required int? step`: The step shown; null: no tour.
-- `required ValueChanged<int?> onStepChanged`: Called with the step to show next; null when the tour ends.
-- `required Widget child`: The screen the tour walks.
-- `VoidCallback? onFinish`: Called when Done ends the tour on its last step.
-- `VoidCallback? onSkip`: Called when Skip or Escape ends the tour early.
+- `required int? step`: The index of the current step; null while there is no tour.
+- `required ValueChanged<int?> onStepChanged`: Called with the index of the step to show, or null when the tour ends.
+- `required Widget child`: The screen that the tour is about.
+- `VoidCallback? onFinish`: Called when people press "Done" on the last step.
+- `VoidCallback? onSkip`: Called when people leave the tour early, with "Skip" or Escape.
 
 ## Its pieces
 
 `CarbonTourStep(…)`
 
-- `GlobalKey<State<StatefulWidget>>? target`: The key of the part the step points at; null: no part.
-- `required String title`: What the step is about: its card's title, and the name a screen reader hears with the step's place ("Search, Step 1 of 3").
-- `required String body`: What the card says.
-- `Widget? media`: A picture over the title; null: none.
-- `RawPopoverSide side = RawPopoverSide.below`: The side of the target the card stands on; it flips to the other side when that one lacks room.
-- `bool targetInteractive = false`: Whether the target takes pointers through the spotlight.
+- `GlobalKey<State<StatefulWidget>>? target`: The key of the widget it points at; null shows it in the middle of the screen.
+- `required String title`: The title.
+- `required String body`: The text below the title.
+- `Widget? media`: A picture above the title.
+- `RawPopoverSide side = RawPopoverSide.below`: The side of the target it is on, when there is room.
+- `bool targetInteractive = false`: Whether the target can be pressed during this step.
 
 Used with it: [`CarbonButton`](button.md).
 

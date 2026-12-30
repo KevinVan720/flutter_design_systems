@@ -1,18 +1,14 @@
-/// Where Ledger's surfaces come from. The `ledger_ui` package bundles Inter
-/// Tight, Instrument Serif and IBM Plex Mono and sets [ledgerFontPackage] to
-/// its own name; a host app that bundles the typefaces itself leaves it null.
+/// Where Ledger's fonts come from, and how a test loads them.
 library;
 
 import 'package:ui_core/ui_core.dart' show rawLoadFonts;
 
-/// The package that bundles Ledger's surfaces, or null when the app does. Every
-/// Ledger text style names its family under it, as Flutter registers it.
+/// The package that holds Ledger's fonts; null if the app holds them itself.
 // ignore: unnecessary_nullable_for_final_variable_declarations, the package's build names it.
 const String? ledgerFontPackage = 'ledger_ui';
 
-/// [family] under the name Flutter registers it by: `PlexMono` when the app
-/// bundles it, `packages/ledger_ui/PlexMono` from the package. A test that
-/// loads the typefaces itself loads them under this name.
+/// The name under which Flutter knows [family], for a test that loads a font
+/// itself.
 ///
 /// ```dart
 /// final loader = FontLoader(ledgerFontFamily('PlexMono'))..addFont(bytes);
@@ -21,27 +17,21 @@ const String? ledgerFontPackage = 'ledger_ui';
 String ledgerFontFamily(String family) =>
     ledgerFontPackage == null ? family : 'packages/$ledgerFontPackage/$family';
 
-/// The surfaces Ledger bundles, by family, each file's name under
-/// `assets/fonts/`.
+/// Ledger's fonts and their files in `assets/fonts/`.
 const Map<String, List<String>> _faces = {
   'InterTight': ['InterTight-Variable'],
   'InstrumentSerif': ['InstrumentSerif-Regular', 'InstrumentSerif-Italic'],
   'PlexMono': ['PlexMono-Regular', 'PlexMono-Medium'],
 };
 
-/// Loads the surfaces Ledger bundles and the Lucide icon font its parts draw their
-/// glyphs from into a widget test.
+/// Loads Ledger's fonts and icons in a widget test. An app doesn't need it.
 ///
-/// An app needs no call: Flutter registers a package's fonts as it starts, and
-/// on the web before the first frame. `flutter_test` doesn't, and draws text in
-/// its test font until a test loads them, as a golden does:
+/// A font that can't be loaded is reported, and the others are loaded all the
+/// same.
 ///
 /// ```dart
 /// setUpAll(ledgerLoadFonts);
 /// ```
-///
-/// A font file that can't be loaded is reported by name, and the rest still
-/// load: an app that waits for this before `runApp` always starts.
 Future<void> ledgerLoadFonts() => rawLoadFonts({
   for (final MapEntry(key: family, value: files) in _faces.entries)
     ledgerFontFamily(family): [

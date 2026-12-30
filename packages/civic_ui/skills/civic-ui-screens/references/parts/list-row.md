@@ -19,13 +19,13 @@ A list row shows one item of a list: its name, and a second line where needed.
 - `Widget? leading`: An icon before the label.
 - `Widget? trailing`: A status at the end.
 - `VoidCallback? onTap`: Runs when the reader activates the component. Leave it unset for a read-only item.
-- `bool opensInPlace = false`: Whether `onTap` opens something on this page (a dialog, a sheet, a viewer) rather than going somewhere: a screen reader then hears the row as a button, not a link.
+- `bool opensInPlace = false`: Whether `onTap` opens something on this page, such as a dialog.
 - `bool showRule = true`: Draws a separator below the row.
 - `bool showChevron = true`: Whether a row that goes somewhere ends in a chevron.
 - `Widget? endIcon`: Replaces the row’s trailing chevron.
 - `bool selected = false`: Whether its record is open beside the list.
 - `String? semanticLabel`: Names the component for a screen reader.
-- `String? semanticValue`: What a row that goes somewhere holds, read after its name ("Current step"); null reads nothing more.
+- `String? semanticValue`: A value that a screen reader says after the name, such as "Current step".
 - `FocusNode? focusNode`: Supplies a focus node owned and disposed by the caller.
 
 ## Read a message

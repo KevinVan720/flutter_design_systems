@@ -8,29 +8,24 @@ import '../../book_marks.dart';
 import '../../parts/engraving.dart';
 import '../../theme.dart';
 
-/// The guilloche rosette (`art.guilloche`), a banknote's turned ornament
-/// on its 400 grid scaled to its box: eighteen waved rings (r 150 ± 24, ten
-/// waves) at .45 and twelve inside (r 100 ± 9, sixteen waves) at .4, in
-/// [color] (the green by default). Another [form] (the theme's
-/// [LedgerPaper.guilloche]) engraves a medallion of waves or the lathe's
-/// turned rings instead. Drawn behind a card's surface and as a page's watermark; it
-/// says nothing to a screen reader.
+/// An engraved pattern, as on a banknote, for the background of a card.
+///
+/// A screen reader skips it.
 ///
 /// ```dart
 /// LedgerGuilloche(size: 320)
 /// ```
 class LedgerGuilloche extends StatelessWidget {
-  /// A guilloche [size] across, in [color].
+  /// A pattern, [size] wide.
   const LedgerGuilloche({this.size = 400, this.color, this.form, super.key});
 
   /// Its width and height.
   final double size;
 
-  /// Its text colour; null takes the green.
+  /// Its colour; null takes the accent colour.
   final Color? color;
 
-  /// Its form; null takes the theme's ([LedgerPaper.guilloche]: the
-  /// rosette).
+  /// Its form; null takes [LedgerPaper.guilloche] of the theme.
   final LedgerGuillocheForm? form;
 
   @override
@@ -61,11 +56,7 @@ class LedgerGuilloche extends StatelessWidget {
   }
 }
 
-/// Waves across the 400 grid, as a banknote's field: twenty-two interlaced
-/// sine lines (six waves) whose swing swells to the middle and closes at
-/// the edges, at .45, held in a medallion: cut to a ring 186 round and
-/// framed by it and a second ring 6 past it, as the rosette and the
-/// lathe stand round.
+/// Paints the waves.
 class _WavePainter extends CustomPainter {
   _WavePainter(this.color);
 
@@ -113,9 +104,7 @@ class _WavePainter extends CustomPainter {
   bool shouldRepaint(_WavePainter old) => old.color != color;
 }
 
-/// The lathe's turned rings on the 400 grid: twenty-four rings from 40 to
-/// 186 round, each rippled finely (forty-eight ripples, ± 1.6) as the tool
-/// cuts it, at .4.
+/// Paints the rings.
 class _LathePainter extends CustomPainter {
   _LathePainter(this.color);
 
@@ -188,22 +177,19 @@ class _RosettePainter extends CustomPainter {
   bool shouldRepaint(_RosettePainter old) => old.color != color;
 }
 
-/// A banknote's border (`art.guilloche_band`): ten interlaced sine waves
-/// (eighteen across) on a 600 by 14 strip stretched to its width, in
-/// [color] at .45: the head of a receipt, a cheque and a form. Says
-/// nothing to a screen reader.
+/// A strip of engraved waves, as on the border of a banknote.
 ///
 /// ```dart
 /// LedgerGuillocheBand()
 /// ```
 class LedgerGuillocheBand extends StatelessWidget {
-  /// A band [height] tall, in [color].
+  /// A strip, [height] high.
   const LedgerGuillocheBand({this.height = 14, this.color, super.key});
 
-  /// The band's height.
+  /// Its height.
   final double height;
 
-  /// Its text colour; null takes the green.
+  /// Its colour; null takes the accent colour.
   final Color? color;
 
   @override
@@ -264,15 +250,13 @@ class _BandPainter extends CustomPainter {
   bool shouldRepaint(_BandPainter old) => old.color != color;
 }
 
-/// A card's chip, engraved (`art.chip_art`) on its 40 by 30 grid fitted
-/// in its box: the rounded plate, its contact lines and a hatched pad, in
-/// [color].
+/// The chip of a bank card.
 ///
 /// ```dart
 /// LedgerCardChip(width: 42, height: 32, color: Color(0xD1EFE9DD))
 /// ```
 class LedgerCardChip extends StatelessWidget {
-  /// A chip [width] by [height], in [color].
+  /// A chip, [width] wide and [height] high.
   const LedgerCardChip({
     required this.width,
     required this.height,
@@ -280,13 +264,13 @@ class LedgerCardChip extends StatelessWidget {
     super.key,
   });
 
-  /// The chip's width.
+  /// Its width.
   final double width;
 
-  /// The chip's height.
+  /// Its height.
   final double height;
 
-  /// Its text colour.
+  /// Its colour.
   final Color color;
 
   @override
@@ -353,26 +337,19 @@ class _ChipPainter extends CustomPainter {
   bool shouldRepaint(_ChipPainter old) => old.color != color;
 }
 
-/// A tear line of punched holes: a hole of the darker paper,
-/// shaded by the rule's colour, 2.1
-/// round (fading out by 2.6) every 9 along a strip 6 tall, whole holes
-/// only, the spare length split between its ends (a hole cut at an end
-/// reads as sliced by a slip's notch); [vertical] runs it down. Another
-/// [edge] (the theme's [LedgerMarks.slipEdge]) tears, pinks, deckles or
-/// rules the line instead, in the same strip. Says nothing.
+/// The edge where a receipt or a ticket would be torn.
 ///
 /// ```dart
 /// LedgerPerforation()
 /// ```
 class LedgerPerforation extends StatelessWidget {
-  /// A tear line across, or down when [vertical].
+  /// An edge across, or down if [vertical].
   const LedgerPerforation({this.vertical = false, this.edge, super.key});
 
-  /// Whether the line runs down rather than across.
+  /// Whether it runs from top to bottom.
   final bool vertical;
 
-  /// How the slip parts there; null takes the theme's
-  /// ([LedgerMarks.slipEdge]: punched holes).
+  /// Its form; null takes [LedgerMarks.slipEdge] of the theme.
   final LedgerSlipEdge? edge;
 
   @override
@@ -404,9 +381,7 @@ class LedgerPerforation extends StatelessWidget {
   }
 }
 
-/// A tear line drawn as a line down the strip's middle: torn (an uneven
-/// run of short tears), pinked (an even zigzag, 6 a tooth), deckled (a soft
-/// wave) or straight (a rule), a hair thick.
+/// Paints the edges that are a line.
 class _EdgePainter extends CustomPainter {
   _EdgePainter(this.edge, this.color, this.vertical);
 
@@ -526,18 +501,15 @@ class _PerfPainter extends CustomPainter {
       old.color != color || old.vertical != vertical;
 }
 
-/// A page's watermark: the guilloche rosette in the green
-/// at .36, fading out down its lower half (a phone's, 360 round), or at.
-/// 42 fading out from its middle (the desktop's, 300 round), placed as
-/// Ledger places it over the page's column (top −10, right −150 on a
-/// phone; top 156, left 476 from 1024). Stand it as a screen's backdrop
-/// (`LedgerScreen(backdrop: const LedgerWatermark())`); it says nothing.
+/// The watermark of a page, for [LedgerScreen.backdrop].
+///
+/// It isn't there if the theme's [LedgerPaper.watermark] is false.
 ///
 /// ```dart
 /// LedgerWatermark()
 /// ```
 class LedgerWatermark extends StatelessWidget {
-  /// A page's watermark.
+  /// A watermark.
   const LedgerWatermark({super.key});
 
   @override

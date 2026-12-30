@@ -1,4 +1,4 @@
-/// A clock time: the date picker in its time mode.
+/// A picker for a time of day.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -7,22 +7,17 @@ import 'package:flutter/widgets.dart';
 import '../component_themes.dart';
 import 'date_picker.dart';
 
-/// A clock time — a reminder, an opening hour, a quiet-hours end: the
-/// [MinimalDatePicker] in its time mode. `compact` (the default) is a form
-/// row whose mono value opens two scrolling columns, hours and minutes, in
-/// a popover; on a phone-wide window (under [MinimalLayout.compact]), or with
-/// [confirmSelection], in a sheet that commits on Done;
-/// `wheel` stands the columns on the page. Minimal prints the 24-hour clock
-/// unless [use24HourFormat] is false.
+/// A form row for a time of day, such as a reminder: a [MinimalDatePicker] for
+/// a time only.
 ///
-/// The time is a [DateTime]'s hour and minute, as [MinimalDatePicker]'s time
-/// mode takes it: a change keeps [value]'s date and sets its clock.
+/// The value is a [DateTime]; a change keeps its date and sets the hour and the
+/// minute.
 ///
 /// ```dart
 /// MinimalTimePicker(labelText: 'Remind me at', value: remindAt, onChanged: (v) => setState(() => remindAt = v))
 /// ```
 class MinimalTimePicker extends StatelessWidget {
-  /// A picker of a time of day, showing [value].
+  /// A picker labelled [labelText], at [value].
   const MinimalTimePicker({
     super.key,
     required this.labelText,
@@ -37,41 +32,38 @@ class MinimalTimePicker extends StatelessWidget {
     this.invalid = false,
   });
 
-  /// What it picks.
+  /// The label. With [wheel] it isn't shown.
   final String labelText;
 
-  /// The time it shows: its hour and minute.
+  /// The time, on any date.
   final DateTime value;
 
-  /// Called with [value]'s date at the chosen hour and minute; null disables
-  /// the picker.
+  /// Called with the new time, on the date of [value]; null disables it.
   final ValueChanged<DateTime>? onChanged;
 
-  /// Stand the hour and minute columns on the page rather than a row that
-  /// opens them.
+  /// Whether the columns with hours and minutes stand in the page, instead of a
+  /// row that opens them.
   final bool wheel;
 
-  /// Whether it prints the 24-hour clock.
+  /// Whether it shows 24 hours instead of AM and PM.
   final bool use24HourFormat;
 
-  /// Raise the columns in a sheet that commits only on Done at every width;
-  /// under [MinimalLayout.compact] they always open in it.
+  /// Whether the choice has to be confirmed with Done. On a phone it always
+  /// has.
   final bool confirmSelection;
 
-  /// A glyph before the row's label.
+  /// An icon before the label.
   final Widget? icon;
 
-  /// The value's style, handed to its [MinimalDatePicker] (over
-  /// `components.datePicker`): the value pill's surface, border, outline, lift,
-  /// space, size, colour and text style, the row's glyph and the press target.
+  /// Its style, over [MinimalComponentThemes.datePicker], as
+  /// [MinimalDatePicker.style].
   final MinimalStyle? style;
 
-  /// What is wrong, under the picker in the destructive colour, as
-  /// [MinimalDatePicker.errorText] prints it.
+  /// The error text under it. In a `MinimalFormField`, give it to the field
+  /// instead.
   final String? errorText;
 
-  /// Whether the time is wrong with no message of its own, as
-  /// [MinimalDatePicker.invalid].
+  /// Whether the time is wrong: the border is red, without an error text.
   final bool invalid;
 
   @override

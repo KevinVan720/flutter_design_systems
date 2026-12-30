@@ -83,10 +83,10 @@ import 'style.dart';
 import 'text_theme.dart';
 import 'tokens.dart';
 
-/// Ant Design's theme: the [tokens] its parts are drawn from, once for a
-/// computer and once for a phone, and one look for each kind of part.
+/// The theme: the colours, text styles, sizes and corners, once for a desktop
+/// and once for a phone, and a style for each kind of component.
 ///
-/// Everything follows from a few values:
+/// All of it is made from a few values:
 ///
 /// ```dart
 /// AntApp(
@@ -102,7 +102,7 @@ import 'tokens.dart';
 /// {@category Theme}
 @immutable
 class AntThemeData with Diagnosticable {
-  /// Every value given.
+  /// A theme with every value given.
   AntThemeData({
     required this.desktop,
     required this.mobile,
@@ -187,16 +187,15 @@ class AntThemeData with Diagnosticable {
     this.meterStyle,
   }) : glyphs = glyphs ?? antGlyphs;
 
-  /// The light look.
+  /// The light theme.
   ///
-  /// All tones of [primary], and of what went well ([success]), needs care
-  /// ([warning]) or went wrong ([error]), are computed from the colour given.
-  /// [fontSize] is the size of words, [borderRadius] a button's corner and
-  /// [controlHeight] its height on a computer; the others follow.
+  /// The other colours are made from [primary], [success], [warning] and
+  /// [error]. [fontSize] is the size of text, [borderRadius] the corners of a
+  /// button and [controlHeight] its height on a desktop.
   ///
-  /// A window under 600 wide shows the phone's parts, and one from there the
-  /// computer's; [formFactor] fixes one of them. [density] is for the
-  /// computer's.
+  /// A window narrower than 600 shows the phone's components, a wider one the
+  /// desktop's; set [formFactor] to show only one of them. [density] is for the
+  /// desktop only.
   factory AntThemeData.light({
     Color primary = AntColors.daybreak,
     Color? success,
@@ -393,7 +392,7 @@ class AntThemeData with Diagnosticable {
     meterStyle: meterStyle,
   );
 
-  /// The dark look, with the same values to give as [AntThemeData.light].
+  /// The dark theme, with the same parameters as [AntThemeData.light].
   factory AntThemeData.dark({
     Color primary = AntColors.daybreak,
     Color? success,
@@ -659,271 +658,276 @@ class AntThemeData with Diagnosticable {
     );
   }
 
-  /// What the computer's parts are drawn from.
+  /// The colours, text styles, sizes and corners on a desktop.
   final AntTokens desktop;
 
-  /// What the phone's parts are drawn from.
+  /// The colours, text styles, sizes and corners on a phone.
   final AntTokens mobile;
 
-  /// Whose parts show; by the window's width when null.
+  /// Whether the components for a desktop or a phone are shown; when null, by
+  /// the width of the window.
   final AntFormFactor? formFactor;
 
-  /// The glyphs ui_core's parts draw.
+  /// The icons of the components, such as the one to close.
   final RawGlyphs glyphs;
 
-  /// Every [AntButton]'s look.
+  /// The style of every [AntButton].
   final AntStyle? buttonStyle;
 
-  /// Every [AntInput]'s and [AntSearch]'s look.
+  /// The style of every [AntInput] and [AntSearch].
   final AntStyle? inputStyle;
 
-  /// Every [AntSelect]'s look.
+  /// The style of every [AntSelect].
   final AntStyle? selectStyle;
 
-  /// Every [AntCheckbox]'s look.
+  /// The style of every [AntCheckbox].
   final AntStyle? checkboxStyle;
 
-  /// Every [AntRadio]'s look.
+  /// The style of every [AntRadio].
   final AntStyle? radioStyle;
 
-  /// Every [AntSwitch]'s look.
+  /// The style of every [AntSwitch].
   final AntStyle? switchStyle;
 
-  /// Every [AntSegmented]'s look.
+  /// The style of every [AntSegmented].
   final AntStyle? segmentedStyle;
 
-  /// Every [AntTabs]'s look.
+  /// The style of every [AntTabs].
   final AntStyle? tabsStyle;
 
-  /// Every [AntMenu]'s look.
+  /// The style of every [AntMenu].
   final AntStyle? menuStyle;
 
-  /// Every list's that opens over the page: an [AntDropdown]'s, an [AntSelect]'s look.
+  /// The style of every list that opens over the page, such as that of an
+  /// [AntDropdown] or an [AntSelect].
   final AntStyle? dropdownStyle;
 
-  /// Every [AntModal]'s look.
+  /// The style of every [AntModal].
   final AntStyle? modalStyle;
 
-  /// Every [AntCard]'s look.
+  /// The style of every [AntCard].
   final AntStyle? cardStyle;
 
-  /// Every [AntList]'s look.
+  /// The style of every [AntList].
   final AntStyle? listStyle;
 
-  /// Every [AntListItem]'s look.
+  /// The style of every [AntListItem].
   final AntStyle? listItemStyle;
 
-  /// Every [AntTag]'s look.
+  /// The style of every [AntTag].
   final AntStyle? tagStyle;
 
-  /// Every [AntBadge]'s look.
+  /// The style of every [AntBadge].
   final AntStyle? badgeStyle;
 
-  /// Every message's that [showAntMessage] shows look.
+  /// The style of every message that [showAntMessage] shows.
   final AntStyle? messageStyle;
 
-  /// Every [AntSpin]'s look.
+  /// The style of every [AntSpin].
   final AntStyle? spinStyle;
 
-  /// Every [AntTabBar]'s look.
+  /// The style of every [AntTabBar].
   final AntStyle? tabBarStyle;
 
-  /// Every [AntNavBar]'s look.
+  /// The style of every [AntNavBar].
   final AntStyle? navBarStyle;
 
-  /// Every [AntPopup]'s look.
+  /// The style of every [AntPopup].
   final AntStyle? popupStyle;
 
-  /// Every [AntActionSheet]'s look.
+  /// The style of every [AntActionSheet].
   final AntStyle? actionSheetStyle;
 
-  /// Every [AntPicker]'s look.
+  /// The style of every [AntPicker].
   final AntStyle? pickerStyle;
 
-  /// Every action's behind an [AntSwipeAction] look.
+  /// The style of every action behind an [AntSwipeAction].
   final AntStyle? swipeActionStyle;
 
-  /// Every [AntLink]'s look.
+  /// The style of every [AntLink].
   final AntStyle? linkStyle;
 
-  /// Every [AntDivider]'s look.
+  /// The style of every [AntDivider].
   final AntStyle? dividerStyle;
 
-  /// Every [AntAvatar]'s look.
+  /// The style of every [AntAvatar].
   final AntStyle? avatarStyle;
 
-  /// Every [AntTooltip]'s look.
+  /// The style of every [AntTooltip].
   final AntStyle? tooltipStyle;
 
-  /// Every [AntPopover]'s look.
+  /// The style of every [AntPopover].
   final AntStyle? popoverStyle;
 
-  /// Every [AntAlert]'s look.
+  /// The style of every [AntAlert].
   final AntStyle? alertStyle;
 
-  /// Every [AntProgress]'s look.
+  /// The style of every [AntProgress].
   final AntStyle? progressStyle;
 
-  /// Every [AntSkeleton]'s look.
+  /// The style of every [AntSkeleton].
   final AntStyle? skeletonStyle;
 
-  /// Every [AntEmpty]'s look.
+  /// The style of every [AntEmpty].
   final AntStyle? emptyStyle;
 
-  /// Every [AntResult]'s look.
+  /// The style of every [AntResult].
   final AntStyle? resultStyle;
 
-  /// Every [AntBreadcrumb]'s steps look.
+  /// The style of the links in every [AntBreadcrumb].
   final AntStyle? breadcrumbStyle;
 
-  /// Every [AntCollapse]'s look.
+  /// The style of every [AntCollapse].
   final AntStyle? collapseStyle;
 
-  /// Every [AntDescriptions]' look.
+  /// The style of every [AntDescriptions].
   final AntStyle? descriptionsStyle;
 
-  /// Every [AntCalendar]'s look.
+  /// The style of every [AntCalendar].
   final AntStyle? calendarStyle;
 
-  /// Every [AntSlider]'s and [AntRangeSlider]'s look.
+  /// The style of every [AntSlider] and [AntRangeSlider].
   final AntStyle? sliderStyle;
 
-  /// Every [AntRate]'s look.
+  /// The style of every [AntRate].
   final AntStyle? rateStyle;
 
-  /// Every [AntSteps]' look.
+  /// The style of every [AntSteps].
   final AntStyle? stepsStyle;
 
-  /// Every [AntTimeline]'s look.
+  /// The style of every [AntTimeline].
   final AntStyle? timelineStyle;
 
-  /// Every [AntPagination]'s look.
+  /// The style of every [AntPagination].
   final AntStyle? paginationStyle;
 
-  /// Every [AntPageIndicator]'s look.
+  /// The style of every [AntPageIndicator].
   final AntStyle? pageIndicatorStyle;
 
-  /// Every [AntStatistic]'s look.
+  /// The style of every [AntStatistic].
   final AntStyle? statisticStyle;
 
-  /// Every [AntTable]'s and [AntDataTable]'s look.
+  /// The style of every [AntTable] and [AntDataTable].
   final AntStyle? tableStyle;
 
-  /// Every [AntTree]'s look.
+  /// The style of every [AntTree].
   final AntStyle? treeStyle;
 
-  /// Every [AntDrawer]'s look.
+  /// The style of every [AntDrawer].
   final AntStyle? drawerStyle;
 
-  /// Every [AntSplitter]'s look.
+  /// The style of every [AntSplitter].
   final AntStyle? splitterStyle;
 
-  /// Every [AntFloatButton]'s look.
+  /// The style of every [AntFloatButton].
   final AntStyle? floatButtonStyle;
 
-  /// Every [AntLayout]'s look.
+  /// The style of every [AntLayout].
   final AntStyle? layoutStyle;
 
-  /// Every [AntSider]'s look.
+  /// The style of every [AntSider].
   final AntStyle? siderStyle;
 
-  /// Every [AntReorderableList]'s look.
+  /// The style of every [AntReorderableList].
   final AntStyle? reorderableListStyle;
 
-  /// Every [AntBoard]'s look.
+  /// The style of every [AntBoard].
   final AntStyle? boardStyle;
 
-  /// Every [AntCarousel]'s look.
+  /// The style of every [AntCarousel].
   final AntStyle? carouselStyle;
 
-  /// Every [AntRefreshIndicator]'s look.
+  /// The style of every [AntRefreshIndicator].
   final AntStyle? refreshIndicatorStyle;
 
-  /// Every [AntAnimatedRows]'s look.
+  /// The style of every [AntAnimatedRows].
   final AntStyle? animatedRowsStyle;
 
-  /// Every [AntSwap]'s look.
+  /// The style of every [AntSwap].
   final AntStyle? swapStyle;
 
-  /// Every [AntCounter]'s look.
+  /// The style of every [AntCounter].
   final AntStyle? counterStyle;
 
-  /// Every [AntToolbar]'s look.
+  /// The style of every [AntToolbar].
   final AntStyle? toolbarStyle;
 
-  /// Every [AntScrollArea]'s look.
+  /// The style of every [AntScrollArea].
   final AntStyle? scrollAreaStyle;
 
-  /// Every [AntImage]'s look.
+  /// The style of every [AntImage].
   final AntStyle? imageStyle;
 
-  /// Every [AntUploadZone]'s, [AntUploadList]'s and [AntUploadPictures]' look.
+  /// The style of every [AntUploadZone], [AntUploadList] and
+  /// [AntUploadPictures].
   final AntStyle? uploadStyle;
 
-  /// Every [AntColorPicker]'s look.
+  /// The style of every [AntColorPicker].
   final AntStyle? colorPickerStyle;
 
-  /// Every [AntLineChart]'s and every other chart's look.
+  /// The style of every [AntLineChart] and of all other charts.
   final AntStyle? chartStyle;
 
-  /// Every [AntSparkline]'s look.
+  /// The style of every [AntSparkline].
   final AntStyle? sparklineStyle;
 
-  /// Every [AntChatBubble]'s look.
+  /// The style of every [AntChatBubble].
   final AntStyle? chatBubbleStyle;
 
-  /// Every [AntSender]'s look.
+  /// The style of every [AntSender].
   final AntStyle? senderStyle;
 
-  /// Every [AntArrivingText]'s look.
+  /// The style of every [AntArrivingText].
   final AntStyle? arrivingTextStyle;
 
-  /// Every [AntFollowEnd]'s look.
+  /// The style of every [AntFollowEnd].
   final AntStyle? followEndStyle;
 
-  /// Every [AntWorkMark]'s look.
+  /// The style of every [AntWorkMark].
   final AntStyle? workMarkStyle;
 
-  /// Every [AntCodeBlock]'s look.
+  /// The style of every [AntCodeBlock].
   final AntStyle? codeBlockStyle;
 
-  /// Every [AntSoundBars]'s look.
+  /// The style of every [AntSoundBars].
   final AntStyle? soundBarsStyle;
 
-  /// Every [AntActionBar]'s look.
+  /// The style of every [AntActionBar].
   final AntStyle? actionBarStyle;
 
-  /// Every [AntSlideToConfirm]'s and [AntHoldToConfirm]'s look.
+  /// The style of every [AntSlideToConfirm] and [AntHoldToConfirm].
   final AntStyle? confirmStyle;
 
-  /// Every [AntDialPicker]'s and [AntRulerPicker]'s look.
+  /// The style of every [AntDialPicker] and [AntRulerPicker].
   final AntStyle? valuePickerStyle;
 
-  /// Every [AntMeter]'s look.
+  /// The style of every [AntMeter].
   final AntStyle? meterStyle;
 
-  /// Whether the phone's parts show. [AntTheme.of] always knows.
+  /// Whether the phone's components are shown. Correct in the theme that
+  /// [AntTheme.of] returns.
   bool get isMobile => formFactor == AntFormFactor.mobile;
 
-  /// What the parts that show are drawn from.
+  /// The colours, text styles, sizes and corners of the components that are
+  /// shown.
   AntTokens get tokens => isMobile ? mobile : desktop;
 
   /// The colours.
   AntColors get colors => tokens.colors;
 
-  /// The type.
+  /// The text styles.
   AntTextTheme get textTheme => tokens.textTheme;
 
-  /// The heights and the room.
+  /// The heights and spaces.
   AntMetrics get metrics => tokens.metrics;
 
-  /// The corners.
+  /// The corners of the theme.
   AntCorners get corners => tokens.corners;
 
-  /// Whether this is the dark look.
+  /// Whether this is a dark theme.
   bool get isDark => colors.isDark;
 
-  /// This with the parts of [formFactor].
+  /// This theme with the components of [formFactor].
   AntThemeData at(AntFormFactor formFactor) =>
       formFactor == this.formFactor ? this : copyWith(formFactor: formFactor);
 
@@ -1094,7 +1098,7 @@ class AntThemeData with Diagnosticable {
     meterStyle: meterStyle ?? this.meterStyle,
   );
 
-  /// Between [a] and [b], for a change of theme that takes a while.
+  /// Between [a] and [b], to animate a change of theme.
   static AntThemeData lerp(AntThemeData a, AntThemeData b, double t) =>
       identical(a, b)
       ? a
@@ -1211,23 +1215,23 @@ class AntThemeData with Diagnosticable {
   }
 }
 
-/// Gives a subtree Ant Design's theme.
+/// Gives the components below it a theme. An [AntApp] has one already.
 ///
 /// {@category Theme}
 class AntTheme extends StatelessWidget {
-  /// The look in [data] for [child].
+  /// Gives [child] the theme [data].
   const AntTheme({super.key, required this.data, required this.child});
 
   /// The theme.
   final AntThemeData data;
 
-  /// What wears it.
+  /// The widget that gets the theme.
   final Widget child;
 
-  /// The least targets of Ant Design's parts: 40 by 40 for a finger and 24 by
-  /// 24 for a pointer. A part drawn smaller takes a tap over that much round
-  /// it. [AntTheme] declares them unless a `RawTapTargetScope` over it declares
-  /// the app's own:
+  /// The smallest area that reacts to a press: 40 by 40 for a finger and 24 by
+  /// 24 for a mouse. A smaller component also reacts around it.
+  ///
+  /// For other sizes, put a `RawTapTargetScope` around the app:
   ///
   /// ```dart
   /// RawTapTargetScope(targets: RawTapTargets.material, child: AntApp(home: home))
@@ -1238,15 +1242,14 @@ class AntTheme extends StatelessWidget {
     formFactor: AntFormFactor.desktop,
   );
 
-  /// The theme above [context] with the parts that show there, or the light
-  /// one of a computer when there is none.
+  /// The theme above [context]; without one, the light theme for a desktop.
   static AntThemeData of(BuildContext context) => maybeOf(context) ?? _fallback;
 
-  /// The theme above [context], or null.
+  /// The theme above [context]; null when there is none.
   static AntThemeData? maybeOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<_AntScope>()?.data;
 
-  /// [glyph] as the theme in [context] draws it.
+  /// The icon that the theme above [context] has for [glyph].
   static Widget glyph(BuildContext context, RawGlyph glyph) =>
       of(context).glyphs.build(context, glyph);
 
@@ -1275,16 +1278,15 @@ class AntTheme extends StatelessWidget {
   }
 }
 
-/// The words, icons and marks of [data] for what names no style of its own. Not
-/// exported.
+/// Sets the style of text and icons that have none of their own.
 class AntDefaults extends StatelessWidget {
-  /// Sets them for [child].
+  /// Sets the text and icon styles of [data] for [child].
   const AntDefaults({super.key, required this.data, required this.child});
 
   /// The theme.
   final AntThemeData data;
 
-  /// What takes them.
+  /// The widget that gets them.
   final Widget child;
 
   @override

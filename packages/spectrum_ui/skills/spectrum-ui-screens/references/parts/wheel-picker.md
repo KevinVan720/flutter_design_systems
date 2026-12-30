@@ -19,7 +19,7 @@ A wheel picker turns through a list of values, one step at a time.
 - `required ValueChanged<List<int>>? onChanged`: Called with the new choice. Null disables the picker.
 - `String? semanticLabel`: The name of the picker, for a screen reader.
 - `int visibleItemCount = 5`: How many items each wheel shows at once.
-- `bool autofocus = false`: Whether the first wheel takes the focus when it opens.
+- `bool autofocus = false`: Whether the first column takes the focus when it first appears.
 
 ## Choose a day with a wheel
 

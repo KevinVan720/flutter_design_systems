@@ -1,7 +1,7 @@
 name: nothing_ui
 description: >-
-  Flutter controls in black, white and grey: pills and discs, figures made of dots, page names in a slab serif
-  that shrink into the bar, for phones and desktops.
+  A design system for Flutter after Nothing OS 5: black, white and grey, round buttons and numbers made of dots. Not
+  affiliated with or endorsed by Nothing Technology.
 version: 1.1.0
 homepage: https://wenkaifan0720.github.io/flutter_design_systems/nothing/
 documentation: https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/nothing/
@@ -21,13 +21,13 @@ environment:
 resolution: workspace
 
 screenshots:
-  - description: "The Nothing OS look on a 1024 × 768 desktop in dark mode: a dial with a yellow hand, the day's hours in figures made of dots, and the day's plan."
+  - description: "Nothing OS on a 1024 × 768 desktop in dark mode: a dial with a yellow hand, the day's hours in numbers made of dots, and the day's plan."
     path: screenshots/desktop_dark.webp
-  - description: "The Nothing OS look on a 402 × 874 phone in dark mode: projects on tiles, each with a row of dots for the hours used."
+  - description: "Nothing OS on a 402 × 874 phone in dark mode: projects on tiles, each with a row of dots for the hours used."
     path: screenshots/phone_dark.webp
-  - description: "The Nothing OS look on a 1024 × 768 desktop in light mode: the week's hours as columns of dots, and a row of dots for the weekly target."
+  - description: "Nothing OS on a 1024 × 768 desktop in light mode: the week's hours as columns of dots, and a row of dots for the weekly target."
     path: screenshots/desktop_light.webp
-  - description: "The Nothing OS look on a 402 × 874 phone in light mode: the running timer as a dial of fine strokes with a yellow hand, over questions from agents."
+  - description: "Nothing OS on a 402 × 874 phone in light mode: the running timer as a dial of fine strokes with a yellow hand, over questions from agents."
     path: screenshots/phone_light.webp
 
 dependencies:

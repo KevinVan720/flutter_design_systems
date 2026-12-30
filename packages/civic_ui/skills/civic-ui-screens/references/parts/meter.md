@@ -19,9 +19,9 @@ A meter shows how much of a limited amount is in use.
 - `double min = 0`: The least there can be.
 - `double? high`: From where the amount is drawn as high.
 - `String? valueLabel`: Says the amount as text (“6 of 8 places taken”).
-- `String? highLabel`: Said under the amount once it is past `high`; null: nothing more.
+- `String? highLabel`: A text that is added when the value is above `high`, such as "You have 6 days left".
 
-`CivicMeter.parts(…)`: A meter of several `parts`, one after the other in the bar, each in a chart colour and with its own hatching, and under it each one's name and amount. Also takes `List<RawMeterPart> parts`, `double? total`, `String? freeLabel`, `String Function(double)? formatValue`, `bool legend = true`, `ValueChanged<int?>? onActivePartChanged`, `String? semanticLabel`. Without `value`, `max`, `min`, `high`, `highLabel`.
+`CivicMeter.parts(…)`: A bar with several `parts`, and their names and amounts below it. Also takes `List<RawMeterPart> parts`, `double? total`, `String? freeLabel`, `String Function(double)? formatValue`, `bool legend = true`, `ValueChanged<int?>? onActivePartChanged`, `String? semanticLabel`. Without `value`, `max`, `min`, `high`, `highLabel`.
 
 Used with it: [`CivicButton`](button.md).
 

@@ -2,21 +2,21 @@
 
 ## `LedgerDialog`
 
-A question on a slip in the middle, shown by LedgerDialog.show.
+A question in the middle of the screen, shown by LedgerDialog.show.
 
 `LedgerDialog(…)`
 
-- `required Widget title`: The decision, in the serif.
-- `Widget? body`: The question's text.
-- `List<Widget> children = const []`: Parts after the body.
-- `LedgerDialogType type = LedgerDialogType.confirm`: What it asks: its two actions and the confirm's colour.
-- `Widget? confirmLabel`: The confirming action's text; null is "Confirm" ("Got it" to acknowledge, "Delete" to destroy).
-- `Widget? cancelLabel`: The text of the action that dismisses it; null is the shared text's Cancel (`RawWidgetsLocalizations.cancelButtonLabel`).
-- `VoidCallback? onConfirmPressed`: What the confirming action does; null disables it.
-- `VoidCallback? onCancelPressed`: What Cancel does; null leaves it to the route's pop.
-- `List<LedgerDialogAction>? actions`: Its actions, in reading order with the confirm last, in place of the two that `type` picks: they share the width evenly, or stack across it, the last on top, when one's text would not fit its share.
+- `required Widget title`: The title.
+- `Widget? body`: The text below the title.
+- `List<Widget> children = const []`: What is below the text, such as a field.
+- `LedgerDialogType type = LedgerDialogType.confirm`: What it asks, which sets its buttons; not used with `actions`.
+- `Widget? confirmLabel`: The label of the main button; null says "Confirm", "Delete" or "Got it" by `type`.
+- `Widget? cancelLabel`: The label of the cancel button; null says "Cancel" in the app's language.
+- `VoidCallback? onConfirmPressed`: Called by the main button; null disables it.
+- `VoidCallback? onCancelPressed`: Called by the cancel button; null closes the dialog.
+- `List<LedgerDialogAction>? actions`: Buttons in place of the two of `type`, the main one last.
 
-`LedgerDialog.show(context, …)` gives `Future<bool?>`: Raises a `LedgerDialog` over the whole app (the app's root navigator, `LedgerHost.navigatorOf`) on ui_core's `RawModalDialogRoute`.
+`LedgerDialog.show(context, …)` gives `Future<bool?>`: Shows a dialog over the page.
 
 - `BuildContext context`
 - `required String title`
@@ -26,7 +26,7 @@ A question on a slip in the middle, shown by LedgerDialog.show.
 - `String? confirmLabel`
 - `String? cancelLabel`
 
-`LedgerDialog.showActions<T>(context, …)` gives `Future<T?>`: Raises a `LedgerDialog` with `actions` as `show` raises one.
+`LedgerDialog.showActions<T>(context, …)` gives `Future<T?>`: Shows a dialog with `actions` over the page.
 
 - `BuildContext context`
 - `required String title`
@@ -38,10 +38,10 @@ A question on a slip in the middle, shown by LedgerDialog.show.
 
 `LedgerDialogAction(label, …)`
 
-- `String label`: The action's text.
-- `VoidCallback? onPressed`: What a press does; null draws it out of use in a dialog standing in a page.
-- `Object? value`: What `LedgerDialog.showActions` completes with when this action closes it.
-- `bool isDefaultAction = false`: Whether it is the action the dialog is for (Save, Send), in the green.
-- `bool isDestructiveAction = false`: Whether it cannot be taken back (Discard, Delete), in the vermilion; the dialog opens with the focus on an action that is not.
+- `String label`: Its label.
+- `VoidCallback? onPressed`: Called when pressed.
+- `Object? value`: The result of `LedgerDialog.showActions` when this button is pressed.
+- `bool isDefaultAction = false`: Whether it is the main button: it is green.
+- `bool isDestructiveAction = false`: Whether it deletes something: it is red.
 
 `LedgerDialogType`: `confirm`, `destructive`, `acknowledge`

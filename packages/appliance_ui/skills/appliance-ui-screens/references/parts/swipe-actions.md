@@ -21,9 +21,9 @@ Swipe actions are commands that appear when a row is pulled aside.
 
 `ApplianceSwipeAction(…)`
 
-- `required Widget label`: Its text: a `Text` in the key's lettering (said to a screen reader as the row's action), or any widget as given.
-- `required VoidCallback onPressed`: What it does.
-- `bool isDestructiveAction = false`: Whether it destroys something: a red key, as Appliance's dialogs mark one.
+- `required Widget label`: The label: a `Text` or any widget.
+- `required VoidCallback onPressed`: Called when it is pressed, or when the row was swiped all the way.
+- `bool isDestructiveAction = false`: Whether the action destroys something; it is then in the danger colour.
 
 Used with it: [`ApplianceButton`](button.md), [`ApplianceListTile`](list-row.md).
 

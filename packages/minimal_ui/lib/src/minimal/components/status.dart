@@ -1,5 +1,4 @@
-/// Status glyphs (backlog, todo, active, done, paused, cancelled), priority
-/// glyphs (urgent, high, medium, low, none) and dot badges.
+/// Icons for a status and a priority, and a status label.
 library;
 
 import '../helpers/slots.dart';
@@ -19,14 +18,13 @@ import '../theme.dart';
 import 'pressable.dart';
 import 'tag.dart';
 
-/// Where a piece of work stands — the six states an issue, a habit or an
-/// order moves through, each with its glyph ([MinimalStatusIcon]), its
-/// default [label] and the [tone] a badge prints it in.
+/// How far a task is, with its name and its colour. A [MinimalStatusIcon] or a
+/// [MinimalStatusBadge.status] shows it.
 enum MinimalTaskStatus {
-  /// Not yet planned.
+  /// Not planned yet.
   backlog('Backlog', MinimalTone.neutral),
 
-  /// Planned, not started.
+  /// Planned, but not started.
   todo('Todo', MinimalTone.neutral),
 
   /// Being worked on.
@@ -35,23 +33,22 @@ enum MinimalTaskStatus {
   /// Finished.
   done('Done', MinimalTone.success),
 
-  /// Started, then put aside.
+  /// Started, then stopped for a while.
   paused('Paused', MinimalTone.neutral),
 
-  /// Dropped.
+  /// Given up.
   cancelled('Cancelled', MinimalTone.neutral);
 
-  /// A status saying [label] in [tone].
+  /// A status called [label], in the colour of [tone].
   const MinimalTaskStatus(this.label, this.tone);
 
-  /// The state's name, as a list or a screen reader says it.
+  /// The name in English.
   final String label;
 
-  /// The tone a [MinimalStatusBadge] for this state speaks in.
+  /// What it means, which gives a [MinimalStatusBadge] its colour.
   final MinimalTone tone;
 
-  /// The state's name in the app's words at [context]
-  /// ([MinimalLocalizations]): [label] unless the app translates it.
+  /// The name in the app's language.
   String labelIn(BuildContext context) {
     final words = MinimalLocalizations.of(context);
     return switch (this) {
@@ -65,28 +62,16 @@ enum MinimalTaskStatus {
   }
 }
 
-/// The glyph of a [MinimalTaskStatus], painted at the icon stroke so it sits in a
-/// row beside Lucide glyphs: a dashed ring for backlog, a ring for todo, a
-/// half-filled ring for work in progress, a filled check for done, a ring
-/// with two bars for paused and a filled cross for cancelled. The check and
-/// the cross are cut out of their disc, so whatever row the glyph sits on
-/// (a highlighted one, a table header) shows through them.
+/// The icon of a task's status. With [onPressed] it is a checkbox, to finish
+/// the task from its row.
 ///
-/// A screen reader hears the state's name, in the app's words
-/// ([MinimalTaskStatus.labelIn]); [semanticLabel] says something else. With
-/// [onPressed] the glyph is the row's quick status control (tap to mark
-/// done): a checkbox that announces its label and whether it is
-/// [checked], and pads its hit area to the minimum tap target.
-///
-/// [MinimalStatusIcon.work] marks work that goes on by itself, an upload, a
-/// build, a step: waiting, working, paused, done, failed, or waiting for the
-/// reader. It turns from one state into the next.
+/// [MinimalStatusIcon.work] is for work that runs by itself, such as an upload.
 ///
 /// ```dart
 /// MinimalStatusIcon(MinimalTaskStatus.done, onPressed: () => toggle(habit))
 /// ```
 class MinimalStatusIcon extends StatelessWidget {
-  /// The glyph of [status].
+  /// The icon of [status].
   const MinimalStatusIcon(
     this.status, {
     super.key,
@@ -99,16 +84,10 @@ class MinimalStatusIcon extends StatelessWidget {
     this.style,
   }) : work = null;
 
-  /// The mark of work in the state [work]: a ring while it waits, the ring
-  /// with its half disc turning while it works, two bars while it is paused,
-  /// and a full disc with a question mark, a check or a cross cut out of it
-  /// where it needs the reader, is done or has failed. Each state differs by
-  /// its shape as well as its colour. Under Reduce Motion nothing turns and a
-  /// new state fades in.
+  /// The icon of work that runs by itself: it waits, runs, is paused, done or
+  /// failed, or needs the reader.
   ///
-  /// A screen reader hears the state in the reader's language
-  /// (`RawWidgetsLocalizations.workStateLabel`), or [semanticLabel]; an empty
-  /// one says nothing, beside words that say it.
+  /// Give it an empty [semanticLabel] when a text beside it says the same.
   ///
   /// ```dart
   /// const MinimalStatusIcon.work(RawWorkState.working)
@@ -133,41 +112,36 @@ class MinimalStatusIcon extends StatelessWidget {
        focusNode = null,
        autofocus = false;
 
-  /// The status it shows; of a mark for [work], the one nearest to its state.
+  /// The status it shows; with [work], the one closest to it.
   final MinimalTaskStatus status;
 
-  /// The state of the work it marks ([MinimalStatusIcon.work]); null: it shows
-  /// [status].
+  /// How far the work is; null for the icon of a [status].
   final RawWorkState? work;
 
-  /// Its size; null takes the style's `iconSize`, else 18.
+  /// Its width and height, which grow with the reader's text size; null uses
+  /// the style's, or 18.
   final double? size;
 
-  /// The glyph's style, over `components.statusIcon`: `iconColor` its colour
-  /// (the status's unless given), `iconSize` its size (`minimumSize`,
-  /// `maximumSize` and `fixedSize` hold its square where [size] is null),
-  /// and, with
-  /// [onPressed], `shape`, `borderRadius` and `corners` the pressed overlay's
-  /// outline (a circle unless given) and `tapTargetSize` its press target.
+  /// Its style, over [MinimalComponentThemes.statusIcon]. The shape is the one
+  /// a press fills.
+  ///
+  /// Uses only `iconColor`, `iconSize`, `shape`, `borderRadius`, `corners`,
+  /// `minimumSize`, `maximumSize`, `fixedSize`, `overlayColor`, `tapTargetSize`
+  /// and, with [work], `motion`.
   final MinimalStyle? style;
 
-  /// Makes the glyph a control; null leaves it a mark.
+  /// Called when pressed; null for an icon that can't be pressed.
   final VoidCallback? onPressed;
 
-  /// What a screen reader announces; null takes the state's name in the
-  /// app's words ([MinimalTaskStatus.labelIn]). With
-  /// [onPressed] the checked state is announced after it, so a label names the
-  /// row (`Meditate`), not its state.
+  /// The name for a screen reader; null says the status. With [onPressed], give
+  /// the name of the task: whether it is checked is said after it.
   final String? semanticLabel;
 
-  /// Whether the control reads as checked; null takes `status ==
-  /// MinimalTaskStatus.done`. Read only with [onPressed].
+  /// Whether it is checked, with [onPressed]. When null,
+  /// [MinimalTaskStatus.done] is checked.
   final bool? checked;
 
-  /// The glyph's colour in [t]: done in success (a filled disc, the fill
-  /// colour), work in progress in the warning's colour (a thin ring and a half
-  /// disc, which need the deeper cut to stand 3:1 off the background), the
-  /// waiting states in the quiet colours.
+  /// The colour of [status] in the theme [t].
   static Color colorOf(MinimalThemeData t, MinimalTaskStatus status) =>
       switch (status) {
         MinimalTaskStatus.backlog => t.textTertiary,
@@ -178,10 +152,7 @@ class MinimalStatusIcon extends StatelessWidget {
         MinimalTaskStatus.cancelled => t.textTertiary,
       };
 
-  /// The colour of [work]'s mark in [t]: the waiting states in the quiet
-  /// colour, at work in the warning's as work in progress is, a question for
-  /// the reader in the accent, done in success, failed in the destructive
-  /// colour.
+  /// The colour of [work] in the theme [t].
   static Color colorOfWork(MinimalThemeData t, RawWorkState work) =>
       switch (work) {
         RawWorkState.waiting || RawWorkState.paused => t.mutedForeground,
@@ -287,8 +258,7 @@ class MinimalStatusIcon extends StatelessWidget {
   }
 }
 
-/// The mark for work, on the status glyphs' ring: what stands in it changes
-/// from one state's sign to the next.
+/// Draws the icon of work, and the change from one to the next.
 class _WorkPainter extends CustomPainter {
   _WorkPainter(
     this.details, {
@@ -301,7 +271,7 @@ class _WorkPainter extends CustomPainter {
   final Color Function(RawWorkState state) colorOf;
   final double stroke;
 
-  /// The question mark's type.
+  /// The text style of the question mark.
   final TextStyle sign;
 
   @override
@@ -412,8 +382,7 @@ class _WorkPainter extends CustomPainter {
   bool shouldRepaint(_WorkPainter old) => true;
 }
 
-/// The check and the cross cut out of a full disc about [c], in the 24-unit
-/// grid.
+/// The check mark and the cross, around [c].
 Path _check(Offset c, double unit) => Path()
   ..moveTo(c.dx - 4.2 * unit, c.dy + 0.2 * unit)
   ..lineTo(c.dx - 1.2 * unit, c.dy + 3.2 * unit)
@@ -503,8 +472,7 @@ class _StatusPainter extends CustomPainter {
       old.status != status || old.color != color || old.stroke != stroke;
 }
 
-/// How pressing a piece of work is — the five priorities an issue list
-/// sorts by, each with its glyph ([MinimalPriorityIcon]) and its [label].
+/// How urgent a task is, with its name. A [MinimalPriorityIcon] shows it.
 enum MinimalPriority {
   /// Now.
   urgent('Urgent'),
@@ -521,14 +489,13 @@ enum MinimalPriority {
   /// Not set.
   none('No priority');
 
-  /// A priority saying [label].
+  /// A priority called [label].
   const MinimalPriority(this.label);
 
-  /// The priority's name, as a list or a screen reader says it.
+  /// The name in English.
   final String label;
 
-  /// The priority's name in the app's words at [context]
-  /// ([MinimalLocalizations]): [label] unless the app translates it.
+  /// The name in the app's language.
   String labelIn(BuildContext context) {
     final words = MinimalLocalizations.of(context);
     return switch (this) {
@@ -541,22 +508,14 @@ enum MinimalPriority {
   }
 }
 
-/// The glyph of a [MinimalPriority], painted to sit beside a
-/// [MinimalStatusIcon] in a row: three rising bars filled to the level (high
-/// three, medium two, low one, the rest faint), urgent as a filled square
-/// in the destructive colour with an exclamation cut out of it, and no priority
-/// as three faint dashes. The bars print in the secondary colour, so priority
-/// reads by shape while status keeps the colour.
-///
-/// With [onPressed] the glyph is the row's quick priority control (it usually
-/// opens a menu of priorities) and pads its hit area to the minimum tap target. A screen
-/// reader hears `High priority`.
+/// The icon of a task's priority. With [onPressed] it is a button, usually for
+/// a menu of priorities.
 ///
 /// ```dart
 /// MinimalPriorityIcon(MinimalPriority.high)
 /// ```
 class MinimalPriorityIcon extends StatelessWidget {
-  /// The glyph of [priority].
+  /// The icon of [priority].
   const MinimalPriorityIcon(
     this.priority, {
     super.key,
@@ -567,22 +526,22 @@ class MinimalPriorityIcon extends StatelessWidget {
     this.style,
   });
 
-  /// The priority it shows.
+  /// The priority.
   final MinimalPriority priority;
 
-  /// Its size; null takes the style's `iconSize`, else 16.
+  /// Its width and height, which grow with the reader's text size; null uses
+  /// the style's, or 16.
   final double? size;
 
-  /// The glyph's style, over `components.priorityIcon`: `iconColor` the
-  /// filled bars' colour (and urgent's square; the quiet text colour and the
-  /// destructive colour unless given), `iconSize` its size (`minimumSize`,
-  /// `maximumSize` and `fixedSize` hold its square where [size] is null),
-  /// and, with
-  /// [onPressed], `shape`, `borderRadius` and `corners` the pressed overlay's
-  /// outline and `tapTargetSize` its press target.
+  /// Its style, over [MinimalComponentThemes.priorityIcon]. The shape is the
+  /// one a press fills.
+  ///
+  /// Uses only `iconColor`, `iconSize`, `shape`, `borderRadius`, `corners`,
+  /// `minimumSize`, `maximumSize`, `fixedSize`, `overlayColor` and
+  /// `tapTargetSize`.
   final MinimalStyle? style;
 
-  /// Makes the glyph a control; null leaves it a mark.
+  /// Called when pressed; null for an icon that can't be pressed.
   final VoidCallback? onPressed;
 
   /// {@macro minimal.focusNode}
@@ -741,17 +700,13 @@ class _PriorityPainter extends CustomPainter {
       old.priority != priority || old.ink != ink || old.faint != faint;
 }
 
-/// A small bordered status label with a leading dot — an order's `Late`,
-/// `Baking`, `Ready`. The states that need attention (success, warn,
-/// danger) colour their label and tint their border; the waiting ones (neutral,
-/// accent) keep the text colour and let the dot alone carry the colour, so a table
-/// of badges reads by exception.
+/// A small label with a dot, for a status such as "Late" or "Ready".
 ///
 /// ```dart
 /// MinimalStatusBadge(Text('Late'), tone: MinimalTone.warning)
 /// ```
 class MinimalStatusBadge extends StatelessWidget {
-  /// A badge saying [label] in [tone].
+  /// A badge labelled [label].
   const MinimalStatusBadge(
     Widget this.label, {
     super.key,
@@ -760,8 +715,7 @@ class MinimalStatusBadge extends StatelessWidget {
     this.style,
   }) : status = null;
 
-  /// A badge for a [MinimalTaskStatus], in its tone, saying its name in
-  /// the app's words ([MinimalTaskStatus.labelIn]).
+  /// A badge with the name and the colour of [status].
   MinimalStatusBadge.status(
     MinimalTaskStatus this.status, {
     super.key,
@@ -770,42 +724,37 @@ class MinimalStatusBadge extends StatelessWidget {
        tone = status.tone,
        dot = true;
 
-  /// What it says; a [MinimalStatusBadge.status] says its [status]'s name.
+  /// The label; null with [MinimalStatusBadge.status].
   final Widget? label;
 
-  /// The status a [MinimalStatusBadge.status] stands for.
+  /// The status of a [MinimalStatusBadge.status].
   final MinimalTaskStatus? status;
 
-  /// Its dot's tone.
+  /// What it means, which gives it its colour.
   final MinimalTone tone;
 
-  /// Lead with the tone's dot.
+  /// Whether it has a dot.
   final bool dot;
 
-  /// The badge's style, over `components.statusBadge`: `fill` its surface (none
-  /// unless given), `side` (or `edge`) its border (the hairline, tinted for the
-  /// tones that need attention, unless given), `shape`, `borderRadius` and
-  /// `corners` its outline, `shadows` and `depth` a lift, `padding` its
-  /// space, `minimumSize`, `maximumSize` and `fixedSize` its size,
-  /// `foreground` and `textStyle` the label's colour and text style, and
-  /// `iconColor` and `iconSize` the dot's colour and diameter. A table
-  /// measures its own badges by the look's.
+  /// Its style, over [MinimalComponentThemes.statusBadge]. `iconColor` and
+  /// `iconSize` are the dot's.
+  ///
+  /// Doesn't use `overlayColor` and `tapTargetSize`. Also uses `iconColor`.
   final MinimalStyle? style;
 
-  /// The badge's dot diameter.
+  /// The width and height of the dot.
   static const double dotSize = 6;
 
-  /// The space between the dot and the label.
+  /// The gap between the dot and the label.
   static const double dotGap = 5;
 
-  /// The badge's inset round its label.
+  /// The padding when the style gives none.
   static const EdgeInsets padding = EdgeInsets.symmetric(
     horizontal: 7,
     vertical: 2,
   );
 
-  /// The label's register: [MinimalThemeData.caption] medium, a step down to
-  /// 11/16 so a badge sits inside a 36 px compact row.
+  /// The text style of the label in the theme [t].
   static TextStyle labelStyleOf(MinimalThemeData t) =>
       t.caption.copyWith(fontSize: 11, height: 16 / 11).medium;
 

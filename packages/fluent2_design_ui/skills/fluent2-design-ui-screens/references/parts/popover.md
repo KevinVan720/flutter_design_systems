@@ -17,13 +17,13 @@ A popover is a small panel beside the thing that opened it.
 - `required String semanticLabel`: Names the panel for assistive technology.
 - `required Widget Function(BuildContext, void Function()) trigger`: Builds the control that opens the popover.
 - `required Widget content`: Supplies the note inside the open panel.
-- `RawPopoverSide side = RawPopoverSide.below`: The side of the trigger it opens on; it flips where there's no space.
+- `RawPopoverSide side = RawPopoverSide.below`: The side of the button it opens on; the other side when there is no space.
 - `RawPopoverAlign align = RawPopoverAlign.start`: Aligns the panel with its anchor.
 - `double width = 288`: Sets the preferred width of the open panel.
-- `Fluent2FlyoutAppearance appearance = Fluent2FlyoutAppearance.neutral`: Fluent's surface: neutral, brand or inverted.
-- `Fluent2FlyoutSize size = Fluent2FlyoutSize.medium`: Its padding, Fluent's `size`.
-- `bool openOnHover = false`: Whether a resting pointer, keyboard focus or a long press on the trigger opens it (a hover card), rather than a press.
-- `Duration mouseLeaveDelay = const Duration(milliseconds: 500)`: How long a hover card stays once the pointer leaves the trigger and the card, Fluent's `mouseLeaveDelay`.
+- `Fluent2FlyoutAppearance appearance = Fluent2FlyoutAppearance.neutral`: The colours: normal, the brand colour, or dark on light and light on dark.
+- `Fluent2FlyoutSize size = Fluent2FlyoutSize.medium`: The space around the content.
+- `bool openOnHover = false`: Whether it opens by hovering, by keyboard focus or by a long press, instead of a press.
+- `Duration mouseLeaveDelay = const Duration(milliseconds: 500)`: How long it stays open after the pointer has left, with `openOnHover`.
 
 ## Its pieces
 

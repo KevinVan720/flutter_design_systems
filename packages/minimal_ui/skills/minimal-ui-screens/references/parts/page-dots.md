@@ -16,7 +16,7 @@ Page dots show how many pages a short series has, and which is in view.
 - `required int pageCount`: Total number of pages.
 - `required int page`: Zero-based position of the current page.
 - `ValueChanged<int>? onPageChanged`: Receives the position requested by a dot.
-- `double? position`: Where the pages are while they move, in pages (1.5 is half way from the second to the third; past the last it runs on toward the first), so the long dot travels with a swipe instead of jumping when it ends.
+- `double? position`: Where a swipe is, in pages: 1.5 is half way from the second to the third.
 
 ## Browse three pages
 

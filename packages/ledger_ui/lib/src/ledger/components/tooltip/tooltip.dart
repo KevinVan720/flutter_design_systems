@@ -1,5 +1,4 @@
-/// A word on a control under a pointer's rest or a long press, in Ledger's
-/// hand.
+/// A small text about a control.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -12,22 +11,14 @@ import '../../parts/styled.dart';
 import '../../style.dart';
 import '../../theme.dart';
 
-/// A few words on a control (what a glyph does, a figure's full value): the
-/// toast's dark slip in the small radius, [message] in the mono on it,
-/// above the control (below it when there is no space). It stands after a
-/// pointer rests half a second, at once when the keys bring the focus to the
-/// control, or on a long press; the pointer may move onto it, Escape hides
-/// it, and it goes as the pointer or the focus leaves. A screen reader hears
-/// [message] as the control's tooltip.
-///
-/// Built on Flutter's RawTooltip, with ui_core's RawTooltipFocusTrigger (it
-/// shows on the keyboard's focus) and RawTooltipPlacement (its place).
+/// A small text about a control, shown by a mouse over it, a long press or the
+/// focus.
 ///
 /// ```dart
 /// LedgerTooltip(message: 'Export as CSV', child: LedgerIconButton(Icon(LucideIcons.download), semanticLabel: 'Export', onPressed: () {}))
 /// ```
 class LedgerTooltip extends StatelessWidget {
-  /// [child] explained by [message].
+  /// Explains [child] with [message].
   const LedgerTooltip({
     required this.message,
     required this.child,
@@ -38,12 +29,13 @@ class LedgerTooltip extends StatelessWidget {
   /// The text.
   final String message;
 
-  /// The control explained.
+  /// The control.
   final Widget child;
 
-  /// The slip's look, over `components.tooltip`.
+  /// Its style, over [LedgerComponentThemes.tooltip].
   ///
-  /// Doesn't use `edge`, `overlay`, `iconSize`, `depth` and `shadows`.
+  /// Doesn't use `sideColor`, `overlayColor`, `iconSize`, `depth` and
+  /// `shadows`.
   final LedgerStyle? style;
 
   @override

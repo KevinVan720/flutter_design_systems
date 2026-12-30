@@ -1,4 +1,4 @@
-/// Appliance's scatter: [ApplianceScatter], points on two scales behind a display's glass.
+/// [ApplianceScatter], a chart of points.
 library;
 
 import 'dart:math' as math;
@@ -19,33 +19,23 @@ export 'package:ui_core/ui_core.dart'
         RawChartSeries,
         RawChartValueFormat;
 
-/// Points on two number scales (weight by height, time by distance), as an
-/// energy monitor's display plots them: behind the window's glass (a pale LCD
-/// in light mode, smoked glass in dark mode), the first series' points lit in
-/// the display's figure colour, the second's in the ready lamp's green, any
-/// further series' as rings of the figure colour, over the scale printed faint
-/// on the glass with a solid baseline. The x scale is rounded out so no point
-/// sits on the edge; the y scale fits the data (it need not reach zero). A
-/// legend names the series on the panel when there are two or more.
+/// A chart of points by two values, as weight by height. The first series is in
+/// the colour of the numbers, the second in green and the others are rings;
+/// with two or more their names stand below. The y axis needn't begin at zero.
 ///
-/// A mouse picks the nearest point in both directions, a finger scrubs, a
-/// tap holds; the cursor rule and a ring mark the picked point in the
-/// display's signal, the only signal on the glass, and a small pane of the
-/// glass reads it. The keyboard (one tab stop): Left and Right step along
-/// x, Up and Down to the next series, Home and End, Escape lets go; the
-/// window's focus backlight shows while the keys are on it. A screen reader
-/// hears [semanticLabel] and the data in a sentence, or the picked point;
-/// "Show data table" calls [onShowTable].
+/// The pointer, a finger or the arrow keys pick a point, whose values then
+/// show: left and right along x, up and down to another series. Escape picks
+/// none.
 ///
-/// {@category Charts}
-///
-/// Each series' points go in x order.
+/// The points of each series must be in the order of x.
 ///
 /// ```dart
 /// ApplianceScatter(semanticLabel: 'Steps by sleep', formatX: (h) => '$h h', series: const [RawChartSeries(label: 'Days', points: [RawChartPoint(6, 4200), RawChartPoint(7.5, 8100), RawChartPoint(8, 9600)])])
 /// ```
+///
+/// {@category Charts}
 class ApplianceScatter extends StatelessWidget {
-  /// A scatter of [series].
+  /// A chart of [series].
   const ApplianceScatter({
     super.key,
     required this.series,
@@ -62,35 +52,36 @@ class ApplianceScatter extends StatelessWidget {
     this.autofocus = false,
   });
 
-  /// The data: each series' points in order along x.
+  /// The series, each with its points in the order of x.
   final List<RawChartSeries> series;
 
-  /// Its name, said first ("Steps by sleep").
+  /// The name for a screen reader, as "Steps by sleep".
   final String semanticLabel;
 
-  /// How an x value is written on the axis and in the readout.
+  /// Writes an x value; null writes the number in the user's language.
   final String Function(double value)? formatX;
 
-  /// How a y value is written on the axis and in the readout.
+  /// Writes a y value; null writes the number in the user's language.
   final String Function(double value)? formatY;
 
-  /// How a value is written for a screen reader and the readout, in place
-  /// of [formatY].
+  /// How a y value is written beside a picked point and for a screen reader, in
+  /// place of [formatY].
   final RawChartValueFormat? valueFormat;
 
-  /// The data in a sentence for a screen reader.
+  /// A sentence about the values for a screen reader; null reads a summary.
   final String? semanticSummary;
 
-  /// The plot's height, its axes' words included.
+  /// The height, with the text at the axes.
   final double height;
 
-  /// Called with the point picked, or null when none is.
+  /// Called with the picked point, or null when there is none.
   final ValueChanged<RawChartPointRef?>? onActivePointChanged;
 
   /// Which touches and clicks pick a point.
   final RawChartInteraction interaction;
 
-  /// Shows the values as a table ("Show data table"); null: not offered.
+  /// Called when a screen reader asks for the values as a table; null doesn't
+  /// offer it.
   final VoidCallback? onShowTable;
 
   /// {@macro flutter.widgets.Focus.focusNode}
@@ -512,8 +503,8 @@ Widget _pane(ApplianceThemeData theme, Widget child) {
   );
 }
 
-/// Places the readout above the point it reads (below when there is no
-/// room), clear of a finger, inside the chart.
+/// Places the values above the picked point, or below when there is no room,
+/// and away from the finger.
 class _ReadoutLayout extends SingleChildLayoutDelegate {
   _ReadoutLayout(this.anchor, this.gap);
 
@@ -543,8 +534,7 @@ class _ReadoutLayout extends SingleChildLayoutDelegate {
       old.anchor != anchor || old.gap != gap;
 }
 
-/// The picked point on a pane of the glass: the x value over the series'
-/// point, its name and the y value.
+/// The values of the picked point.
 class _Readout extends StatelessWidget {
   const _Readout({
     required this.title,

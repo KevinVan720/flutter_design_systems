@@ -16,7 +16,7 @@ A navigation drawer lists the places of an app at the side, with room for full n
 - `required List<SpectrumDestination> destinations`: The pages to switch between, each with an icon and a label.
 - `required int selectedIndex`: The index of the page shown.
 - `required ValueChanged<int>? onDestinationSelected`: Called with the index of the chosen page.
-- `bool isCollapsed = false`: Whether only the icons show.
+- `bool isCollapsed = false`: Whether only the icons are shown.
 - `Widget? header`: The app's name, above the items.
 - `Widget? footer`: Content at the foot.
 

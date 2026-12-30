@@ -9,27 +9,26 @@ import '../theme/theme.dart';
 import 'common.dart';
 import 'link.dart';
 
-/// Whose message a [AntChatBubble] is.
+/// Who wrote the message in an [AntChatBubble]: the user or somebody else.
 ///
 /// {@category Data}
 typedef AntChatSide = RawChatSide;
 
-/// Where a [AntChatBubble] falls among the messages one person sent one
-/// after the other.
+/// The place of an [AntChatBubble] among the messages that one person sent in a
+/// row.
 ///
 /// {@category Data}
 typedef AntChatRunPosition = RawChatRunPosition;
 
-/// What became of a message that was sent.
+/// Whether a message was sent, delivered or read, or has failed.
 ///
 /// {@category Data}
 typedef AntChatStatus = RawChatStatus;
 
-/// One message of a conversation on a grey piece: yours at the reading end, the
-/// others' at the start.
+/// A message in a conversation: the user's own at the end, those of others at
+/// the start.
 ///
-/// While yours is on its way it is paler; one that was not sent says so in red,
-/// and how to send it again.
+/// A failed one says so in red, with a link to send it again.
 ///
 /// ```dart
 /// AntChatBubble(
@@ -42,7 +41,7 @@ typedef AntChatStatus = RawChatStatus;
 ///
 /// {@category Data}
 class AntChatBubble extends StatelessWidget {
-  /// A bubble that says [text], from [side].
+  /// A message with [text].
   const AntChatBubble({
     super.key,
     required this.side,
@@ -56,32 +55,35 @@ class AntChatBubble extends StatelessWidget {
     this.style,
   });
 
-  /// Whose message it is.
+  /// Whether the user or somebody else wrote it; [AntChatSide.outgoing] is the
+  /// user.
   final AntChatSide side;
 
-  /// The message.
+  /// The text.
   final String text;
 
-  /// Where it falls among those of its sender.
+  /// Its place among the messages of one person in a row.
+  /// [RawChatMessage.runPositionsOf] finds it for a whole list.
   final AntChatRunPosition position;
 
-  /// Who sent it, over the first of theirs.
+  /// The name of the other person, above the first message in a row.
   final String? sender;
 
-  /// When, under the last of theirs.
+  /// The time, below the last message in a row.
   final DateTime? time;
 
-  /// What became of a message of yours.
+  /// Whether the user's message was sent, delivered or read, or has failed.
   final AntChatStatus? status;
 
-  /// Sends it again, when it was not sent.
+  /// Called to send a failed message again; null shows no link for it.
   final VoidCallback? onRetry;
 
-  /// Whether the time counts 24 hours; as the device does when null.
+  /// Whether the time uses 24 hours; as the device does when null.
   final bool? alwaysUse24HourFormat;
 
-  /// Its look over [AntThemeData.chatBubbleStyle]: the face, the words,
-  /// the corner and the padding.
+  /// Its style, over [AntThemeData.chatBubbleStyle].
+  ///
+  /// Doesn't use `iconColor`, `iconSize` and `minimumSize`.
   final AntStyle? style;
 
   @override

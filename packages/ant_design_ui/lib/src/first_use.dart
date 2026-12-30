@@ -16,8 +16,8 @@ import 'theme/theme.dart';
 
 // Not exported.
 
-/// What an app on the web draws once before it is needed: each kind of piece
-/// that opens over a page, on its way in and where it comes to stand.
+/// What the web version draws once at the start, invisible, so that the first
+/// menu, dialog or page opens without a delay.
 final List<WidgetBuilder> antDrawnAhead = [
   for (var i = 0; i < _onPhone.length; i++)
     (context) => ExcludeFocus(
@@ -29,8 +29,7 @@ final List<WidgetBuilder> antDrawnAhead = [
     ),
 ];
 
-/// What it draws right on the window, too faint to be seen: a page that begins to
-/// darken, and what stands between the round corners of a piece over it.
+/// The same, for what is drawn directly on the window.
 final List<WidgetBuilder> antDrawnOnWindow = [
   (_) => const ColoredBox(color: _faint, child: SizedBox.expand()),
   (_) => const _Between(shift: 0.4),

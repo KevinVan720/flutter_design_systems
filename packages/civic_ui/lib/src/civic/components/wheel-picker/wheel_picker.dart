@@ -10,24 +10,12 @@ import '../../theme.dart';
 // A wheel's caller gives its columns.
 export 'package:ui_core/ui_core.dart' show RawPickerColumn;
 
-/// Linked lists turned to a choice, a column each (hours and minutes, a
-/// month and its days): every column a flat well, the row chosen across its
-/// middle on the action's tint with the chosen rule down its start and its
-/// words in bold, so the choice reads as an open list's does. Flat, not a
-/// drum: the rows stand straight and whole, at every text size.
+/// Columns that turn like a wheel, to select one value in each, such as a month
+/// and a day.
 ///
-/// A drag or a flick turns a column; a press on a row turns to it. Tab
-/// reaches each column; Up and Down turn it a row, Page Up and Page Down
-/// five, Home and End to its ends; the keyboard's column doubles its edge
-/// in the yellow ring. Use it where a phone's spinning list is expected;
-/// on a form a select or typed boxes are quicker.
-///
-/// A time's hour stays left of its minutes in every language, as Material's
-/// time picker keeps them: in a right-to-left app, give the minutes' column
-/// first (as the gallery's Wheel picker does).
-///
-/// Reads [CivicStyle]'s fill (the chosen band) and foreground (its text)
-/// by state: its `style:`, then [CivicThemeData.wheelPickerStyle].
+/// In a form a [CivicSelect] or a text field is quicker. A time shows the hours
+/// to the left of the minutes in every language, so in a right-to-left app give
+/// the column of the minutes first.
 ///
 /// ```dart
 /// CivicWheelPicker(
@@ -53,7 +41,7 @@ export 'package:ui_core/ui_core.dart' show RawPickerColumn;
 /// )
 /// ```
 class CivicWheelPicker extends StatelessWidget {
-  /// A wheel picker.
+  /// A picker with [columns].
   const CivicWheelPicker({
     super.key,
     required this.columns,
@@ -67,33 +55,32 @@ class CivicWheelPicker extends StatelessWidget {
     this.style,
   }) : assert(visibleItemCount > 0 && visibleItemCount % 2 == 1);
 
-  /// The columns for a selection (a month's days follow its month).
+  /// The columns for a selection. A column can depend on another one, as the
+  /// days do on the month.
   final List<RawPickerColumn> Function(List<int> selection) columns;
 
-  /// The row chosen in each column.
+  /// The index of the selected row in each column.
   final List<int> selection;
 
-  /// Called with the whole selection once the columns come to rest; null
-  /// disables the picker.
+  /// Called with the new selection when the columns stop; null disables it.
   final ValueChanged<List<int>>? onChanged;
 
-  /// What it sets.
+  /// The label.
   final String? labelText;
 
-  /// The help text under it.
+  /// The help text under the label.
   final String? helperText;
 
-  /// What to fix; null while the choice is fine.
+  /// The error text; null when there is no error.
   final String? errorText;
 
-  /// How many rows each column shows: an odd number, the chosen one in the
-  /// middle.
+  /// How many rows are visible. It must be an odd number.
   final int visibleItemCount;
 
   /// {@macro civic.autofocus}
   final bool autofocus;
 
-  /// Overrides for the chosen band's look.
+  /// Its style, over [CivicThemeData.wheelPickerStyle].
   ///
   /// Uses only `fill`, `foreground`, `padding`, `minimumSize`, `maximumSize`,
   /// `fixedSize` and `textStyle`.
@@ -247,8 +234,7 @@ class CivicWheelPicker extends StatelessWidget {
   }
 }
 
-/// The chosen row's band across a column's middle, with the chosen rule
-/// down its start.
+/// The background of the selected row.
 class _Band extends CustomPainter {
   _Band({
     required this.extent,

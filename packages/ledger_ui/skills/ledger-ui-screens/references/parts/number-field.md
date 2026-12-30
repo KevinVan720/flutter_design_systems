@@ -18,15 +18,15 @@ A number field takes a number, typed or changed in steps.
 - `required String labelText`: Identifies the quantity being adjusted.
 - `num step = 5`: Changes the quantity by one copy.
 - `num min = 0`: Smallest quantity allowed.
-- `num? max`: The highest the sum goes; null sets no bound.
-- `LedgerStepperSize size = LedgerStepperSize.figure`: How large it stands: the budget's `LedgerStepperSize.figure`, or a form's `LedgerStepperSize.field`.
-- `String Function(num)? format`: Formats the value a screen reader hears, and the figure's text.
-- `String? lowerLabel`: The lower ring's text; null reads 'Lower' and the `labelText`.
-- `String? raiseLabel`: The raise ring's text; null reads 'Raise' and the `labelText`.
+- `num? max`: The greatest number; null for no limit.
+- `LedgerStepperSize size = LedgerStepperSize.figure`: Its form.
+- `String Function(num)? format`: Writes the number, such as an amount; null writes only its digits.
+- `String? lowerLabel`: The name of the minus button; null puts it together with `labelText`.
+- `String? raiseLabel`: The name of the plus button; null puts it together with `labelText`.
 - `String? helperText`: The help text under it.
-- `String? errorText`: What is wrong with the number: a field's under its rule in the danger red (a typed number outside `min` and `max` says so itself); a figure's under the sum, its rings in the danger red.
+- `String? errorText`: The error text under it.
 - `ValueChanged<num>? onChanged`: Keeps the field and the total in sync.
-- `bool showRings = true`: Whether a figure's lower and raise rings stand at its ends.
+- `bool showRings = true`: Whether `LedgerStepperSize.figure` has its two buttons.
 
 ## Its pieces
 

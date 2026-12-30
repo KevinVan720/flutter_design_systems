@@ -1,43 +1,17 @@
-/// How one part looks, set on the widget (`style:`) or theme-wide (the
-/// component themes on `MinimalThemeData`), as Material's `ButtonStyle` and
-/// its themes are.
+/// The style of a component, and the styles of all components in a theme.
 library;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-/// How one part looks: ui_core's [RawStyle], under Minimal's name. Every
-/// slot resolves for the part's states ([WidgetState.disabled],
-/// [WidgetState.hovered], [WidgetState.focused], [WidgetState.pressed],
-/// [WidgetState.selected], [WidgetState.error]).
+/// The style of a component, as its `style:` or for all of a kind in [MinimalComponentThemes]. Each property can depend
+/// on the state, and null leaves the default. A field with an error keeps its red border unless the style has one for
+/// [WidgetState.error].
 ///
-/// A part reads each slot from its own `style:` first, then from its
-/// component theme on `MinimalThemeData`, then from the theme-wide knobs
-/// (`shapes`, `density`, `typeface`), then from the look's own default. A
-/// slot that is null, or resolves to null for the states at hand, falls
-/// through to the next.
-///
-/// | slot | what it sets |
-/// |---|---|
-/// | `fill` | the surface or plate |
-/// | `foreground` | the text and icons on it |
-/// | `edge` | the border's colour, at the theme's `t.borderWidth` |
-/// | `overlay` | the overlay over the surface while hovered or pressed |
-/// | `side` | the whole border, colour and width; it wins over `edge` |
-/// | `shape` | the outline: any [OutlinedBorder] |
-/// | `padding` | the space between the border and what stands inside |
-/// | `minimumSize` | the least the surface stands; its tap target stays the minimum tap target round it |
-/// | `textStyle` | the text's style, merged over the look's (its colour comes from `foreground`) |
-/// | `iconSize` | an icon's size |
-///
-/// Each part's doc says which slots it reads.
-///
-/// A field in error (a text field, a password field, an input group, a
-/// combobox, the code boxes, a date field or pill) keeps its danger colour
-/// on a `side` or `edge` the style gives alike in every state: the side's
-/// width and style hold, its colour gives way. A side or edge given for
-/// `WidgetState.error` itself is drawn as given.
+/// Components use `backgroundColor`, `foregroundColor`, `sideColor`, `side`, `shape`, `borderRadius`, `corners`,
+/// `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`, `iconSize`, `depth`, `shadows`, `overlayColor`
+/// and `tapTargetSize`. Where one differs, its `style` says so.
 ///
 /// ```dart
 /// MinimalButton(
@@ -51,9 +25,8 @@ import 'package:ui_core/ui_core.dart';
 /// ```
 typedef MinimalStyle = RawStyle;
 
-/// Every component theme in one, as `ThemeData` holds Material's: what
-/// `MinimalThemeData.components` carries and lerps. Each is null until an
-/// app sets it, and a null one leaves its parts as the look draws them.
+/// The styles of all components, one for each kind, as `ThemeData` has Material's. Pass them as
+/// `MinimalThemeData.components`. A null one leaves the default, and a component's own `style:` wins.
 ///
 /// ```dart
 /// final theme = MinimalThemeData.standard().copyWith(
@@ -64,7 +37,7 @@ typedef MinimalStyle = RawStyle;
 /// ```
 @immutable
 class MinimalComponentThemes with Diagnosticable {
-  /// The named themes; every other null.
+  /// The given styles; the others are null.
   const MinimalComponentThemes({
     this.primaryButton,
     this.secondaryButton,
@@ -170,391 +143,315 @@ class MinimalComponentThemes with Diagnosticable {
     this.board,
   });
 
-  /// `MinimalButton(variant: MinimalButtonVariant.primary)`, the default.
+  /// The style of every `MinimalButton` with `MinimalButtonVariant.primary`, the default variant.
   final MinimalStyle? primaryButton;
 
-  /// `MinimalButton(variant: MinimalButtonVariant.secondary)`.
+  /// The style of every `MinimalButton` with `MinimalButtonVariant.secondary`, and of a `MinimalButtonGroup`.
   final MinimalStyle? secondaryButton;
 
-  /// `MinimalButton(variant: MinimalButtonVariant.ghost)`.
+  /// The style of every `MinimalButton` with `MinimalButtonVariant.ghost`.
   final MinimalStyle? ghostButton;
 
-  /// `MinimalButton(variant: MinimalButtonVariant.destructive)`.
+  /// The style of every `MinimalButton` with `MinimalButtonVariant.destructive`.
   final MinimalStyle? destructiveButton;
 
-  /// `MinimalIconButton`.
+  /// The style of every `MinimalIconButton`.
   final MinimalStyle? iconButton;
 
-  /// Every field box: text, search, select and number fields.
+  /// The style of every field with a box, such as `MinimalTextField`, `MinimalTextArea` and `MinimalCombobox`. A
+  /// select, a search field and a number field have their own.
   final MinimalStyle? textField;
 
-  /// `MinimalChip`. A `fill` for `WidgetState.selected` is the tinted pill
-  /// Minimal never draws: a selected chip says it in colour and weight.
+  /// The style of every `MinimalChip`.
   final MinimalStyle? chip;
 
-  /// `MinimalCheckbox`.
+  /// The style of every `MinimalCheckbox`.
   final MinimalStyle? checkbox;
 
-  /// The radio in `MinimalRadioGroup`.
+  /// The style of every `MinimalRadio`.
   final MinimalStyle? radio;
 
-  /// `MinimalSwitch`.
+  /// The style of every `MinimalSwitch`.
   final MinimalStyle? switchTheme;
 
-  /// `MinimalSlider`.
+  /// The style of every `MinimalSlider` and `MinimalRangeSlider`.
   final MinimalStyle? slider;
 
-  /// `MinimalSegmentedButton`. A `fill` for `WidgetState.selected` is the
-  /// tinted pill Minimal never draws: the chosen segment says it in colour and
-  /// weight on its plate.
+  /// The style of every `MinimalSegmentedButton`.
   final MinimalStyle? segmentedButton;
 
-  /// `MinimalCard`.
+  /// The style of every `MinimalCard`, and of a `MinimalListSection` below its own.
   final MinimalStyle? card;
 
-  /// `MinimalListSection`'s grouped frame.
+  /// The style of every `MinimalListSection`.
   final MinimalStyle? listSection;
 
-  /// `MinimalDialog`, and the card `MinimalCommand.show` stands in: its fill,
-  /// edge, outline and shadow.
+  /// The style of every `MinimalDialog`, and of the card of `MinimalCommand.show`.
   final MinimalStyle? dialog;
 
-  /// `MinimalBottomSheet`.
+  /// The style of every `MinimalBottomSheet`, and of a `MinimalActionSheet` below its own.
   final MinimalStyle? bottomSheet;
 
-  /// `MinimalSheet`, the side sheet.
+  /// The style of every `MinimalSheet`.
   final MinimalStyle? sheet;
 
-  /// `MinimalMenu`'s panel.
+  /// The style of every `MinimalMenu`, and of the other cards that open beside a control, such as the list of a
+  /// `MinimalCombobox` and a `MinimalPopover`.
   final MinimalStyle? menu;
 
-  /// `MinimalSnackBar`.
+  /// The style of every `MinimalSnackBar` and of the messages of `showMinimalSnackBar`.
   final MinimalStyle? snackBar;
 
-  /// `MinimalCommand`'s result rows.
+  /// The style of every command in a `MinimalCommand`.
   final MinimalStyle? command;
 
-  /// `MinimalAvatar`.
+  /// The style of every `MinimalAvatar`.
   final MinimalStyle? avatar;
 
-  /// `MinimalBadge`.
+  /// The style of every `MinimalBadge`.
   final MinimalStyle? badge;
 
-  /// `MinimalTooltip`.
+  /// The style of every `MinimalTooltip`.
   final MinimalStyle? tooltip;
 
-  /// `MinimalBanner`.
+  /// The style of every `MinimalBanner`.
   final MinimalStyle? banner;
 
-  /// `MinimalListTile`: a row's surface (its fill, selected or not), its title's
-  /// colour and text style, its glyph's colour and size, its padding and height.
+  /// The style of every `MinimalListTile`.
   final MinimalStyle? listTile;
 
-  /// `MinimalAppBar`: the band's fill, its rule (`side` or `edge`), shape and
-  /// lift, its padding and height, and the title's colour and text style.
+  /// The style of every `MinimalAppBar`.
   final MinimalStyle? appBar;
 
-  /// `MinimalNavigationBar` and the app shell's bottom bar: the bar's background,
-  /// rule, lift, padding and height, and each place's colour, glyph and type (a
-  /// `fill` for `selected`: the current place's plate).
+  /// The style of every `MinimalNavigationBar`, also in a `MinimalAppShell`.
   final MinimalStyle? navigationBar;
 
-  /// `MinimalNavigationRail` and the app shell's rail: the rail's background, rule,
-  /// lift, padding and width, its places' outline, and each place's colour, glyph
-  /// and type (a `fill` for `selected`: the current place's plate).
+  /// The style of every `MinimalNavigationRail`, also in a `MinimalAppShell`.
   final MinimalStyle? navigationRail;
 
-  /// `MinimalNavigationDrawer` and the app shell's sidebar: the sidebar's
-  /// background, rule, lift, padding and width, its rows' outline, and each row's
-  /// colour, glyph and type (a `fill` for `selected`: the current place's
-  /// plate).
+  /// The style of every `MinimalNavigationDrawer`, also in a `MinimalAppShell`.
   final MinimalStyle? navigationDrawer;
 
-  /// `MinimalTabBar`: the strip's background, rule, lift, inset and height, the
-  /// tabs' outline, and each tab's colour, glyph and type.
+  /// The style of every `MinimalTabBar`.
   final MinimalStyle? tabBar;
 
-  /// `MinimalSelect`'s row: its surface, foot rule, space and height, the chosen
-  /// value's colour, and the text style and glyphs.
+  /// The style of every `MinimalSelect`.
   final MinimalStyle? select;
 
-  /// `MinimalTag`: the pill's fill, edge, outline, lift, space and height, and
-  /// its text's and glyph's colour, text style and size.
+  /// The style of every `MinimalTag`.
   final MinimalStyle? tag;
 
-  /// `MinimalTable` and `MinimalDataTable`: the rows' fill (the selection
-  /// overlay), rules, outline, space and height, and the cells' colour and text style.
+  /// The style of every `MinimalTable` and `MinimalDataTable`.
   final MinimalStyle? table;
 
-  /// `MinimalDivider`: the rule's colour and thickness, its extent and space,
-  /// and a label's colour and text style.
+  /// The style of every `MinimalDivider`.
   final MinimalStyle? divider;
 
-  /// `MinimalBreadcrumb`: each crumb's colour (`selected` is the current step)
-  /// and type, its press outline and space, and the band's height.
+  /// The style of every `MinimalBreadcrumb`.
   final MinimalStyle? breadcrumb;
 
-  /// `MinimalLinearProgressIndicator`: the track, the fill, the capsule, a
-  /// ring and the bar's height.
+  /// The style of every `MinimalLinearProgressIndicator`.
   final MinimalStyle? progress;
 
-  /// `MinimalCircularProgressIndicator`: the track, the arc and the diameter.
+  /// The style of every `MinimalCircularProgressIndicator`.
   final MinimalStyle? spinner;
 
-  /// `MinimalSkeleton`: the block's grey, outline, border and size.
+  /// The style of every `MinimalSkeleton`.
   final MinimalStyle? skeleton;
 
-  /// `MinimalMeter`: the track, the fill while all is well, the bar's outline,
-  /// border and height, and the text style.
+  /// The style of every `MinimalMeter`.
   final MinimalStyle? meter;
 
-  /// `MinimalDisclosure`: the row's surface, rule, outline, space and height, the
-  /// title's colour and text style and the glyphs (`selected` while open).
+  /// The style of every `MinimalDisclosure`.
   final MinimalStyle? disclosure;
 
-  /// `MinimalPagination`: each page cell's surface, border, outline, space, size and
-  /// number (`selected` is the current page), and the arrows' glyphs.
+  /// The style of every `MinimalPagination`.
   final MinimalStyle? pagination;
 
-  /// `MinimalPageDots`: the dots' fill (`selected` is the current page),
-  /// outline, border, size and space.
+  /// The style of every `MinimalPageDots`.
   final MinimalStyle? pageDots;
 
-  /// `MinimalStepProgress`: each step's circle, number and name (`selected`
-  /// is the current step, `disabled` a step ahead).
+  /// The style of every `MinimalStepProgress`.
   final MinimalStyle? stepProgress;
 
-  /// `MinimalTreeView`: each row's surface, outline, border, space and height, its
-  /// colour and text style and its glyph (`selected`, `hovered`, `focused` as the row
-  /// is).
+  /// The style of every `MinimalTreeView`.
   final MinimalStyle? tree;
 
-  /// `MinimalStatusView`, `MinimalLoadingState`, `MinimalErrorState` and
-  /// `MinimalEmptyState`: the glyph, the title's colour and text style, the space, and an
-  /// optional panel behind them (`error` for an error view).
+  /// The style of every `MinimalStatusView`, `MinimalLoadingState`, `MinimalErrorState` and `MinimalEmptyState`.
   final MinimalStyle? statusView;
 
-  /// `MinimalStatusIcon`: the glyph's colour and size, the press outline and
-  /// tap target.
+  /// The style of every `MinimalStatusIcon`.
   final MinimalStyle? statusIcon;
 
-  /// `MinimalPriorityIcon`: the bars' colour and size, the press outline and tap
-  /// target.
+  /// The style of every `MinimalPriorityIcon`.
   final MinimalStyle? priorityIcon;
 
-  /// `MinimalStatusBadge`: the badge's surface, border, outline, space and size, the
-  /// label's colour and text style and the dot.
+  /// The style of every `MinimalStatusBadge`.
   final MinimalStyle? statusBadge;
 
-  /// `MinimalLink`: the text's colour and text style, the arrow, the press outline and
-  /// tap target (`disabled` without an action).
+  /// The style of every `MinimalLink`.
   final MinimalStyle? link;
 
-  /// `MinimalIconTile`: the square's fill, border, outline, lift and size, and the
-  /// glyph.
+  /// The style of every `MinimalIconTile`.
   final MinimalStyle? iconTile;
 
-  /// `MinimalCodeBlock`: the well's fill, border, outline, lift, space and size, the
-  /// code's colour and text style and the copy glyph.
+  /// The style of every `MinimalCodeBlock`.
   final MinimalStyle? codeBlock;
 
-  /// `MinimalKbd`: the cap's fill, border, outline, lift, space and size, and the
-  /// key's colour, text style and glyph.
+  /// The style of every `MinimalKbd`.
   final MinimalStyle? kbd;
 
-  /// `MinimalStat`: a tile's surface, border, outline, lift, space and size, the
-  /// value's colour and text style, the glyph and tap target (`selected` as a joined
-  /// cell's filter).
+  /// The style of every `MinimalStat`.
   final MinimalStyle? stat;
 
-  /// `MinimalSectionHeader`: the band's space and height, a rule over it, the
-  /// label's colour and type, the chevron and tap target.
+  /// The style of every `MinimalSectionHeader`.
   final MinimalStyle? sectionHeader;
 
-  /// `MinimalFormSection`: the title's colour and text style, the rule over the rows and
-  /// the footer's space.
+  /// The style of every `MinimalFormSection`.
   final MinimalStyle? formSection;
 
-  /// `MinimalFormRow`: the row's surface, rule, outline, space and height, the
-  /// label's colour and text style, the glyph and tap target.
+  /// The style of every `MinimalFormRow`.
   final MinimalStyle? formRow;
 
-  /// `MinimalInputRow`: the row's surface, rule (by `focused`, `error` and
-  /// `disabled`), space and height, the value's colour and text style and the glyph.
+  /// The style of every `MinimalInputRow`.
   final MinimalStyle? inputRow;
 
-  /// `MinimalSearchField`: the box's surface, border (by `focused` and `disabled`),
-  /// outline, lift, space and height, the query's colour and text style and the glyphs.
+  /// The style of every `MinimalSearchField` and `MinimalSearchEntry`.
   final MinimalStyle? searchField;
 
-  /// `MinimalNumberField`: the box's surface, border, outline, lift and height, the
-  /// figure's colour, text style and space and the minus and plus glyphs.
+  /// The style of every `MinimalNumberField`.
   final MinimalStyle? numberField;
 
-  /// `MinimalDescriptionList`: the rule over its rows and their space, or a
-  /// frame round them as one group.
+  /// The style of every `MinimalDescriptionList`.
   final MinimalStyle? descriptionList;
 
-  /// `MinimalProperty`: the row's surface, rule, outline, space and height, the
-  /// value's colour and text style, the glyph and tap target.
+  /// The style of every `MinimalProperty`.
   final MinimalStyle? property;
 
-  /// `MinimalPropertyPill`: the pill's surface, border (`selected` when set), outline,
-  /// space and height, the label's colour and text style, the glyph and tap target.
+  /// The style of every `MinimalPropertyPill`.
   final MinimalStyle? propertyPill;
 
-  /// `MinimalMetaRow`: the middle's colour and text style, the row's space and height.
+  /// The style of every `MinimalMetaRow`.
   final MinimalStyle? metaRow;
 
-  /// `MinimalActionBar`: the bar's surface, border, outline, lift, space and height
-  /// (the floating card's, or a band of its own), the summary's colour and text style.
+  /// The style of every `MinimalActionBar`.
   final MinimalStyle? actionBar;
 
-  /// `MinimalFilter`: the filter's surface, border (by `selected`, `hovered` and
-  /// `disabled`), outline, space and height, the label's colour and text style and the
-  /// glyph.
+  /// The style of every `MinimalFilter`.
   final MinimalStyle? filter;
 
-  /// `MinimalFilterBar`: the strip's band, the rule under it, its inset and
-  /// height.
+  /// The style of every `MinimalFilterBar`.
   final MinimalStyle? filterBar;
 
-  /// `MinimalCounter`: the figure's colour and text style.
+  /// The style of every `MinimalCounter`.
   final MinimalStyle? counter;
 
-  /// `MinimalSwap`: the motion.
+  /// The style of every `MinimalSwap`.
   final MinimalStyle? swap;
 
-  /// `MinimalAnimatedRows`: the motion.
+  /// The style of every `MinimalAnimatedRows`.
   final MinimalStyle? animatedRows;
 
-  /// `MinimalArrivingText`: the motion.
+  /// The style of every `MinimalArrivingText`.
   final MinimalStyle? arrivingText;
 
-  /// `MinimalFollowEnd`: the motion.
+  /// The style of every `MinimalFollowEnd`.
   final MinimalStyle? followEnd;
 
-  /// `MinimalSoundBars`: what was heard and the rest.
+  /// The style of every `MinimalSoundBars`.
   final MinimalStyle? soundBars;
 
-  /// `MinimalRating`: the stars' colour, outline and size and the focus outline.
+  /// The style of every `MinimalRating`.
   final MinimalStyle? rating;
 
-  /// `MinimalActionSheet`: the card (over `bottomSheet`), the rows' rule, space,
-  /// height, colour, text style, glyphs and tap targets.
+  /// The style of every `MinimalActionSheet`, over [bottomSheet].
   final MinimalStyle? actionSheet;
 
-  /// `MinimalBarChart`: the bars' colour (`selected` the one read out), outline
-  /// and height, the baseline and the axis labels' colour and text style.
+  /// The style of every `MinimalBarChart`.
   final MinimalStyle? barChart;
 
-  /// `MinimalSparkline`: the line's colour and the box's height.
+  /// The style of every `MinimalSparkline`.
   final MinimalStyle? sparkline;
 
-  /// `MinimalLineChart`: the rules, the labels' colour and text style, the background the
-  /// points stand on, the plot's height and the chart's space.
+  /// The style of every `MinimalLineChart`.
   final MinimalStyle? lineChart;
 
-  /// `MinimalAreaChart`: the rules, the labels' colour and text style, the background the
-  /// points stand on, the plot's height and the chart's space.
+  /// The style of every `MinimalAreaChart`.
   final MinimalStyle? areaChart;
 
-  /// `MinimalPieChart`: the ring's track and gaps, the figure in the hole and
-  /// the diameter.
+  /// The style of every `MinimalPieChart`.
   final MinimalStyle? pieChart;
 
-  /// `MinimalHeatmap`: the days' colours, today's border, the square's size and the
-  /// key's words.
+  /// The style of every `MinimalHeatmap`.
   final MinimalStyle? heatmap;
 
-  /// `MinimalSegmentBar`: the segments' colour (`selected` the filled ones),
-  /// outline and thickness, the figure's colour and text style.
+  /// The style of every `MinimalSegmentBar`.
   final MinimalStyle? segmentBar;
 
-  /// `MinimalWeekDots`: the squares' colour (`selected` the kept days), outline
-  /// and size, today's ring.
+  /// The style of every `MinimalWeekDots`.
   final MinimalStyle? weekDots;
 
-  /// `MinimalTimeline`: the log's space, or a frame round it, and the empty
-  /// line's colour and text style.
+  /// The style of every `MinimalTimeline`.
   final MinimalStyle? timeline;
 
-  /// `MinimalActivity`: the entry's surface, rule, outline, space and height, the
-  /// event's colour and text style and tap target.
+  /// The style of every `MinimalActivity`.
   final MinimalStyle? activity;
 
-  /// `MinimalAvatarGroup`: the ring round each avatar, the overflow disc and its
-  /// figure, the circles' outline and size.
+  /// The style of every `MinimalAvatarGroup`.
   final MinimalStyle? avatarGroup;
 
-  /// `MinimalPaletteSwatch`: the tile's border, outline, lift and size.
+  /// The style of every `MinimalPaletteSwatch`.
   final MinimalStyle? paletteSwatch;
 
-  /// `MinimalMedia`: the frame's outline, hairline, background, lift and size.
+  /// The style of every `MinimalMedia` and `MinimalThumbnail`.
   final MinimalStyle? media;
 
-  /// `MinimalDatePicker`: the value pills' (or boxes') surface, border (by `error` and
-  /// `disabled`), outline, space and size, the value's colour and text style, the glyph
-  /// and tap target.
+  /// The style of every `MinimalDatePicker` and `MinimalTimePicker`.
   final MinimalStyle? datePicker;
 
-  /// `MinimalCalendar` and the date range picker's panel: each day's mark
-  /// (fill, border, outline, lift, overlay, size) and figure (colour, text style) by its state
-  /// (`selected`, `disabled`, `hovered`, `pressed`, `focused`), and space round
-  /// the grid.
+  /// The style of every `MinimalCalendar`, and of the calendar of a `MinimalDateRangePicker`.
   final MinimalStyle? calendar;
 
-  /// `MinimalDateRangePicker`: the field's surface, border (`focused` while open,
-  /// `disabled`), outline, lift, space and height, the range's colour and text style, its
-  /// glyphs and its press.
+  /// The style of every `MinimalDateRangePicker`.
   final MinimalStyle? dateRangePicker;
 
-  /// `MinimalCarouselView`: the slides' frame (outline, border, background, lift,
-  /// focus overlay), its height and each slide's inset.
+  /// The style of every `MinimalCarouselView`.
   final MinimalStyle? carousel;
 
-  /// `MinimalColorPicker`: the area's and the swatch's outline and border, the
-  /// area's lift and height, space round the picker and the swatches' press.
+  /// The style of every `MinimalColorPicker`.
   final MinimalStyle? colorPicker;
 
-  /// `MinimalComposer`: the box's surface, border (`focused`, `disabled`), outline,
-  /// lift and size, the draft's colour and text style, the voice seat's glyph.
+  /// The style of every `MinimalComposer`.
   final MinimalStyle? composer;
 
-  /// `MinimalComposerAction`: the send seat's surface, glyph colour and size, border,
-  /// outline, lift, size and press (`disabled` with nothing to send).
+  /// The style of the send button of a `MinimalComposer`, a `MinimalComposerAction`.
   final MinimalStyle? composerAction;
 
-  /// `MinimalFileUpload`: the zone's dash (`dragged` while a drag hovers,
-  /// `disabled`), background, outline, lift, space and size, the title's colour and
-  /// type, the upload glyph and the press.
+  /// The style of every `MinimalFileUpload`.
   final MinimalStyle? fileUpload;
 
-  /// `MinimalResizable`: the divider's line (colour and weight by `focused`,
-  /// `pressed`, `hovered`) and its grip's surface, outline, lift, size and glyph.
+  /// The style of every `MinimalResizable`.
   final MinimalStyle? resizable;
 
-  /// `MinimalSwipeActions`: each revealed square's background, rule, overlay (by
-  /// `pressed`, `focused`), word's colour and text style, glyph, space and least width.
+  /// The style of every action in a `MinimalSwipeActions`.
   final MinimalStyle? swipeActions;
 
-  /// `MinimalDismissible`: the background's colour and overlay, its word's colour and
-  /// type, the trash glyph, its space and held-open width.
+  /// The style of what is behind the row of a `MinimalDismissible`.
   final MinimalStyle? dismissible;
 
-  /// `MinimalSlideToConfirm` and `MinimalHoldToConfirm`: what fills them, their
-  /// edge and outline, and the words.
+  /// The style of every `MinimalSlideToConfirm` and `MinimalHoldToConfirm`.
   final MinimalStyle? confirm;
 
-  /// `MinimalMentions`: its panel, over [menu].
+  /// The style of every `MinimalMentions`, over [menu].
   final MinimalStyle? mentions;
 
-  /// `showMinimalImageViewer`: the background, the rule of its bars and the
-  /// title.
+  /// The style of `showMinimalImageViewer`. `side` is the line of its bars; `foregroundColor` and `textStyle` are the
+  /// title's.
+  ///
+  /// Uses only `backgroundColor`, `foregroundColor`, `sideColor`, `side` and `textStyle`.
   final MinimalStyle? imageViewer;
 
-  /// `MinimalBoard`: a card's surface, edge, outline, space and words, at each of
-  /// its states.
+  /// The style of every card in a `MinimalBoard`.
   final MinimalStyle? board;
 
   List<MinimalStyle?> get _all => [
@@ -767,10 +664,10 @@ class MinimalComponentThemes with Diagnosticable {
     'board',
   ];
 
-  /// True when no component theme is set.
+  /// Whether no style is set.
   bool get isEmpty => _all.every((s) => s == null);
 
-  /// This with the named themes changed.
+  /// A copy with the given styles replaced.
   MinimalComponentThemes copyWith({
     MinimalStyle? primaryButton,
     MinimalStyle? secondaryButton,
@@ -979,7 +876,7 @@ class MinimalComponentThemes with Diagnosticable {
     board: board ?? this.board,
   );
 
-  /// Between [a] and [b], theme by theme.
+  /// Between [a] and [b] at [t].
   static MinimalComponentThemes lerp(
     MinimalComponentThemes a,
     MinimalComponentThemes b,

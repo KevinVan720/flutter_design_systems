@@ -1,20 +1,15 @@
-/// Where the engine draws a one-line label's or text entry's capitals: what
-/// `RawCapCenter` places and the checks in ui_core_test read. A line is a
-/// [RenderParagraph] or a [RenderEditable]. Internal; not exported.
+/// Finds where the capital letters of a one-line label are drawn, to centre
+/// them. Internal; not exported.
 ///
-/// ui_core and ui_core_test each carry a copy of this file, as neither
-/// package imports the other's internals; ui_core_test's copies_test holds
-/// the two equal, so a change goes into both.
+/// ui_core_test has the same file. Change both together; a test compares them.
 library;
 
 import 'dart:math' as math;
 
 import 'package:flutter/rendering.dart';
 
-/// The line [root] shows: its text entry's editable when it holds one (its
-/// typed text, and the hint drawn on its baseline), else its first
-/// paragraph, in paint order, that is not an icon's glyph; null without
-/// either.
+/// The text field or the first text in [root] that isn't an icon; null if there
+/// is none.
 RenderBox? labelLine(RenderObject root) {
   RenderEditable? editable;
   RenderParagraph? paragraph;
@@ -37,7 +32,7 @@ RenderBox? labelLine(RenderObject root) {
   return editable ?? paragraph;
 }
 
-/// What [line] (a paragraph or an editable) shows, as plain text.
+/// The text of [line].
 String lineText(RenderBox line) => switch (line) {
   RenderParagraph(:final text) => text.toPlainText(
     includeSemanticsLabels: false,
@@ -47,7 +42,7 @@ String lineText(RenderBox line) => switch (line) {
   _ => '',
 };
 
-/// The boxes [line] draws [selection] in, in its own units.
+/// The boxes of [selection] in [line].
 List<TextBox> lineBoxes(RenderBox line, TextSelection selection) =>
     switch (line) {
       final RenderParagraph p => p.getBoxesForSelection(selection),
@@ -55,14 +50,11 @@ List<TextBox> lineBoxes(RenderBox line, TextSelection selection) =>
       _ => const [],
     };
 
-/// Whether [line] holds widgets inline, whose layout only its own pass
-/// knows.
+/// Whether [line] has widgets inside the text.
 bool holdsWidgets(RenderBox line) =>
     line is RenderParagraph && line.childCount > 0;
 
-/// Whether [line] is one line high: the engine rounds each line's baseline
-/// from that line's own top, so only a single line's rounding is its first
-/// baseline's. Not with widgets inline.
+/// Whether [line] is only one line high.
 bool isOneLine(RenderBox line) {
   if (holdsWidgets(line)) return false;
   final height = switch (line) {
@@ -76,14 +68,11 @@ bool isOneLine(RenderBox line) {
   return height > 0 && line.size.height < height * 1.5;
 }
 
-/// The cap height, as a fraction of the font size, a label is read at when
-/// nothing gives its own: no cap center around it, no capital or figure in
-/// it. Most typefaces run from 0.66 to 0.73 (a pixel typeface can sit near
-/// 0.556).
+/// The height of the capital letters as a share of the font size, for a font
+/// that isn't known.
 const double typicalCapHeightFactor = 0.7;
 
-/// The size [line]'s first text is drawn at: their font size through its
-/// text scaler (an empty editable's, its style's).
+/// The font size of the first text in [line], with the text scaling.
 double labelFontSize(RenderBox line) => switch (line) {
   final RenderParagraph p => p.textScaler.scale(_fontSize(p.text) ?? 14),
   final RenderEditable e => e.textScaler.scale(
@@ -92,12 +81,9 @@ double labelFontSize(RenderBox line) => switch (line) {
   _ => 14,
 };
 
-/// [line]'s capitals, from the top of its first line to its baseline, as
-/// the engine draws them, in [line]'s own units: the baseline at the
-/// laid-out one rounded to a whole logical pixel below the line's top (the
-/// device pixel it then lands on is at most half a device pixel off), the
-/// top [capHeightFactor] of the font size above it. Null when [line] holds
-/// widgets inline.
+/// The top and the baseline of the capital letters in [line], or null if it has
+/// widgets inside the text. [capHeightFactor] is their height as a share of the
+/// font size.
 ({double top, double baseline})? drawnCaps(
   RenderBox line,
   double capHeightFactor,
@@ -109,8 +95,7 @@ double labelFontSize(RenderBox line) => switch (line) {
   return (top: baseline - capHeightFactor * fontSize, baseline: baseline);
 }
 
-/// The style [line]'s first words are drawn in, its spans' styles merged
-/// down to them (an empty line's own style); null without one.
+/// The style of the first text in [line], or null.
 TextStyle? lineStyle(RenderBox line) {
   final span = switch (line) {
     RenderParagraph(:final text) => text,
@@ -137,14 +122,8 @@ TextStyle? lineStyle(RenderBox line) {
   return found ?? span.style;
 }
 
-/// [line]'s first baseline as laid out, from its top; null when it holds
-/// widgets inline.
-///
-/// Measured afresh, as the line lays its words out, in the fonts the engine
-/// has now. A line's dry baseline comes from a second painter Flutter keeps
-/// for intrinsics, which a font that arrives after the first layout (a web
-/// font) does not lay out again: it gives the fallback font's baseline, or
-/// fails Flutter's debug check against a fresh measure as it is read.
+/// The first baseline of [line], measured from its top with the fonts that are
+/// loaded now; null if it has widgets inside the text.
 double? laidBaseline(RenderBox line) {
   if (holdsWidgets(line) || !line.hasSize) return null;
   final painter = freshPainter(line);
@@ -158,10 +137,8 @@ double? laidBaseline(RenderBox line) {
   }
 }
 
-/// Whether [line], a paragraph, lays its text out on one line, however tall
-/// its box: a paragraph given more height than its line (a `Text` told the
-/// height of its control) draws that line at its box's top. Measured afresh, as
-/// [laidBaseline] is. False with widgets inline, and for an editable.
+/// Whether the text of [line] fits on one line, however tall its box is. False
+/// for a text field.
 bool laysOneLine(RenderBox line) {
   if (line is! RenderParagraph || holdsWidgets(line) || !line.hasSize) {
     return false;
@@ -174,9 +151,8 @@ bool laysOneLine(RenderBox line) {
   }
 }
 
-/// [line]'s words laid out afresh as [line] lays them out, in the fonts the
-/// engine has now; null for a box that is neither a paragraph nor an editable
-/// holding text. The caller disposes it.
+/// A new [TextPainter] with the text of [line], laid out in the same way. You
+/// dispose it. Null if [line] isn't a text.
 TextPainter? freshPainter(RenderBox line) {
   return switch (line) {
     final RenderParagraph p =>
@@ -276,8 +252,7 @@ double? _fontSize(InlineSpan span) {
   return found ?? span.style?.fontSize;
 }
 
-/// Whether [text] is an icon's glyph: one character from a private-use
-/// code point.
+/// Whether [text] is a character of an icon font.
 bool isIconGlyph(String text) {
   final runes = text.runes.toList();
   if (runes.length != 1) return false;

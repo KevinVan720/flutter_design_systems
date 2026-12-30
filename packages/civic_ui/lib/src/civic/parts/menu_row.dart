@@ -14,19 +14,9 @@ import 'style_slots.dart';
 // A row's glyph, before the reader's text size.
 const double _glyph = 24;
 
-/// One row of a menu Civic opens (a menu's, a split button's, a command
-/// palette's), each state its own and none read as another, as an open
-/// list's options are:
-///
-/// * a pointer over it: the row greys between the panel's edges (a press a
-///   step deeper);
-/// * the keyboard's: the yellow plate over the text colour bar, the look's focus;
-/// * one that destroys something says so in the error colour;
-/// * one that cannot be chosen, in the disabled words.
-///
-/// Every change moves on Civic's springs. Plumbing; pages never place one.
+/// A row of a menu, without the pressing.
 class CivicMenuRow extends StatelessWidget {
-  /// A row saying [label] in [states].
+  /// A row with [label].
   const CivicMenuRow({
     super.key,
     required this.label,
@@ -41,37 +31,34 @@ class CivicMenuRow extends StatelessWidget {
     this.style,
   });
 
-  /// What it does.
+  /// The label.
   final String label;
 
-  /// What stands in place of [label]'s words; null shows [label].
+  /// Shown instead of [label].
   final Widget? labelWidget;
 
-  /// Its pressable's states.
+  /// The states to show.
   final Set<WidgetState> states;
 
-  /// A glyph before the text.
+  /// An icon before the label.
   final Widget? icon;
 
-  /// Whether its list has glyphs: one without [icon] keeps the glyph's
-  /// column empty, so every row's words start on one line.
+  /// Whether other rows have an icon; a row without one then keeps the space for it.
   final bool glyphColumn;
 
-  /// Words at its end in the quieter colour (a shortcut, a count).
+  /// A second text at the end, such as a keyboard shortcut.
   final String? trailing;
 
-  /// Whether it is the choice in force: its words bold, with a tick at its end,
-  /// as an open list's chosen option.
+  /// Whether it is selected, shown by a check mark.
   final bool checked;
 
-  /// Whether it destroys something: its text in the error colour.
+  /// Whether it is red, for an action that deletes something.
   final bool destructive;
 
-  /// The room either side of its words, where no style sets a padding.
+  /// The space at the sides when the style has no padding.
   final double inset;
 
-  /// The menu's style ([CivicThemeData.menuStyle] under it): foreground,
-  /// padding and textStyle, by state.
+  /// Its style, over [CivicThemeData.menuStyle].
   ///
   /// Uses only `foreground`, `padding`, `minimumSize`, `maximumSize`,
   /// `fixedSize` and `textStyle`.
@@ -185,11 +172,9 @@ class CivicMenuRow extends StatelessWidget {
   }
 }
 
-/// The panel a menu's rows stand on: the page's surface (in dark mode the raised
-/// band) floating on a hairline and the soft shadow, as an open list does,
-/// [minWidth] to [maxWidth] wide. Its rows reach the panel's edges.
+/// The background of a menu.
 class CivicMenuPanel extends StatelessWidget {
-  /// A panel round [child].
+  /// A background for [child].
   const CivicMenuPanel({
     super.key,
     required this.child,
@@ -201,15 +186,15 @@ class CivicMenuPanel extends StatelessWidget {
   /// The rows.
   final Widget child;
 
-  /// The menu's style ([CivicThemeData.menuStyle] under it): fill and edge.
+  /// Its style, over [CivicThemeData.menuStyle].
   ///
   /// Doesn't use `foreground`, `textStyle` and `iconSize`.
   final CivicStyle? style;
 
-  /// The least it stands.
+  /// The least width.
   final double minWidth;
 
-  /// The widest it stands.
+  /// The greatest width.
   final double maxWidth;
 
   @override
@@ -268,8 +253,7 @@ class CivicMenuPanel extends StatelessWidget {
   }
 }
 
-/// The rise of an anchored surface: a fade and 8 of travel from the side it
-/// opens on, on [animation] (Reduce Motion's quick fade under it).
+/// Fades [child] in while it moves a little away from its button.
 Widget civicRise({
   required Animation<double> animation,
   required bool fromAbove,

@@ -25,11 +25,11 @@ A button runs an action on the current screen.
 - `FocusNode? focusNode`: Supplies the FocusNode owned by the caller.
 - `bool autofocus = false`: Requests keyboard focus when the control first appears.
 
-`LedgerButton.filled(…)`: The page's one action, filled in the accent green.
+`LedgerButton.filled(…)`: A green button, for the one main action of a page.
 
-`LedgerButton.ink(…)`: A firm action on a raised surface, filled with the text colour.
+`LedgerButton.ink(…)`: A dark button, for the main action of a sheet or a dialog.
 
-`LedgerButton.text(…)`: An action with no frame: its text alone, in the text colour.
+`LedgerButton.text(…)`: A button without a border or a background.
 
 ## Its pieces
 

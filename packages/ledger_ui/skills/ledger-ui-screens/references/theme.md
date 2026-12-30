@@ -4,37 +4,37 @@
 
 ## `LedgerSpacing`: `LedgerSpacing.s24`
 
-- `s2`: 2: a link's chevron from its text.
-- `s4`: 4: the tightest gap between a glyph and its text.
-- `s6`: 6: a title under its meta, a tab's glyph over its label.
-- `s8`: 8: what follows a head, a sheet's body under its head.
-- `s10`: 10: a button's glyph from its text.
-- `s12`: 12: two actions side by side, the parts of a toast.
-- `s14`: 14: a row's padding above and below.
-- `s16`: 16: the padding of a slip's side space.
-- `s20`: 20: over a sheet's actions, the side bar's side padding.
-- `s24`: 24: the page gutter on a phone.
-- `s28`: 28: the first section under the masthead.
-- `s32`: 32: a desktop dialog's padding.
-- `s36`: 36: under the masthead on the desktop.
-- `s40`: 40: under a tab's last section, between an overview's sections.
-- `s48`: 48: a section under the one before, on a phone.
-- `s56`: 56: the page gutter and the section gap on the desktop.
-- `s72`: 72: under the last section on the desktop.
+- `s2`: 2: between a link and its chevron.
+- `s4`: 4: between a small icon and its text.
+- `s6`: 6: between a tab's icon and its label.
+- `s8`: 8: below a heading.
+- `s10`: 10: between a button's icon and its label.
+- `s12`: 12: between two buttons.
+- `s14`: 14: above and below the text of a row.
+- `s16`: 16: the padding of a card.
+- `s20`: 20: above the buttons of a sheet.
+- `s24`: 24: the margin at the sides of a page on a phone.
+- `s28`: 28: between the page header and the first section.
+- `s32`: 32: the padding of a dialog.
+- `s36`: 36: below the page header on a desktop.
+- `s40`: 40: below the last section on a phone.
+- `s48`: 48: between two sections on a phone.
+- `s56`: 56: between two sections, and at the sides of a page, on a desktop.
+- `s72`: 72: below the last section on a desktop.
 
 ## `LedgerTone`: `LedgerTone.moneyIn`
 
-- `plain`: In the page's text colour.
-- `moneyIn`: Green: money received.
-- `over`: Vermilion: spent past a budget, and only then.
-- `move`: The muted text colour: money moved between the owner's own accounts.
+- `plain`: Any other amount, in the colour of the text.
+- `moneyIn`: Money received, in green.
+- `over`: Over a limit, in red.
+- `move`: Money moved between one's own accounts, in grey.
 
 ## `LedgerFigureSize`: `LedgerFigureSize.page`
 
-- `page`: 88 on both: a page's figure that does not grow (a statement's).
-- `hero`: 88, 152 on the desktop: a page's head (a balance, a month's spending).
-- `receipt`: 88, 120 on the desktop: a transaction's receipt.
-- `card`: 88, 72 on the desktop: a card's balance beside its card.
-- `entry`: 56, 72 on the desktop: an amount under review before it moves.
-- `section`: 44, 56 on the desktop: a section's figure.
-- `small`: 28 on a 30 line: a figure in a row of facts.
+- `page`: 88, for the main amount of a page.
+- `hero`: 88, and 152 from 1024 wide, for the main amount at the top of a page.
+- `receipt`: 88, and 120 from 1024 wide, for a receipt.
+- `card`: 88, and 72 from 1024 wide, for an amount beside a bank card.
+- `entry`: 56, and 72 from 1024 wide, for an amount to be confirmed.
+- `section`: 44, and 56 from 1024 wide, for the amount of a section.
+- `small`: 28, for an amount in a row of facts.

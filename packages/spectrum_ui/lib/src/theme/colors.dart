@@ -7,8 +7,7 @@ import 'package:flutter/painting.dart';
 
 import 'palette.dart';
 
-/// Spectrum's colours: the grounds a page stands on, the tones of its words,
-/// and the ramps of the accent and of what is good, wrong or needs a look.
+/// The colours of a theme.
 ///
 /// ```dart
 /// SpectrumThemeData.light().copyWith(
@@ -19,7 +18,7 @@ import 'palette.dart';
 /// {@category Theme}
 @immutable
 class SpectrumColors with Diagnosticable {
-  /// Every colour given.
+  /// Colours with every value given.
   const SpectrumColors({
     required this.brightness,
     required this.palette,
@@ -44,21 +43,21 @@ class SpectrumColors with Diagnosticable {
     required this.scrim,
   });
 
-  /// The light look with [accent] as its accent.
+  /// The light colours with [accent].
   factory SpectrumColors.lightWith(SpectrumRamp accent) =>
       light.withAccent(accent);
 
-  /// The dark look with [accent] as its accent.
+  /// The dark colours with [accent].
   factory SpectrumColors.darkWith(SpectrumRamp accent) =>
       dark.withAccent(accent);
 
-  /// The colours of the light look.
+  /// The light colours.
   static final SpectrumColors light = _of(
     Brightness.light,
     SpectrumPalette.light,
   );
 
-  /// The colours of the dark look.
+  /// The dark colours.
   static final SpectrumColors dark = _of(Brightness.dark, SpectrumPalette.dark);
 
   static SpectrumColors _of(Brightness brightness, SpectrumPalette palette) {
@@ -89,91 +88,91 @@ class SpectrumColors with Diagnosticable {
     );
   }
 
-  /// Whether this is the light or the dark look.
+  /// Whether these are for light or dark mode.
   final Brightness brightness;
 
-  /// Grey and the eighteen hues, in steps.
+  /// All steps of grey and of the 18 hues.
   final SpectrumPalette palette;
 
-  /// The accent: a page's main action, links, what is in progress.
+  /// The accent, for main buttons, links and progress.
   final SpectrumRamp accent;
 
-  /// What informs.
+  /// The colour for information.
   final SpectrumRamp informative;
 
-  /// What went well.
+  /// The colour for success.
   final SpectrumRamp positive;
 
-  /// What needs a look.
+  /// The colour for a warning.
   final SpectrumRamp notice;
 
-  /// What is wrong or destroys something.
+  /// The colour for an error or a destructive action.
   final SpectrumRamp negative;
 
-  /// The page, and the content on a frame.
+  /// The background of a page.
   final Color base;
 
-  /// The frame round the content, and a quiet card on [base].
+  /// The background of a navigation, a block of code and a secondary card.
   final Color layer1;
 
-  /// What stands over the page: a card on a frame, a menu, a dialog.
+  /// The background of what is above the page, such as a menu or a dialog.
   final Color layer2;
 
-  /// The ground of an editor, behind what is worked on.
+  /// The background of an editor, behind the document.
   final Color pasteboard;
 
-  /// Headings and titles.
+  /// The colour of headings and titles.
   final Color heading;
 
-  /// Words and icons.
+  /// The colour of text and icons.
   final Color body;
 
-  /// Second lines, a field's name, help under it.
+  /// The colour of less important text, such as a field's label or help text.
   final Color subdued;
 
-  /// The smallest words.
+  /// The colour of the smallest text.
   final Color detail;
 
-  /// What fills a badge or a box that says nothing in particular.
+  /// The fill of a badge without a meaning of its own.
   final Color neutral;
 
-  /// Words of what is off.
+  /// The text of a disabled component.
   final Color disabled;
 
-  /// The fill of what is off.
+  /// The fill of a disabled component.
   final Color disabledFill;
 
-  /// Lines between things and round a field.
+  /// The colour of lines, and of the border of a field.
   final Color line;
 
-  /// The ring of keyboard focus.
+  /// The colour of the focus ring.
   final Color focus;
 
-  /// What lies over the page under a dialog.
+  /// The colour over the page behind a dialog.
   final Color scrim;
 
-  /// Whether this is the dark look.
+  /// Whether these are the colours of dark mode.
   bool get isDark => brightness == Brightness.dark;
 
-  /// Grey in its steps.
+  /// The steps of grey.
   SpectrumRamp get gray => palette.gray;
 
-  /// What fills a piece of [ramp] with white words on it, at rest and under a
-  /// pointer: a main button, a chosen tool.
+  /// The fill of a button in [ramp] with white text: the normal one, and the
+  /// one on hover.
   (Color, Color) strongFill(SpectrumRamp ramp) =>
       isDark ? (ramp[700], ramp[600]) : (ramp[900], ramp[1000]);
 
-  /// What fills a piece of [ramp] that only shows its colour: a badge, a bar of
-  /// progress.
+  /// The fill of something in [ramp] that can't be pressed, such as a badge or
+  /// a progress bar.
   Color fill(SpectrumRamp ramp) => ramp[isDark ? 800 : 900];
 
-  /// A pale ground of [ramp] for dark words, or a deep one in the dark look.
+  /// A pale background in [ramp]; a dark one in dark mode.
   Color subtle(SpectrumRamp ramp) => ramp[isDark ? 300 : 200];
 
-  /// The colour of a dot or a small mark of [ramp].
+  /// The colour of a dot or a small icon in [ramp].
   Color mark(SpectrumRamp ramp) => ramp[isDark ? 900 : 800];
 
-  /// What fills a piece in [hue].
+  /// The fill of something in [hue], such as a badge.
   Color fillOf(SpectrumHue hue) =>
       palette[hue][isDark ? hue.fill.$2 : hue.fill.$1];
 
@@ -181,12 +180,11 @@ class SpectrumColors with Diagnosticable {
   Color markOf(SpectrumHue hue) =>
       palette[hue][isDark ? hue.mark.$2 : hue.mark.$1];
 
-  /// These colours with [accent] as the accent. The ring of focus follows it.
+  /// These colours with another accent. The focus ring gets it too.
   SpectrumColors withAccent(SpectrumRamp accent) =>
       copyWith(accent: accent, focus: accent[800]);
 
-  /// These colours for someone who asks for more contrast: quiet words, lines
-  /// and fills are stronger.
+  /// These colours with more contrast, for a user who asked the device for it.
   SpectrumColors get strong => copyWith(
     palette: palette.strong(dark: isDark),
     accent: accent.strong(dark: isDark),
@@ -204,7 +202,7 @@ class SpectrumColors with Diagnosticable {
     focus: accent[isDark ? 1100 : 1000],
   );
 
-  /// A copy with the colours given changed.
+  /// A copy with the values you give.
   SpectrumColors copyWith({
     SpectrumPalette? palette,
     SpectrumRamp? accent,

@@ -19,12 +19,12 @@ A timeline lists events in the order they happened.
 
 `StreamlineTimelineEntry(…)`
 
-- `required String title`: What happened.
-- `String? subtitle`: A line under it.
-- `String? time`: When, as words ("09:40", "Yesterday").
-- `StreamlineTimelineStatus status = StreamlineTimelineStatus.done`: Where it stands.
-- `Widget? child`: More under it: a card, a key.
-- `Widget? mark`: A small mark in the lamp's place, 20 across at the reader's normal text size: a `StreamlineWorkMark`.
+- `required String title`: What happens.
+- `String? subtitle`: A line under the title.
+- `String? time`: The time, as "09:40" or "Yesterday".
+- `StreamlineTimelineStatus status = StreamlineTimelineStatus.done`: Its state.
+- `Widget? child`: More content below it, as a card or a button.
+- `Widget? mark`: A small widget in place of the light, as a `StreamlineWorkMark`.
 
 Used with it: [`StreamlineButton`](button.md).
 

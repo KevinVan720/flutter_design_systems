@@ -8,7 +8,7 @@ import 'marks.dart';
 export 'icon_data.dart';
 export 'illustration_data.dart';
 
-/// The glyphs ui_core's parts draw in Spectrum.
+/// The icons that the components of ui_core show in Spectrum.
 final RawGlyphs spectrumGlyphs = RawGlyphs({
   for (final MapEntry(:key, :value) in const {
     RawGlyph.back: SpectrumIcons.chevronLeft,
@@ -50,7 +50,7 @@ final RawGlyphs spectrumGlyphs = RawGlyphs({
     key: (context) => SpectrumIcon(SpectrumIconData(value.path)),
 });
 
-/// Draws a [SpectrumIconData] in the [IconTheme]'s size and colour.
+/// An icon in the size and colour of the [IconTheme].
 ///
 /// ```dart
 /// const SpectrumIcon(SpectrumIcons.folder)
@@ -58,7 +58,7 @@ final RawGlyphs spectrumGlyphs = RawGlyphs({
 ///
 /// {@category Icons}
 class SpectrumIcon extends StatelessWidget {
-  /// Draws [icon]; [semanticLabel] null leaves it out of the semantics tree.
+  /// The icon [icon].
   const SpectrumIcon(
     this.icon, {
     super.key,
@@ -71,17 +71,17 @@ class SpectrumIcon extends StatelessWidget {
   /// The icon.
   final SpectrumIconData icon;
 
-  /// Its size; the [IconTheme]'s when null.
+  /// The width and height; that of the [IconTheme] when null.
   final double? size;
 
-  /// Its colour; the [IconTheme]'s when null.
+  /// The colour; that of the [IconTheme] when null.
   final Color? color;
 
-  /// The name for a screen reader.
+  /// The name for a screen reader; null when it is decorative.
   final String? semanticLabel;
 
-  /// Whether it grows with the reader's text size; the [IconTheme]'s when
-  /// null (in Spectrum's own theme, it does).
+  /// Whether it grows with the user's text size; as the [IconTheme] says when
+  /// null, which is yes in Spectrum.
   final bool? applyTextScaling;
 
   @override
@@ -99,8 +99,8 @@ class SpectrumIcon extends StatelessWidget {
   );
 }
 
-/// Draws a [SpectrumIllustrationData] in the [IconTheme]'s colour: over the
-/// words of an empty page, in a box to drop files on.
+/// A picture for an empty page or a drop zone, in the colour of the
+/// [IconTheme].
 ///
 /// ```dart
 /// const SpectrumIllustration(SpectrumIllustrations.noSearchResults)
@@ -108,7 +108,7 @@ class SpectrumIcon extends StatelessWidget {
 ///
 /// {@category Icons}
 class SpectrumIllustration extends StatelessWidget {
-  /// Draws [illustration] [size] wide.
+  /// The picture [illustration].
   const SpectrumIllustration(
     this.illustration, {
     super.key,
@@ -120,14 +120,14 @@ class SpectrumIllustration extends StatelessWidget {
   /// The picture.
   final SpectrumIllustrationData illustration;
 
-  /// How wide it is; the [IconTheme]'s size when null. Under 72 it takes the
-  /// drawing for a small place.
+  /// The width and height; when null, that of the [IconTheme]. Below 72 it has
+  /// fewer details.
   final double? size;
 
-  /// Its colour; the [IconTheme]'s when null.
+  /// The colour; that of the [IconTheme] when null.
   final Color? color;
 
-  /// What a screen reader hears; nothing when null.
+  /// The name for a screen reader; null when it is decorative.
   final String? semanticLabel;
 
   @override
@@ -152,10 +152,10 @@ class SpectrumIllustration extends StatelessWidget {
   }
 }
 
-/// Draws one of the small [mark]s of a control, a quarter larger at a finger's
-/// scale. Not exported.
+/// A small mark inside a control, such as a check mark. It is a quarter larger
+/// for touch.
 class SpectrumMark extends StatelessWidget {
-  /// Draws [mark] [width] wide.
+  /// The mark [mark].
   const SpectrumMark(
     this.mark, {
     super.key,
@@ -167,13 +167,13 @@ class SpectrumMark extends StatelessWidget {
   /// The mark.
   final SpectrumMarkData mark;
 
-  /// How wide it is.
+  /// The width.
   final double width;
 
-  /// Its colour; the [IconTheme]'s when null.
+  /// The colour; that of the [IconTheme] when null.
   final Color? color;
 
-  /// Whether it is mirrored from right to left.
+  /// Whether it is mirrored in a right-to-left language.
   final bool directional;
 
   @override
@@ -224,7 +224,7 @@ class _Shape extends StatelessWidget {
 
 final Map<String, Path> _paths = <String, Path>{};
 
-/// The shape of the path data [d]. Not exported.
+/// The shape of the SVG path [d].
 Path spectrumIconPath(String d) => _paths[d] ??= spectrumSvgPath(d);
 
 class _ShapePainter extends CustomPainter {
@@ -248,7 +248,7 @@ class _ShapePainter extends CustomPainter {
       old.path != path || old.box != box || old.color != color;
 }
 
-/// Parses SVG path data (all commands but none of the shorthands' errors).
+/// Reads an SVG path. It doesn't check for errors.
 @visibleForTesting
 Path spectrumSvgPath(String d) {
   final path = Path();

@@ -14,12 +14,12 @@ import 'opening.dart';
 import 'route_theme.dart';
 import 'text_field.dart';
 
-/// One thing a [SpectrumCommandPalette] can do.
+/// A command of a [SpectrumCommandPalette].
 ///
 /// {@category Navigation}
 @immutable
 class SpectrumCommand {
-  /// A command that reads [label] and does [onPressed].
+  /// A command with [label].
   const SpectrumCommand({
     required this.label,
     required this.onPressed,
@@ -29,22 +29,22 @@ class SpectrumCommand {
     this.shortcut,
   });
 
-  /// Its words.
+  /// The label.
   final String label;
 
-  /// What it does; null turns it off.
+  /// Called when the command is chosen; null disables it.
   final VoidCallback? onPressed;
 
-  /// An icon before its words.
+  /// An icon before the label.
   final Widget? icon;
 
-  /// The heading it stands under.
+  /// The heading above it, shared by the commands of a group.
   final String? group;
 
   /// Other words that find it.
   final List<String> keywords;
 
-  /// The keys that do the same, shown at the row's end.
+  /// The keyboard shortcut to show at the end. It doesn't create the shortcut.
   final String? shortcut;
 
   RawCommand get _raw => RawCommand(
@@ -58,15 +58,14 @@ class SpectrumCommand {
   );
 }
 
-/// Everything an app can do in one list that is searched by typing.
+/// A list of an app's commands that is searched by typing.
 ///
-/// [showSpectrumCommandPalette] opens one over the page; put it behind a
-/// shortcut and a button. The arrow keys go through the list and Enter does
-/// what is marked.
+/// To open it over the page, call [showSpectrumCommandPalette] from a button
+/// and a keyboard shortcut.
 ///
 /// {@category Navigation}
 class SpectrumCommandPalette extends StatelessWidget {
-  /// A list of [commands] with a field over it.
+  /// A list of [commands] with a search field.
   const SpectrumCommandPalette({
     super.key,
     required this.commands,
@@ -75,18 +74,19 @@ class SpectrumCommandPalette extends StatelessWidget {
     this.style,
   });
 
-  /// What can be done.
+  /// The commands, in order.
   final List<SpectrumCommand> commands;
 
-  /// The words in the empty field; "Search" in the reader's language when
-  /// null.
+  /// Shown while the field is empty; "Search" in the app's language when null.
   final String? hintText;
 
-  /// Called with the command chosen, in place of its
+  /// Called with the chosen command, instead of its
   /// [SpectrumCommand.onPressed].
   final ValueChanged<SpectrumCommand>? onSelected;
 
-  /// Its look over [SpectrumThemeData.commandPaletteStyle]: the face, the rows' words, the corner and the padding.
+  /// Its style, over [SpectrumThemeData.commandPaletteStyle].
+  ///
+  /// Doesn't use `minimumSize` and `mouseCursor`.
   final SpectrumStyle? style;
 
   @override
@@ -189,8 +189,8 @@ class SpectrumCommandPalette extends StatelessWidget {
   }
 }
 
-/// Opens a [SpectrumCommandPalette] over the page, above the on-screen
-/// keyboard. The command chosen is done once it has closed.
+/// Opens a [SpectrumCommandPalette] over the page. The chosen command runs
+/// after it has closed.
 ///
 /// ```dart
 /// showSpectrumCommandPalette(
@@ -240,8 +240,8 @@ Future<void> showSpectrumCommandPalette(
   chosen?.onPressed?.call();
 }
 
-/// Where an open command list stands: in the middle across, a fifth of the
-/// room left over it, and there it stays as typing makes it shorter.
+/// Keeps the list at the same place while it gets shorter: in the middle, with
+/// a fifth of the free space above it.
 class _PalettePlace extends SingleChildRenderObjectWidget {
   const _PalettePlace({required Widget super.child});
 

@@ -21,15 +21,15 @@ A number field takes a number, typed or changed in steps.
 - `double step = 1`: How far an arrow key or a button moves the number.
 - `double? pageStep`: How far Page Up and Page Down move the number. By default ten steps.
 - `int? fractionDigits`: The number of decimal places.
-- `Widget? prefix`: What stands before the number and is not part of it, such as a currency.
-- `Widget? suffix`: What stands after it: a unit.
-- `bool showStepper = true`: Whether the minus and the plus show.
-- `SpectrumSize? size`: How large it is; its form's size when null, and medium outside one.
+- `Widget? prefix`: Something before the number, such as a currency.
+- `Widget? suffix`: Something after the number, such as a unit.
+- `bool showStepper = true`: Whether it has the buttons for less and more.
+- `SpectrumSize? size`: The size; when null, that of its form, or medium without one.
 - `String? labelText`: The label above the field.
 - `String? hintText`: The hint in an empty field.
 - `String? helperText`: Help under the field.
 - `String? errorText`: An error message under the field. The outline turns red.
-- `bool required = false`: Whether it has to be filled in.
+- `bool required = false`: Whether it must be filled in.
 - `String? semanticLabel`: The name of the field, for a screen reader. By default the label.
 - `String Function(double)? semanticFormatterCallback`: How a screen reader reads a number.
 - `TextEditingController? controller`: The controller of the text. By default the field has its own.

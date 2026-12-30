@@ -18,28 +18,28 @@ An area chart is a line chart with the space below the line filled.
 - `required int days`: Number of days available in the month.
 - `required double high`: Upper bound of the plot.
 - `required List<LedgerGridLine> grid`: Values and labels for the ruler.
-- `required Widget budgetLabel`: The budget rule's text.
-- `LedgerChartNote? note`: A note hung on a day (the rent's jump).
-- `required DateTime month`: The month shown (its year and month; the day is not read): the ruler's first label is its 1st in the reader's language ("Oct 1"; German "1.
+- `required Widget budgetLabel`: The text at the line of the budget.
+- `LedgerChartNote? note`: A note at one of the days.
+- `required DateTime month`: The month it shows; the day is not used.
 - `double? height`: Sets the plot height.
 - `String? semanticLabel`: Spoken summary of the totals.
-- `bool showTableToggle = false`: Whether a "Show data table" disclosure under the chart opens its values as a table for anyone.
-- `String? labelHeader`: The table's first column heading (what the rows are: "Month"); none when null.
+- `bool showTableToggle = false`: Whether there is a button below the chart that opens its values as a table.
+- `String? labelHeader`: The heading of the first column of that table, such as "Month"; null shows none.
 
 ## Its pieces
 
 `LedgerChartNote(index, text, …)`
 
-- `int index`: Which point it hangs on (a step's index; 0 for the first day).
-- `String text`: The note's text, its `**strong**` run in the text colour.
-- `required double lift`: How far above its point the note stands, on a leader.
-- `double? deskLift`: The lift on the desktop's plot.
-- `String? deskText`: The note's text on the desktop.
+- `int index`: The point it belongs to.
+- `String text`: The text on a phone.
+- `required double lift`: How far above the point it is on a phone.
+- `double? deskLift`: How far above the point it is from 1024 wide.
+- `String? deskText`: The text from 1024 wide.
 
 `LedgerGridLine(value, label)`
 
-- `double value`: Where the line stands, on the plot's scale.
-- `String label`: The scale's text for it, at the plot's end.
+- `double value`: The value at which the line is.
+- `String label`: The text at the end of the line.
 
 Used with it: [`LedgerButton`](button.md).
 

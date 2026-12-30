@@ -1,0 +1,43 @@
+# Tests for a design system
+
+These libraries hold ready tests for widgets that every design system draws itself. Call one from a test's `main` with
+your app and your widgets; its documentation says what it takes. Most run with text at 100 % and at 200 %, and at the
+sizes for a finger and for a mouse.
+
+| Library | Call | What it tests |
+|---|---|---|
+| `small_parts.dart` | `testSmallParts` | Swaps, animated rows, counters, arriving text, work marks, code blocks and sound bars: the six states of a mark differ without colour, texts are in the app's language, and nothing moves with Reduce Motion. |
+| `large_parts.dart` | `testLargeParts` | Confirming by a slide or a hold, mentions, the image viewer, the board, suggested text, a table's rows that open and a meter with several colours. Where nothing fills behind the knob of a slide, set `slideFillInset: null`. |
+| `avatar_group.dart` | `testAvatarGroup` | No avatar covers a letter of its neighbour. |
+| `status_bar.dart` | `testStatusBar`, `testStatusBarTap` | The phone's status bar can be read over the page in light and dark mode, and a tap on an iPhone's takes the page to its top. |
+| `page_keyboard.dart` | `testPageKeyboard`, `testSheetKeyboard` | A field at the bottom of a page or a sheet, and the page's footer, stay above the on-screen keyboard. |
+| `sheet.dart` | `testSheetPlace`, `testActionSheetPlace` | A sheet comes from the bottom of a narrow window and opens in the middle of a wide one. Escape and a press beside it close it, and a field in it keeps its text as the width changes. |
+| `swipe_back.dart` | `testSwipeBack` | An iPhone's swipe from the edge takes a page back, and a page that may not be left stays. |
+| `page_time.dart` | `testPageTime` | With Reduce Motion a page comes and goes within 100 ms. |
+| `action_sheet.dart` | `testActionSheet`, `testMenuSheet` | A sheet with more actions than fit scrolls, below the status bar and above the home indicator. |
+| `tooltip.dart` | `testTooltip` | A tooltip shows while the mouse is on its child. |
+| `select_beside_combobox.dart` | `testSelectBesideCombobox` | A combobox and a tag input mark their rows as the select does, and a menu marks one row at most. |
+| `select_keys.dart` | `testSelectKeys` | The arrow keys start at a select's value, however its list was opened. |
+| `field_line.dart` | `testFieldLine` | A line of text is in the middle of its field, and a button beside it has the same middle. |
+| `field_height.dart` | `testFieldHeight` | Text field, search field, select, tag input and date field have the same height. |
+| `even_gaps.dart` | `testCrumbGaps`, `testTypedGaps` | The arrows of a breadcrumb, the colon of a time and the strokes of a date are in the middle of their gaps. |
+| `message_in_view.dart` | `testMessageInView` | A message field stays in view with its send button as it grows. |
+| `states_read.dart` | `testStatesRead` | Rows, selects, menus and tabs can be read in every state, in light, dark and high contrast. |
+| `panel_theme.dart` | `testPanelTheme` | An open dialog, sheet or menu follows the app from light to dark. |
+| `round_ends.dart` | `testRoundEnds` | No control is rounder than the corner scale's `fullMaxRadius`. |
+| `toast.dart` | `testToast` | A toast is as wide as its text and its action, and long text wraps. |
+| `hint.dart` | `testHint` | A hint that is too long stays inside its field. |
+| `figures.dart` | `testFigures` | Numbers are in the reader's digits, and a number field takes them. |
+| `key_signs.dart` | `testKeySigns` | The signs of a keyboard, such as ⌘ and ⇧, have a typeface in a browser, also in an app with a typeface of its own. |
+| `named_date_ranges.dart` | `testNamedDateRanges` | The ranges with a name in a date range picker, such as "Last 7 days": one press chooses both days, and the chosen one is marked. |
+
+Import each by its name, as in `package:ui_core_test/sheet.dart`.
+
+## Tools
+
+- `readDrawnHole` in `drawn.dart` gives the outline that a shadow, a glow or a focus ring is drawn round, to test that
+  it follows a control's corners.
+- `shaderScreens` in `shader_pixels.dart` says how many times over a window's pixels go through your own fragment
+  shaders when a page is painted once.
+- `answerTextActions()` in `text_actions.dart`, called in `test/flutter_test_config.dart`, lets a page with a text field
+  go once its test is over. Without it Flutter keeps all of them to the end of the file, which can take gigabytes.

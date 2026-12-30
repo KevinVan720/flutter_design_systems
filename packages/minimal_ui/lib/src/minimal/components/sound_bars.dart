@@ -7,20 +7,17 @@ import 'package:ui_core/ui_core.dart';
 import '../component_themes.dart';
 import '../theme.dart';
 
-/// Sound as bars: a voice message to play and move through, or one being
-/// recorded ([MinimalSoundBars.recording]). Thin bars in the
-/// quiet grey, in the accent as far as they were heard, as a slider's track.
+/// A voice message as bars, as far as it was heard.
+/// [MinimalSoundBars.recording] shows one that is being recorded.
 ///
-/// It plays and records nothing itself: give it the [levels] and where the
-/// player stands, and put the play button and the time beside it. A press, a
-/// drag, the arrow keys (a second) and the page keys (five) move through it
-/// when [onSeek] is given; a screen reader hears the time and the length.
+/// It doesn't play or record anything: your app does that, and puts a play
+/// button and the time beside it.
 ///
 /// ```dart
 /// MinimalSoundBars(levels: const [.2, .7, .4], position: const Duration(seconds: 4), duration: const Duration(seconds: 21))
 /// ```
 class MinimalSoundBars extends StatelessWidget {
-  /// Sound of [levels], heard as far as [position].
+  /// The bars of [levels], heard as far as [position].
   const MinimalSoundBars({
     super.key,
     required this.levels,
@@ -31,8 +28,8 @@ class MinimalSoundBars extends StatelessWidget {
     this.style,
   }) : level = null;
 
-  /// Sound coming in now, at [level], 0 to 1: a bar comes in at the end ten
-  /// times a second and the others move over.
+  /// The bars of a recording. Give it the new [level] again and again, from 0
+  /// to 1.
   const MinimalSoundBars.recording(
     double this.level, {
     super.key,
@@ -43,29 +40,30 @@ class MinimalSoundBars extends StatelessWidget {
        duration = Duration.zero,
        onSeek = null;
 
-  /// How loud it is through its length, 0 to 1, as many as there are.
+  /// How loud it is from start to end, each from 0 to 1.
   final List<double> levels;
 
-  /// Where the player stands.
+  /// How far it was heard.
   final Duration position;
 
   /// The whole length.
   final Duration duration;
 
-  /// Told where to play from; null: it can't be moved through.
+  /// Called with the place to play from; null for bars that can't be moved
+  /// through.
   final ValueChanged<Duration>? onSeek;
 
-  /// How loud it is now, while recording.
+  /// How loud a recording is now, from 0 to 1.
   final double? level;
 
-  /// What a screen reader calls it; null: a voice message or a recording, in
-  /// the reader's language.
+  /// The name for a screen reader; null says that it is a voice message or a
+  /// recording.
   final String? semanticLabel;
 
-  /// This part's style, over `components.soundBars`: `fill` what was
-  /// heard, `edge` the rest.
+  /// Its style, over [MinimalComponentThemes.soundBars]. `backgroundColor` is
+  /// what was heard, `sideColor` the rest.
   ///
-  /// Reads only `fill` and `edge`.
+  /// Uses only `backgroundColor` and `sideColor`.
   final MinimalStyle? style;
 
   @override

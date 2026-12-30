@@ -14,22 +14,22 @@ A date picker takes one day, chosen from a calendar or typed.
 
 `MinimalDatePicker(…)`
 
-- `required String labelText`: What it picks.
+- `required String labelText`: The label.
 - `DateTime? value`: Selected due date.
-- `String? hintText`: What an unset `value`'s pill says; null takes the localized "Choose".
+- `String? hintText`: Shown while `value` is null; `MinimalLocalizations.choose` when null.
 - `ValueChanged<DateTime>? onChanged`: Receives the chosen day.
-- `MinimalDatePickerMode mode = MinimalDatePickerMode.dateAndTime`: What it picks: a date, a time or both.
-- `MinimalDatePickerPresentation presentation = MinimalDatePickerPresentation.compact`: Compact pills that open pickers, a boxed field beside text fields, the calendar inline, or scrolling wheels.
+- `MinimalDatePickerMode mode = MinimalDatePickerMode.dateAndTime`: Whether it is for a date, a time or both.
+- `MinimalDatePickerPresentation presentation = MinimalDatePickerPresentation.compact`: How it stands in the page.
 - `DateTime? firstDate`: Earliest available date.
 - `DateTime? lastDate`: Latest available date.
-- `bool use24HourFormat = true`: Whether it prints the 24-hour clock.
-- `bool confirmSelection = false`: Raise the picker in a sheet that commits only on Done at every width (under `MinimalLayout.compact` it always does).
-- `DateTime? currentDate`: The day the calendar outlines as today; none when null.
-- `Widget? icon`: A glyph before the compact row's label.
-- `FocusNode? focusNode`: The compact picker's first pill's focus (the date's, or the time's when it picks a time alone), for a caller that moves focus to it: a `RawFormField` round it, which a failed submit focuses; null keeps one of its own.
-- `bool autofocus = false`: Whether an inline calendar takes the focus as it mounts, on its chosen day, so the arrow keys walk on from it.
-- `String? errorText`: What is wrong, under the picker in the destructive colour, as a `MinimalFormField` prints it; the value's edge and focus ring turn destructive and each value is heard as invalid.
-- `bool invalid = false`: Whether the value is wrong with no message of its own (shadcn/ui's `aria-invalid`): the edge and the focus ring in the destructive colour, heard as invalid.
+- `bool use24HourFormat = true`: Whether it shows 24 hours instead of AM and PM.
+- `bool confirmSelection = false`: Whether the choice has to be confirmed with Done.
+- `DateTime? currentDate`: The day marked as today; null marks none.
+- `Widget? icon`: An icon before the label, only in a `MinimalDatePickerPresentation.compact` row.
+- `FocusNode? focusNode`: The focus node of the first value; null creates one.
+- `bool autofocus = false`: Whether the calendar takes the focus when it first appears, with `MinimalDatePickerPresentation.inline`.
+- `String? errorText`: The error text under it.
+- `bool invalid = false`: Whether the value is wrong: the border is red, without an error text.
 
 ## Its pieces
 

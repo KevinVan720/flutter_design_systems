@@ -1,4 +1,4 @@
-/// A palette's swatch, for the choice that picks a palette.
+/// A small preview of a palette.
 library;
 
 import 'dart:math' as math;
@@ -9,20 +9,8 @@ import 'package:ui_core/ui_core.dart';
 
 import 'theme.dart';
 
-/// One of an app's palettes (a [RawNamedPalette]) as a settings choice draws
-/// it beside the palette's name: Fluent's colour
-/// swatch, a tile of the palette's background at the control corner with its
-/// brand colour as a disc on it, as they show in light or dark mode.
-///
-/// It is edged in the theme's accessible stroke (`neutralStrokeAccessible`,
-/// [Fluent2ThemeData.edge], the stroke round the radio and the check box
-/// beside it), so it keeps its edge on every background it stands on (the page,
-/// a card, a menu, a selected row), in light and dark mode, whatever its own
-/// colours. It takes the size of an icon where it stands (the ambient
-/// [IconTheme], else 20, Fluent's menu and list icon), so it goes where an
-/// icon or a radio's secondary goes. The name beside it says which palette it
-/// is: the swatch itself is left out of the semantics tree unless given a
-/// [semanticLabel].
+/// A small preview of a palette ([RawNamedPalette]), to show beside its name in
+/// a list of palettes.
 ///
 /// ```dart
 /// Fluent2RadioGroup<RawNamedPalette>(
@@ -40,7 +28,7 @@ import 'theme.dart';
 /// )
 /// ```
 class Fluent2PaletteSwatch extends StatelessWidget {
-  /// The swatch of [palette].
+  /// The preview of [palette].
   const Fluent2PaletteSwatch(
     this.palette, {
     this.size,
@@ -49,17 +37,19 @@ class Fluent2PaletteSwatch extends StatelessWidget {
     super.key,
   });
 
-  /// The palette it draws.
+  /// The palette to show.
   final RawNamedPalette palette;
 
-  /// Its side; null takes the ambient [IconTheme]'s size, else 20.
+  /// The width and height; when null, the size of the surrounding [IconTheme],
+  /// or 20.
   final double? size;
 
-  /// Which of the palette's colours it shows; null is the theme's brightness.
+  /// Whether to show the light or the dark colours; the theme's brightness when
+  /// null.
   final Brightness? brightness;
 
-  /// What a screen reader hears; null leaves the swatch out of the semantics
-  /// tree, for the name beside it says which palette it is.
+  /// The name for a screen reader. When null it is left out for screen readers,
+  /// which is right beside a visible name.
   final String? semanticLabel;
 
   @override

@@ -1,29 +1,29 @@
 ## What it stands on
 
-The bare page: no card, no panel, no frame round the plot. Its base is one hairline. Only an amount of a whole has a
-track, a slim bar in the hairline's grey.
+The page: no card, no panel, no frame around the plot. Its base is one thin line. Only an amount of a whole has a track, a
+slim bar in the grey of that line.
 
 ## Colours
 
-- Main shape: `minimalChartPalette(theme).first`, the text's colour, softer in the dark. No accent:
-  `theme.colors.primary` is for what can be pressed or dragged.
+- Main shape: `minimalChartPalette(theme).first`, the text's colour, softer in dark mode. No accent
+  colour: `theme.colors.primary` is for what can be pressed or dragged.
 - A second and a third kind: `minimalChartPalette(theme)[1]` and `minimalChartPalette(theme)[2]`, greys too.
 - Chosen: `theme.colors.foreground`, and all others beside it `theme.colors.textTertiary`. Where nothing is chosen, the
-  highest stands out so.
-- Empty part: `theme.colors.border`. An empty cell in the dark: `theme.colors.borderStrong`.
-- Now: a needle in `theme.colors.foreground`. On a cell it is a rim 1.5 wide, inside the edge.
-- Good: `theme.colors.success`. Late or low: `theme.colors.warning`. Bad: `theme.colors.destructive`. As words they are
+  highest one stands out like that.
+- Empty part: `theme.colors.border`. An empty cell in dark mode: `theme.colors.borderStrong`.
+- Now: a needle in `theme.colors.foreground`. On a cell it is a border 1.5 wide, inside the edge.
+- Good: `theme.colors.success`. Late or low: `theme.colors.warning`. Bad: `theme.colors.destructive`. As text they are
   `theme.colors.successText`, `theme.colors.warningText` and `theme.colors.destructiveText`.
 - Grid and base: `theme.colors.border`. Marks of a scale: `theme.colors.borderStrong`, the numbered ones
   `theme.colors.mutedForeground`. A guide: `theme.colors.textTertiary`.
-- Words: `theme.colors.foreground` for figures, `theme.colors.mutedForeground` for the rest.
+- Text: `theme.colors.foreground` for numbers, `theme.colors.mutedForeground` for the rest.
 
 ## Line, ends, corners, fill
 
 Flat areas and thin lines. These three draw all of it:
 
 ```dart
-/// A flat area: a [box] with the theme's corners, square at the foot when it
+/// A flat area: a [box] with the theme's corners, square at the bottom when it
 /// is [standing] on the base, or any closed [shape]. [under] a curve: a tint.
 void filled(
   Canvas canvas,
@@ -87,7 +87,7 @@ void ringed(
 );
 ```
 
-- A bar is .6 of its step wide, 12 at most. Nought has none.
+- A bar is .6 of its step wide, 12 at most. Zero has none.
 - A strip is 8 high, its pieces 2 apart. One amount alone is 6 high, its shape
   `theme.shapes.pill.getOuterPath(…)`.
 - Marks hang from the strip: 7 long, the numbered ones 14. The needle is 18 long.
@@ -96,21 +96,21 @@ void ringed(
   inside, with a guide as high as the plot. Where a curve stands now it ends in a disc of radius 2.2.
 - A ring of shares is 22 wide at 168 across, its pieces 2 apart.
 - A ring or an arc for one amount is a hairline in `theme.colors.borderStrong`. The part reached lies on it, 3 wide, in
-  `theme.colors.foreground`. An arc is open below for a quarter turn. Now is a disc of radius 8 on it, in
-  `theme.colors.background`, its rim 1 wide in `theme.colors.foreground`.
+  `theme.colors.foreground`. An arc is open at the bottom for a quarter turn. Now is a disc of radius 8 on it, in
+  `theme.colors.background`, its border 1 wide in `theme.colors.foreground`.
 
 ## Words
 
-- Large figure: `theme.text.giant`, once on a page. In a ring `theme.text.figure`, on a dial `theme.text.h2`.
-- Label, above the figure: `theme.text.label`, in capitals by `upperCaseFor(…, Localizations.maybeLocaleOf(context))`.
-- A scale: `theme.countFigure.c(theme.colors.mutedForeground)`, 6 off the drawing. The chosen one's word is
+- Large number: `theme.text.giant`, once on a page. In a ring `theme.text.figure`, on a dial `theme.text.h2`.
+- Label, above the number: `theme.text.label`, in capitals by `upperCaseFor(…, Localizations.maybeLocaleOf(context))`.
+- A scale: `theme.countFigure.c(theme.colors.mutedForeground)`, 6 off the drawing. The chosen one's text is
   `theme.countFigure.medium.c(theme.colors.foreground)`.
 
 ## Foreign here
 
 - The accent on a shape, or a hue where a grey tells two kinds apart.
 - A gradient, a shadow, a pattern, a panel behind.
-- A line up the side: the grid lies flat.
+- A line up the side: the grid has horizontal lines only.
 - A curve made smooth, or a dot on every point.
 - A bar wider than 12, a strip higher than 8.
 

@@ -22,7 +22,7 @@ A meter shows how much of a limited amount is in use.
 - `String? semanticLabel`: What is measured, for a screen reader.
 - `String? semanticValue`: How a screen reader says the measure.
 
-`StreamlineMeter.parts(…)`: A meter of several `parts` of one whole, like what fills a disk: panes of coloured glass side by side in the slot, and under it a line for each with its name and its value. Also takes `List<RawMeterPart> parts`, `double? total`, `String? freeLabel`, `String Function(double)? formatValue`, `bool legend = true`, `ValueChanged<int?>? onActivePartChanged`. Without `value`, `min`, `max`, `low`, `high`, `optimum`, `semanticValue`.
+`StreamlineMeter.parts(…)`: A meter with several `parts` of a whole, as what takes the space on a disk. Also takes `List<RawMeterPart> parts`, `double? total`, `String? freeLabel`, `String Function(double)? formatValue`, `bool legend = true`, `ValueChanged<int?>? onActivePartChanged`. Without `value`, `min`, `max`, `low`, `high`, `optimum`, `semanticValue`.
 
 Used with it: [`StreamlineButton`](button.md).
 

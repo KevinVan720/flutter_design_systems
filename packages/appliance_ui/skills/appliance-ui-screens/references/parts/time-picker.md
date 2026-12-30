@@ -15,10 +15,10 @@ A time picker takes a time of day.
 
 - `required RawTimeOfDay value`: Hour and minute of the reminder.
 - `required ValueChanged<RawTimeOfDay>? onChanged`: Receives the updated reminder time.
-- `int minuteStep = 5`: How far a minute's key or arrow moves it.
-- `bool? twentyFourHour`: Whether the hours run 0 to 23; otherwise 1 to 12 with a key for the afternoon.
-- `String? semanticLabel`: The picker's name for a screen reader; null leaves it to the field round it (`ApplianceField`'s label).
-- `String? errorText`: What is wrong with the time, under the picker beside a red lamp, as a text field shows it; each figure says it is invalid.
+- `int minuteStep = 5`: How many minutes a button or an arrow key adds.
+- `bool? twentyFourHour`: Whether the time has 24 hours, or 12 with buttons for morning and afternoon.
+- `String? semanticLabel`: The name for a screen reader; null uses the label of the `ApplianceField` round it.
+- `String? errorText`: The error text under it.
 
 ## Set a reminder time
 

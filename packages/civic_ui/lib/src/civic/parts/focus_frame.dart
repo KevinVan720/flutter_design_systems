@@ -5,11 +5,9 @@ import '../theme.dart';
 import 'paint.dart';
 import 'spring.dart';
 
-/// The focus of a part with no words to lay on the yellow plate (a card without
-/// a title, a block of code): an ink edge inside [shape]'s outline and the
-/// yellow ring outside it.
+/// The focus ring for something without a text, such as an image.
 class CivicFocusFrame extends StatelessWidget {
-  /// Frames [child] while [shown].
+  /// [child] with a focus ring when [shown].
   const CivicFocusFrame({
     super.key,
     required this.shown,
@@ -17,13 +15,13 @@ class CivicFocusFrame extends StatelessWidget {
     required this.child,
   });
 
-  /// Whether the part shows its focus.
+  /// Whether the ring is shown.
   final bool shown;
 
-  /// The part's outline.
+  /// The shape.
   final OutlinedBorder shape;
 
-  /// The part.
+  /// The content.
   final Widget child;
 
   @override

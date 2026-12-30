@@ -8,9 +8,9 @@ A keyboard key label shows which key runs a command.
 
 `Fluent2Kbd(keys)`
 
-- `List<String> keys`: Each key's name; empty when `shortcut` names them.
+- `List<String> keys`: The names of the keys; empty with `Fluent2Kbd.shortcut`.
 
-`Fluent2Kbd.shortcut(…)`: The keys of `shortcut` (a `SingleActivator` or a `CharacterActivator`) as ui_core's `rawShortcutLabel` writes them: in the platform's order and the reader's words, "Ctrl+Shift+N", or Apple's symbols on macOS and iOS ("⇧ ⌘ N"). Also takes `MenuSerializableShortcut shortcut`. Without `keys`.
+`Fluent2Kbd.shortcut(…)`: The keys of `shortcut`, written as the platform does: "Ctrl+Shift+N", or "⇧ ⌘ N" on macOS and iOS. Also takes `MenuSerializableShortcut shortcut`. Without `keys`.
 
 Used with it: [`Fluent2Button`](button.md).
 

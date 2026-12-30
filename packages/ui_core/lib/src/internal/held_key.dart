@@ -1,11 +1,11 @@
-/// A key held from before something opened. Inside ui_core; not exported.
+/// Ignores a key that was already down when something opened. Inside ui_core;
+/// not exported.
 library;
 
 import 'package:flutter/services.dart';
 
-/// Tells a key that presses what has the focus from one that was down before
-/// that was there: Enter opens a menu, and held a moment longer it would press
-/// the menu's first item, again and again.
+/// Tells whether a key was already down before a widget opened, so that holding
+/// Enter to open a menu doesn't also press its first item.
 class RawHeldKey {
   static final Set<LogicalKeyboardKey> _presses = {
     LogicalKeyboardKey.enter,
@@ -17,11 +17,11 @@ class RawHeldKey {
 
   final Set<LogicalKeyboardKey> _down = {};
 
-  /// Nothing is down here yet: it opens.
+  /// Call this when the widget opens.
   void reset() => _down.clear();
 
-  /// Whether [event] repeats a press that went down elsewhere. Give it every
-  /// event.
+  /// Whether [event] is the repeat of a key that was already down. Call it for
+  /// every event.
   bool isFromBefore(KeyEvent event) {
     final key = event.logicalKey;
     if (!_presses.contains(key)) return false;

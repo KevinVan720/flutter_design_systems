@@ -8,20 +8,8 @@ import '../helpers/styled.dart';
 import '../component_themes.dart';
 import '../theme.dart';
 
-/// A palette an app offers (a [RawNamedPalette]: its name and its accent
-/// and background in light and dark mode) as a palette choice shows it beside the palette's name: a tile of the
-/// palette's background with its accent as a dot in the middle, as they show in
-/// light mode or in dark mode.
-///
-/// The tile is edged in a hairline of [MinimalThemeData.mutedForeground],
-/// the quiet text colour: 4:1 or more against every background a choice stands on (the
-/// page, a card, the quiet fill, a well, a chosen row's overlay) in Minimal's
-/// own palette and the docs site's five, in light and dark mode, so a background as pale or as dark as the page
-/// still reads as a tile. [size] is its side, 16 by default (a row's glyph); it goes
-/// where a glyph or a swatch goes: a [MinimalRadioOption]'s `secondary`, a
-/// [MinimalChoiceRow]'s or a [MinimalListTile]'s `leading`. The name beside
-/// it says which palette it is: the swatch is left out of the semantics tree
-/// unless given a [semanticLabel].
+/// A palette as a small square: its background with its accent colour as a dot. Put it beside the name of the palette,
+/// in a list to choose from.
 ///
 /// ```dart
 /// MinimalRadioGroup<RawNamedPalette>(
@@ -38,7 +26,7 @@ import '../theme.dart';
 /// )
 /// ```
 class MinimalPaletteSwatch extends StatelessWidget {
-  /// [palette]'s tile, [size] square.
+  /// The square of [palette].
   const MinimalPaletteSwatch(
     this.palette, {
     this.size,
@@ -48,27 +36,22 @@ class MinimalPaletteSwatch extends StatelessWidget {
     super.key,
   });
 
-  /// The palette it shows: its first swatch is the accent, its second (when
-  /// it has one) the background; with one, the tile is the theme's background.
+  /// The palette. Its first colour is the dot, its second the background; with only one, the background is the theme's.
   final RawNamedPalette palette;
 
-  /// Its width and height; null takes the style's size, else 16.
+  /// Its width and height; null uses the style's size, or 16.
   final double? size;
 
-  /// The tile's style, over `components.paletteSwatch`: `side` (or `edge`)
-  /// its border, `shape`, `borderRadius` and `corners` its outline (a quarter
-  /// of its side unless given), `shadows` and `depth` a lift, and
-  /// `minimumSize`, `maximumSize` and `fixedSize` its size. The tile shows
-  /// the palette's own colours and says no words: `fill`, `foreground`,
-  /// `textStyle`, `padding`, `iconColor` and `iconSize` do not apply.
+  /// Its style, over [MinimalComponentThemes.paletteSwatch].
+  ///
+  /// Uses only `sideColor`, `side`, `shape`, `borderRadius`, `corners`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `depth` and `shadows`.
   final MinimalStyle? style;
 
-  /// Whether it shows the palette in light or dark mode; null follows the theme
-  /// in scope.
+  /// Whether it shows the colours of light or of dark mode; null follows the theme.
   final Brightness? brightness;
 
-  /// What a screen reader says for it alone; null leaves it out, for the
-  /// words beside it name the palette.
+  /// The name for a screen reader; null when the name of the palette stands beside it.
   final String? semanticLabel;
 
   @override

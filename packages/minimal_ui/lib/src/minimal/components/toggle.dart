@@ -15,35 +15,16 @@ import '../theme.dart';
 import 'pressable.dart';
 import '../helpers/pointer_tint.dart';
 
-/// Minimal's on/off switch for a preference: a compact 32 × 18 track with
-/// a 14 px thumb, the accent when on and the strong hairline when off. It
-/// sits in a row's trailing slot beside the text that name it; give a
-/// standalone switch a [label] so a screen reader can say what it turns on.
+/// A switch, for a setting that changes at once. It can be pressed or dragged.
 ///
-/// Tap or Enter/Space flips it, and a short horizontal drag throws the
-/// thumb. The thumb travels in [MinimalMotion.fast] with no overshoot, and in
-/// no time at all under Reduce Motion (Android's, iOS's or the web's). A
-/// null [onChanged] is a disabled switch: dimmed, and it swallows taps. The
-/// hit area pads out to the minimum tap target.
-///
-/// `showLabel: true` is the labelled register for a switch that stands on
-/// its own (a sheet footer's `Create another`, a form's `Favourite`): the
-/// [label] prints after the track in the small body register, in the text colour
-/// on or off (an off switch is a choice, not a disabled one; the quiet text colour
-/// only when the switch is disabled), and the switch and the text is one
-/// control — a tap on either flips it.
-///
-/// [style] dresses one switch, `components.switchTheme` every one, resolved
-/// with [WidgetState.selected] when on: fill (the track), foreground (the
-/// thumb), edge or side (the track's border), overlay and shape (the track;
-/// the thumb takes the same outline 2 px inside it). The track is a capsule
-/// whatever `shapes` says: a switch is round by meaning.
+/// Give it a [label] for a screen reader; with [showLabel] it is also shown
+/// beside the switch.
 ///
 /// ```dart
 /// MinimalSwitch(value: remind, label: const Text('Reminders'), onChanged: (v) => setState(() => remind = v))
 /// ```
 class MinimalSwitch extends StatefulWidget {
-  /// A switch showing [value].
+  /// A switch that is on when [value] is true.
   const MinimalSwitch({
     super.key,
     required this.value,
@@ -58,20 +39,20 @@ class MinimalSwitch extends StatefulWidget {
   /// Whether it is on.
   final bool value;
 
-  /// Null disables the switch.
+  /// Called with the new value; null disables it.
   final ValueChanged<bool>? onChanged;
 
-  /// What the switch turns on: announced, and printed beside the track
+  /// What it switches, as a [Text]: the name for a screen reader, and shown
   /// with [showLabel].
   final Widget? label;
 
-  /// Print [label] after the track, the switch and the text one control.
+  /// Whether [label] is shown after the switch. Pressing it works too.
   final bool showLabel;
 
-  /// This switch's style, over `components.switchTheme`.
-  /// It reads `fill`, `foreground`, `shape`, `borderRadius`, `corners`,
-  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`,
-  /// `depth`, `shadows` and `tapTargetSize`.
+  /// Its style, over [MinimalComponentThemes.switchTheme]. `backgroundColor` is
+  /// the track, `foregroundColor` the thumb, `padding` the gap between them.
+  ///
+  /// Doesn't use `iconSize`.
   final MinimalStyle? style;
 
   /// {@macro minimal.focusNode}
@@ -110,8 +91,8 @@ class MinimalSwitch extends StatefulWidget {
 const Size _trackSize = Size(32, 18);
 const double _inset = 2;
 
-/// A switch's track [box], the space [inset] round its thumb, the thumb's
-/// side and how far it travels.
+/// The sizes of a switch: its track, the gap around the thumb, the thumb and
+/// how far it moves.
 typedef _SwitchGeometry = ({
   Size box,
   EdgeInsets inset,
@@ -119,9 +100,7 @@ typedef _SwitchGeometry = ({
   double travel,
 });
 
-/// The geometry [so] draws: its `fixedSize`, `minimumSize` and
-/// `maximumSize` over the 32 × 18 track, its `padding` the space round the
-/// thumb (2 px by default).
+/// The sizes that the style [so] gives.
 _SwitchGeometry _geometry(RawStyleOf so, TextDirection direction) {
   final box = so.boxSize(_trackSize);
   final inset = so.padding(direction) ?? const EdgeInsets.all(_inset);
@@ -135,7 +114,7 @@ _SwitchGeometry _geometry(RawStyleOf so, TextDirection direction) {
 }
 
 class _MinimalSwitchState extends State<MinimalSwitch> {
-  /// The thumb's position (0 off, 1 on) while a drag holds it.
+  /// Where the thumb is while it is dragged, from 0 (off) to 1 (on).
   double? _drag;
 
   void _commit(bool value) {
@@ -252,15 +231,13 @@ class _MinimalSwitchState extends State<MinimalSwitch> {
     );
   }
 
-  /// [states] with the switch's own on or off in place of the pressable's.
+  /// [states] for the side the thumb is on.
   static Set<WidgetState> _at(Set<WidgetState> states, bool on) => {
     ...states.where((s) => s != WidgetState.selected),
     if (on) WidgetState.selected,
   };
 
-  /// The track: off, the control edge (3:1 off every background, so a switch
-  /// that is off still reads as a switch); on, the accent; between them
-  /// while a drag holds the thumb.
+  /// The track, between its two colours while the thumb is dragged.
   static Decoration _track(
     MinimalThemeData t,
     List<MinimalStyle?> layers,
@@ -296,9 +273,7 @@ class _MinimalSwitchState extends State<MinimalSwitch> {
     );
   }
 
-  /// The thumb: the track's outline [inset] inside it, so the two stay
-  /// concentric (a disc in a capsule, a square in a square track). It lies
-  /// flat unless a style's `depth` or `shadows` lift it.
+  /// The thumb, in the track's shape.
   static Decoration _knob(
     MinimalThemeData t,
     RawStyleOf so,
@@ -314,7 +289,7 @@ class _MinimalSwitchState extends State<MinimalSwitch> {
     );
   }
 
-  /// The track alone, or in the labelled register the text after it.
+  /// The switch, with its label when that is shown.
   Widget _labelled(MinimalThemeData t, RawStyleOf rest, Widget track) {
     final label = widget.label;
     if (!widget.showLabel || label == null) return track;

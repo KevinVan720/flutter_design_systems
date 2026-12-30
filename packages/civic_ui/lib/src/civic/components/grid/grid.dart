@@ -5,10 +5,10 @@ import 'package:flutter/widgets.dart';
 
 import '../../theme.dart';
 
-/// [children] in columns that follow the space: one below 600 wide, two to
-/// 1024, three from there ([maxColumns] at most), each row's cells as tall
-/// as its tallest, so cards side by side line up. Reading order stays the
-/// children's order, row by row (mirrored right to left).
+/// Places [children] in one to three columns, depending on its width. Children
+/// beside each other have the same height.
+///
+/// It has two columns from 600 wide and three from 1024.
 ///
 /// ```dart
 /// CivicGrid(
@@ -20,7 +20,7 @@ import '../../theme.dart';
 /// )
 /// ```
 class CivicGrid extends StatelessWidget {
-  /// [children] in columns.
+  /// A grid of [children].
   const CivicGrid({
     super.key,
     required this.children,
@@ -28,16 +28,16 @@ class CivicGrid extends StatelessWidget {
     this.spacing = CivicSpacing.s16,
   }) : assert(maxColumns > 0 && spacing >= 0);
 
-  /// The cells, in reading order.
+  /// The children, row by row.
   final List<Widget> children;
 
-  /// The most columns it uses, however wide.
+  /// The greatest number of columns.
   final int maxColumns;
 
-  /// The gap between cells, both ways.
+  /// The space between the children.
   final double spacing;
 
-  /// How many columns [width] holds, at most [maxColumns].
+  /// The number of columns for [width], at most [maxColumns].
   static int columnsFor(double width, {int maxColumns = 3}) => math.min(
     maxColumns,
     width < CivicLayout.medium

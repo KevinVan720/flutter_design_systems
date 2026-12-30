@@ -17,10 +17,10 @@ import '../text-field/text_field.dart';
 import '../../style.dart';
 import '../../parts/styled.dart';
 
-/// One choice of a [LedgerSelect]: its [value] and the text it shows.
+/// An option of a [LedgerSelect].
 @immutable
 class LedgerSelectItem<T> {
-  /// A choice of [value], worded [label].
+  /// An option called [label].
   const LedgerSelectItem({
     required this.value,
     required this.label,
@@ -28,41 +28,28 @@ class LedgerSelectItem<T> {
     this.enabled = true,
   });
 
-  /// What choosing it sets.
+  /// The value it stands for.
   final T value;
 
   /// Its text, in the field and in the list.
   final String label;
 
-  /// A Lucide glyph before its text in the list.
+  /// The icon before its text in the list.
   final Widget? icon;
 
   /// Whether it can be chosen.
   final bool enabled;
 }
 
-/// A choice among [items], written on a rule as [LedgerTextField] is: the
-/// chosen item's text on the line (its [hintText] in the tertiary text colour while none
-/// is), a chevron at the end. A press opens the list under it on the raised
-/// paper, ruled between its rows, the chosen one on the menu's paper and
-/// ticked in the accent. Enter, Space or Down opens it too; open, the
-/// keyboard stands on the chosen option (the first while none is), the
-/// arrow keys move at once, round from the last to the first, Home and End
-/// go to its ends, a letter to the next option it starts, Enter chooses and
-/// closes, and Escape closes, the keyboard back on the field. A null
-/// [onChanged] disables it. It spans its column at every width, as a text
-/// field does ([LedgerScreen.form] keeps a form's column to
-/// [LedgerLayout.formMeasure]). Its list is the field's width, on the field's
-/// leading edge, wider only to fit its widest option (at most 320, as
-/// ui_core holds every list from a field). The field's text stands on the
-/// rule with no inset; the list's rows keep their 16, so its text stands 16
-/// in from the field's.
+/// A field that opens a list to choose one option from.
+///
+/// It is as wide as its parent.
 ///
 /// ```dart
 /// LedgerSelect<String>(labelText: 'Currency', value: 'USD', items: const [LedgerSelectItem(value: 'USD', label: 'US dollar'), LedgerSelectItem(value: 'EUR', label: 'Euro')], onChanged: (v) {})
 /// ```
 class LedgerSelect<T> extends StatefulWidget {
-  /// A choice among [items], [value] chosen.
+  /// A choice from [items].
   const LedgerSelect({
     required this.items,
     required this.value,
@@ -78,20 +65,19 @@ class LedgerSelect<T> extends StatefulWidget {
     super.key,
   });
 
-  /// The choices, in order.
+  /// The options.
   final List<LedgerSelectItem<T>> items;
 
-  /// The chosen value, or null for none.
+  /// The chosen value; null for none.
   final T? value;
 
-  /// Called with the value chosen; null disables the select.
+  /// Called with the value that is chosen; null disables it.
   final ValueChanged<T>? onChanged;
 
-  /// What it chooses, over the line in the small capitals; its spoken name.
+  /// The label above it.
   final String? labelText;
 
-  /// Shown while nothing is chosen; "Choose one" when null (in English:
-  /// the shared text has no such prompt).
+  /// Shown while nothing is chosen; null takes [LedgerLocalizations.chooseOne].
   final String? hintText;
 
   /// The help text under it.
@@ -100,18 +86,18 @@ class LedgerSelect<T> extends StatefulWidget {
   /// The error text under it.
   final String? errorText;
 
-  /// Whether a choice must be made.
+  /// Whether something must be chosen.
   final bool isRequired;
 
-  /// Its focus; the select's own when null. The caller's to dispose.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
   /// {@macro ledger.autofocus}
   final bool autofocus;
 
-  /// Its look, over `components.select`.
+  /// Its style, over [LedgerComponentThemes.select].
   ///
-  /// Doesn't use `overlay`.
+  /// Doesn't use `overlayColor`.
   final LedgerStyle? style;
 
   @override
@@ -347,8 +333,7 @@ class _SelectListState<T> extends State<_SelectList<T>> {
     super.dispose();
   }
 
-  /// A letter typed in the list goes to the next option its text starts
-  /// with, round from the last to the first.
+  /// Moves to the next option that begins with a typed letter.
   KeyEventResult _typed(FocusNode node, KeyEvent event) {
     if (event is! KeyDownEvent && event is! KeyRepeatEvent) {
       return KeyEventResult.ignored;

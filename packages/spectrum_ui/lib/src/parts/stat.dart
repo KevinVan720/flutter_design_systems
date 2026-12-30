@@ -9,13 +9,13 @@ import '../theme/theme.dart';
 import 'common.dart';
 import 'sparkline.dart';
 
-/// Which way a figure moved.
+/// Whether a number went up, went down or stayed the same.
 ///
 /// {@category Charts}
 typedef SpectrumStatTrend = RawStatTrend;
 
-/// Stats beside each other whose figures are drawn in one size: as small as
-/// the one that needs it most.
+/// Several [SpectrumStat]s whose numbers have the same size, so that all of
+/// them fit.
 ///
 /// ```dart
 /// SpectrumStatGroup(
@@ -28,10 +28,10 @@ typedef SpectrumStatTrend = RawStatTrend;
 /// {@category Charts}
 typedef SpectrumStatGroup = RawStatGroup;
 
-/// One figure with its name, how it moved, and its last values as a line.
+/// A number with a label, its change and a small chart of its history.
 ///
-/// Stats beside each other go in a [SpectrumStatGroup]: their figures are drawn
-/// in one size, where each alone shrinks to its own tile.
+/// Put several into a [SpectrumStatGroup], so that their numbers have the same
+/// size.
 ///
 /// ```dart
 /// SpectrumStat(
@@ -46,7 +46,7 @@ typedef SpectrumStatGroup = RawStatGroup;
 ///
 /// {@category Charts}
 class SpectrumStat extends StatelessWidget {
-  /// The figure [value] named [label].
+  /// The number [value] with [label].
   const SpectrumStat({
     super.key,
     required this.label,
@@ -61,36 +61,39 @@ class SpectrumStat extends StatelessWidget {
     this.style,
   }) : assert(change == null || trend != null, 'A change needs its trend');
 
-  /// What it counts.
+  /// The label.
   final String label;
 
-  /// The figure in words.
+  /// The number as text.
   final String value;
 
-  /// How much it moved, without a sign: the arrow and the sign come from
-  /// [trend].
+  /// How much it changed, without a sign. It needs a [trend], which gives the
+  /// sign and the arrow.
   final String? change;
 
-  /// Which way it moved.
+  /// Whether it went up, went down or stayed the same.
   final SpectrumStatTrend? trend;
 
-  /// Whether more is good: false for costs, faults, waiting.
+  /// Whether more is good; false for costs or errors. It sets the colour of the
+  /// [change].
   final bool increaseIsPositive;
 
-  /// What it moved against.
+  /// What the [change] is compared with, such as "than last week".
   final String? comparison;
 
-  /// A note under it.
+  /// A note below it.
   final String? footnote;
 
-  /// Its last values, the oldest first, drawn as a line.
+  /// The earlier values, with the oldest first, for a small chart.
   final List<double>? history;
 
-  /// What the line says, for a screen reader.
+  /// A sentence about the [history], for a screen reader.
   final String? historySummary;
 
-  /// Its look over [SpectrumThemeData.statStyle]: the words
-  /// ([SpectrumStyle.textStyle] is the figure's) and the room round them.
+  /// Its style, over [SpectrumThemeData.statStyle]. `textStyle` is that of the
+  /// number.
+  ///
+  /// Uses only this, `foregroundColor` and `padding`.
   final SpectrumStyle? style;
 
   @override

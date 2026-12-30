@@ -1,4 +1,4 @@
-/// A row of related actions joined into one bordered bar: a toolbar.
+/// A row of buttons joined in one frame.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -16,11 +16,11 @@ import '../helpers/slots.dart';
 import '../theme.dart';
 import 'pressable.dart';
 
-/// One action of a [MinimalButtonGroup]: words, a glyph, or both. A glyph
-/// alone names itself to a screen reader through [semanticLabel].
+/// One button of a [MinimalButtonGroup]. With only an [icon] it needs a
+/// [semanticLabel].
 @immutable
 class MinimalButtonGroupItem {
-  /// A cell of a [MinimalButtonGroup]: a label, a glyph or both.
+  /// A button with a label, an icon or both.
   const MinimalButtonGroupItem({
     this.label,
     this.icon,
@@ -32,42 +32,30 @@ class MinimalButtonGroupItem {
          'an action says its label, or shows a glyph and names it',
        );
 
-  /// What the cell says.
+  /// The label.
   final Widget? label;
 
-  /// Its glyph.
+  /// The icon.
   final Widget? icon;
 
-  /// Null disables this action alone.
+  /// Called when pressed; null disables this button.
   final VoidCallback? onPressed;
 
-  /// What a screen reader hears for a glyph-only action.
+  /// The name for a screen reader, for a button with only an icon.
   final String? semanticLabel;
 
-  /// Whether the glyph follows the text rather than leading them: a
-  /// Next's chevron trails its word, a Previous's leads it.
+  /// Whether the icon comes after the label, as in "Next".
   final bool iconTrails;
 }
 
-/// Related actions joined into one bar — a document's Bold, Italic and
-/// Link, a list's Previous and Next, an editor's Undo and Redo. One
-/// bordered frame on the `shapes.small` step holds them, split by
-/// full-height hairlines; each action is a cell that fills its slot edge to
-/// edge, so its pressed overlay and focus ring take the cell's exact shape: the
-/// frame's corners at the ends, square where it meets a neighbour.
-///
-/// It is the secondary register of [MinimalButton], joined: use it where
-/// the actions belong together and read left to right. A lone action, or
-/// the page's one thing to do, is a [MinimalButton].
-///
-/// [style] dresses the frame, over `components.secondaryButton`: fill,
-/// foreground, edge or side, shape, padding, textStyle and iconSize.
+/// Buttons that belong together, joined in one frame, such as Previous and Next
+/// or Bold, Italic and Link.
 ///
 /// ```dart
 /// MinimalButtonGroup(items: [MinimalButtonGroupItem(label: Text('Day'), onPressed: day), MinimalButtonGroupItem(label: Text('Week'), onPressed: week)])
 /// ```
 class MinimalButtonGroup extends StatelessWidget {
-  /// Buttons joined in one outline.
+  /// The buttons in [items]; it needs at least one.
   const MinimalButtonGroup({
     super.key,
     required this.items,
@@ -75,18 +63,16 @@ class MinimalButtonGroup extends StatelessWidget {
     this.expand = false,
   });
 
-  /// The cells, start to end.
+  /// The buttons.
   final List<MinimalButtonGroupItem> items;
 
-  /// The bar's style, over `components.secondaryButton`.
-  /// It reads `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize`, `depth` and `shadows`.
+  /// Its style, over [MinimalComponentThemes.secondaryButton].
+  ///
+  /// Doesn't use `overlayColor` and `tapTargetSize`.
   final MinimalStyle? style;
 
-  /// Fill the available width, every action an equal share: a phone's
-  /// column, up to the control measure (`MinimalLayout.controlMax`) from a
-  /// tablet up.
+  /// Whether it fills the width with buttons of equal width, up to
+  /// [MinimalLayout.controlMax] on a window wider than a phone.
   final bool expand;
 
   @override

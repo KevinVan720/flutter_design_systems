@@ -14,14 +14,14 @@ Breadcrumbs show where a page lies and lead back to the levels above it.
 `ApplianceBreadcrumb(…)`
 
 - `required List<ApplianceCrumb> crumbs`: Path from the outermost folder to the current location.
-- `String? semanticLabel`: The trail's name for a screen reader; null says `ApplianceLocalizations.breadcrumbLabel` ("Breadcrumb").
+- `String? semanticLabel`: The name for a screen reader; null uses `ApplianceLocalizations.breadcrumbLabel`, "Breadcrumb".
 
 ## Its pieces
 
 `ApplianceCrumb(label, …)`
 
-- `Widget label`: Its text: a `Text` in the trail's print (said to a screen reader), or any widget as given.
-- `VoidCallback? onPressed`: Goes back to it; null for the page you are on.
+- `Widget label`: The label: a `Text` or any widget.
+- `VoidCallback? onPressed`: Called when it is pressed; null for the current page.
 
 Used with it: [`ApplianceButton`](button.md).
 

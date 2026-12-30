@@ -4,7 +4,7 @@ void main() => runApp(
   const RetroDesktopApp(
     home: RetroDesktopScaffold(
       appBar: RetroDesktopAppBar(title: Text('Books')),
-      body: RetroDesktopListTile(title: Text('Stoner')),
+      body: RetroDesktopListTile(title: Text('Middlemarch')),
     ),
   ),
 );

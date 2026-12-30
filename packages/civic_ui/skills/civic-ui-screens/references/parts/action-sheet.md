@@ -12,7 +12,7 @@ An action sheet lists a few commands for one item, with a way to cancel.
 
 ## How it is made
 
-`showCivicActionSheet<T>(…)` gives `Future<T?>`: Raises a bottom sheet of worded `actions` for one thing (an application, a document), in the middle of a window `dialogFrom` wide, with a `title` and a `message` over them and Cancel apart at the foot (`cancelLabel`; the localized Cancel by default); completes with the value chosen, or null on Cancel, Escape, Android's back or the scrim.
+`showCivicActionSheet<T>(…)` gives `Future<T?>`: Opens a sheet with `actions` for one thing, such as a document, and a cancel button.
 
 - `required BuildContext context`: Where the sheet is raised from.
 - `required List<CivicActionSheetAction<T>> actions`: The choices, each with the value it returns and its text.
@@ -26,12 +26,12 @@ An action sheet lists a few commands for one item, with a way to cancel.
 
 `CivicActionSheetAction<T>(…)`
 
-- `required T value`: What `showCivicActionSheet` answers when it is chosen.
-- `required String label`: What it does, in words.
-- `Widget? labelWidget`: What stands in place of `label`'s words (a label with a count, words in two styles); null shows `label`, which stays its name to a screen reader.
-- `Widget? icon`: A glyph before `label`.
-- `bool isDestructiveAction = false`: Whether it destroys something: its text in the error colour.
-- `bool enabled = true`: Whether it can be chosen.
+- `required T value`: The value that `showCivicActionSheet` returns for it.
+- `required String label`: The label.
+- `Widget? labelWidget`: Shown instead of `label`, which still names it for a screen reader.
+- `Widget? icon`: An icon before the label.
+- `bool isDestructiveAction = false`: Whether the action is destructive, such as deleting.
+- `bool enabled = true`: Whether it can be pressed.
 
 Used with it: [`CivicButton`](button.md).
 

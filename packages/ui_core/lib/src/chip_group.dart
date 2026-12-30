@@ -1,5 +1,4 @@
-/// A group of chips or tags that wraps onto more runs, its controls' tap
-/// targets taking the room between their visible boxes.
+/// A group of chips that wraps onto more lines.
 library;
 
 // A private named parameter (this._spacing) would need Dart 3.12's language,
@@ -15,26 +14,12 @@ import 'package:flutter/widgets.dart';
 import 'backdrop_blur.dart';
 import 'tap_target.dart';
 
-/// A group of chips, tags or filters that wraps onto more runs as [Wrap]
-/// does, its controls' tap targets taking the room between their visible
-/// boxes.
+/// Chips or tags that wrap onto more lines, as in a [Wrap], but with the space
+/// counted between the chips as they are drawn.
 ///
-/// Each child is a control laid out at the minimum tap target size by
-/// [RawTapTargetPadding]: its layout box is its tap target, its visible box
-/// smaller inside it. A [Wrap] puts its spacing between the layout boxes, so
-/// visible boxes smaller than the minimum stand the spacing and their
-/// targets' room apart: 32 px chips with a 40 px minimum, 8 apart, stand 16
-/// apart, a gap the eye reads as two groups. A chip group puts [spacing] and
-/// [runSpacing] between the visible boxes instead and lets the targets reach
-/// into it: two visible boxes stand the spacing apart, or as far as their
-/// targets need where that is more (the minimum less the visible box), so
-/// the targets meet or stand apart and never overlap, and each keeps the
-/// minimum size. A child with no tap target of its own is its own visible
-/// box, as in a [Wrap].
-///
-/// Its runs go along [direction] and stack across it, placed by
-/// [alignment], [runAlignment] and [crossAxisAlignment] as a [Wrap] places
-/// them; right to left (and [VerticalDirection.up]) mirror them.
+/// In a [Wrap] a small chip in a [RawTapTargetPadding] stands too far from the
+/// next one, because the space counts between the tap targets. Here the tap
+/// targets fill the space, and it grows only where they need more.
 ///
 /// ```dart
 /// RawChipGroup(
@@ -49,8 +34,8 @@ import 'tap_target.dart';
 ///
 /// {@category Controls}
 class RawChipGroup extends MultiChildRenderObjectWidget {
-  /// A group of [children], [spacing] between visible boxes in a run and
-  /// [runSpacing] between runs.
+  /// A group of [children] with [spacing] between them in a line and
+  /// [runSpacing] between the lines.
   const RawChipGroup({
     super.key,
     this.direction = Axis.horizontal,
@@ -65,34 +50,29 @@ class RawChipGroup extends MultiChildRenderObjectWidget {
   }) : assert(spacing >= 0, 'spacing is not negative'),
        assert(runSpacing >= 0, 'runSpacing is not negative');
 
-  /// The way a run goes: across for chips in lines, down for chips in
-  /// columns.
+  /// The direction of a line.
   final Axis direction;
 
-  /// How the children of a run are placed along it, as [Wrap.alignment].
+  /// How the children stand along a line, as [Wrap.alignment].
   final WrapAlignment alignment;
 
-  /// The least room between two visible boxes in a run, as the design
-  /// system spaces its chips; their targets take it where it is enough, and
-  /// push the visible boxes further apart where it is not.
+  /// The space between two children as they are drawn, or more where their tap
+  /// targets need it.
   final double spacing;
 
-  /// How the runs are placed across the group, as [Wrap.runAlignment].
+  /// How the lines stand in the group, as [Wrap.runAlignment].
   final WrapAlignment runAlignment;
 
-  /// The least room between the visible boxes of two runs, as [spacing] is
-  /// in one.
+  /// The space between two lines, counted as [spacing].
   final double runSpacing;
 
-  /// How the children of a run are placed across it, as
-  /// [Wrap.crossAxisAlignment].
+  /// How the children stand across a line, as [Wrap.crossAxisAlignment].
   final WrapCrossAlignment crossAxisAlignment;
 
-  /// The direction a horizontal run goes in (and the side a vertical group
-  /// starts on); null reads the ambient [Directionality].
+  /// The text direction; null uses the [Directionality].
   final TextDirection? textDirection;
 
-  /// The way runs stack (and a vertical run goes): down by default.
+  /// The direction in which lines follow each other; down by default.
   final VerticalDirection verticalDirection;
 
   @override
@@ -165,18 +145,16 @@ class RawChipGroup extends MultiChildRenderObjectWidget {
   }
 }
 
-/// Where a [_RenderChipGroup] places a child.
+/// The place of a child.
 class _ChipGroupParentData extends ContainerBoxParentData<RenderBox> {}
 
-/// [RawChipGroup]'s render object: its children in runs as a [RenderWrap]
-/// lays them out, the room between two visible boxes the spacing or their
-/// targets' room, whichever is more.
+/// The render object of [RawChipGroup].
 class _RenderChipGroup extends RenderBox
     with
         ContainerRenderObjectMixin<RenderBox, _ChipGroupParentData>,
         RenderBoxContainerDefaultsMixin<RenderBox, _ChipGroupParentData>
     implements RawPaintsNothing {
-  /// A group laid out as the arguments say.
+  /// Lays out a group with these values.
   _RenderChipGroup({
     Axis direction = Axis.horizontal,
     WrapAlignment alignment = WrapAlignment.start,

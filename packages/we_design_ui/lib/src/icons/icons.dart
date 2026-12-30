@@ -3,7 +3,7 @@ import 'package:ui_core/ui_core.dart';
 
 import 'icon_data.dart';
 
-/// The glyphs ui_core's parts draw in WeUI. Not exported.
+/// The icons that ui_core shows in WeUI.
 final RawGlyphs weGlyphs = RawGlyphs({
   for (final MapEntry(:key, :value) in const {
     RawGlyph.back: WeIcons.back,
@@ -69,8 +69,8 @@ class WeIcon extends StatelessWidget {
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Whether it grows with the reader's text size; the [IconTheme]'s when
-  /// null (in WeUI's own theme, it does).
+  /// Whether it grows with the user's text size. When null, the [IconTheme]
+  /// decides; in WeUI's own theme it does.
   final bool? applyTextScaling;
 
   @override
@@ -102,7 +102,7 @@ class WeIcon extends StatelessWidget {
 
 final Map<String, Path> _paths = <String, Path>{};
 
-/// The path of [icon]. Not exported.
+/// The path of [icon].
 Path weIconPath(WeIconData icon) =>
     _paths[icon.path] ??= weSvgPath(icon.path)..fillType = PathFillType.evenOdd;
 

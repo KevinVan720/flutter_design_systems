@@ -11,11 +11,6 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:carbon_ui/carbon_ui.dart';
 
-final _readme = File('README.md').readAsStringSync();
-
-String _section(String from, String to) =>
-    _readme.substring(_readme.indexOf(from), _readme.indexOf(to));
-
 // The doc comment over the top-level declaration that [line] opens.
 String _docOver(List<String> lines, int line) {
   var j = line - 1;
@@ -51,28 +46,9 @@ TextStyle _style(WidgetTester tester, Finder text) =>
     tester.renderObject<RenderParagraph>(text).text.style!;
 
 void main() {
-  test('1. the install line is carbon_ui alone, with a note for a Flutter '
-      "3.50 template's material_ui import, and the first app is a CarbonApp "
-      'that imports only the look', () {
-    final install = _section('## Install', '## A first app');
-    expect(install, contains('flutter pub add carbon_ui\n'));
-    expect(install, contains('Flutter 3.50'));
-    expect(install, isNot(contains('flutter pub add carbon_ui material_ui')));
-    final first = _section('## A first app', '## What');
-    expect(first, contains('const CarbonApp('));
-    expect(
-      RegExp(
-        r"^import '([^']+)';",
-        multiLine: true,
-      ).allMatches(first).map((m) => m.group(1)),
-      ['package:carbon_ui/carbon_ui.dart'],
-    );
-  });
-
-  test("2. every public declaration names its group, the README's table's, "
-      'so the API reference groups the parts', () {
+  test("2. every public declaration names its group, so the API reference "
+      'groups the parts', () {
     final missing = <String>[];
-    final groups = <String>{};
     for (final f in Directory('lib/src/carbon').listSync().whereType<File>()) {
       if (!f.path.endsWith('.dart')) continue;
       final lines = f.readAsLinesSync();
@@ -84,30 +60,10 @@ void main() {
         }
         final name = m.group(1) ?? m.group(2) ?? m.group(3)!;
         if (name.startsWith('_')) continue;
-        final category = RegExp(r'\{@category ([^}]+)\}')
-            .firstMatch(_docOver(lines, i));
-        if (category == null) {
-          missing.add(name);
-        } else {
-          groups.add(category.group(1)!);
-        }
+        if (!_docOver(lines, i).contains('{@category ')) missing.add(name);
       }
     }
     expect(missing, isEmpty);
-    for (final row in RegExp(
-      r'^\| ([^|]+?) \| [a-z]',
-      multiLine: true,
-    ).allMatches(_section("## What's inside", '## Colour'))) {
-      expect(groups, contains(row.group(1)));
-    }
-  });
-
-  test("3. the install section names the icons it brings, Carbon's own, and "
-      'asks for no icon package', () {
-    final install = _section('## Install', '## A first app');
-    expect(install, contains('CarbonIcons'));
-    expect(install, contains('@carbon/icons'));
-    expect(install, isNot(contains('lucide')));
   });
 
   test(

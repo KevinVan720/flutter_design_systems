@@ -4,54 +4,54 @@
 
 ## `SpectrumTextTheme`: `theme.textTheme.body.m`
 
-- `typeface`: The face the words are set in.
-- `codeTypeface`: The face code is set in.
-- `scale`: Whose sizes these are, a pointer's or a finger's.
-- `ui`: The words of controls: 14, or 17 for a finger.
-- `body`: Text that is read, with more room between its lines.
-- `title`: The names of things: a card, a dialog.
-- `heading`: The names of pages and of their sections.
-- `detail`: Small quiet words.
+- `typeface`: The font for text.
+- `codeTypeface`: The font for code.
+- `scale`: The scale these sizes are for.
+- `ui`: The text of controls.
+- `body`: Text to read, with more space between its lines.
+- `title`: Titles, such as those of cards and dialogs.
+- `heading`: Headings of pages and sections.
+- `detail`: Small, less important text.
 - `code`: Code.
 
 ## `SpectrumColors`: `theme.colors.subdued`
 
-- `brightness`: Whether this is the light or the dark look.
-- `palette`: Grey and the eighteen hues, in steps.
-- `accent`: The accent: a page's main action, links, what is in progress.
-- `informative`: What informs.
-- `positive`: What went well.
-- `notice`: What needs a look.
-- `negative`: What is wrong or destroys something.
-- `base`: The page, and the content on a frame.
-- `layer1`: The frame round the content, and a quiet card on `base`.
-- `layer2`: What stands over the page: a card on a frame, a menu, a dialog.
-- `pasteboard`: The ground of an editor, behind what is worked on.
-- `heading`: Headings and titles.
-- `body`: Words and icons.
-- `subdued`: Second lines, a field's name, help under it.
-- `detail`: The smallest words.
-- `neutral`: What fills a badge or a box that says nothing in particular.
-- `disabled`: Words of what is off.
-- `disabledFill`: The fill of what is off.
-- `line`: Lines between things and round a field.
-- `focus`: The ring of keyboard focus.
-- `scrim`: What lies over the page under a dialog.
-- `isDark`: Whether this is the dark look.
-- `gray`: Grey in its steps.
-- `strong`: These colours for someone who asks for more contrast: quiet words, lines and fills are stronger.
+- `brightness`: Whether these are for light or dark mode.
+- `palette`: All steps of grey and of the 18 hues.
+- `accent`: The accent, for main buttons, links and progress.
+- `informative`: The colour for information.
+- `positive`: The colour for success.
+- `notice`: The colour for a warning.
+- `negative`: The colour for an error or a destructive action.
+- `base`: The background of a page.
+- `layer1`: The background of a navigation, a block of code and a secondary card.
+- `layer2`: The background of what is above the page, such as a menu or a dialog.
+- `pasteboard`: The background of an editor, behind the document.
+- `heading`: The colour of headings and titles.
+- `body`: The colour of text and icons.
+- `subdued`: The colour of less important text, such as a field's label or help text.
+- `detail`: The colour of the smallest text.
+- `neutral`: The fill of a badge without a meaning of its own.
+- `disabled`: The text of a disabled component.
+- `disabledFill`: The fill of a disabled component.
+- `line`: The colour of lines, and of the border of a field.
+- `focus`: The colour of the focus ring.
+- `scrim`: The colour over the page behind a dialog.
+- `isDark`: Whether these are the colours of dark mode.
+- `gray`: The steps of grey.
+- `strong`: These colours with more contrast, for a user who asked the device for it.
 
 ## `SpectrumTone`: `SpectrumTone.positive`
 
-- `neutral`: Nothing in particular; grey.
-- `informative`: Something to know; blue.
-- `positive`: It went well, or is on; green.
-- `notice`: It needs a look; orange.
-- `negative`: It went wrong, or cannot be undone; red.
+- `neutral`: No special meaning, in grey.
+- `informative`: Something to know, in blue.
+- `positive`: Something good or active, in green.
+- `notice`: Something that needs attention, in orange.
+- `negative`: Something that went wrong or can't be undone, in red.
 
 ## `SpectrumHue`: `SpectrumHue.indigo`
 
-- `blue`: Blue, the accent when a theme names none.
+- `blue`: Blue, the default accent.
 - `brown`: Brown.
 - `celery`: Celery.
 - `chartreuse`: Chartreuse.

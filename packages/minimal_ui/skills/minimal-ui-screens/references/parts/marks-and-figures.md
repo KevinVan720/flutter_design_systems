@@ -2,35 +2,35 @@
 
 ## `MinimalStatRow`
 
-Figures beside each other, equally high.
+Statistics side by side, equally high.
 
 `MinimalStatRow(…)`
 
-- `required List<Widget> children`: The figures, start to end.
+- `required List<Widget> children`: The stats.
 
-`MinimalStatRow.joined(…)`: A back office's headline numbers as ONE instrument: two to four `MinimalStat` cells in a single hairline strip on the background, divided by hairlines.
+`MinimalStatRow.joined(…)`: Two to four stats in one frame, with lines between them.
 
 ## `MinimalStatusBadge`
 
-A small bordered word with a dot: how one record stands.
+The status of a record, as a small label with a border and a dot.
 
 `MinimalStatusBadge(label, …)`
 
-- `Widget label`: What it says; a `MinimalStatusBadge.status` says its `status`'s name.
-- `MinimalTone tone = MinimalTone.neutral`: Its dot's tone.
-- `bool dot = true`: Lead with the tone's dot.
+- `Widget label`: The label; null with `MinimalStatusBadge.status`.
+- `MinimalTone tone = MinimalTone.neutral`: What it means, which gives it its colour.
+- `bool dot = true`: Whether it has a dot.
 
-`MinimalStatusBadge.status(…)`: A badge for a `MinimalTaskStatus`, in its tone, saying its name in the app's words (`MinimalTaskStatus.labelIn`). Also takes `MinimalTaskStatus status`. Without `label`, `tone`, `dot`.
+`MinimalStatusBadge.status(…)`: A badge with the name and the colour of `status`. Also takes `MinimalTaskStatus status`. Without `label`, `tone`, `dot`.
 
 ## `MinimalPriorityIcon`
 
-How pressing a piece of work is, as three bars.
+How urgent a piece of work is, as three bars.
 
 `MinimalPriorityIcon(priority, …)`
 
-- `MinimalPriority priority`: The priority it shows.
-- `double? size`: Its size; null takes the style's `iconSize`, else 16.
-- `VoidCallback? onPressed`: Makes the glyph a control; null leaves it a mark.
+- `MinimalPriority priority`: The priority.
+- `double? size`: Its width and height, which grow with the reader's text size; null uses the style's, or 16.
+- `VoidCallback? onPressed`: Called when pressed; null for an icon that can't be pressed.
 - `FocusNode? focusNode`
 - `bool autofocus = false`
 
@@ -40,17 +40,17 @@ A count out of a small whole.
 
 `MinimalSegmentBar(…)`
 
-- `required int value`: How many units are filled; clamped to `total`.
-- `required int total`: How many units the whole has.
-- `MinimalTone tone = MinimalTone.success`: The filled segments' colour.
-- `String? label`: The noun after the figure (`kept`, `done`); null draws the bar alone.
-- `double? labelWidth`: The width of the figure and its noun, grown with the text scale as the text grows: the text stands at its start, and longer ones keep their own width.
-- `bool showPercent = false`: End with the mono percentage.
-- `String? semanticLabel`: What a screen reader announces; null composes `3 of 5 kept`.
+- `required int value`: How many segments are filled.
+- `required int total`: How many segments there are, at most 24.
+- `MinimalTone tone = MinimalTone.success`: What it means, which gives the filled segments their colour.
+- `String? label`: A word after the numbers, such as "done"; null shows no numbers.
+- `double? labelWidth`: The width of the numbers with `label`, so that several bars below each other line up.
+- `bool showPercent = false`: Whether the percentage stands at the end.
+- `String? semanticLabel`: What a screen reader reads; `MinimalLocalizations.countOf` when null.
 
 ## `MinimalFormat`
 
-Money, days and times as the reader's language writes them.
+Money, days and times, in the format of the app's language.
 
 ## Its pieces
 

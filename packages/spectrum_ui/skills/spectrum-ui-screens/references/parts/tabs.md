@@ -25,10 +25,10 @@ Tabs switch between the sections of one page.
 
 `SpectrumTab(…)`
 
-- `required String label`: Its words.
-- `String? semanticLabel`: What a screen reader says for them: "Comments, 2 unread" for "Comments (2)"; the `label` when null.
-- `Widget? icon`: An icon before them.
-- `bool enabled = true`: Whether it can be chosen.
+- `required String label`: The label.
+- `String? semanticLabel`: The name for a screen reader, such as "Comments, 2 unread" for "Comments (2)"; the label when null.
+- `Widget? icon`: An icon before the label.
+- `bool enabled = true`: Whether it can be selected.
 
 `SpectrumTabDensity`: `regular`, `compact`
 

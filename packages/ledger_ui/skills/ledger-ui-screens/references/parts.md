@@ -6,26 +6,26 @@ Find the part, then read its file: how it is made, what each parameter does, cod
 
 All in [page.md](parts/page.md).
 
-- `LedgerApp`: The app itself: currency, theme, dark theme, paper, toasts, page motion. Needs `currency`. Takes `navigatorKey`, `home`, `routes`, `initialRoute`, `onGenerateRoute`, `onGenerateInitialRoutes`, `onUnknownRoute`, `navigatorObservers` and 22 more.
-- `LedgerScreen`: Every page: its head, its scrolling body, its footer. Needs `body`. Takes `topBar`, `footer`, `scrollable`, `padding`, `backdrop`.
+- `LedgerApp`: The app itself: currency, light and dark theme, toasts, page transitions. Needs `currency`. Takes `navigatorKey`, `home`, `routes`, `initialRoute`, `onGenerateRoute`, `onGenerateInitialRoutes`, `onUnknownRoute`, `navigatorObservers` and 22 more.
+- `LedgerScreen`: Every page: its top bar, its scrolling body, its footer. Needs `body`. Takes `topBar`, `footer`, `scrollable`, `padding`, `backdrop`.
 - `LedgerPageRoute`: Pushes a page. Needs `builder`. Takes `settings`, `requestFocus`, `maintainState`, `fullscreenDialog`, `allowSnapshotting`, `barrierDismissible`.
-- `LedgerShellAction`: The one act of an app, in its LedgerAppShell. Needs `icon`, `onPressed`. Takes `label`, `accent`.
-- `LedgerFigure`: The one large amount of a page. First `amount`, without its name. Takes `size`, `tone`, `showSign`, `showCents`.
+- `LedgerShellAction`: The main action of an app, in its LedgerAppShell. Needs `icon`, `onPressed`. Takes `label`, `accent`.
+- `LedgerFigure`: The large amount of a page. First `amount`, without its name. Takes `size`, `tone`, `showSign`, `showCents`.
 - `LedgerAmount`: An amount in a row. First `amount`, without its name. Takes `tone`, `showSign`, `size`, `textAlign`.
-- `LedgerDateTab`: A day on a small slip, before a row. First `date`, without its name.
+- `LedgerDateTab`: A day as a small calendar page, before a row. First `date`, without its name.
 
 ## Forms
 
 All in [forms.md](parts/forms.md).
 
-- `LedgerField`: A name and a line of help round a control that has none of its own. Needs `labelText`. Takes `controller`, `hintText`, `prefix`, `note`, `onChanged`, `keyboardType`, `child`, `value` and 1 more.
-- `LedgerHoldToConfirm`: A button that has to be held, for a step that should never happen by accident. Needs `label`, `onConfirm`. Takes `duration`, `workingLabel`, `doneLabel`, `icon`, `isDestructiveAction`, `onError`.
+- `LedgerField`: A label and a help text around a control that has none of its own. Needs `labelText`. Takes `controller`, `hintText`, `prefix`, `note`, `onChanged`, `keyboardType`, `child`, `value` and 1 more.
+- `LedgerHoldToConfirm`: A button that has to be held, for an action that must not happen by accident. Needs `label`, `onConfirm`. Takes `duration`, `workingLabel`, `doneLabel`, `icon`, `isDestructiveAction`, `onError`.
 
 ## Over the page
 
 All in [over-the-page.md](parts/over-the-page.md).
 
-- `LedgerDialog`: A question on a slip in the middle, shown by LedgerDialog.show. Needs `title`. Takes `body`, `children`, `type`, `confirmLabel`, `cancelLabel`, `onConfirmPressed`, `onCancelPressed`, `actions`.
+- `LedgerDialog`: A question in the middle of the screen, shown by LedgerDialog.show. Needs `title`. Takes `body`, `children`, `type`, `confirmLabel`, `cancelLabel`, `onConfirmPressed`, `onCancelPressed`, `actions`.
 
 ## Actions
 

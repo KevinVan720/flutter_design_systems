@@ -16,22 +16,22 @@ A text area takes an answer of several lines.
 
 - `String? labelText`: Name that stays with the note.
 - `String? hintText`: Shown while it is empty.
-- `String? suggestion`: How the text could go on, whole, from its first letter: while the caret is at the end, what it adds stands after it, fainter.
-- `String? helperText`: The note under the paper.
-- `String? errorText`: The error text under it, shown instead of `helperText`.
-- `TextEditingController? controller`: The text; null creates a controller.
+- `String? suggestion`: The whole text as it could go on; what is still missing is shown after the caret, in grey.
+- `String? helperText`: The help text under it.
+- `String? errorText`: The error text under it, in place of `helperText`.
+- `TextEditingController? controller`: The text controller; null creates one.
 - `FocusNode? focusNode`
 - `int minLines = 4`: Height of the empty editing area, in lines.
 - `int? maxLines = 8`: Maximum visible lines before the text scrolls.
-- `int? maxLength`: The most characters it takes; its count shows when set.
-- `bool isRequired = false`: Whether the label carries the required mark.
+- `int? maxLength`: The most characters it takes; it then shows how many are left.
+- `bool isRequired = false`: Whether something must be typed.
 - `bool enabled = true`: Whether it can be used.
-- `bool readOnly = false`: Whether its text can be read and selected but not changed.
+- `bool readOnly = false`: Whether the text can only be read and copied.
 - `bool autofocus = false`
 - `ValueChanged<String>? onChanged`: Recounts the lines when the note changes.
-- `FormFieldValidator<String>? validator`: Checks the text when the enclosing `RawForm` (or Flutter's `Form`) validates, as `TextFormField`'s validator does: the text it returns show under the field as its `errorText` would.
-- `FormFieldSetter<String>? onSaved`: Given the text when the enclosing form saves.
-- `AutovalidateMode? autovalidateMode`: When `validator` runs before the form is submitted; null: as the form says.
+- `FormFieldValidator<String>? validator`: Checks the text in a form and returns an error text, or null when it is right.
+- `FormFieldSetter<String>? onSaved`: Called with the text when the form is saved.
+- `AutovalidateMode? autovalidateMode`: When `validator` is called before the form is sent; null follows the form.
 
 ## Write a note
 

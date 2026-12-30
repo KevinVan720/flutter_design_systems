@@ -3,14 +3,12 @@ import 'dart:ui' show lerpDouble;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/painting.dart';
 
-/// How one piece looks at one moment: a flat box, a thin line on its edge or
-/// along its foot, what lies over it while it is held, and the line of keyboard
-/// focus round it.
+/// How a [WeSurface] looks: its colour, border, corners, shadow and focus ring.
 ///
 /// {@category Surfaces}
 @immutable
 class WeFace with Diagnosticable {
-  /// A box filled with [fill].
+  /// A box with [fill].
   const WeFace({
     this.fill = const Color(0x00000000),
     this.veil,
@@ -27,52 +25,49 @@ class WeFace with Diagnosticable {
     this.shadows,
   });
 
-  /// The colour. Its opacity is drawn too.
+  /// The colour. It can be transparent.
   final Color fill;
 
-  /// What lies over the box and over what stands on it, while a finger holds
-  /// it or a pointer is over it; none when null.
+  /// A colour over the box and its content, such as while it is pressed; null
+  /// for none.
   final Color? veil;
 
-  /// The colour of the line on its edge; no line when null.
+  /// The colour of the border; null for none.
   final Color? line;
 
-  /// How wide that line is, and the one along the foot.
+  /// The width of the border and of the [underline].
   final double lineWidth;
 
-  /// The colour of a line along its foot; none when null.
+  /// The colour of a line along the bottom; null for none.
   final Color? underline;
 
-  /// How far that line stops before the box's sides.
+  /// The space between that line and the sides of the box.
   final EdgeInsets underlineInset;
 
-  /// The radius of all four corners, half the shorter side at most:
-  /// [double.infinity] for round ends.
+  /// The radius of all corners; [double.infinity] makes round ends.
   final double radius;
 
-  /// Each corner's own radius, in place of [radius]: a part of a group.
+  /// A radius for each corner, instead of [radius].
   final BorderRadius? corners;
 
-  /// Whether the line of keyboard focus is round it.
+  /// Whether the focus ring is shown.
   final bool focus;
 
-  /// How far outside the box that line stands; below 0 inside it, for a row
-  /// whose neighbours leave no room.
+  /// The space between the box and the focus ring; below 0, the ring is inside
+  /// the box.
   final double focusGap;
 
-  /// How much of WeUI's one shadow it throws: 1 under what floats over a page,
-  /// 2, twice as soft, under a toast.
+  /// The strength of the shadow: 0 for none, 1 for something over the page, 2
+  /// for a toast.
   final double lift;
 
-  /// The line a style puts round the box, in place of [line]. It lies over what
-  /// stands on it.
+  /// The border from a style, instead of [line]. It is drawn over the content.
   final BorderSide? rim;
 
-  /// The shadows a style gives, in place of the look's own. Round a box that lets
-  /// its ground through they show round it alone.
+  /// The shadows, instead of that of [lift].
   final List<BoxShadow>? shadows;
 
-  /// This with the values given changed.
+  /// A copy with the values you give.
   WeFace copyWith({
     Color? fill,
     Color? veil,
@@ -103,7 +98,7 @@ class WeFace with Diagnosticable {
     shadows: shadows ?? this.shadows,
   );
 
-  /// The box of this face in [rect].
+  /// The rounded box of this face in [rect].
   RRect boxIn(Rect rect) {
     final most = rect.shortestSide / 2;
     final own = corners;
@@ -125,7 +120,7 @@ class WeFace with Diagnosticable {
           t,
         );
 
-  /// Between [a] and [b]. The line of focus is there at once.
+  /// Between [a] and [b]. The focus ring appears at once.
   static WeFace lerp(WeFace a, WeFace b, double t) {
     if (t <= 0 && a.focus == b.focus) return a;
     if (t >= 1) return b;

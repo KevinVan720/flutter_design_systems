@@ -17,14 +17,14 @@ A radio group is one question with a few answers, one of which can be chosen.
 - `required T value`: Value represented by this radio.
 - `T? groupValue`: Value currently shared by the group.
 - `ValueChanged<T?>? onChanged`: Updates the current delivery method.
-- `bool? enabled`: Whether it can be chosen; null: under a RadioGroup it can, alone while `onChanged` is set.
-- `bool toggleable = false`: Whether a press on the chosen one clears the choice.
+- `bool? enabled`: Whether it can be chosen; null: always in a `RadioGroup`, and otherwise with `onChanged`.
+- `bool toggleable = false`: Whether pressing the chosen one clears the choice.
 - `Widget? label`: Spoken name of this option.
-- `String? semanticLabel`: The spoken name, when the text is not it (or there are none).
-- `FocusNode? focusNode`: The radio's focus; never disposed when given.
+- `String? semanticLabel`: The name for a screen reader; null reads the `label`.
+- `FocusNode? focusNode`: The focus node; null creates one.
 - `bool autofocus = false`
-- `Widget? leading`: Drawn between the ring and the text, 12 from each: what the text names, seen (a palette's colour, an account's mark).
-- `bool isError = false`: Whether the choice is wrong, as `LedgerCheckbox.isError`: its ring and its dot in the danger red, and a screen reader hears it as invalid.
+- `Widget? leading`: What is between the button and the label, such as a colour; a screen reader doesn't read it.
+- `bool isError = false`: Whether the choice is wrong: it is red.
 
 ## Choose a delivery method
 

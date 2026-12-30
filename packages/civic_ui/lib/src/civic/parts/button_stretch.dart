@@ -1,19 +1,18 @@
 import 'package:flutter/widgets.dart';
 
-/// Whether the CivicButtons under it span their slot at any screen width: a
-/// stacked action bar's keys, one column of one width.
+/// Makes the buttons below it as wide as they can be.
 class CivicButtonStretch extends InheritedWidget {
-  /// Buttons in [child] that span their slot, or keep their words' width.
+  /// Sets whether the buttons in [child] fill the width.
   const CivicButtonStretch({
     super.key,
     required this.stretch,
     required super.child,
   });
 
-  /// Whether they span their slot.
+  /// Whether the buttons fill the width.
   final bool stretch;
 
-  /// The setting above [context], or null where none is.
+  /// The setting above [context]; null when there is none.
   static bool? maybeOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<CivicButtonStretch>()?.stretch;
 

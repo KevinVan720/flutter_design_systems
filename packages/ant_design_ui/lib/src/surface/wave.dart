@@ -7,18 +7,16 @@ import 'surface.dart';
 
 // Not exported.
 
-/// The wave after a press: a ring in the colour of what was pressed, which
-/// grows to 6 round it and fades. A phone has none, and nobody who asks for
-/// less motion.
+/// The wave after a press: a ring that grows around a button and fades. There
+/// is none on a phone or with reduced motion.
 class AntWave extends StatefulWidget {
-  /// Gives [builder] a way to start the wave, and one to draw it round a
-  /// piece.
+  /// Gives [builder] the state that starts and draws the wave.
   const AntWave({super.key, this.quick = false, required this.builder});
 
-  /// Whether it is over in 300 ms, for a small box, and not in two seconds.
+  /// Whether it takes 300 ms, for something small, instead of two seconds.
   final bool quick;
 
-  /// Builds the part.
+  /// Builds the component.
   final Widget Function(BuildContext context, AntWaveState wave) builder;
 
   @override
@@ -29,7 +27,7 @@ class AntWave extends StatefulWidget {
 class AntWaveState extends State<AntWave> with SingleTickerProviderStateMixin {
   AnimationController? _clock;
 
-  /// Lets a wave go.
+  /// Starts the wave.
   void play() {
     if (AntTheme.of(context).isMobile || rawReduceMotionOf(context)) return;
     final first = _clock == null;
@@ -39,7 +37,7 @@ class AntWaveState extends State<AntWave> with SingleTickerProviderStateMixin {
     if (first) setState(() {});
   }
 
-  /// [child], a box with [corners], with the wave round it in [color].
+  /// [child] with the wave around it, in [color] and with [corners].
   Widget round({
     required Color color,
     required BorderRadius corners,

@@ -1,4 +1,4 @@
-/// A ruled table of records, sorted by its headings, on ui_core's data table.
+/// A table whose rows can be sorted and selected.
 library;
 
 import 'dart:math' as math;
@@ -21,24 +21,16 @@ import '../../parts/corners.dart';
 export 'package:ui_core/ui_core.dart'
     show RawSortDirection, RawDataColumn, RawDataTableController;
 
-/// A ruled table of records (a month's entries, a statement): the headings
-/// in the small capitals over the dark rule, each a press that sorts by it
-/// (its arrow saying which way), the rows ruled under in the body typeface with
-/// numeric columns in the figures' surface at their end. A row is a press that
-/// selects it when [selectable] (its box drawn at its start, filled when
-/// chosen; the box over the headings chooses the page), else opens it with
-/// [onActivate]. When columns cannot fit whole words, the other fields appear
-/// below the first text field with their column labels. The arrow keys move
-/// along the rows, one tab stop for all
-/// of them. With [detailBuilder] a row has something inside: a chevron at its
-/// start, or the right and left arrow keys, open it below the row. [controller]
-/// holds the rows, the sort and the selection.
+/// A table whose rows can be sorted and selected.
+///
+/// Its [controller] holds the rows, the order and the selection. Where the
+/// columns don't fit, the others are shown below the first one.
 ///
 /// ```dart
 /// LedgerDataTable<({String title, String amount})>(controller: table, cellText: (e, column) => column.id == 'amount' ? e.amount : e.title)
 /// ```
 class LedgerDataTable<R> extends StatelessWidget {
-  /// The rows of [controller]'s page under its headings.
+  /// A table of the rows in [controller].
   const LedgerDataTable({
     required this.controller,
     required this.cellText,
@@ -49,26 +41,25 @@ class LedgerDataTable<R> extends StatelessWidget {
     super.key,
   });
 
-  /// The rows, the columns and the table's view of them; the caller's.
+  /// Holds the rows, the columns, the order and the selection.
   final RawDataTableController<R> controller;
 
-  /// What a row says in a column.
+  /// The text of a cell.
   final String Function(R row, RawDataColumn<R> column) cellText;
 
-  /// What is inside a row; null for a row with nothing inside. A chevron at the
-  /// row's start, or the right and left arrow keys, open it below the row, over
-  /// the table's whole width. Sorting and turning the page keep what is open.
+  /// Builds what opens below a row; null for a row that doesn't open.
   final Widget? Function(BuildContext context, R row)? detailBuilder;
 
-  /// Whether a press selects rows.
+  /// Whether rows can be selected; pressing a row then selects it.
   final bool selectable;
 
-  /// A row's Enter, or its press when the table does not select.
+  /// Called when a row is pressed, or on Enter if rows can be selected.
   final ValueChanged<R>? onActivate;
 
-  /// Its look, over `components.dataTable`.
+  /// Its style, over [LedgerComponentThemes.dataTable].
   ///
-  /// Doesn't use `overlay`, `depth` and `shadows`. Also uses `tapTargetSize`.
+  /// Doesn't use `overlayColor`, `depth` and `shadows`. Also uses
+  /// `tapTargetSize`.
   final LedgerStyle? style;
 
   @override

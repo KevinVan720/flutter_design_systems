@@ -15,11 +15,10 @@ import '../menu/menu.dart';
 // A row's caller may open and shut it from outside.
 export 'package:ui_core/ui_core.dart' show RawSwipeActionsController;
 
-/// An action a [CivicSwipeActions] row holds: its text, what it runs, a
-/// glyph beside the text, and whether it destroys something.
+/// An action of a [CivicSwipeActions].
 @immutable
 class CivicSwipeAction {
-  /// An action worded [label] that [onPressed] runs.
+  /// An action with [label].
   const CivicSwipeAction({
     required this.label,
     required this.onPressed,
@@ -27,38 +26,23 @@ class CivicSwipeAction {
     this.isDestructiveAction = false,
   });
 
-  /// What it does, in words: "Archive", "Withdraw".
+  /// The label, such as "Archive".
   final String label;
 
-  /// Runs it.
+  /// Called when pressed.
   final VoidCallback onPressed;
 
-  /// A glyph over the text on its background; the text always say it.
+  /// An icon above the label.
   final Widget? icon;
 
-  /// Whether it destroys something: a red background, and a full swipe slides
-  /// the row away first.
+  /// Whether the action is destructive, such as deleting. It is then red.
   final bool isDestructiveAction;
 }
 
-/// A row with actions behind it, a swipe away: [endActions] behind its end
-/// edge (a swipe toward the start shows them) and [startActions] behind
-/// its start. Each stands on a worded background (the action colour, slate,
-/// or red for one that destroys something), its glyph over its text. A
-/// pointer over one deepens its background; a keyboard focus lays it on the
-/// yellow plate over the text colour bar.
+/// A list row with actions that appear when it is swiped to the side.
 ///
-/// Swiping is a shortcut, never the only way: with [inSight] (the
-/// default) the row carries a "More actions" button at its end whose menu
-/// holds the same actions, for a pointer, the keys and anyone who never
-/// thinks to swipe. The button stands beside the row, its own control to a
-/// screen reader, and a pointer over either greys them as one row. With the keyboard in the row, the arrow keys open a
-/// side and Escape shuts it; a screen reader has them as the row's own
-/// actions. ui_core's [RawSwipeActions], Civic's painting.
-///
-/// Reads [CivicStyle]'s fill (an ordinary action's background, by state) and
-/// foreground (its text): its `style:`, then
-/// [CivicThemeData.swipeActionsStyle].
+/// Not everybody finds them, so a "More actions" button at the end of the row
+/// opens a menu with the same actions; see [inSight].
 ///
 /// ```dart
 /// CivicSwipeActions(
@@ -75,7 +59,7 @@ class CivicSwipeAction {
 /// )
 /// ```
 class CivicSwipeActions extends StatelessWidget {
-  /// [child] with actions behind its edges.
+  /// A row with actions behind [child].
   const CivicSwipeActions({
     super.key,
     required this.child,
@@ -93,35 +77,36 @@ class CivicSwipeActions extends StatelessWidget {
   /// The row.
   final Widget child;
 
-  /// What a screen reader calls the in-sight menu's button: "Actions for
-  /// Resident permit".
+  /// The name of the menu button for a screen reader and its tooltip, such as
+  /// "Actions for Resident permit".
   final String menuLabel;
 
-  /// The actions a swipe toward the end shows, the first at the edge.
+  /// The actions at the start, the first one at the edge.
   final List<CivicSwipeAction> startActions;
 
-  /// The actions a swipe toward the start shows, the first at the edge.
+  /// The actions at the end, the first one at the edge.
   final List<CivicSwipeAction> endActions;
 
-  /// Whether the row carries a "More actions" button holding the same
-  /// actions. Turn it off only where the actions are in sight elsewhere on
-  /// the page.
+  /// Whether the row has the button with the menu. Set it to false only when
+  /// the actions are in another place on the page too.
   final bool inSight;
 
-  /// Whether a swipe past most of the row runs the edge action.
+  /// Whether a swipe over most of the row runs the action at the edge.
   final bool fullSwipe;
 
-  /// Whether it starts with a side open, as a one-time hint that the row
-  /// swipes.
+  /// Whether the actions are visible at first, to show that the row can be
+  /// swiped.
   final bool initiallyOpen;
 
-  /// Called as a side opens (true) or the row shuts (false).
+  /// Called with true when the actions appear and false when they are hidden.
   final ValueChanged<bool>? onOpenChanged;
 
-  /// Opens and shuts it from outside; the caller's.
+  /// Opens and closes the row from outside; null creates one.
   final RawSwipeActionsController? controller;
 
-  /// Overrides for this row's look.
+  /// The style of the actions, over [CivicThemeData.swipeActionsStyle]. `fill`
+  /// and `foreground` don't change a destructive action, nor the second one of
+  /// a side.
   ///
   /// Doesn't use `edge`, `minimumSize`, `maximumSize`, `fixedSize` and
   /// `shadows`.
@@ -205,8 +190,7 @@ class CivicSwipeActions extends StatelessWidget {
   }
 }
 
-/// [row] and the button at its [end] as one row: a pointer over either
-/// greys both, the background reaching under the button.
+/// The row and its button, which change their colour together.
 class _OneRow extends StatefulWidget {
   const _OneRow({required this.row, required this.end});
 

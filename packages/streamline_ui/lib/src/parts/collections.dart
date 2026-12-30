@@ -18,33 +18,30 @@ import 'common.dart';
 import 'latch.dart';
 import 'rolled.dart';
 
-/// A column of a [StreamlineTable]: its heading, its share of the width, and
-/// whether its figures line up at the end.
+/// A column of a [StreamlineTable].
 ///
 /// {@category Lists}
 @immutable
 class StreamlineTableColumn {
-  /// A column headed [label].
+  /// A column with the heading [label].
   const StreamlineTableColumn(this.label, {this.flex = 1, this.numeric = false})
     : assert(flex > 0, 'flex must be positive');
 
   /// The heading.
   final String label;
 
-  /// Its share of the width the columns do not need.
+  /// Its share of the width that the columns don't need.
   final int flex;
 
-  /// Whether its cells line up at the end, as figures do.
+  /// Whether its cells line up at the end, as numbers do.
   final bool numeric;
 }
 
-/// A printed ledger to read: its headings in a recess across the top, an
-/// engraved rule between rows.
-///
-/// On the page it has its own chrome frame; on a card it is printed on the
-/// card's enamel. Where it is narrower than its columns need, it scrolls
-/// sideways. A screen reader moves through it by row and by cell. For rows
-/// that are sorted, chosen or turned by the page, see [StreamlineDataTable].
+/// A table to read. On the page it has a chrome edge of its own; on a card it
+/// stands directly on the card. When it is narrower than its columns need, it
+/// scrolls sideways. A screen reader goes through it by row and by cell. For
+/// rows that can be sorted, chosen or shown in pages, use
+/// [StreamlineDataTable].
 ///
 /// ```dart
 /// StreamlineTable(
@@ -62,7 +59,7 @@ class StreamlineTableColumn {
 ///
 /// {@category Lists}
 class StreamlineTable extends StatelessWidget {
-  /// A ledger of [rows] under the headings of [columns].
+  /// A table of [rows] with [columns].
   const StreamlineTable({
     super.key,
     required this.columns,
@@ -74,16 +71,15 @@ class StreamlineTable extends StatelessWidget {
   /// The columns.
   final List<StreamlineTableColumn> columns;
 
-  /// The rows, a widget for each column, usually a [Text].
+  /// The rows, each with a widget for every column, usually a [Text].
   final List<List<Widget>> rows;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Its style over [StreamlineThemeData.tableStyle]: `backgroundColor` (its
-  /// enamel), `foregroundColor` and `textStyle` (its words), `borderRadius`,
-  /// and its own light
-  /// ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
+  /// Its style, over [StreamlineThemeData.tableStyle]. Uses `backgroundColor`
+  /// for the surface, `foregroundColor`, `textStyle`, `borderRadius` and its
+  /// effects ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
   final StreamlineStyle? style;
 
   @override
@@ -180,32 +176,32 @@ class StreamlineTable extends StatelessWidget {
   }
 }
 
-/// A [StreamlineDataTable]'s column: its heading, how it sorts, and whether
-/// its figures line up at the end.
+/// A column of a [StreamlineDataTable]: its heading, how it sorts, and whether
+/// its cells line up at the end.
 ///
-/// Words sort letter by letter by their character codes, so that "Évora"
-/// comes after "Porto": give such a column a sort key without accents.
+/// Text is sorted by character code, so that "Évora" comes after "Porto": give
+/// such a column a sort key without accents.
 ///
 /// {@category Lists}
 typedef StreamlineDataColumn<R> = RawDataColumn<R>;
 
-/// What a [StreamlineDataTable] shows: its rows, sorting, filter, page and
-/// the rows chosen.
+/// What a [StreamlineDataTable] shows: its rows, the sorting, the filter, the
+/// page and the chosen rows.
 ///
 /// {@category Lists}
 typedef StreamlineDataTableController<R> = RawDataTableController<R>;
 
-/// A printed ledger of [controller]'s page: headings that sort, and rows to
-/// choose.
+/// A table with headings that sort and rows that can be chosen, for the page of
+/// [controller].
 ///
-/// A heading that sorts is a small chrome key; the one the ledger is sorted
-/// by is held down, its arrow showing the direction. Each row has a
-/// push-latch: a chosen row stays pressed in, its latch in and lit. On the page
-/// the ledger has its own chrome frame; on a card it is printed on the card's
-/// enamel. Where it is narrower than its columns need, it scrolls sideways.
+/// A heading that sorts is a small button; the one the table is sorted by stays
+/// down, with an arrow for the direction. A chosen row stays down too, and the
+/// light at its start is on. On the page the table has a chrome edge of its
+/// own; on a card it stands directly on the card. When it is narrower than its
+/// columns need, it scrolls sideways.
 ///
 /// The arrow keys move through the rows, Space chooses one (with Shift, all
-/// from the last), and Enter opens it ([onActivate]).
+/// since the last), and Enter calls [onActivate].
 ///
 /// ```dart
 /// StreamlineDataTable<Train>(
@@ -219,7 +215,7 @@ typedef StreamlineDataTableController<R> = RawDataTableController<R>;
 ///
 /// {@category Lists}
 class StreamlineDataTable<R> extends StatelessWidget {
-  /// A ledger of [controller]'s page, each cell from [cellBuilder].
+  /// A table for [controller]'s page, with each cell from [cellBuilder].
   const StreamlineDataTable({
     super.key,
     required this.controller,
@@ -233,10 +229,10 @@ class StreamlineDataTable<R> extends StatelessWidget {
     this.style,
   });
 
-  /// The rows, columns, sorting, page and choice.
+  /// The rows, the columns, the sorting, the page and the chosen rows.
   final StreamlineDataTableController<R> controller;
 
-  /// A cell's content, usually a [Text].
+  /// Builds a cell, usually a [Text].
   final Widget Function(
     BuildContext context,
     R row,
@@ -247,34 +243,34 @@ class StreamlineDataTable<R> extends StatelessWidget {
   /// Whether rows can be chosen.
   final bool selectable;
 
-  /// Called when a row is opened: by Enter, or by a press when rows are not
+  /// Called when a row is opened: with Enter, or with a press when rows aren't
   /// [selectable].
   final ValueChanged<R>? onActivate;
 
-  /// What is inside a row; null for a row with nothing inside. A chevron at the
-  /// row's start, or the right and left arrow keys, open it in a recess below
-  /// the row. The [controller] knows which rows are open.
+  /// Builds what a row holds, which opens below it; null for a row that holds
+  /// nothing. The arrow at the start of the row or the left and right arrow
+  /// keys open it. The [controller] knows which rows are open.
   final Widget? Function(BuildContext context, R row)? detailBuilder;
 
-  /// A column's share of the width; 1 when null.
+  /// A column's share of the width; null gives each one share.
   final int Function(StreamlineDataColumn<R> column)? flexOf;
 
-  /// What a screen reader calls the latch that chooses the whole page; the
-  /// reader's words for "Select all" when null.
+  /// The name, for a screen reader, of the button that chooses all rows of the
+  /// page; null says "Select all" in the user's language.
   final String? selectAllLabel;
 
-  /// The words where no row is left; the reader's words for "No results"
-  /// when null.
+  /// The text when there are no rows; null says "No results" in the user's
+  /// language.
   final String? emptyLabel;
 
   static const double _latchRoom = 52, _chevronRoom = 44;
 
   double get _chevrons => detailBuilder == null ? 0 : _chevronRoom;
 
-  /// Its style over [StreamlineThemeData.dataTableStyle]: `backgroundColor`
-  /// (its enamel), `foregroundColor` and `textStyle` (its words),
-  /// `borderRadius`, and its own light
-  /// ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
+  /// Its style, over [StreamlineThemeData.dataTableStyle]. Uses
+  /// `backgroundColor` for the surface, `foregroundColor`, `textStyle`,
+  /// `borderRadius` and its effects ([StreamlineFinishStyle.asStyle],
+  /// [StreamlineEffects.asStyle]).
   final StreamlineStyle? style;
 
   @override
@@ -485,13 +481,12 @@ Widget _cells(List<double> widths, List<Widget> cells) => Row(
   ],
 );
 
-/// A column as a [_Sheet] measures it: its heading, its share of the width,
-/// and what its heading takes beside its words.
+/// A column as a [_Sheet] measures it: its heading, its share of the width, and
+/// the space its heading needs besides its text.
 typedef _SheetColumn = ({String label, int flex, double extra});
 
-/// A ledger's sheet: in its own chrome frame on the page, printed on the
-/// card's enamel on a card. Its columns share the width it is given; where
-/// they need more, it slides sideways.
+/// The surface of a table: a card on the page, none on a card. The columns
+/// share its width, and it scrolls sideways when they need more.
 class _Sheet extends StatelessWidget {
   const _Sheet({
     required this.kind,
@@ -506,11 +501,11 @@ class _Sheet extends StatelessWidget {
 
   final List<_SheetColumn> columns;
 
-  /// Room before the first column.
+  /// The space before the first column.
   final double lead;
 
-  /// Builds the ledger at its columns' widths, and in how wide a window it
-  /// slides; null where all of it shows.
+  /// Builds the table with the widths of its columns, and with the width that
+  /// shows when it scrolls; null when all of it shows.
   final Widget Function(BuildContext context, List<double> widths, double? room)
   builder;
 
@@ -617,7 +612,7 @@ class _Sheet extends StatelessWidget {
   }
 }
 
-/// A cell's words, two lines at most, figures lined up at the end.
+/// The content of a cell, at most two lines. Numbers line up at the end.
 class _Cell extends StatelessWidget {
   const _Cell({required this.numeric, required this.child});
 
@@ -644,8 +639,8 @@ class _Cell extends StatelessWidget {
   );
 }
 
-/// A sheet wider than its window: it slides sideways, and where it goes on
-/// under the window's edge, that edge shades it.
+/// Scrolls a table wider than its space sideways, with a shadow at the edge
+/// where more follows.
 class _SlidesUnder extends StatefulWidget {
   const _SlidesUnder({required this.child, this.padding});
 
@@ -749,8 +744,7 @@ class _EdgeShade extends CustomPainter {
       old.hidden != hidden || old.night != night || old.rtl != rtl;
 }
 
-/// The recess the headings stand in, across the ledger's top: its edge is
-/// shade alone, inside the ledger's one frame.
+/// The recess behind the headings.
 class _HeadSeat extends CustomPainter {
   _HeadSeat(this.m);
 
@@ -775,8 +769,7 @@ class _HeadSeat extends CustomPainter {
   bool shouldRepaint(_HeadSeat old) => old.m != m;
 }
 
-/// A column's heading: engraved in the seat, or on a small chrome key when
-/// it sorts.
+/// The heading of a column, as a small chrome button when it sorts.
 class _Heading<R> extends StatelessWidget {
   const _Heading({
     required this.column,
@@ -901,7 +894,7 @@ class _Heading<R> extends StatelessWidget {
   }
 }
 
-/// The latch over the rows': it chooses the whole page.
+/// The button in the heading that chooses all rows of the page.
 class _PageLatch extends StatelessWidget {
   const _PageLatch({
     required this.selection,
@@ -932,7 +925,7 @@ class _PageLatch extends StatelessWidget {
   );
 }
 
-/// A ledger's row: a flush plate under its engraved rule.
+/// A row of a [StreamlineDataTable].
 class _LedgerRow extends StatelessWidget {
   const _LedgerRow({
     required this.states,

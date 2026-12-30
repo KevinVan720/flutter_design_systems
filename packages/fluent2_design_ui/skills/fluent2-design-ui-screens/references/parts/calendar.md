@@ -14,13 +14,13 @@ An inline calendar keeps a month on the page, where people choose a day.
 
 - `required DateTime? value`: Day marked on the grid.
 - `ValueChanged<DateTime>? onChanged`: Receives the chosen day.
-- `DateTime? month`: The initial month.
-- `DateTime? today`: The date highlighted as today.
+- `DateTime? month`: The month it shows first; when null, the one of `value` or of `today`.
+- `DateTime? today`: The day marked as today; the current day when null.
 - `DateTime? firstDate`: First day available.
 - `DateTime? lastDate`: Last day available.
-- `Set<DateTime> marks = const {}`: Dates shown with a dot below the day number.
-- `bool showAdjacent = true`: Draw the last and next months' days round the month.
-- `FocusNode? focusNode`: The focus node for the day grid.
+- `Set<DateTime> marks = const {}`: The days with a dot, such as those with an event.
+- `bool showAdjacent = true`: Whether it shows the days of the months before and after.
+- `FocusNode? focusNode`: The focus node of the days; null creates one.
 
 ## Choose a day on the calendar
 

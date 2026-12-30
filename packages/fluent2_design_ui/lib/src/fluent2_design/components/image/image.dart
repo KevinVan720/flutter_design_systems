@@ -6,31 +6,27 @@ import '../../icons.dart';
 import '../../theme.dart';
 import '../../styled.dart';
 
-/// How a [Fluent2Image]'s picture fills its box, Fluent's `fit`: [fill]
-/// (Fluent's `default`) stretched to the box, [none] at its own size from
-/// the top start, [center] at its own size centred, [contain] whole inside
-/// the box, [cover] filling the box and cropped.
+/// How a picture fills its box.
 enum Fluent2ImageFit {
-  /// Stretched to fill the box.
+  /// Stretched to the box.
   fill,
 
-  /// At its own size, centred, clipped.
+  /// At its own size in the top start corner, cropped.
   none,
 
-  /// At its own size, centred; scaled down when larger than the box.
+  /// At its own size in the middle, cropped.
   center,
 
-  /// Scaled to fit inside the box whole.
+  /// The whole picture, as large as fits.
   contain,
 
-  /// Scaled to cover the box, clipped.
+  /// Fills the box, cropped; the default.
   cover,
 }
 
-/// An image's outline, Fluent's `shape`: [square] corners, [rounded] at
-/// the medium corner (4), [circular].
+/// The shape of a [Fluent2Image].
 enum Fluent2ImageShape {
-  /// Square corners.
+  /// Square corners, the default.
   square,
 
   /// Rounded corners.
@@ -40,19 +36,15 @@ enum Fluent2ImageShape {
   circular,
 }
 
-/// Fluent 2's Image: a picture ([image]) at [width] by [height] (or at
-/// [aspectRatio], or the width of its parent with [block]), laid by [fit]
-/// in its [shape], with a `neutralStroke1` hairline when [bordered] and
-/// `shadow4` under it with [shadow]. While the picture loads, and when it
-/// fails or there is none, it stands as a quiet placeholder: the inset
-/// background with the image glyph in the fourth text colour. Read as an image named
-/// [semanticLabel]; without one it is decoration and says nothing.
+/// A picture with a placeholder while it loads or when it can't be loaded.
+///
+/// Without a [semanticLabel] a screen reader skips it.
 ///
 /// ```dart
 /// Fluent2Image(image: photo, width: 160, aspectRatio: 4 / 3, shape: Fluent2ImageShape.rounded, fit: Fluent2ImageFit.cover, semanticLabel: 'The team at the offsite')
 /// ```
 class Fluent2Image extends StatelessWidget {
-  /// An image of [image], Fluent's Image.
+  /// A picture of [image].
   const Fluent2Image({
     this.image,
     this.width,
@@ -68,40 +60,37 @@ class Fluent2Image extends StatelessWidget {
     super.key,
   });
 
-  /// The picture; null stands as the placeholder.
+  /// The picture; null shows the placeholder.
   final ImageProvider? image;
 
-  /// A fixed width; null takes the image's own or the space's.
+  /// The width.
   final double? width;
 
-  /// A fixed height; null takes the image's own or the space's.
+  /// The height.
   final double? height;
 
-  /// The box's width over its height, where one side is not given.
+  /// The width divided by the height, when only one of them is given.
   final double? aspectRatio;
 
-  /// Fluent's `fit`: how the picture fills the box.
+  /// How the picture fills the box.
   final Fluent2ImageFit fit;
 
-  /// Fluent's `shape`: square, rounded or circular.
+  /// The shape.
   final Fluent2ImageShape shape;
 
-  /// Whether a hairline frames it.
+  /// Whether it has a border.
   final bool bordered;
 
-  /// Whether it stands raised in a shadow.
+  /// Whether it has a shadow.
   final bool shadow;
 
-  /// Takes its parent's whole width.
+  /// Whether it is as wide as its parent.
   final bool block;
 
-  /// What the picture shows, for a screen reader; null is decoration.
+  /// What the picture shows, for a screen reader.
   final String? semanticLabel;
 
-  /// How it looks over its component theme
-  /// ([Fluent2ComponentThemes.image]): a plate, border, outline, padding and
-  /// least size round the whole part, and the text colour of the text and icons it
-  /// leaves unstyled ([Fluent2Styled]).
+  /// Its style, over [Fluent2ComponentThemes.image], around the whole component; see [Fluent2Styled].
   ///
   /// Also uses `depth` and `shadows`.
   final Fluent2Style? style;

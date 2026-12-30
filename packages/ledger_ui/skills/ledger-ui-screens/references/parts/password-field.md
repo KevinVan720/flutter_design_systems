@@ -14,22 +14,22 @@ A password field hides what is typed into it, and shows it when asked.
 `LedgerPasswordField(…)`
 
 - `String? labelText`: Identifies the password even when the entry is concealed.
-- `String? hintText`: The tertiary text colour's text while it is empty.
+- `String? hintText`: Shown while it is empty.
 - `String? helperText`: The help text under it.
-- `String? errorText`: The error text under it, shown instead of `helperText`.
-- `TextEditingController? controller`: The text; null creates a controller.
+- `String? errorText`: The error text under it, in place of `helperText`.
+- `TextEditingController? controller`: The text controller; null creates one.
 - `FocusNode? focusNode`: The focus node; null creates one.
-- `bool isRequired = false`: Whether the label carries the required mark.
-- `bool enabled = true`: Whether it takes text; false holds it, and its eye, in the tertiary text colour.
-- `bool hideOnBlur = false`: Whether a shown password hides when focus leaves the field.
+- `bool isRequired = false`: Whether something must be typed.
+- `bool enabled = true`: Whether it can be used.
+- `bool hideOnBlur = false`: Whether a password that is shown is hidden again when the field loses the focus.
 - `bool autofocus = false`
-- `TextInputAction? textInputAction`: The keyboard's action key.
-- `Iterable<String>? autofillHints = const [AutofillHints.password]`: What a password manager fills it with.
+- `TextInputAction? textInputAction`: The keyboard's action button.
+- `Iterable<String>? autofillHints = const [AutofillHints.password]`: What autofill can offer.
 - `ValueChanged<String>? onChanged`: Updates the confirmation when the entry becomes empty or nonempty.
-- `ValueChanged<String>? onSubmitted`: Called when the keyboard's action key is pressed.
-- `FormFieldValidator<String>? validator`: Checks the text when the enclosing `RawForm` (or Flutter's `Form`) validates, as `TextFormField`'s validator does: the text it returns show under the field as its `errorText` would.
-- `FormFieldSetter<String>? onSaved`: Given the text when the enclosing form saves.
-- `AutovalidateMode? autovalidateMode`: When `validator` runs before the form is submitted; null: as the form says.
+- `ValueChanged<String>? onSubmitted`: Called when the keyboard's action button is pressed.
+- `FormFieldValidator<String>? validator`: Checks the text in a form and returns an error text, or null when it is right.
+- `FormFieldSetter<String>? onSaved`: Called with the text when the form is saved.
+- `AutovalidateMode? autovalidateMode`: When `validator` is called before the form is sent; null follows the form.
 
 ## Check your typing
 

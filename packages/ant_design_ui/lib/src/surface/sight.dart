@@ -1,8 +1,7 @@
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
-/// Whether some of [box] is in sight: not scrolled or clipped away. Not
-/// exported.
+/// Whether any of [box] is visible, not scrolled or clipped away.
 bool antInView(RenderBox box) {
   if (!box.attached || !box.hasSize) return false;
   var rect = Offset.zero & box.size;
@@ -26,20 +25,16 @@ bool antInView(RenderBox box) {
   return true;
 }
 
-/// Whether the page round a piece is the one in use: false under another
-/// page, a dialog or a sheet, so that nothing there moves by itself. Not
-/// exported.
-///
-/// A route puts one round its page, and a route inside a navigator of its own
-/// hears of what covers that navigator too.
+/// Whether the page around something is the current one. It is false under
+/// another page, a dialog or a sheet, where nothing should move.
 class AntSight extends StatelessWidget {
-  /// Tells [child] whether it is in use.
+  /// Tells [child] whether its page is the current one.
   const AntSight({super.key, required this.child});
 
   /// The page.
   final Widget child;
 
-  /// Whether the page round [context] is in use.
+  /// Whether the page around [context] is the current one.
   static bool of(BuildContext context) =>
       (context.dependOnInheritedWidgetOfExactType<_Sight>()?.current ?? true) &&
       (ModalRoute.isCurrentOf(context) ?? true);

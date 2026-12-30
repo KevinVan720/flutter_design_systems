@@ -1,8 +1,4 @@
-/// Carbon's icons: IBM's @carbon/icons (Apache-2.0, see
-/// THIRD_PARTY_NOTICES), drawn from the CarbonIcons font the look bundles,
-/// built from Carbon's own SVG files. Each icon is Carbon's 32 px drawing,
-/// scaled; at 16 px and under, [CarbonIcon] draws Carbon's 16 px drawing
-/// where Carbon has one.
+/// Carbon's icons (IBM, Apache-2.0, see THIRD_PARTY_NOTICES).
 library;
 
 import 'package:flutter/widgets.dart';
@@ -11,15 +7,14 @@ import 'package:ui_core/ui_core.dart';
 import 'parts/fonts.dart';
 import 'theme.dart';
 
-/// The family the icon font registers as.
+/// The family name of the icon font.
 ///
 /// {@category Theme}
 const String carbonIconFamily = 'CarbonIcons';
 
-/// The icons [CarbonIcon] draws, by Carbon's names (`arrow--down` is
-/// [arrowDown], `trash-can` is [trashCan]): the ones Carbon's parts and
-/// its example app use. Each is an `IconData`, so `Icon` draws it too; an
-/// app needs no icon package of its own for them.
+/// Carbon's icons by their own names: `arrow--down` is [arrowDown]. It has
+/// those that the components use, and some for apps. Show one with a
+/// [CarbonIcon], or with Flutter's [Icon].
 ///
 /// ```dart
 /// CarbonIcon(CarbonIcons.calendar)
@@ -48,28 +43,28 @@ abstract final class CarbonIcons {
     fontPackage: carbonFontPackage,
   );
 
-  /// Carbon's `arrow--down` (its 16 px drawing at 16 and under).
+  /// Carbon's `arrow--down`.
   static const IconData arrowDown = IconData(
     0xE003,
     fontFamily: carbonIconFamily,
     fontPackage: carbonFontPackage,
   );
 
-  /// Carbon's `arrow--left` (its 16 px drawing at 16 and under).
+  /// Carbon's `arrow--left`.
   static const IconData arrowLeft = IconData(
     0xE004,
     fontFamily: carbonIconFamily,
     fontPackage: carbonFontPackage,
   );
 
-  /// Carbon's `arrow--right` (its 16 px drawing at 16 and under).
+  /// Carbon's `arrow--right`.
   static const IconData arrowRight = IconData(
     0xE005,
     fontFamily: carbonIconFamily,
     fontPackage: carbonFontPackage,
   );
 
-  /// Carbon's `arrow--up` (its 16 px drawing at 16 and under).
+  /// Carbon's `arrow--up`.
   static const IconData arrowUp = IconData(
     0xE006,
     fontFamily: carbonIconFamily,
@@ -97,7 +92,7 @@ abstract final class CarbonIcons {
     fontPackage: carbonFontPackage,
   );
 
-  /// Carbon's `asleep` (its 16 px drawing at 16 and under).
+  /// Carbon's `asleep`.
   static const IconData asleep = IconData(
     0xE00A,
     fontFamily: carbonIconFamily,
@@ -202,7 +197,7 @@ abstract final class CarbonIcons {
     fontPackage: carbonFontPackage,
   );
 
-  /// Carbon's `checkmark--filled` (its 16 px drawing at 16 and under).
+  /// Carbon's `checkmark--filled`.
   static const IconData checkmarkFilled = IconData(
     0xE019,
     fontFamily: carbonIconFamily,
@@ -216,35 +211,35 @@ abstract final class CarbonIcons {
     fontPackage: carbonFontPackage,
   );
 
-  /// Carbon's `chevron--down` (its 16 px drawing at 16 and under).
+  /// Carbon's `chevron--down`.
   static const IconData chevronDown = IconData(
     0xE01B,
     fontFamily: carbonIconFamily,
     fontPackage: carbonFontPackage,
   );
 
-  /// Carbon's `chevron--left` (its 16 px drawing at 16 and under).
+  /// Carbon's `chevron--left`.
   static const IconData chevronLeft = IconData(
     0xE01C,
     fontFamily: carbonIconFamily,
     fontPackage: carbonFontPackage,
   );
 
-  /// Carbon's `chevron--right` (its 16 px drawing at 16 and under).
+  /// Carbon's `chevron--right`.
   static const IconData chevronRight = IconData(
     0xE01D,
     fontFamily: carbonIconFamily,
     fontPackage: carbonFontPackage,
   );
 
-  /// Carbon's `chevron--sort` (its 16 px drawing at 16 and under).
+  /// Carbon's `chevron--sort`.
   static const IconData chevronSort = IconData(
     0xE01E,
     fontFamily: carbonIconFamily,
     fontPackage: carbonFontPackage,
   );
 
-  /// Carbon's `chevron--up` (its 16 px drawing at 16 and under).
+  /// Carbon's `chevron--up`.
   static const IconData chevronUp = IconData(
     0xE01F,
     fontFamily: carbonIconFamily,
@@ -265,7 +260,7 @@ abstract final class CarbonIcons {
     fontPackage: carbonFontPackage,
   );
 
-  /// Carbon's `close--filled` (its 16 px drawing at 16 and under).
+  /// Carbon's `close--filled`.
   static const IconData closeFilled = IconData(
     0xE022,
     fontFamily: carbonIconFamily,
@@ -314,7 +309,7 @@ abstract final class CarbonIcons {
     fontPackage: carbonFontPackage,
   );
 
-  /// Carbon's `download` (its 16 px drawing at 16 and under).
+  /// Carbon's `download`.
   static const IconData download = IconData(
     0xE029,
     fontFamily: carbonIconFamily,
@@ -356,7 +351,7 @@ abstract final class CarbonIcons {
     fontPackage: carbonFontPackage,
   );
 
-  /// Carbon's `error--filled` (its 16 px drawing at 16 and under).
+  /// Carbon's `error--filled`.
   static const IconData errorFilled = IconData(
     0xE02F,
     fontFamily: carbonIconFamily,
@@ -419,7 +414,7 @@ abstract final class CarbonIcons {
     fontPackage: carbonFontPackage,
   );
 
-  /// Carbon's `help` (its 16 px drawing at 16 and under).
+  /// Carbon's `help`.
   static const IconData help = IconData(
     0xE038,
     fontFamily: carbonIconFamily,
@@ -461,7 +456,7 @@ abstract final class CarbonIcons {
     fontPackage: carbonFontPackage,
   );
 
-  /// Carbon's `information` (its 16 px drawing at 16 and under).
+  /// Carbon's `information`.
   static const IconData information = IconData(
     0xE03E,
     fontFamily: carbonIconFamily,
@@ -489,14 +484,14 @@ abstract final class CarbonIcons {
     fontPackage: carbonFontPackage,
   );
 
-  /// Carbon's `launch` (its 16 px drawing at 16 and under).
+  /// Carbon's `launch`.
   static const IconData launch = IconData(
     0xE042,
     fontFamily: carbonIconFamily,
     fontPackage: carbonFontPackage,
   );
 
-  /// Carbon's `light` (its 16 px drawing at 16 and under).
+  /// Carbon's `light`.
   static const IconData light = IconData(
     0xE043,
     fontFamily: carbonIconFamily,
@@ -559,7 +554,7 @@ abstract final class CarbonIcons {
     fontPackage: carbonFontPackage,
   );
 
-  /// Carbon's `menu` (its 16 px drawing at 16 and under).
+  /// Carbon's `menu`.
   static const IconData menu = IconData(
     0xE04C,
     fontFamily: carbonIconFamily,
@@ -573,7 +568,7 @@ abstract final class CarbonIcons {
     fontPackage: carbonFontPackage,
   );
 
-  /// Carbon's `misuse` (its 16 px drawing at 16 and under).
+  /// Carbon's `misuse`.
   static const IconData misuse = IconData(
     0xE04E,
     fontFamily: carbonIconFamily,
@@ -594,7 +589,7 @@ abstract final class CarbonIcons {
     fontPackage: carbonFontPackage,
   );
 
-  /// Carbon's `notification` (its 16 px drawing at 16 and under).
+  /// Carbon's `notification`.
   static const IconData notification = IconData(
     0xE051,
     fontFamily: carbonIconFamily,
@@ -615,7 +610,7 @@ abstract final class CarbonIcons {
     fontPackage: carbonFontPackage,
   );
 
-  /// Carbon's `pause` (its 16 px drawing at 16 and under).
+  /// Carbon's `pause`.
   static const IconData pause = IconData(
     0xE054,
     fontFamily: carbonIconFamily,
@@ -636,7 +631,7 @@ abstract final class CarbonIcons {
     fontPackage: carbonFontPackage,
   );
 
-  /// Carbon's `play` (its 16 px drawing at 16 and under).
+  /// Carbon's `play`.
   static const IconData play = IconData(
     0xE056,
     fontFamily: carbonIconFamily,
@@ -678,14 +673,14 @@ abstract final class CarbonIcons {
     fontPackage: carbonFontPackage,
   );
 
-  /// Carbon's `save` (its 16 px drawing at 16 and under).
+  /// Carbon's `save`.
   static const IconData save = IconData(
     0xE05B,
     fontFamily: carbonIconFamily,
     fontPackage: carbonFontPackage,
   );
 
-  /// Carbon's `search` (its 16 px drawing at 16 and under).
+  /// Carbon's `search`.
   static const IconData search = IconData(
     0xE05C,
     fontFamily: carbonIconFamily,
@@ -699,7 +694,7 @@ abstract final class CarbonIcons {
     fontPackage: carbonFontPackage,
   );
 
-  /// Carbon's `settings` (its 16 px drawing at 16 and under).
+  /// Carbon's `settings`.
   static const IconData settings = IconData(
     0xE05E,
     fontFamily: carbonIconFamily,
@@ -720,7 +715,7 @@ abstract final class CarbonIcons {
     fontPackage: carbonFontPackage,
   );
 
-  /// Carbon's `star` (its 16 px drawing at 16 and under).
+  /// Carbon's `star`.
   static const IconData star = IconData(
     0xE061,
     fontFamily: carbonIconFamily,
@@ -804,7 +799,7 @@ abstract final class CarbonIcons {
     fontPackage: carbonFontPackage,
   );
 
-  /// Carbon's `unlocked` (its 16 px drawing at 16 and under).
+  /// Carbon's `unlocked`.
   static const IconData unlocked = IconData(
     0xE06D,
     fontFamily: carbonIconFamily,
@@ -818,21 +813,21 @@ abstract final class CarbonIcons {
     fontPackage: carbonFontPackage,
   );
 
-  /// Carbon's `upload` (its 16 px drawing at 16 and under).
+  /// Carbon's `upload`.
   static const IconData upload = IconData(
     0xE06F,
     fontFamily: carbonIconFamily,
     fontPackage: carbonFontPackage,
   );
 
-  /// Carbon's `user` (its 16 px drawing at 16 and under).
+  /// Carbon's `user`.
   static const IconData user = IconData(
     0xE070,
     fontFamily: carbonIconFamily,
     fontPackage: carbonFontPackage,
   );
 
-  /// Carbon's `user--avatar` (its 16 px drawing at 16 and under).
+  /// Carbon's `user--avatar`.
   static const IconData userAvatar = IconData(
     0xE071,
     fontFamily: carbonIconFamily,
@@ -846,28 +841,28 @@ abstract final class CarbonIcons {
     fontPackage: carbonFontPackage,
   );
 
-  /// Carbon's `view` (its 16 px drawing at 16 and under).
+  /// Carbon's `view`.
   static const IconData view = IconData(
     0xE073,
     fontFamily: carbonIconFamily,
     fontPackage: carbonFontPackage,
   );
 
-  /// Carbon's `view--off` (its 16 px drawing at 16 and under).
+  /// Carbon's `view--off`.
   static const IconData viewOff = IconData(
     0xE074,
     fontFamily: carbonIconFamily,
     fontPackage: carbonFontPackage,
   );
 
-  /// Carbon's `warning` (its 16 px drawing at 16 and under).
+  /// Carbon's `warning`.
   static const IconData warning = IconData(
     0xE075,
     fontFamily: carbonIconFamily,
     fontPackage: carbonFontPackage,
   );
 
-  /// Carbon's `warning--alt` (its 16 px drawing at 16 and under).
+  /// Carbon's `warning--alt`.
   static const IconData warningAlt = IconData(
     0xE076,
     fontFamily: carbonIconFamily,
@@ -881,7 +876,7 @@ abstract final class CarbonIcons {
     fontPackage: carbonFontPackage,
   );
 
-  /// Carbon's `warning--filled` (its 16 px drawing at 16 and under).
+  /// Carbon's `warning--filled`.
   static const IconData warningFilled = IconData(
     0xE078,
     fontFamily: carbonIconFamily,
@@ -1153,10 +1148,9 @@ const Map<int, IconData> _inner16 = {
   ),
 };
 
-/// One of Carbon's icons: [icon] at [size] (16 by default, Carbon's), in
-/// Carbon's 16 px drawing at 16 and under where Carbon has one. A filled
-/// status icon takes [innerColor] for the mark inside it, as Carbon fills
-/// a warning's ! in black; left null, the mark shows what lies under.
+/// One of Carbon's icons, 16 wide and high unless it has a `size`. At 16 and
+/// below it uses the drawing that Carbon made for small sizes, where there is
+/// one.
 ///
 /// ```dart
 /// const CarbonIcon(CarbonIcons.search, semanticLabel: 'Search')
@@ -1164,7 +1158,7 @@ const Map<int, IconData> _inner16 = {
 ///
 /// {@category Theme}
 class CarbonIcon extends Icon {
-  /// [icon], drawn in Carbon's drawing for its size.
+  /// Shows `icon`.
   const CarbonIcon(
     super.icon, {
     super.key,
@@ -1176,7 +1170,7 @@ class CarbonIcon extends Icon {
     this.innerColor,
   });
 
-  /// The colour of the mark inside a filled icon; null leaves it clear.
+  /// The colour of the sign inside a filled icon; null leaves it open.
   final Color? innerColor;
 
   @override
@@ -1223,8 +1217,8 @@ class CarbonIcon extends Icon {
   }
 }
 
-/// Carbon's own glyph roles, beside ui_core's shared ones ([RawGlyph]):
-/// each drawn by [CarbonThemeData.glyphs] like the rest.
+/// Icons by role, which an app can replace in [CarbonThemeData.glyphs]. ui_core
+/// has the common ones in [RawGlyph]; these are Carbon's own.
 ///
 /// ```dart
 /// CarbonThemeData.white().copyWith(glyphs: CarbonGlyph.standard.merge(RawGlyphs({CarbonGlyph.empty: (context) => const CarbonIcon(CarbonIcons.bookmark)})))
@@ -1232,41 +1226,38 @@ class CarbonIcon extends Icon {
 ///
 /// {@category Theme}
 abstract final class CarbonGlyph {
-  /// A picture's mark while it has none: Carbon's `image`.
+  /// In place of a picture that isn't there yet.
   static const RawGlyph image = RawGlyph('carbon.image');
 
-  /// A picture's mark when it fails to load: Carbon's `no-image`.
+  /// In place of a picture that couldn't be loaded.
   static const RawGlyph brokenImage = RawGlyph('carbon.brokenImage');
 
-  /// An empty status view's mark: Carbon's `book`.
+  /// An empty [CarbonStatusView].
   static const RawGlyph empty = RawGlyph('carbon.empty');
 
-  /// An offline status view's mark: Carbon's `wifi--off`.
+  /// An offline [CarbonStatusView].
   static const RawGlyph offline = RawGlyph('carbon.offline');
 
-  /// A neutral banner's mark: Carbon's `chat`.
+  /// A neutral notification.
   static const RawGlyph note = RawGlyph('carbon.note');
 
-  /// A date range field's mark: Carbon's `calendar`.
+  /// The button of a date range field.
   static const RawGlyph dateRange = RawGlyph('carbon.dateRange');
 
-  /// A file upload's choose key: Carbon's `attachment`.
+  /// The button that chooses files.
   static const RawGlyph attach = RawGlyph('carbon.attach');
 
-  /// A chosen file's mark in a file upload: Carbon's `document`.
+  /// A chosen file.
   static const RawGlyph file = RawGlyph('carbon.file');
 
-  /// A danger key's mark when it is given none: Carbon's `trash-can`.
+  /// A button that deletes something.
   static const RawGlyph delete = RawGlyph('carbon.delete');
 
-  /// A combo box's mark: Carbon's `chevron--down`.
+  /// The button of a combobox.
   static const RawGlyph combobox = RawGlyph('carbon.combobox');
 
-  /// Carbon's glyphs, from its icon set ([CarbonIcon]): status in Carbon's
-  /// filled status icons, chevrons and arrows as Carbon's parts draw them. A
-  /// directional role (back, forward, the start and end chevrons) is drawn
-  /// as it reads left to right, and the chevrons as they read right to left
-  /// in a right-to-left page.
+  /// Carbon's icons for every role, the default. Arrows and chevrons turn
+  /// around in a right-to-left language.
   static const RawGlyphs standard = RawGlyphs({
     RawGlyph.chevronStart: _chevronStart,
     RawGlyph.chevronEnd: _chevronEnd,
@@ -1311,8 +1302,8 @@ abstract final class CarbonGlyph {
   });
 }
 
-/// [glyph] as the theme's [CarbonThemeData.glyphs] draw it, at [size] in
-/// [color] when given, else in the `IconTheme` around it.
+/// The theme's icon for [glyph], with the size and colour of the `IconTheme`
+/// unless [size] and [color] are given.
 ///
 /// ```dart
 /// carbonGlyph(context, RawGlyph.close, size: 16)

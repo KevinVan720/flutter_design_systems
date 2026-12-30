@@ -12,22 +12,21 @@ import '../../styled.dart';
 import '../icon/icon.dart';
 import '../../parts/words.dart';
 
-/// What a [Fluent2MessageBar] tells, Fluent's `intent`: [info] (the
-/// default, the neutral grey), [success], [warning], [error].
+/// What a [Fluent2MessageBar] is about, shown by its colour and icon.
 enum Fluent2MessageIntent {
-  /// The neutral grey, for news.
+  /// News, in grey; the default.
   info,
 
-  /// Success's green, for something done.
+  /// Something went well, in green.
   success,
 
-  /// Warning's amber, for something to watch.
+  /// A warning, in orange.
   warning,
 
-  /// Danger's red, for something that failed.
+  /// Something failed, in red.
   error;
 
-  /// The tone its tint, border and glyph are drawn in.
+  /// The colours for it.
   Fluent2Tone get tone => switch (this) {
     info => Fluent2Tone.informative,
     success => Fluent2Tone.success,
@@ -35,7 +34,7 @@ enum Fluent2MessageIntent {
     error => Fluent2Tone.danger,
   };
 
-  /// Its glyph, Fluent's `getIntentIcon`.
+  /// The icon for it.
   IconData get glyph => switch (this) {
     info => Fluent2Icons.infoFilled,
     success => Fluent2Icons.checkmarkCircleFilled,
@@ -43,7 +42,7 @@ enum Fluent2MessageIntent {
     error => Fluent2Icons.diamondDismissFilled,
   };
 
-  /// What a screen reader says for its glyph, in [words]' language.
+  /// The name for a screen reader, in the language of [words].
   String spokenIn(Fluent2Localizations words) => switch (this) {
     info => words.information,
     success => words.success,
@@ -52,35 +51,26 @@ enum Fluent2MessageIntent {
   };
 }
 
-/// How a message bar lays its parts, Fluent's `layout`: [singleline] the
-/// glyph, the text and the acts on one 36 line; [multiline] the text
-/// wrapping beside the glyph with the acts under them at the end; [auto]
-/// (the default) one line when it all fits, else the two.
+/// How a [Fluent2MessageBar] places its text and buttons.
 enum Fluent2MessageLayout {
-  /// One line while it fits, more when not.
+  /// On one line when there is room, else on several; the default.
   auto,
 
-  /// One line, its actions at its end.
+  /// On one line. A text that is too long is cut off.
   singleline,
 
-  /// Its body under its title, its actions under that.
+  /// The text on several lines, with the buttons below.
   multiline,
 }
 
-/// Fluent 2's MessageBar: a standing message in the page's flow, on its
-/// [intent]'s tint inside its border (the neutral layer for info), its
-/// glyph in the tone's text colour, an optional [title] in body1Strong running
-/// into its [body] in body1, then its [actions] (Fluent's
-/// `MessageBarActions`, medium buttons) and the dismiss ([onDismiss]).
-/// For a state that holds (offline, storage nearly full, a file shared
-/// read-only), never a moment's news (that is a toast). Spoken as it
-/// appears, a live region.
+/// A message on the page that stays, such as "You are offline". For a short
+/// message that goes away by itself, use a toast.
 ///
 /// ```dart
 /// Fluent2MessageBar(intent: Fluent2MessageIntent.warning, title: Text('Storage almost full'), body: Text('9.2 GB of 10 GB used.'), actions: [Fluent2Button(onPressed: manage, child: Text('Manage'))])
 /// ```
 class Fluent2MessageBar extends StatelessWidget {
-  /// A message bar: [title] and [body] in [intent]'s tint.
+  /// A message bar with [body].
   const Fluent2MessageBar({
     required this.body,
     this.title,
@@ -95,44 +85,40 @@ class Fluent2MessageBar extends StatelessWidget {
     super.key,
   });
 
-  /// The message's words.
+  /// The text.
   final Widget body;
 
-  /// The bold words leading the body.
+  /// A bold title before the text.
   final Widget? title;
 
-  /// Fluent's `intent`: what the message tells.
+  /// What it is about: news, success, a warning or an error.
   final Fluent2MessageIntent intent;
 
-  /// The acts (buttons) after the text, the primary last.
+  /// The buttons, the main one last.
   final List<Widget> actions;
 
-  /// Dismisses the message; null draws no dismiss.
+  /// Called when the close button is pressed; null shows none.
   final VoidCallback? onDismiss;
 
-  /// Fluent's `layout`: one line, several, or picked by the space.
+  /// How the text and the buttons are placed.
   final Fluent2MessageLayout layout;
 
-  /// Square corners (Fluent's `shape: square`), for a bar spanning a
-  /// pane's top edge.
+  /// Whether its corners are square, for a bar along the edge of a pane.
   final bool square;
 
-  /// The glyph; null wears the intent's.
+  /// The icon; when null, the one for [intent].
   final Widget? icon;
 
-  /// What a screen reader says for the dismiss; null is "Dismiss" in the
-  /// app's language.
+  /// The name of the close button for a screen reader; "Dismiss" in the app's
+  /// language when null.
   final String? dismissLabel;
 
-  /// The width the acts are reckoned to take on one line: each act at a
-  /// medium button's least width, 12 apart.
+  /// The width it counts for [count] buttons when it decides whether everything
+  /// fits on one line.
   static double actionsReach(int count) =>
       count == 0 ? 0 : count * 96 + (count - 1) * Fluent2Spacing.m;
 
-  /// How it looks over its component theme
-  /// ([Fluent2ComponentThemes.messageBar]): a plate, border, outline, padding and
-  /// least size round the whole part, and the text colour of the text and icons it
-  /// leaves unstyled ([Fluent2Styled]).
+  /// Its style, over [Fluent2ComponentThemes.messageBar], around the whole component; see [Fluent2Styled].
   final Fluent2Style? style;
 
   @override

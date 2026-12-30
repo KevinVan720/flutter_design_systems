@@ -1,22 +1,5 @@
-/// Whether a part with the focus paints it, as a browser's `:focus-visible`
-/// decides: shown after a key, hidden after a press of a pointer (a mouse, a
-/// finger, a pen) or a tap or a focus that reaches the app as a semantics
-/// action with no key held (a click on the web with semantics on, which
-/// focuses the pressed control's node before the press reaches the app; a
-/// screen reader's), until the next key. Focus that ui_core or the app moves
-/// (a dialog's safe action, a popover's first control, a closed surface
-/// giving it back) shows as the last input decides, so a surface a pointer
-/// opened shows no focus until a key is pressed, and one the keyboard opened
-/// shows it at once. An app that sets
-/// [FocusHighlightStrategy.alwaysTraditional] shows focus whatever the
-/// input, as Flutter's own widgets do.
-///
-/// And how the focus arrived ([RawFocusArrival]): from the keyboard, from a
-/// pointer, or given back as what held it closed or went (a dialog's route,
-/// Flutter's or ui_core's, a popover, a removed control). A tip shows for
-/// the keyboard's arrival alone, and a field's list opens for no focus
-/// given back. Inside ui_core; a design system's own pressable takes
-/// `RawFocusShown` (focus_shown.dart), which reads it.
+/// Decides when a focus ring shows: after a key, but not after a click or a
+/// tap, like `:focus-visible` in a browser. Inside ui_core; not exported.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -29,22 +12,19 @@ import 'quiet_focus.dart';
 import 'range_cursor.dart';
 import 'tab_way_out.dart';
 
-/// How the primary focus arrived.
+/// How a widget got the focus.
 enum RawFocusArrival {
-  /// The keyboard moved it, or moved last: a Tab, an arrow, a key that
-  /// opened a surface that took it.
+  /// With the keyboard, or after a key was pressed last.
   keyboard,
 
-  /// A pointer moved it, or moved last: a press, a tap, a click on the web
-  /// (its semantics focus).
+  /// With a pointer, or after a press.
   pointer,
 
-  /// It was given back: what held it closed or went (a route popped, a
-  /// popover closed, the control was removed), whatever moved last.
+  /// It was given back, such as after a dialog closed.
   restore,
 }
 
-/// The last input's word on whether focus is shown.
+/// Whether the focus should be visible, and how it got where it is.
 abstract final class RawFocusVisible {
   // What hears the input now: started by the first part to hold it, gone
   // with the last to let go.
@@ -62,16 +42,9 @@ abstract final class RawFocusVisible {
   static _FocusInput _input(FocusManager manager) =>
       _inputs[manager] ??= _FocusInput(manager.primaryFocus);
 
-  /// Whether focus is shown now: in Flutter's traditional highlight mode
-  /// (no touch since the last key), and no pointer pressed since the last
-  /// key. Before any input it is shown, as Flutter's highlight mode is.
-  /// Always, when the app keeps the traditional mode for good
-  /// ([FocusHighlightStrategy.alwaysTraditional]).
-  ///
-  /// A screen reader's action is no pointer press: a tap it sends (the
-  /// web's semantics turn a click on a control into one) leaves focus shown
-  /// where it lands, as Material's highlight mode leaves it, so the reader
-  /// following focus sees it. A pointer's own press hides it.
+  /// Whether the focus should be visible now: true after a key and at the
+  /// start, false after a press. Always true with
+  /// [FocusHighlightStrategy.alwaysTraditional].
   static bool get shown {
     final manager = FocusManager.instance;
     if (manager.highlightStrategy == FocusHighlightStrategy.alwaysTraditional) {
@@ -81,16 +54,14 @@ abstract final class RawFocusVisible {
         manager.highlightMode == FocusHighlightMode.traditional;
   }
 
-  /// How the primary focus arrived. Read as soon as a focus change is told
-  /// (a node's `onFocusChange`), it is already the new focus's.
+  /// How the focused widget got the focus.
   static RawFocusArrival get arrival {
     _classify();
     return _input(FocusManager.instance).arrival;
   }
 
-  /// Whether the primary focus came from the keyboard, as a tip or a hover
-  /// card shows for focus: shown now, and not given back. An app that keeps the
-  /// traditional highlight mode for good shows it for a pointer's too.
+  /// Whether the focus came from the keyboard, so that a tooltip shows. False
+  /// if the focus was given back.
   static bool get keyboardArrival {
     if (!shown) return false;
     final arrival = RawFocusVisible.arrival;
@@ -136,18 +107,8 @@ abstract final class RawFocusVisible {
     return route != null && !route.isActive;
   }
 
-  /// Hears the input until the returned hearing is released. Every part
-  /// that paints its focus, or shows something on it, holds one from its
-  /// mounting to its disposal, so the press that opens a surface is heard
-  /// before the surface takes the focus.
-  ///
-  /// What it hears by (a global pointer route, a key handler, a semantics
-  /// action listener, a focus manager listener and a highlight mode
-  /// listener) is its own each time the first part holds it, and is
-  /// taken away when the last lets go: nothing is kept for the life of the
-  /// bindings. A page drawn with ui_core instantiated afresh over a binding
-  /// that lives on (App Preview's) neither meets the last page's
-  /// registration nor leaves its own.
+  /// Starts to listen to keys and pointers. Call it when a widget that shows
+  /// its focus is created, and release the result when it is disposed.
   static RawFocusHearing hold() {
     // Whatever built a part that says increase and decrease, ui_core's own
     // or a design system's slider, on the web it lies under the engine's
@@ -162,9 +123,7 @@ abstract final class RawFocusVisible {
     return hearing;
   }
 
-  /// Forgets what it hears with, as ui_core instantiated afresh over the
-  /// same bindings does (App Preview drawing a page), leaving what the
-  /// mounted parts hold in place: they let go of it as they go.
+  /// Forgets the listeners, for tests.
   @visibleForTesting
   static void debugForget() {
     _hearing = null;
@@ -237,11 +196,8 @@ final class _FocusInput {
   RawFocusArrival arrival = RawFocusArrival.keyboard;
 }
 
-/// What [RawFocusVisible] hears the input by while parts hold it: its
-/// own pointer route, key handler, semantics action listener, focus manager
-/// listener and highlight mode listener (each this object's, so equal to no
-/// other's), registered as the first part holds it and removed as the last
-/// [release]s it.
+/// The listeners of [RawFocusVisible], which are removed with the last
+/// [release].
 final class RawFocusHearing {
   RawFocusHearing._();
 
@@ -263,7 +219,7 @@ final class RawFocusHearing {
     _semantics.addSemanticsActionListener(_action);
   }
 
-  /// Lets go of it: the last part to let go takes its registrations away.
+  /// Stops listening, if nothing else needs it.
   void release() {
     assert(_holds > 0, 'a hearing released more often than held');
     if (_holds == 0 || --_holds > 0) return;

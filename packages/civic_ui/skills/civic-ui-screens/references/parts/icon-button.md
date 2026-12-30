@@ -19,9 +19,9 @@ An icon button is a button with a symbol in place of words.
 - `FocusNode? focusNode`
 - `bool autofocus = false`
 - `WidgetStatesController? statesController`
-- `String? tooltip`: Words shown beside it on a pointer's rest, the keyboard's focus and a long press; null shows none.
-- `bool? isSelected`: Whether it is on, for a glyph that turns something on and off; null for one that acts once.
-- `String? semanticValue`: What it holds, read after `semanticLabel` ("3 new" for a count drawn over it); null reads nothing more.
+- `String? tooltip`: A text beside it while it is hovered, has the focus or is held; null shows none.
+- `bool? isSelected`: Whether it is on; null for a button that isn't switched on and off.
+- `String? semanticValue`: A value that a screen reader says after the name, such as "3 new" for a counter.
 
 ## Add a day
 

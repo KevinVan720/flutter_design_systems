@@ -1,227 +1,201 @@
-/// Minimal's chrome geometry and motion, in one place: the bars, the
-/// rows, the controls, the sheet card and the transitions.
-///
-/// This is the system's GRAMMAR — positions, sizes, bands and timings.
-/// Colour, typefaces and the corner language of ordinary surfaces are the
-/// theme's. Nothing here is a token a theme may override; the components
-/// that draw chrome read these, and pages never need to.
+/// Minimal's fixed sizes and durations: bars, rows, controls, sheets and page
+/// transitions. Colours, typefaces and corners belong to the theme.
 abstract final class MinimalChromeMetrics {
   // ── Page ──
 
-  /// The screen gutter: the side inset of a page's type and of every bar.
+  /// The page margin at each side, for text and bars.
   static const double gutter = 18;
 
-  /// The largest text scale a Minimal surface lays out at: twice the
-  /// platform's size. [MinimalHost] clamps the ambient scaler here; up to
-  /// it, rows and controls grow taller with their words rather than cut
-  /// them, and long words wrap or end in an ellipsis.
+  /// The largest text scale that [MinimalHost] allows.
   static const double maxTextScale = 2.0;
 
-  /// Width of the keyboard focus ring every focusable control draws, outside
-  /// its own edge.
+  /// The width of Minimal's own focus ring; [MinimalThemeData.focusWidth] is
+  /// the one that is drawn.
   static const double focusRing = 2;
 
   // ── Top bar ──
 
-  /// The top bar's band, its 1 px bottom hairline included.
+  /// The top bar's height, with the line under it.
   static const double barHeight = 52;
 
-  /// The bar's leading inset (the title's edge) and its trailing inset (the
-  /// last action's edge): both the page's gutter, so the bar's first and
-  /// last edges stand on the body's keylines.
+  /// The top bar's padding at the start: the page margin.
   static const double barInsetStart = gutter;
 
-  /// The bar's trailing inset, to the last action's bordered edge.
+  /// The top bar's padding at the end: the page margin.
   static const double barInsetEnd = gutter;
 
-  /// A bar icon button: a 32 px bordered square.
+  /// The size of an icon button in the top bar.
   static const double barControl = 32;
 
-  /// Space between two bar actions.
+  /// The gap between two actions in the top bar.
   static const double barActionGap = 6;
 
-  /// Space between the title and its mono meta, and between the back button
-  /// and a pushed page's breadcrumb.
+  /// The gap between the title and the text beside it.
   static const double barTitleGap = 8;
 
-  /// Space between a pushed page's back button and its breadcrumb.
+  /// The gap between the back button and the breadcrumb of a pushed page.
   static const double barCrumbGap = 8;
 
-  /// The root title's size (the typeface and weight are the theme's h2).
+  /// The font size of a first page's title.
   static const double barTitle = 17;
 
-  /// The sheet header's context pill: its side padding and its corners.
+  /// The side padding of the small label in a sheet's header.
   static const double sheetPillPad = 7;
 
-  /// The sheet header's context pill's corner radius.
+  /// The corner radius of the small label in a sheet's header.
   static const double pillRadius = 6;
 
   // ── Tab bar ──
 
-  /// The docked tab bar's band above the bottom safe area, its 1 px top
-  /// hairline included.
+  /// The bottom bar's height above the safe area, with the line over it.
   static const double tabHeight = 56;
 
-  /// A tab's glyph over its label.
+  /// The size of a tab's icon.
   static const double tabIcon = 20;
 
-  /// A tab label's size: 11, the least any words a person reads take.
+  /// The font size of a tab's label.
   static const double tabLabel = 11;
 
-  /// Space between a tab's glyph and its label.
+  /// The gap between a tab's icon and its label.
   static const double tabLabelGap = 3;
 
-  /// A tab label's line height, as a multiple of [tabLabel].
+  /// The line height of a tab's label, as a multiple of [tabLabel].
   static const double tabLabelLeading = 1.2;
 
-  /// The shell action's square, and the width of the trailing slot it
-  /// stands centred in.
+  /// The size of the main action in the app shell's bottom bar.
   static const double tabAction = 36;
 
-  /// The width of the trailing slot the shell action stands centred in.
+  /// The width kept for the main action in the app shell's bottom bar.
   static const double tabActionSlot = 64;
 
-  /// The shell's accessory strip above the bar, its top hairline included.
+  /// The height of the strip above the app shell's bottom bar, with the line
+  /// over it.
   static const double accessoryHeight = 44;
 
   // ── Rows and controls ──
 
-  /// A list row, and the dense register's.
+  /// The height of a list row at [MinimalDensity.standard].
   static const double row = 44;
 
-  /// A list row in the dense register.
+  /// The height of a dense list row at [MinimalDensity.standard].
   static const double rowCompact = 36;
 
-  /// Control heights: a button or an input at md, sm and lg.
+  /// The height of a button or a field at [MinimalDensity.standard].
   static const double control = 32;
 
-  /// A small button's or input's height.
+  /// The height of a small button or field at [MinimalDensity.standard].
   static const double controlSm = 28;
 
-  /// A large button's or input's height.
+  /// The height of a large button or field at [MinimalDensity.standard].
   static const double controlLg = 40;
 
-  /// A button's side padding at sm (md takes 12, lg 16 off the spacing
-  /// scale).
+  /// The side padding of a small button.
   static const double buttonPadSm = 10;
 
-  /// Space between a control's glyph and its label: a button, a pill.
+  /// The gap between a control's icon and its label.
   static const double iconGap = 6;
 
-  /// Space between a row's glyph, its text and its accessories: a list row,
-  /// a picker or a form row.
+  /// The gap between a row's icon, its text and what stands at its end.
   static const double rowIconGap = 10;
 
-  /// A boxed field's side inset: an input's, a search field's.
+  /// The side padding of a field.
   static const double fieldInset = 10;
 
   // ── Pills ──
 
-  /// A 28 px property or filter pill's corners — a step rounder than the
-  /// sheet's context pill ([pillRadius]).
+  /// The corner radius of a property or filter pill.
   static const double propertyPillRadius = 7;
 
-  /// A filter pill's side padding around its label and count.
+  /// The side padding of a filter pill.
   static const double filterPad = 10;
 
   // ── Action bar ──
 
-  /// The floating action bar card's vertical padding around a 40 px
-  /// action.
+  /// The padding above and below the actions of a floating action bar.
   static const double actionBarPad = 10;
 
-  /// The text scale past which the action bar stacks its summary over the
-  /// action instead of squeezing both onto one line.
+  /// The text scale from which an action bar puts its summary above the action.
   static const double actionBarStackScale = 1.2;
 
-  /// The text scale from which a list row's trailing part and meta drop
-  /// under its title, as iOS stacks a row's detail at its accessibility
-  /// sizes: the title keeps the row's width rather than give it away.
+  /// The text scale from which a list row puts its end below the title.
   static const double rowStackScale = 1.6;
 
   // ── Sheet ──
 
-  /// The modal card's inset from the screen's sides and bottom edge: the
-  /// page's [gutter], so a floating card starts on the page's margin, where
-  /// the content under it does.
+  /// The gap between a floating sheet and the sides and bottom of the screen.
   static const double sheetInset = gutter;
 
-  /// The card's own padding around its header, content and footer.
+  /// The padding inside a sheet.
   static const double sheetPad = 14;
 
-  /// The least space a raised card leaves above itself.
+  /// The least space left above a sheet.
   static const double sheetTopGap = 24;
 
   // ── Floating and transient chrome ──
 
-  /// The allowance a page-owned `floating:` slot reserves above the bottom
-  /// safe area: a 40 px control on 12 px of space, with space above it.
+  /// The height kept above the bottom safe area for a page's `floating:`
+  /// widget.
   static const double floatingAllowance = 64;
 
-  /// How far a floating control and a toast stand above whatever holds the
-  /// bottom edge.
+  /// The gap below a floating control or a toast.
   static const double floatingGap = 12;
 
-  /// A toast's message padding above and below, and its action's.
+  /// The padding above and below a toast's message.
   static const double toastPad = 10;
 
-  /// A toast action's padding above and below its label.
+  /// The padding above and below the label of a toast's action.
   static const double toastActionPad = 6;
 
   // ── Render states ──
 
-  /// The widest a render state's message runs before it wraps.
+  /// The widest the text of an empty, loading or failed page gets.
   static const double stateMeasure = 280;
 
   // ── Motion ──
 
-  /// A push: the incoming page fades in while travelling [pushSlide] from
-  /// the trailing side; the page beneath does not move.
+  /// How long a page takes to open.
   static const Duration push = Duration(milliseconds: 160);
 
-  /// A pop: the page leaving fades out the way it came.
+  /// How long a page takes to close.
   static const Duration pop = Duration(milliseconds: 120);
 
-  /// How far a pushed page travels as it fades in.
+  /// How far a page moves as it fades in.
   static const double pushSlide = 8;
 
-  /// A peer replacement: a plain cross-fade.
+  /// How long a page that replaces another takes to fade in.
   static const Duration fadeIn = Duration(milliseconds: 120);
 
-  /// A peer replacement's outgoing fade.
+  /// How long the replaced page takes to fade out.
   static const Duration fadeOut = Duration(milliseconds: 100);
 
-  /// A sheet rising with its scrim, and leaving.
+  /// How long a sheet takes to open.
   static const Duration sheetIn = Duration(milliseconds: 180);
 
-  /// A sheet leaving with its scrim.
+  /// How long a sheet takes to close.
   static const Duration sheetOut = Duration(milliseconds: 120);
 
-  /// The damping ratio (ζ) of the spring ui_core's routes move on (a side
-  /// sheet, a bottom sheet, a dialog): 1, critically damped, as Minimal
-  /// never overshoots.
+  /// The damping ratio of the spring that opens sheets and dialogs; 1 never
+  /// goes past its end.
   static const double routeDamping = 1;
 
-  /// A sheet's spring stiffness (k): critically damped, within 2% of rest
-  /// at [sheetIn], 180 ms (ω = 6 / 0.18 s, k = ω²).
+  /// The stiffness of a sheet's spring: it settles in about [sheetIn].
   static const double sheetStiffness = 1111;
 
-  /// A dialog's spring stiffness (k): within 2% of rest at [fadeIn],
-  /// 120 ms (ω = 6 / 0.12 s, k = ω²).
+  /// The stiffness of a dialog's spring: it settles in about [fadeIn].
   static const double dialogStiffness = 2500;
 
-  /// The tab bar yielding to pushed depth.
+  /// How long the bottom bar takes to leave when a page is pushed.
   static const Duration barExit = Duration(milliseconds: 120);
 
-  /// A stepper held down: the pause before it repeats, and the repeat.
+  /// How long a stepper is held before it repeats.
   static const Duration holdDelay = Duration(milliseconds: 400);
 
-  /// A held stepper's repeat, once it starts repeating.
+  /// The time between two repeats of a held stepper.
   static const Duration holdRepeat = Duration(milliseconds: 90);
 
-  /// How long a toast without an action stands: long enough to read.
+  /// How long a toast without an action stays.
   static const Duration toast = Duration(milliseconds: 4000);
 
-  /// How long a toast with an action stands: long enough to reach it.
+  /// How long a toast with an action stays.
   static const Duration toastWithAction = Duration(milliseconds: 10000);
 }

@@ -1,5 +1,4 @@
-/// Confirmations nobody gives by accident: a knob slid along a track, and a
-/// button held until it has filled.
+/// Two ways to confirm an action that must not happen by accident.
 library;
 
 import 'dart:math' as math;
@@ -20,23 +19,17 @@ import '../../theme.dart';
 export 'package:ui_core/ui_core.dart'
     show RawConfirmCallback, RawConfirmErrorCallback;
 
-/// Slide to confirm: a knob on a track, for a step that should never happen by
-/// accident, like paying. The knob goes with the finger or the mouse and fills
-/// the track behind it. At the end it confirms; let go before, it goes back.
+/// A slider that confirms an action when it is moved to the end, such as a
+/// payment.
 ///
-/// [onConfirm] may return a Future: the knob shows the work, then a check, or
-/// it goes back when it fails. Done stays done; to start again, give it a new
-/// key.
-///
-/// Without sliding: press the knob, then the place that opens at the end of
-/// the track. With the keyboard, the arrow keys and End move the knob and
-/// Enter confirms at the end. In a right-to-left page it runs to the left.
+/// [onConfirm] can return a `Future`: the slider then shows that it works, and
+/// that it is done or has failed. To use it again, give it a new key.
 ///
 /// ```dart
 /// CivicSlideToConfirm(label: r'Slide to pay $48.00', doneLabel: r'Paid $48.00', onConfirm: () {})
 /// ```
 class CivicSlideToConfirm extends StatelessWidget {
-  /// A track that says [label] and calls [onConfirm] at its end.
+  /// A slider with [label].
   const CivicSlideToConfirm({
     super.key,
     required this.label,
@@ -51,27 +44,28 @@ class CivicSlideToConfirm extends StatelessWidget {
     this.style,
   });
 
-  /// The words on the track: what sliding does.
+  /// The label, which says what sliding does.
   final String label;
 
-  /// Called at the end; null turns it off. While the Future it returns runs,
-  /// it can't be slid again.
+  /// Called at the end; null disables it. It can't be used again while the
+  /// `Future` runs.
   final RawConfirmCallback? onConfirm;
 
-  /// The words while [onConfirm]'s Future runs; null: "Working".
+  /// The label while [onConfirm] runs; "Working" in the app's language when
+  /// null.
   final String? workingLabel;
 
-  /// The words once it is done; null: "Done".
+  /// The label when it is done; "Done" in the app's language when null.
   final String? doneLabel;
 
-  /// The icon on the knob; null: an arrow.
+  /// The icon on the handle; an arrow when null.
   final Widget? icon;
 
-  /// Whether it deletes something: what the knob leaves behind it is in the
-  /// danger colour.
+  /// Whether the action is destructive, such as deleting. It is then red.
   final bool isDestructiveAction;
 
-  /// Hears what [onConfirm] failed with; null: Flutter's error report does.
+  /// Called with the error when [onConfirm] fails; when null, Flutter reports
+  /// it.
   final RawConfirmErrorCallback? onError;
 
   /// {@macro civic.focusNode}
@@ -80,10 +74,10 @@ class CivicSlideToConfirm extends StatelessWidget {
   /// {@macro civic.autofocus}
   final bool autofocus;
 
-  /// This slide's style, over [CivicThemeData.confirmStyle].
-  /// Reads only `fill` (what the knob leaves behind it), `foreground` (the
-  /// words), `edge`, `side`, `shape`, `borderRadius`, `corners`, `textStyle`,
-  /// `depth` and `shadows`.
+  /// Its style, over [CivicThemeData.confirmStyle].
+  ///
+  /// Uses only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `textStyle`, `depth` and `shadows`.
   final CivicStyle? style;
 
   @override
@@ -296,21 +290,17 @@ class CivicSlideToConfirm extends StatelessWidget {
   }
 }
 
-/// Hold to confirm: a button that fills from its start while it is held, for a
-/// step that should never happen by accident, like deleting. Full, it confirms.
-/// Let go before, it empties again and says to keep holding.
+/// A button that confirms an action when it is held down for a moment, such as
+/// deleting.
 ///
-/// [onConfirm] may return a Future: the button shows the work, then a check, or
-/// says that it failed. Done stays done; to start again, give it a new key.
-///
-/// Enter or Space held fills it as well. A screen reader gets two steps in its
-/// place.
+/// [onConfirm] can return a `Future`: the button then shows that it works, and
+/// that it is done or has failed. To use it again, give it a new key.
 ///
 /// ```dart
 /// CivicHoldToConfirm(label: 'Hold to delete', isDestructiveAction: true, onConfirm: () {})
 /// ```
 class CivicHoldToConfirm extends StatelessWidget {
-  /// A button that says [label] and calls [onConfirm] once it is full.
+  /// A button with [label].
   const CivicHoldToConfirm({
     super.key,
     required this.label,
@@ -326,30 +316,31 @@ class CivicHoldToConfirm extends StatelessWidget {
     this.style,
   });
 
-  /// The words on the button: what holding does.
+  /// The label, which says what holding does.
   final String label;
 
-  /// Called once it is full; null turns it off. While the Future it returns
-  /// runs, it can't be held again.
+  /// Called when it was held long enough; null disables it. It can't be used
+  /// again while the `Future` runs.
   final RawConfirmCallback? onConfirm;
 
-  /// How long it is held.
+  /// How long it must be held.
   final Duration duration;
 
-  /// The words while [onConfirm]'s Future runs; null: "Working".
+  /// The label while [onConfirm] runs; "Working" in the app's language when
+  /// null.
   final String? workingLabel;
 
-  /// The words once it is done; null: "Done".
+  /// The label when it is done; "Done" in the app's language when null.
   final String? doneLabel;
 
-  /// The icon before the words; null: none.
+  /// An icon before the label; null for none.
   final Widget? icon;
 
-  /// Whether it deletes something: its words, and what fills it, are in the
-  /// danger colour.
+  /// Whether the action is destructive, such as deleting. It is then red.
   final bool isDestructiveAction;
 
-  /// Hears what [onConfirm] failed with; null: Flutter's error report does.
+  /// Called with the error when [onConfirm] fails; when null, Flutter reports
+  /// it.
   final RawConfirmErrorCallback? onError;
 
   /// {@macro civic.focusNode}
@@ -358,10 +349,10 @@ class CivicHoldToConfirm extends StatelessWidget {
   /// {@macro civic.autofocus}
   final bool autofocus;
 
-  /// This button's style, over [CivicThemeData.confirmStyle].
-  /// Reads only `fill` (what fills it), `foreground` (its icon and words),
-  /// `edge`, `side`, `shape`, `borderRadius`, `corners`, `textStyle`, `depth`
-  /// and `shadows`.
+  /// Its style, over [CivicThemeData.confirmStyle].
+  ///
+  /// Uses only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `textStyle`, `depth` and `shadows`.
   final CivicStyle? style;
 
   @override

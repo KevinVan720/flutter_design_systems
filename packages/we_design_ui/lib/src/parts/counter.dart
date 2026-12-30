@@ -6,10 +6,7 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'rise.dart';
 
-/// A number that moves to its new value: a balance, a score, the items in a
-/// basket. Only the digits that change move, up when the number grew and down
-/// when it fell. A screen reader hears the value it lands on alone. Under
-/// Reduce Motion it changes in place.
+/// A number whose digits roll when it changes.
 ///
 /// ```dart
 /// const WeCounter(value: 1204)
@@ -29,15 +26,16 @@ class WeCounter extends StatelessWidget {
   /// The number.
   final num value;
 
-  /// Writes the number, with the reader's marks and a unit; null: as Dart
-  /// writes it.
+  /// Writes the number, such as with a unit; when null, it is written as Dart
+  /// does.
   final String Function(num value)? format;
 
-  /// The digits' style, over the [DefaultTextStyle].
+  /// The text style, over the [DefaultTextStyle].
   final TextStyle? textStyle;
 
-  /// How the digits move, over [WeThemeData.counterStyle]: only
-  /// [RawStyle.motion].
+  /// Its style, over [WeThemeData.counterStyle].
+  ///
+  /// Uses only `motion`.
   final WeStyle? style;
 
   @override

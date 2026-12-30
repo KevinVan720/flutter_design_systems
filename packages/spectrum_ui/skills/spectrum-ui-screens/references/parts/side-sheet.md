@@ -12,7 +12,7 @@ A side sheet opens at the side of the window and keeps the page in place beside 
 
 ## How it is made
 
-`showSpectrumSideSheet<T>(…)` gives `Future<T?>`: Shows what `builder` builds on a `SpectrumSideSheet` that comes in at `edge`, `width` wide or the window less 56.
+`showSpectrumSideSheet<T>(…)` gives `Future<T?>`: Opens a sheet at the side of the window and returns what it is closed with; null when the user closes it another way.
 
 - `required BuildContext context`: A context inside the app, below its navigator.
 - `required WidgetBuilder builder`: Builds the content of the sheet.
