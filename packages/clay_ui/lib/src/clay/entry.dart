@@ -1791,7 +1791,7 @@ class _Tag extends StatelessWidget {
     return SizedBox(
       height: math.max(
         _tagSlot(context),
-        height + _tagSlot(context) - _tagHeight(theme),
+        height + math.min(12, _tagSlot(context) - _tagHeight(theme)),
       ),
       child: Stack(
         alignment: AlignmentDirectional.centerStart,

@@ -24,6 +24,7 @@
   drawn without a blur (`paintSoftShadow` of ui_core 3.22.0) and look the same, in a shape of your own too.
 - The lists of a `ClayCombobox` and a `ClayTagInput` are a `ClaySelect`'s: rows as high, one row lit at a time, and the
   arrow keys go on from the row the pointer is on.
+- A `ClayTagInput` stays as high as a `ClayTextField` under a pointer when it has a tag. It grew by 2 px.
 
 ## 5.9.1
 
