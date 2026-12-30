@@ -29,6 +29,8 @@
 - A `CyberdeckInputGroup` shows its `hintText` while it is empty, and a screen reader hears it. It left it out.
 - An `IntrinsicHeight` round a row of `CyberdeckStat`s with a `history` makes them equally high. It was an error in
   Flutter.
+- An app stands still for less long on its first visit in a phone's browser: the gradients of its pickers and bar are
+  drawn with shader programs that the browser builds quickly (`RawGradient` of ui_core 3.22.0). They look the same.
 
 ## 5.11.1
 
