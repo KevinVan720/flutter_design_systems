@@ -184,7 +184,8 @@ class OneStepProgress extends StatelessWidget {
         radius: _size / 2,
       ),
       washes: false,
-      child: SizedBox.square(
+      foreground: here ? part.onAccent : c.inkMuted,
+      builder: (context, ink) => SizedBox.square(
         dimension: _size,
         child: Center(
           child: done
@@ -199,7 +200,7 @@ class OneStepProgress extends StatelessWidget {
                   number,
                   textScaler: TextScaler.noScaling,
                   style: part.theme.textTheme.caption.copyWith(
-                    color: here ? part.onAccent : c.inkMuted,
+                    color: ink,
                     fontVariations: const [FontVariation.weight(600)],
                     fontFeatures: const [FontFeature.tabularFigures()],
                   ),

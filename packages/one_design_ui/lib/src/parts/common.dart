@@ -238,6 +238,8 @@ class OnePart {
     bool isQuiet = false,
     Color? wash,
     Widget? child,
+    Color? foreground,
+    Widget Function(BuildContext context, Color foreground)? builder,
   }) => OneSurface(
     face: ring ? face(own, rim: rim) : face(own, rim: rim).copyWith(line: 0),
     states: states,
@@ -246,6 +248,8 @@ class OnePart {
     sinks: sinks,
     isQuiet: isQuiet,
     wash: wash,
+    foreground: foreground,
+    builder: builder,
     child: child,
   );
 }
