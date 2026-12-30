@@ -14,6 +14,10 @@
   those round a cut key are cut, and the place that opens for a drawer in an `ApplianceBoard` has the drawer's shape.
   Round a square key they had round corners.
 - A tap on an iPhone's status bar leads the page to its top, as in the phone's own apps.
+- What stands at the end of an `ApplianceTextField` with several lines, a send button say, keeps to the last line. It stayed at
+  the top while the field grew.
+- The list of an `ApplianceCombobox` and an `ApplianceTagInput` stands 6 clear of its field, over it too, as an
+  `ApplianceSelect`'s. It touched the field.
 - The month keys of an `ApplianceCalendar` and the up and down keys of a time have the shape and the colours that
   `ApplianceThemeData.iconButtonStyle` gives. Beside round icon buttons they stayed square.
 - The rows of an `ApplianceCommandPalette` draw a command's `leading` and its `labelWidget`. They were left out.

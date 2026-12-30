@@ -432,6 +432,13 @@ class _ApplianceTextFieldState extends State<ApplianceTextField> {
       context,
       layered.minimumSize?.height ?? theme.controlHeight,
     );
+    // Beside several lines it has the middle of a field of one line.
+    Widget beside(Widget child) => oneLine
+        ? child
+        : ConstrainedBox(
+            constraints: BoxConstraints(minHeight: height),
+            child: Center(widthFactor: 1, heightFactor: 1, child: child),
+          );
     Widget frame(Widget entry) {
       final Widget editable = RawTextEntryBox(
         minHeight: height,
@@ -465,38 +472,51 @@ class _ApplianceTextFieldState extends State<ApplianceTextField> {
           child: AnimatedApplianceSurface(
             decoration: face,
             child: Row(
+              // What stands at the end keeps to the last line, what stands
+              // before the words to the first.
               crossAxisAlignment: oneLine
                   ? CrossAxisAlignment.center
-                  : CrossAxisAlignment.start,
+                  : CrossAxisAlignment.end,
               children: [
-                if (widget.leading != null)
-                  Padding(
-                    padding: EdgeInsetsDirectional.only(
-                      start: ApplianceSpacing.medium,
-                      top: oneLine ? 0 : ApplianceSpacing.medium,
-                    ),
-                    child: IconTheme.merge(
-                      data: IconThemeData(
-                        size: layered.iconSize ?? 20,
-                        color: widget.enabled ? c.textMuted : c.textDisabled,
-                      ),
-                      child: widget.leading!,
-                    ),
-                  ),
                 Expanded(
-                  child: Padding(
-                    // A style's padding is the room round the entry's words.
-                    padding:
-                        layered.padding(Directionality.of(context)) ??
-                        const EdgeInsets.symmetric(
-                          horizontal: ApplianceSpacing.medium,
+                  child: Row(
+                    crossAxisAlignment: oneLine
+                        ? CrossAxisAlignment.center
+                        : CrossAxisAlignment.start,
+                    children: [
+                      if (widget.leading != null)
+                        Padding(
+                          padding: const EdgeInsetsDirectional.only(
+                            start: ApplianceSpacing.medium,
+                          ),
+                          child: beside(
+                            IconTheme.merge(
+                              data: IconThemeData(
+                                size: layered.iconSize ?? 20,
+                                color: widget.enabled
+                                    ? c.textMuted
+                                    : c.textDisabled,
+                              ),
+                              child: widget.leading!,
+                            ),
+                          ),
                         ),
-                    child: oneLine
-                        ? RawCapCenter(
+                      Expanded(
+                        child: Padding(
+                          // A style's padding is the room round the entry's
+                          // words.
+                          padding:
+                              layered.padding(Directionality.of(context)) ??
+                              const EdgeInsets.symmetric(
+                                horizontal: ApplianceSpacing.medium,
+                              ),
+                          child: RawCapCenter(
                             capHeightFactor: theme.capHeightFactor,
                             child: named,
-                          )
-                        : named,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
                 if (widget.trailing != null)
@@ -504,14 +524,16 @@ class _ApplianceTextFieldState extends State<ApplianceTextField> {
                     padding: const EdgeInsetsDirectional.only(
                       end: ApplianceSpacing.medium,
                     ),
-                    child: DefaultTextStyle(
-                      style: theme.textTheme.secondary,
-                      child: IconTheme.merge(
-                        data: IconThemeData(
-                          size: layered.iconSize ?? 20,
-                          color: c.textMuted,
+                    child: beside(
+                      DefaultTextStyle(
+                        style: theme.textTheme.secondary,
+                        child: IconTheme.merge(
+                          data: IconThemeData(
+                            size: layered.iconSize ?? 20,
+                            color: c.textMuted,
+                          ),
+                          child: widget.trailing!,
                         ),
-                        child: widget.trailing!,
                       ),
                     ),
                   ),
