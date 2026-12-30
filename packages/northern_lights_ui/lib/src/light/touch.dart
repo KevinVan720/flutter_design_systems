@@ -1,10 +1,9 @@
 import 'package:flutter/widgets.dart';
 
-/// Where the pointer is over a part, for the light of every piece in it: a
-/// row's box is lit by a pointer on the row's words.
+/// Tells the surfaces below it where the pointer is.
 ///
-/// The parts of this package bring their own. A part of an app's own puts one
-/// round its face, inside its `RawButton`:
+/// The components have one already. In one of your own, put it inside the
+/// `RawButton`.
 ///
 /// ```dart
 /// RawButton(
@@ -20,10 +19,10 @@ class AuroraTouch extends StatefulWidget {
   /// Follows the pointer over [child].
   const AuroraTouch({super.key, required this.child});
 
-  /// The part's face.
+  /// What the pointer is followed over.
   final Widget child;
 
-  /// The pointer over the part round [context], or null outside one.
+  /// The pointer of the nearest one, or null.
   static AuroraPointer? maybeOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<_TouchScope>()?.pointer;
 
@@ -31,15 +30,15 @@ class AuroraTouch extends StatefulWidget {
   State<AuroraTouch> createState() => _AuroraTouchState();
 }
 
-/// A pointer over a part, in the view's coordinates.
+/// Where a pointer is, in the coordinates of the window.
 ///
 /// {@category Light}
 class AuroraPointer extends ChangeNotifier {
-  /// Where it is, or was last; null until one has been over the part.
+  /// Where it is, or was last; null until there was one.
   Offset? get position => _position;
   Offset? _position;
 
-  /// Whether it is down.
+  /// Whether it is pressed.
   bool get isDown => _down;
   bool _down = false;
 

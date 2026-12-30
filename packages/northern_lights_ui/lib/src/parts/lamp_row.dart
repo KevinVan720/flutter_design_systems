@@ -4,10 +4,10 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-/// Items in a row (or a column) with one lit piece behind the chosen one,
-/// which glides to the next. Not exported.
+/// Items beside or below each other, with a surface behind the chosen one that
+/// moves to the next.
 class AuroraLampRow extends StatefulWidget {
-  /// [children] with [lamp] behind the one at [index].
+  /// The [children], with [lamp] behind the one numbered [index].
   const AuroraLampRow({
     super.key,
     required this.index,
@@ -20,28 +20,28 @@ class AuroraLampRow extends StatefulWidget {
     this.gap = 0,
   });
 
-  /// Which is chosen; no lamp when it is out of range.
+  /// The number of the chosen item. Outside of the items, none is chosen.
   final int index;
 
-  /// The piece behind the chosen item, laid out to its size.
+  /// The surface behind the chosen item.
   final Widget lamp;
 
   /// The items.
   final List<Widget> children;
 
-  /// Along the page, or down it.
+  /// Whether they are beside or below each other.
   final Axis direction;
 
-  /// Whether every item is as wide as the widest, as far as no word breaks.
+  /// Whether all items are as wide as the widest one, if that fits.
   final bool equal;
 
-  /// Whether they share the whole width.
+  /// Whether they fill the width.
   final bool expand;
 
-  /// Whether they stand under each other where a row would break a word.
+  /// Whether they are below each other where they don't fit in a row.
   final bool stacks;
 
-  /// The room between two items.
+  /// The space between two items.
   final double gap;
 
   @override
@@ -157,7 +157,7 @@ class _RenderLampRow extends RenderBox
     markNeedsLayout();
   }
 
-  /// The lamp sets off from where it is now.
+  /// Starts the movement from where the surface is now.
   void leave() => _from = _lamp;
 
   @override

@@ -9,10 +9,7 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 
-/// Words that lead somewhere, underlined: in a line of text or alone.
-///
-/// Under a pointer the line lights up. Without light it takes the words' own
-/// colour.
+/// An underlined link, in a text or alone.
 ///
 /// ```dart
 /// AuroraLink(onPressed: openTerms, child: const Text('Terms'))
@@ -20,7 +17,7 @@ import 'common.dart';
 ///
 /// {@category Actions}
 class AuroraLink extends StatelessWidget {
-  /// A link that reads [child].
+  /// A link with the text [child].
   const AuroraLink({
     super.key,
     required this.onPressed,
@@ -32,7 +29,7 @@ class AuroraLink extends StatelessWidget {
     required this.child,
   });
 
-  /// Called on a press; null turns it off.
+  /// Called when pressed; null disables it.
   final VoidCallback? onPressed;
 
   /// The focus node; null creates one.
@@ -41,17 +38,17 @@ class AuroraLink extends StatelessWidget {
   /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// What a screen reader reads instead of the text.
+  /// The name for a screen reader; null reads the text.
   final String? semanticLabel;
 
   /// Its states, to read or to set.
   final WidgetStatesController? statesController;
 
-  /// Its look over [AuroraThemeData.linkStyle]: the light, the words, the
-  /// padding and the cursor.
+  /// Its style, over [AuroraThemeData.linkStyle]: the light, the text, the
+  /// space around it and the mouse cursor.
   final AuroraStyle? style;
 
-  /// The words.
+  /// The text.
   final Widget child;
 
   @override
@@ -114,8 +111,7 @@ class AuroraLink extends StatelessWidget {
   }
 }
 
-/// The face under a link's words: nothing but a line of light at their foot
-/// while a pointer is on them. Not exported.
+/// The surface of a link: only the light below its text.
 AuroraFace auroraLinkFace(AuroraPart part) => AuroraFace(
   bare: true,
   fill: part.colors.raised.withValues(alpha: 0),

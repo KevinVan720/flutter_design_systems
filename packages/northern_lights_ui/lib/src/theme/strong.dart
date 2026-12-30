@@ -8,9 +8,7 @@ import 'theme.dart';
 
 final Expando<AuroraThemeData> _strong = Expando<AuroraThemeData>();
 
-/// [data] for someone who asks their system for more contrast: its colours are
-/// [AuroraColors.strong] and its words follow them. Asked for one it gave, it
-/// gives that one back.
+/// The theme [data] for the system setting for more contrast.
 AuroraThemeData auroraStrong(AuroraThemeData data) {
   final known = _strong[data];
   if (known != null) return known;
@@ -24,8 +22,7 @@ AuroraThemeData _stronger(AuroraThemeData data) {
   return now == data.colors ? data : data.copyWith(colors: now);
 }
 
-/// [text] with the inks of [was] turned into those of [now]; a colour the app
-/// set stays.
+/// A copy of [text] with the colours of [was] replaced by those of [now].
 AuroraTextTheme auroraRecolored(
   AuroraTextTheme text,
   AuroraColors was,

@@ -5,8 +5,7 @@ import '../theme/theme.dart';
 import 'progress.dart' show AuroraSpinner;
 import 'select.dart' show AuroraMenuRow;
 
-/// What a list of options says while its search runs: a small spinner and its
-/// word. Not exported.
+/// What a list of options shows while it searches.
 Widget auroraSearching(BuildContext context) {
   final theme = AuroraTheme.of(context);
   return Padding(
@@ -26,9 +25,7 @@ Widget auroraSearching(BuildContext context) {
   );
 }
 
-/// What it says when the search failed: what happened, and Try again as an
-/// option's row, on a grey piece while the keys are on it (the focus stays in the
-/// field). Not exported.
+/// What a list of options shows when the search failed, with a row that tries again.
 Widget auroraSearchFailed(BuildContext context, RawSearchError error) {
   final theme = AuroraTheme.of(context);
   final words = RawWidgetsLocalizations.of(context);

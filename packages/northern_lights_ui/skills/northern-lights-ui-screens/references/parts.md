@@ -6,35 +6,35 @@ Find the part, then read its file: how it is made, what each parameter does, cod
 
 All in [page.md](parts/page.md).
 
-- `AuroraApp`: The app itself: the look in light and dark mode, page motion, toasts. Takes `navigatorKey`, `home`, `routes`, `initialRoute`, `onGenerateRoute`, `onGenerateInitialRoutes`, `onUnknownRoute`, `onNavigationNotification` and 21 more.
-- `AuroraPageRoute`: Pushes a page. Needs `builder`. Takes `settings`, `maintainState`, `fullscreenDialog`, `allowSnapshotting`, `requestFocus`.
-- `AuroraDestination`: One place of the app shell. Needs `icon`, `label`. Takes `badge`.
+- `AuroraApp`: The whole app, with light and dark mode, page transitions and toasts. Takes `navigatorKey`, `home`, `routes`, `initialRoute`, `onGenerateRoute`, `onGenerateInitialRoutes`, `onUnknownRoute`, `onNavigationNotification` and 21 more.
+- `AuroraPageRoute`: Opens a page with the `Navigator`. Needs `builder`. Takes `settings`, `maintainState`, `fullscreenDialog`, `allowSnapshotting`, `requestFocus`.
+- `AuroraDestination`: A page of the app's navigation. Needs `icon`, `label`. Takes `badge`.
 
 ## Light
 
 All in [light.md](parts/light.md).
 
-- `AuroraEffects`: What the light does: how much of it, how deep, how high. Takes `light`, `reach`, `rise`, `falloff`, `drift`, `curtain`.
-- `AuroraLights`: The colours of the light; six sets come with the package. Needs `amber`, `rose`, `magenta`, `violet`, `blue`, `sky`, `teal`, `green`.
-- `AuroraSurface`: Something of your own with light at its edge. Needs `face`. Takes `states`, `effects`, `busy`, `running`, `caret`, `seed`, `opacity`, `overhang` and 1 more.
-- `AuroraIcon`: An icon in thin round lines. First `icon`, without its name. Takes `size`, `color`, `weight`, `applyTextScaling`.
+- `AuroraEffects`: The settings of the light: how bright it is, how far it reaches, how it moves. Takes `light`, `reach`, `rise`, `falloff`, `drift`, `curtain`.
+- `AuroraLights`: The colours of the light. Six sets come with the package. Needs `amber`, `rose`, `magenta`, `violet`, `blue`, `sky`, `teal`, `green`.
+- `AuroraSurface`: A box with light at its edge, for a component of your own. Needs `face`. Takes `states`, `effects`, `busy`, `running`, `caret`, `seed`, `opacity`, `overhang` and 1 more.
+- `AuroraIcon`: An icon. First `icon`, without its name. Takes `size`, `color`, `weight`, `applyTextScaling`.
 
 ## Rows and forms
 
 All in [rows-and-forms.md](parts/rows-and-forms.md).
 
-- `AuroraField`: Any control with its name over it and its help or error under it. Needs `child`. Takes `labelText`, `helperText`, `errorText`, `required`, `enabled`, `mergeSemantics`.
-- `AuroraDateField`: A day typed in a form. Needs `value`, `onChanged`. Takes `firstDate`, `lastDate`, `labelText`, `helperText`, `errorText`, `required`.
-- `AuroraHoldToConfirm`: A button that fills with light while it is held, for what can't be undone. Needs `label`, `onConfirm`. Takes `duration`, `workingLabel`, `doneLabel`, `icon`, `isDestructiveAction`, `onError`.
+- `AuroraField`: A label, a help text and an error text for a control of your own. Needs `child`. Takes `labelText`, `helperText`, `errorText`, `required`, `enabled`, `mergeSemantics`.
+- `AuroraDateField`: A field for typing a date. Needs `value`, `onChanged`. Takes `firstDate`, `lastDate`, `labelText`, `helperText`, `errorText`, `required`.
+- `AuroraHoldToConfirm`: A button that is held, for what can't be undone. Needs `label`, `onConfirm`. Takes `duration`, `workingLabel`, `doneLabel`, `icon`, `isDestructiveAction`, `onError`.
 
 ## Over the page
 
 All in [over-the-page.md](parts/over-the-page.md).
 
-- `showAuroraDialog`: Opens a dialog and waits for its answer. Needs `context`, `builder`. Takes `barrierDismissible`, `isAlert`.
-- `AuroraSheet`: The panel of a bottom sheet: a title, its content, its buttons. Needs `child`. Takes `title`, `actions`, `onClose`, `scrollController`.
-- `AuroraSideSheet`: The panel of a side sheet. Needs `child`. Takes `title`, `actions`, `onClose`, `edge`.
-- `AuroraContextMenu`: Commands on a right click or a long press. Needs `entries`, `child`.
+- `showAuroraDialog`: Opens a dialog and returns what it was closed with. Needs `context`, `builder`. Takes `barrierDismissible`, `isAlert`.
+- `AuroraSheet`: A sheet at the bottom, with a title and buttons. Needs `child`. Takes `title`, `actions`, `onClose`, `scrollController`.
+- `AuroraSideSheet`: A sheet at the side. Needs `child`. Takes `title`, `actions`, `onClose`, `edge`.
+- `AuroraContextMenu`: A menu that opens with a right click or a long press. Needs `entries`, `child`.
 
 ## Actions
 

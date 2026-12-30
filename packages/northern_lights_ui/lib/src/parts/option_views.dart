@@ -6,7 +6,7 @@ import '../theme/theme.dart';
 import 'progress.dart';
 import 'select.dart';
 
-/// What a list says while its choices are on their way. Not exported.
+/// What a list shows while its options are loading.
 Widget auroraOptionsLoading(BuildContext context) {
   final theme = AuroraTheme.of(context);
   return Padding(
@@ -26,8 +26,8 @@ Widget auroraOptionsLoading(BuildContext context) {
   );
 }
 
-/// What a list says when its choices did not come, with a row that asks for
-/// them again. Not exported.
+/// What a list shows when its options couldn't be loaded, with a row that tries
+/// again.
 Widget auroraOptionsFailed(
   BuildContext context,
   RawSearchError error, {

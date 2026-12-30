@@ -22,12 +22,12 @@ A button runs an action on the current screen.
 - `bool loading = false`: Whether the action is still running. Light moves round the button's edge, and presses are ignored.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
-- `String? semanticLabel`: What a screen reader reads instead of the text.
+- `String? semanticLabel`: The name for a screen reader; null reads the label.
 - `WidgetStatesController? statesController`: Its states, to read or to set.
 
-`AuroraButton.primary(…)`: The main action, lit from below.
+`AuroraButton.primary(…)`: The main button of a page, with light at its lower edge.
 
-`AuroraButton.text(…)`: Words alone, with a face under a pointer, a press or the keyboard.
+`AuroraButton.text(…)`: A button without a background until it is used.
 
 ## Save a draft
 

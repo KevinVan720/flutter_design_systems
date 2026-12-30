@@ -1,12 +1,10 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/painting.dart';
 
-/// The eight colours that live in every edge.
+/// The eight colours of the light.
 ///
-/// They stand along an edge as separate patches with dark between them, never
-/// as one smooth rainbow, and a part that is on is lit by them from below.
-/// Give an app's own eight in the order of the names, warm to cool; two or
-/// three that repeat make a quieter light.
+/// They appear as separate patches along an edge. For the colours of a brand,
+/// give eight from warm to cool; two or three that repeat make a quieter light.
 ///
 /// ```dart
 /// AuroraApp(theme: AuroraThemeData.light(lights: AuroraLights.dusk), home: const Today())
@@ -27,7 +25,7 @@ class AuroraLights with Diagnosticable {
     required this.green,
   });
 
-  /// Eight colours from [colors], taken round again when there are fewer.
+  /// The eight colours from [colors], which repeat if there are fewer.
   factory AuroraLights.from(List<Color> colors) {
     assert(colors.isNotEmpty, 'an edge holds at least one colour');
     Color at(int i) => colors[i % colors.length];
@@ -43,7 +41,7 @@ class AuroraLights with Diagnosticable {
     );
   }
 
-  /// All the colours of the sky: the package's own.
+  /// All colours of northern lights. This is the default.
   static const AuroraLights boreal = AuroraLights(
     amber: Color(0xFFFFAE3B),
     rose: Color(0xFFFF4674),
@@ -55,7 +53,7 @@ class AuroraLights with Diagnosticable {
     green: Color(0xFF3DDB70),
   );
 
-  /// Reds and ambers with a little violet, as in a strong solar storm.
+  /// Reds and ambers with a little violet.
   static const AuroraLights storm = AuroraLights(
     amber: Color(0xFFFFBF47),
     rose: Color(0xFFFF4356),
@@ -67,7 +65,7 @@ class AuroraLights with Diagnosticable {
     green: Color(0xFFFFCA63),
   );
 
-  /// Blues and violets, the hour after sunset.
+  /// Blues and violets.
   static const AuroraLights dusk = AuroraLights(
     amber: Color(0xFF9CE2FF),
     rose: Color(0xFF9D66FF),
@@ -79,7 +77,7 @@ class AuroraLights with Diagnosticable {
     green: Color(0xFF5796FF),
   );
 
-  /// Greens and teals over cold water, the commonest northern lights.
+  /// Greens and teals.
   static const AuroraLights fjord = AuroraLights(
     amber: Color(0xFFB9EC5A),
     rose: Color(0xFF33D49A),
@@ -91,7 +89,7 @@ class AuroraLights with Diagnosticable {
     green: Color(0xFF4BE06A),
   );
 
-  /// Pinks and violets, as the lower edge of a strong display.
+  /// Pinks and violets.
   static const AuroraLights heather = AuroraLights(
     amber: Color(0xFFFF9E7A),
     rose: Color(0xFFFF4E8E),
@@ -103,7 +101,7 @@ class AuroraLights with Diagnosticable {
     green: Color(0xFFF7A1C4),
   );
 
-  /// White light, without a hue.
+  /// White, without a colour.
   static const AuroraLights moon = AuroraLights(
     amber: Color(0xFFFFFFFF),
     rose: Color(0xFFD8DBE1),
@@ -115,7 +113,7 @@ class AuroraLights with Diagnosticable {
     green: Color(0xFFF1F2F4),
   );
 
-  /// Reds: what is wrong, and an action that destroys something.
+  /// Reds, for an error and for an action that deletes something.
   static const AuroraLights danger = AuroraLights(
     amber: Color(0xFFFF7A6A),
     rose: Color(0xFFFF4242),
@@ -127,10 +125,10 @@ class AuroraLights with Diagnosticable {
     green: Color(0xFFFF4F4A),
   );
 
-  /// One of the eight.
+  /// One of the eight colours.
   final Color amber, rose, magenta, violet, blue, sky, teal, green;
 
-  /// The eight in order.
+  /// The eight colours in order.
   List<Color> get colors => [
     amber,
     rose,
@@ -142,7 +140,7 @@ class AuroraLights with Diagnosticable {
     green,
   ];
 
-  /// Between [a] and [b].
+  /// Between [a] and [b] at [t].
   static AuroraLights lerp(AuroraLights a, AuroraLights b, double t) {
     if (identical(a, b) || a == b) return a;
     final x = a.colors;
@@ -168,8 +166,7 @@ class AuroraLights with Diagnosticable {
 
 final Expando<Float64List> _linear = Expando<Float64List>();
 
-/// [lights] as the program adds them: near linear light, three numbers a
-/// colour. Not exported.
+/// The colours as the shader takes them.
 Float64List auroraLinear(AuroraLights lights) {
   final kept = _linear[lights];
   if (kept != null) return kept;

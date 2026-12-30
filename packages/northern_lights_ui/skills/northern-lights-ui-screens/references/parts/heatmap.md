@@ -19,14 +19,14 @@ A heatmap shows amounts as colours in a grid of rows and columns.
 - `required String semanticLabel`: What the chart shows, for a screen reader.
 - `double? min`: The low end of the scale. By default the smallest value.
 - `double? max`: The high end of the scale. By default the largest value.
-- `double cellHeight = 28`: How high a row is.
+- `double cellHeight = 28`: The height of a row.
 - `AuroraChartValueFormat? valueFormat`: How the value of the picked cell is written.
-- `AuroraHeatmapCell? highlighted`: The cell that has the light while none is picked: this hour, today.
-- `String? semanticSummary`: What a screen reader hears of the data; null, a sentence made from it.
-- `bool showLegend = true`: Whether the scale's key stands under the grid: its steps, with the least and the greatest value at their ends.
-- `AuroraChartInteraction interaction = AuroraChartInteraction.tapAndDrag`: Which touches and clicks pick a cell.
-- `ValueChanged<AuroraHeatmapCell?>? onActiveCellChanged`: Called with the picked cell, or null when it is let go.
-- `VoidCallback? onShowTable`: Shows the data as a table: offered to a screen reader.
+- `AuroraHeatmapCell? highlighted`: The cell that is lit while no other is chosen, such as today.
+- `String? semanticSummary`: The summary for a screen reader; null takes one made from the values.
+- `bool showLegend = true`: Whether a legend below shows the colours, with the lowest and the highest value.
+- `AuroraChartInteraction interaction = AuroraChartInteraction.tapAndDrag`: Which touches and clicks choose a cell.
+- `ValueChanged<AuroraHeatmapCell?>? onActiveCellChanged`: Called with the chosen cell, or null when none is chosen any more.
+- `VoidCallback? onShowTable`: Shows the values as a table.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
 

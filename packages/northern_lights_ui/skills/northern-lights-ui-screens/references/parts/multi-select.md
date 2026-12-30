@@ -31,8 +31,8 @@ A multi-select is a field that holds several answers from a list.
 - `String? errorText`: An error message under the field. The outline turns red.
 - `bool required = false`: Whether it has to be filled in.
 - `bool enabled = true`: Whether the field can be used.
-- `AuroraStyle? tagStyle`: The tags' look over `AuroraThemeData.chipStyle`: the faces and the words.
-- `AuroraStyle? menuStyle`: The list's look over `AuroraThemeData.menuStyle`.
+- `AuroraStyle? tagStyle`: The style of the tags, over `AuroraThemeData.chipStyle`: the background and the text.
+- `AuroraStyle? menuStyle`: The style of the list, over `AuroraThemeData.menuStyle`.
 
 ## Tag a draft
 

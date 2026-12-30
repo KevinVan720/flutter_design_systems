@@ -7,11 +7,7 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 
-/// A word or two about something: its kind, how it stands. It is not pressed;
-/// a choice is an `AuroraChip`.
-///
-/// A tag is grey, and says what it means in words. [active] it is lit from
-/// below, for what goes on now; a [tone] colours its words.
+/// A word or two about something, such as its state. It can't be pressed; for that, use an `AuroraChip`.
 ///
 /// ```dart
 /// const AuroraTag(label: Text('Draft'))
@@ -19,7 +15,7 @@ import 'common.dart';
 ///
 /// {@category Containers}
 class AuroraTag extends StatelessWidget {
-  /// A tag that says [label].
+  /// A tag with [label].
   const AuroraTag({
     super.key,
     required this.label,
@@ -29,21 +25,20 @@ class AuroraTag extends StatelessWidget {
     this.style,
   }) : assert(!active || tone == AuroraTone.neutral, 'a tone is not lit');
 
-  /// Its words.
+  /// The label.
   final Widget label;
 
-  /// What stands before them.
+  /// What is before the label, such as an icon.
   final Widget? icon;
 
-  /// Whether what it says goes on now.
+  /// Whether it is lit, for something that is going on now.
   final bool active;
 
-  /// What it says about its words: their colour, and a red line round what is
-  /// wrong.
+  /// What it means. It decides the colour of the text, and an error has a red outline too.
   final AuroraTone tone;
 
-  /// Its look over [AuroraThemeData.tagStyle]: the light, the face, the words, the icon, the corner and the
-  /// padding.
+  /// Its style, over [AuroraThemeData.tagStyle]: the light, the background, the text, the icon, the corners and the
+  /// space inside.
   final AuroraStyle? style;
 
   @override

@@ -9,8 +9,8 @@ import '../theme/theme.dart';
 import 'common.dart';
 import 'kit.dart';
 
-/// People who belong together: their avatars, one a little over the next, and
-/// how many more there are.
+/// The pictures of several people, each a little over the next, and how many
+/// more there are.
 ///
 /// ```dart
 /// AuroraAvatarGroup(
@@ -24,7 +24,7 @@ import 'kit.dart';
 ///
 /// {@category Containers}
 class AuroraAvatarGroup extends StatelessWidget {
-  /// [children] in a row.
+  /// A row of [children].
   const AuroraAvatarGroup({
     super.key,
     required this.children,
@@ -36,24 +36,25 @@ class AuroraAvatarGroup extends StatelessWidget {
   }) : assert(max == null || max > 0),
        assert(overlap == null || overlap >= 0 && overlap < size);
 
-  /// The avatars, each [size] wide.
+  /// The pictures, each [size] wide.
   final List<Widget> children;
 
-  /// The most that are shown; the rest are counted in one more. All when
-  /// null.
+  /// How many are shown; a last one says how many more there are. Null shows
+  /// all.
   final int? max;
 
-  /// How wide each is.
+  /// The width of each.
   final double size;
 
-  /// How much of each lies under the one before it; a seventh of [size] when
-  /// null.
+  /// How much of each is covered by the one before it; null is a seventh of
+  /// [size].
   final double? overlap;
 
-  /// Who they are, for a screen reader; each says its own when null.
+  /// The name for a screen reader; null reads each of them.
   final String? semanticLabel;
 
-  /// The look of the one that counts the rest, as an [AuroraAvatar]'s.
+  /// The style of the one that says how many more there are, as that of an
+  /// [AuroraAvatar].
   final AuroraStyle? style;
 
   @override

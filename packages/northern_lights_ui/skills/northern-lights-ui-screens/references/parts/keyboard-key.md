@@ -8,8 +8,8 @@ A keyboard key label shows which key runs a command.
 
 `AuroraKbd(label, …)`
 
-- `String label`: What stands on the key.
-- `String? semanticLabel`: Its name for a screen reader, where `label` is a sign.
+- `String label`: What is on the key.
+- `String? semanticLabel`: The name for a screen reader, if `label` is a symbol.
 
 Used with it: [`AuroraButton`](button.md).
 

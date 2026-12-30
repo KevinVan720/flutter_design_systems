@@ -17,7 +17,7 @@ A card holds one subject and its actions, apart from the rest of the page.
 - `required Widget child`: The content of the card.
 - `VoidCallback? onTap`: Called when the card is tapped. Without it the card is not a button.
 - `bool running = false`: Whether the card shows something in progress, such as a running timer.
-- `String? semanticLabel`: What a screen reader says in place of what is on it.
+- `String? semanticLabel`: The name for a screen reader, in place of what is on it.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `WidgetStatesController? statesController`: Its states, to read or to set.
 

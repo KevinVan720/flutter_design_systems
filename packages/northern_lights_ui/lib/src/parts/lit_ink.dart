@@ -5,9 +5,8 @@ import 'package:flutter/widgets.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 
-/// The colours of the light as ink: what letters and thin bars are drawn in
-/// where the light stands in them, clear enough to read in both looks. Not
-/// exported.
+/// The colours of the light for letters and thin bars, dark or light enough to
+/// read.
 List<Color> auroraLitInks(AuroraPart part) {
   final toward = part.colors.ink;
   final share = part.colors.isDark ? 0.18 : 0.26;
@@ -17,7 +16,8 @@ List<Color> auroraLitInks(AuroraPart part) {
   ];
 }
 
-/// [inks] along x from [start], once through in [length], then back again.
+/// A gradient of [inks] along x. It starts at [start], takes [length], and then
+/// goes back.
 ui.Shader auroraInkShader(List<Color> inks, double start, double length) =>
     ui.Gradient.linear(Offset(start, 0), Offset(start + length, 0), inks, [
       for (var i = 0; i < inks.length; i++) i / (inks.length - 1),

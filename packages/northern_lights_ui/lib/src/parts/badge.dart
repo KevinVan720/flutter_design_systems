@@ -8,7 +8,7 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 
-/// A small count or a dot, alone or on the corner of [child].
+/// A number or a dot, alone or at the corner of [child].
 ///
 /// ```dart
 /// AuroraBadge(
@@ -35,24 +35,22 @@ class AuroraBadge extends StatelessWidget {
     this.style,
   }) : assert(!active || tone == AuroraTone.neutral, 'a tone is not lit');
 
-  /// The count, in the reader's digits; null for a dot.
+  /// The number, as text; null shows a dot.
   final String? label;
 
-  /// What it stands on the corner of.
+  /// What it is at the corner of; null shows the badge alone.
   final Widget? child;
 
-  /// What it says about the count.
+  /// What it means; it decides the colour.
   final AuroraTone tone;
 
-  /// Whether it is lit from below: something new, or going on now. One in a
-  /// place. Without light it has a line round it.
+  /// Whether it is lit, for something new or something that is running. Light only one at a time.
   final bool active;
 
-  /// What a screen reader hears in place of [label]. A dot says nothing
-  /// without it.
+  /// The name for a screen reader; null reads the [label]. A dot needs one to be read.
   final String? semanticLabel;
 
-  /// Its look over [AuroraThemeData.badgeStyle]: the light, the face and the words.
+  /// Its style, over [AuroraThemeData.badgeStyle]: the light, the background, the text and the space inside.
   final AuroraStyle? style;
 
   @override

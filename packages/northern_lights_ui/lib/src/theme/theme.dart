@@ -24,8 +24,8 @@ import 'strong.dart';
 import 'style.dart';
 import 'text_theme.dart';
 
-/// Northern Lights' theme: its greys, its eight colours of light, how much of
-/// them shows, its type, and one look for each kind of part.
+/// The theme of Northern Lights: its colours, its light, its text styles, and a
+/// style for each kind of component.
 ///
 /// ```dart
 /// AuroraApp(
@@ -42,7 +42,7 @@ import 'text_theme.dart';
 /// {@category Theme}
 @immutable
 class AuroraThemeData with Diagnosticable {
-  /// Every value given.
+  /// A theme with all values.
   AuroraThemeData({
     required this.colors,
     required this.textTheme,
@@ -122,7 +122,7 @@ class AuroraThemeData with Diagnosticable {
     this.boardStyle,
   }) : glyphs = glyphs ?? auroraGlyphs;
 
-  /// The dark look, where the colours are light.
+  /// The dark theme.
   factory AuroraThemeData.dark({
     AuroraLights lights = AuroraLights.boreal,
     AuroraEffects effects = AuroraEffects.full,
@@ -278,7 +278,7 @@ class AuroraThemeData with Diagnosticable {
     boardStyle: boardStyle,
   );
 
-  /// The light look: the colours lie on white as pigment.
+  /// The light theme.
   factory AuroraThemeData.light({
     AuroraLights lights = AuroraLights.boreal,
     AuroraEffects effects = AuroraEffects.full,
@@ -434,244 +434,244 @@ class AuroraThemeData with Diagnosticable {
     boardStyle: boardStyle,
   );
 
-  /// The greys and inks.
+  /// The colours without the light.
   final AuroraColors colors;
 
-  /// The type.
+  /// The text styles.
   final AuroraTextTheme textTheme;
 
-  /// The eight colours that live in every edge.
+  /// The eight colours of the light.
   final AuroraLights lights;
 
-  /// What the light does; a value left null is [AuroraEffects.full]'s.
+  /// The settings of the light. A value of null is that of
+  /// [AuroraEffects.full].
   final AuroraEffects effects;
 
-  /// The glyphs ui_core's parts draw.
+  /// The icons that ui_core's widgets show.
   final RawGlyphs glyphs;
 
-  /// Every [AuroraButton]'s look.
+  /// The default style of every [AuroraButton].
   final AuroraStyle? buttonStyle;
 
-  /// Every [AuroraIconButton]'s look.
+  /// The default style of every [AuroraIconButton].
   final AuroraStyle? iconButtonStyle;
 
-  /// Every [AuroraTextField]'s look.
+  /// The default style of every [AuroraTextField].
   final AuroraStyle? textFieldStyle;
 
-  /// Every [AuroraCheckbox]'s look.
+  /// The default style of every [AuroraCheckbox].
   final AuroraStyle? checkboxStyle;
 
-  /// Every [AuroraRadio]'s look.
+  /// The default style of every [AuroraRadio].
   final AuroraStyle? radioStyle;
 
-  /// Every [AuroraSwitch]'s look.
+  /// The default style of every [AuroraSwitch].
   final AuroraStyle? switchStyle;
 
-  /// Every [AuroraSlider]'s look.
+  /// The default style of every [AuroraSlider].
   final AuroraStyle? sliderStyle;
 
-  /// Every [AuroraSelect]'s field.
+  /// The default style of the field of every [AuroraSelect].
   final AuroraStyle? selectStyle;
 
-  /// Every menu's look: an [AuroraMenu]'s and an [AuroraSelect]'s.
+  /// The default style of every menu, of [AuroraMenu] and [AuroraSelect].
   final AuroraStyle? menuStyle;
 
-  /// Every [AuroraTabBar]'s look.
+  /// The default style of every [AuroraTabBar].
   final AuroraStyle? tabStyle;
 
-  /// Every [AuroraSegmentedButton]'s look.
+  /// The default style of every [AuroraSegmentedButton].
   final AuroraStyle? segmentedStyle;
 
-  /// Every [AuroraChip]'s look.
+  /// The default style of every [AuroraChip].
   final AuroraStyle? chipStyle;
 
-  /// Every [AuroraCard]'s look.
+  /// The default style of every [AuroraCard].
   final AuroraStyle? cardStyle;
 
-  /// Every [AuroraListTile]'s look.
+  /// The default style of every [AuroraListTile].
   final AuroraStyle? listTileStyle;
 
-  /// Every [AuroraDialog]'s look.
+  /// The default style of every [AuroraDialog].
   final AuroraStyle? dialogStyle;
 
-  /// Every toast's look.
+  /// The default style of every toast.
   final AuroraStyle? toastStyle;
 
-  /// Every [AuroraProgressBar]'s and [AuroraSpinner]'s look.
+  /// The default style of [AuroraProgressBar] and [AuroraSpinner].
   final AuroraStyle? progressStyle;
 
-  /// Every [AuroraScaffold]'s places.
+  /// The default style of the navigation of every [AuroraScaffold].
   final AuroraStyle? navigationStyle;
 
-  /// Every [AuroraAvatar]'s look.
+  /// The default style of every [AuroraAvatar].
   final AuroraStyle? avatarStyle;
 
-  /// How every [AuroraSwap] moves: its [RawStyle.motion].
+  /// The default style of every [AuroraSwap]. Uses only [RawStyle.motion].
   final AuroraStyle? swapStyle;
 
-  /// How the rows of every [AuroraAnimatedRows] move: its [RawStyle.motion].
+  /// The default style of every [AuroraAnimatedRows]. Uses only
+  /// [RawStyle.motion].
   final AuroraStyle? animatedRowsStyle;
 
-  /// How the digits of every [AuroraCounter] move: its [RawStyle.motion].
+  /// The default style of every [AuroraCounter]. Uses only [RawStyle.motion].
   final AuroraStyle? counterStyle;
 
-  /// Every [AuroraArrivingText]'s look.
+  /// The default style of every [AuroraArrivingText].
   final AuroraStyle? arrivingTextStyle;
 
-  /// The look of every [AuroraFollowEnd]'s button.
+  /// The default style of the button of every [AuroraFollowEnd].
   final AuroraStyle? followEndStyle;
 
-  /// Every [AuroraWorkMark]'s look.
+  /// The default style of every [AuroraWorkMark].
   final AuroraStyle? workMarkStyle;
 
-  /// Every [AuroraCodeBlock]'s look.
+  /// The default style of every [AuroraCodeBlock].
   final AuroraStyle? codeBlockStyle;
 
-  /// Every [AuroraSoundBars]' look.
+  /// The default style of every [AuroraSoundBars].
   final AuroraStyle? soundBarsStyle;
 
-  /// Every [AuroraSlideToConfirm]'s and [AuroraHoldToConfirm]'s look.
+  /// The default style of [AuroraSlideToConfirm] and [AuroraHoldToConfirm].
   final AuroraStyle? confirmStyle;
 
-  /// The list of every [AuroraMentions], over [menuStyle], and its pieces'
-  /// light.
+  /// The default style of every [AuroraMentions], over [menuStyle].
   final AuroraStyle? mentionsStyle;
 
-  /// The buttons of every image viewer ([showAuroraImageViewer]).
+  /// The default style of the buttons in the image viewer.
   final AuroraStyle? imageViewerStyle;
 
-  /// The cards of every [AuroraBoard].
+  /// The default style of the cards of every [AuroraBoard].
   final AuroraStyle? boardStyle;
 
-  /// Every [AuroraDisclosure]'s and [AuroraAccordion]'s look.
+  /// The default style of [AuroraDisclosure] and [AuroraAccordion].
   final AuroraStyle? disclosureStyle;
 
-  /// Every [AuroraListGroup]'s look.
+  /// The default style of every [AuroraListGroup].
   final AuroraStyle? listGroupStyle;
 
-  /// Every [AuroraSectionHeader]'s words.
+  /// The default style of every [AuroraSectionHeader].
   final AuroraStyle? sectionHeaderStyle;
 
-  /// Every [AuroraBadge]'s look.
+  /// The default style of every [AuroraBadge].
   final AuroraStyle? badgeStyle;
 
-  /// Every [AuroraTag]'s look.
+  /// The default style of every [AuroraTag].
   final AuroraStyle? tagStyle;
 
-  /// Every [AuroraMedia]'s frame.
+  /// The default style of every [AuroraMedia].
   final AuroraStyle? mediaStyle;
 
-  /// Every [AuroraDescriptionList]'s words.
+  /// The default style of every [AuroraDescriptionList].
   final AuroraStyle? descriptionListStyle;
 
-  /// Every [AuroraTimeline]'s look.
+  /// The default style of every [AuroraTimeline].
   final AuroraStyle? timelineStyle;
 
-  /// Every [AuroraTable]'s look.
+  /// The default style of every [AuroraTable].
   final AuroraStyle? tableStyle;
 
-  /// Every [AuroraDataTable]'s look.
+  /// The default style of every [AuroraDataTable].
   final AuroraStyle? dataTableStyle;
 
-  /// Every [AuroraTree]'s rows.
+  /// The default style of every [AuroraTree].
   final AuroraStyle? treeStyle;
 
-  /// Every [AuroraReorderableList]'s look.
+  /// The default style of every [AuroraReorderableList].
   final AuroraStyle? reorderableListStyle;
 
-  /// Every [AuroraSwipeActions]' look.
+  /// The default style of every [AuroraSwipeActions].
   final AuroraStyle? swipeActionsStyle;
 
-  /// Every [AuroraRefreshIndicator]'s look.
+  /// The default style of every [AuroraRefreshIndicator].
   final AuroraStyle? refreshIndicatorStyle;
 
-  /// Every [AuroraScrollArea]'s bar.
+  /// The default style of every [AuroraScrollArea].
   final AuroraStyle? scrollAreaStyle;
 
-  /// Every [AuroraSplitView]'s divider.
+  /// The default style of every [AuroraSplitView].
   final AuroraStyle? splitViewStyle;
 
-  /// Every [AuroraCarousel]'s look.
+  /// The default style of every [AuroraCarousel].
   final AuroraStyle? carouselStyle;
 
-  /// Every [AuroraChatBubble]'s look.
+  /// The default style of every [AuroraChatBubble].
   final AuroraStyle? chatBubbleStyle;
 
-  /// Every [AuroraStatusView]'s look.
+  /// The default style of every [AuroraStatusView].
   final AuroraStyle? statusViewStyle;
 
-  /// Every [AuroraSkeleton]'s look.
+  /// The default style of every [AuroraSkeleton].
   final AuroraStyle? skeletonStyle;
 
-  /// Every [AuroraMeter]'s look.
+  /// The default style of every [AuroraMeter].
   final AuroraStyle? meterStyle;
 
-  /// Every chart's look, and an [AuroraGauge]'s, an [AuroraHeatmap]'s and
-  /// an [AuroraSparkline]'s.
+  /// The default style of every chart, and of [AuroraGauge], [AuroraHeatmap]
+  /// and [AuroraSparkline].
   final AuroraStyle? chartStyle;
 
-  /// Every [AuroraStat]'s look.
+  /// The default style of every [AuroraStat].
   final AuroraStyle? statStyle;
 
-  /// Every [AuroraFloatingActionButton]'s look.
+  /// The default style of every [AuroraFloatingActionButton].
   final AuroraStyle? floatingActionButtonStyle;
 
-  /// Every [AuroraLink]'s and [AuroraBreadcrumb]'s words.
+  /// The default style of [AuroraLink] and [AuroraBreadcrumb].
   final AuroraStyle? linkStyle;
 
-  /// Every [AuroraToggleGroup]'s look.
+  /// The default style of every [AuroraToggleGroup].
   final AuroraStyle? toggleGroupStyle;
 
-  /// Every [AuroraToolbar]'s bar.
+  /// The default style of every [AuroraToolbar].
   final AuroraStyle? toolbarStyle;
 
-  /// Every [AuroraAppBar]'s bar.
+  /// The default style of every [AuroraAppBar].
   final AuroraStyle? appBarStyle;
 
-  /// Every [AuroraPagination]'s look.
+  /// The default style of every [AuroraPagination].
   final AuroraStyle? paginationStyle;
 
-  /// Every [AuroraPageDots]' look.
+  /// The default style of every [AuroraPageDots].
   final AuroraStyle? pageDotsStyle;
 
-  /// Every [AuroraStepProgress]' look.
+  /// The default style of every [AuroraStepProgress].
   final AuroraStyle? stepProgressStyle;
 
-  /// Every [AuroraTooltip]'s look.
+  /// The default style of every [AuroraTooltip].
   final AuroraStyle? tooltipStyle;
 
-  /// Every [AuroraPopover]'s, [AuroraHoverCard]'s and [AuroraTour]'s
-  /// card.
+  /// The default style of [AuroraPopover], [AuroraHoverCard] and [AuroraTour].
   final AuroraStyle? popoverStyle;
 
-  /// Every sheet's look: an [AuroraSheet]'s, an [AuroraSideSheet]'s and an
-  /// [AuroraActionSheet]'s.
+  /// The default style of [AuroraSheet], [AuroraSideSheet] and
+  /// [AuroraActionSheet].
   final AuroraStyle? sheetStyle;
 
-  /// Every [AuroraBanner]'s look.
+  /// The default style of every [AuroraBanner].
   final AuroraStyle? bannerStyle;
 
-  /// Every [AuroraCommandPalette]'s look.
+  /// The default style of every [AuroraCommandPalette].
   final AuroraStyle? commandPaletteStyle;
 
-  /// Every [AuroraCalendar]'s look, in the date pickers too.
+  /// The default style of every [AuroraCalendar].
   final AuroraStyle? calendarStyle;
 
-  /// Every [AuroraRulerPicker]'s, [AuroraDialPicker]'s and
-  /// [AuroraWheelPicker]'s look.
+  /// The default style of [AuroraRulerPicker], [AuroraDialPicker] and
+  /// [AuroraWheelPicker].
   final AuroraStyle? pickerStyle;
 
-  /// Every [AuroraRating]'s look.
+  /// The default style of every [AuroraRating].
   final AuroraStyle? ratingStyle;
 
-  /// Every [AuroraFileUpload]'s look.
+  /// The default style of every [AuroraFileUpload].
   final AuroraStyle? fileUploadStyle;
 
-  /// Whether this is the dark look.
+  /// Whether it is a dark theme.
   bool get isDark => colors.isDark;
 
-  /// A copy with the values given changed. New [colors] with no [textTheme]
-  /// recolour the text and keep its sizes, weights and typeface.
+  /// A copy with the given values replaced. New [colors] without a [textTheme]
+  /// change only the colours of the text.
   AuroraThemeData copyWith({
     AuroraColors? colors,
     AuroraTextTheme? textTheme,
@@ -833,8 +833,7 @@ class AuroraThemeData with Diagnosticable {
     fileUploadStyle: fileUploadStyle ?? this.fileUploadStyle,
   );
 
-  /// Between [a] and [b] by [t]: colours, type, the light and the parts' styles
-  /// blend; the glyphs switch at the middle.
+  /// Between [a] and [b] at [t]. The icons change at the middle.
   static AuroraThemeData lerp(AuroraThemeData a, AuroraThemeData b, double t) {
     if (identical(a, b)) return a;
     AuroraStyle? s(AuroraStyle? x, AuroraStyle? y) => RawStyle.lerp(x, y, t);
@@ -1020,23 +1019,22 @@ class AuroraThemeData with Diagnosticable {
   }
 }
 
-/// Gives a subtree Northern Lights' theme.
+/// Sets the theme of Northern Lights for [child].
 ///
 /// {@category Theme}
 class AuroraTheme extends StatelessWidget {
-  /// The look in [data] for [child].
+  /// The theme [data] for [child].
   const AuroraTheme({super.key, required this.data, required this.child});
 
   /// The theme.
   final AuroraThemeData data;
 
-  /// What wears it.
+  /// What has this theme.
   final Widget child;
 
-  /// The least targets of Northern Lights' parts: 44 by 44 for a finger, 24
-  /// by 24 for a pointer. A part drawn smaller takes a tap over that much round
-  /// it. [AuroraTheme] declares them unless a `RawTapTargetScope` over it
-  /// declares the app's own:
+  /// The smallest size that can be pressed: 44 by 44 for a finger, 24 by 24 for
+  /// a mouse. What is drawn smaller can be pressed around it too. For another
+  /// size, put a `RawTapTargetScope` above the [AuroraTheme]:
   ///
   /// ```dart
   /// RawTapTargetScope(targets: RawTapTargets.material, child: AuroraApp(home: home))
@@ -1045,15 +1043,15 @@ class AuroraTheme extends StatelessWidget {
 
   static final AuroraThemeData _fallback = AuroraThemeData.dark();
 
-  /// The theme above [context], or the dark one when there is none.
+  /// The nearest theme, or the dark one if there is none.
   static AuroraThemeData of(BuildContext context) =>
       maybeOf(context) ?? _fallback;
 
-  /// The theme above [context], or null.
+  /// The nearest theme, or null.
   static AuroraThemeData? maybeOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<_AuroraScope>()?.data;
 
-  /// [glyph] as the theme in [context] draws it.
+  /// The icon that the theme of [context] has for [glyph].
   static Widget glyph(BuildContext context, RawGlyph glyph) =>
       of(context).glyphs.build(context, glyph);
 

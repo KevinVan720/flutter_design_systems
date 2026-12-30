@@ -4,9 +4,7 @@ import 'package:ui_core/ui_core.dart';
 import 'chip.dart';
 import 'select.dart' show AuroraMenuRow;
 
-/// A calendar with ranges to choose by their names, "Last 7 days": in a list
-/// beside its months, or in a row over them where there is no room for it. Not
-/// exported.
+/// A calendar with ranges that can be chosen by a name.
 class AuroraNamedRanges extends StatelessWidget {
   /// The [ranges] of [calendar], whose [months] months are [width] wide.
   const AuroraNamedRanges({
@@ -19,16 +17,16 @@ class AuroraNamedRanges extends StatelessWidget {
     required this.calendar,
   });
 
-  /// What the calendar shows and has chosen.
+  /// What is shown and chosen.
   final RawCalendarController controller;
 
   /// The ranges.
   final List<RawNamedDateRange> ranges;
 
-  /// How many months show.
+  /// How many months are shown.
   final int months;
 
-  /// How wide they are at their widest.
+  /// Their greatest width.
   final double width;
 
   /// Called with the range that is pressed.
@@ -37,7 +35,7 @@ class AuroraNamedRanges extends StatelessWidget {
   /// The months.
   final Widget calendar;
 
-  /// The room the list takes beside the months.
+  /// The width of the list beside the months.
   static const double room = 200;
 
   static const double _gap = 16;

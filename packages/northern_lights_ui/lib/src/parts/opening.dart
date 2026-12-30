@@ -5,12 +5,9 @@ import '../light/face.dart';
 import '../light/surface.dart';
 import 'common.dart';
 
-/// A piece that stands over the page and opens with [animation]: its grey
-/// comes first, then what is on it from under a cover of the same grey, its
-/// light last. No part of it is drawn through a layer of its own, whose
-/// shaders would have to be built at the first opening. Not exported.
+/// A surface above the page that opens with [animation], such as a menu.
 class AuroraOpening extends StatefulWidget {
-  /// Opens [child] on a piece with [face].
+  /// Opens [child] on a surface that looks like [face].
   const AuroraOpening({
     super.key,
     required this.part,
@@ -19,13 +16,13 @@ class AuroraOpening extends StatefulWidget {
     required this.child,
   });
 
-  /// The part it belongs to.
+  /// The component it belongs to.
   final AuroraPart part;
 
-  /// Its face when it is open.
+  /// How it looks when it is open.
   final AuroraFace face;
 
-  /// How open it is; always, when null.
+  /// How far it is open; null is always open.
   final Animation<double>? animation;
 
   /// What is on it.

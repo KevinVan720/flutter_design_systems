@@ -7,13 +7,12 @@ import '../theme/theme.dart';
 import 'common.dart';
 import 'slider.dart' show AuroraValueTrack, auroraKnob;
 
-/// Where the two knobs of an [AuroraRangeSlider] stand: its `start` and its
-/// `end`.
+/// The `start` and the `end` of an [AuroraRangeSlider].
 ///
 /// {@category Inputs}
 typedef AuroraRangeValues = RawRangeValues;
 
-/// A slider with two knobs, for the part between them.
+/// A slider with two knobs, for a range of values.
 ///
 /// ```dart
 /// AuroraRangeSlider(
@@ -28,7 +27,7 @@ typedef AuroraRangeValues = RawRangeValues;
 ///
 /// {@category Inputs}
 class AuroraRangeSlider extends StatelessWidget {
-  /// A slider from the start to the end of [values].
+  /// A slider with the range [values].
   const AuroraRangeSlider({
     super.key,
     required this.values,
@@ -45,41 +44,41 @@ class AuroraRangeSlider extends StatelessWidget {
     this.style,
   }) : assert(min < max, 'min is below max');
 
-  /// Where the two knobs stand.
+  /// The chosen range.
   final AuroraRangeValues values;
 
-  /// Called with both as one moves; null turns the slider off.
+  /// Called with the new range while a knob moves; null disables it.
   final ValueChanged<AuroraRangeValues>? onChanged;
 
-  /// The least value.
+  /// The lowest value.
   final double min;
 
-  /// The greatest value.
+  /// The highest value.
   final double max;
 
-  /// How many steps it has; null: none.
+  /// How many steps it has; null for none.
   final int? divisions;
 
-  /// The least room between the two.
+  /// The smallest distance between the two values.
   final double minGap;
 
-  /// The first knob's name for a screen reader.
+  /// The name of the first knob for a screen reader.
   final String? startLabel;
 
-  /// The second knob's name for a screen reader.
+  /// The name of the second knob for a screen reader.
   final String? endLabel;
 
-  /// What a screen reader says for a value.
+  /// What a screen reader reads for a value.
   final String Function(double value)? semanticFormatterCallback;
 
-  /// Called as a drag begins.
+  /// Called when a drag starts.
   final ValueChanged<AuroraRangeValues>? onChangeStart;
 
-  /// Called as a drag ends.
+  /// Called when a drag ends.
   final ValueChanged<AuroraRangeValues>? onChangeEnd;
 
-  /// Its look over [AuroraThemeData.sliderStyle]: the light, the bar's and the
-  /// knobs' colours.
+  /// Its style, over [AuroraThemeData.sliderStyle]: the light, and the colours
+  /// of the bar and the knobs.
   final AuroraStyle? style;
 
   static const double _knob = 20;

@@ -1,20 +1,20 @@
 ## What it stands on
 
-`AuroraCard`, a quiet grey panel, or the bare page; never a card in a card.
+An `AuroraCard`, which is a grey panel, or the page itself; never a card in a card.
 
 ## Colours
 
-Greys without a tint. Colour is light, on the chosen or a value's end.
+Greys without a tint. Colour is only light, on what is chosen or at the end of a value.
 
 - Main shape: a column `theme.colors.bar`, a line `theme.colors.ink`, a ring `theme.colors.value`.
 - More kinds: greys from `Color.lerp(theme.colors.bar, theme.colors.ink, .6)`, the first, to .1. How much: 0 to .72.
-- Empty part: `theme.colors.tray` behind pieces; `theme.colors.track` behind one value and in a ring.
+- What is empty: `theme.colors.tray` behind pieces; `theme.colors.track` behind one value and in a ring.
 - Chosen: a `piece` in `theme.colors.lit` with an edge of .16, and `lit` above it. Without light it is
   `theme.colors.ink`.
 - Now: `theme.colors.ink`, a line 2 wide across a band or ring, a knob on a curve.
 - Good: `theme.colors.success`. Late or low: `theme.colors.warning`. Bad: `theme.colors.danger`. Flat, never lit.
 - Grid and axis: `theme.colors.rule`, 1 wide, across only.
-- Words: `theme.colors.ink` for a figure, `theme.colors.inkMuted` for the rest.
+- Text: `theme.colors.ink` for a number, `theme.colors.inkMuted` for the rest.
 
 ## Line, ends, corners, fill
 
@@ -93,7 +93,7 @@ void curve(
 }
 
 /// The light of what is chosen, for a [Stack] above the painting: it rises
-/// from the foot of any closed [shape].
+/// from the lower end of any closed [shape].
 Widget lit(AuroraThemeData theme, Path shape) {
   final box = shape.getBounds(), high = (box.height * .8).clamp(26.0, 72.0);
   return Positioned.fromRect(
@@ -128,15 +128,15 @@ class _Cut extends CustomClipper<Path> {
 ```
 
 - A line: 1.75 wide, straight from point to point.
-- A column: .86 of its step, at most 32 wide; corners .32 of its width, at most 8, at its foot too; lit from its top,
+- A column: .86 of its step, at most 32 wide; corners .32 of its width, at most 8, at its lower end too; lit from its top,
   `fromTop: true` on the `AuroraFlare` in `lit`.
 - A tray of pieces: 20 high, corners 9; the pieces 3 inside it, 2 apart, corners 6. Cells: 3 apart, corners 5.
 - A ring for one value is `AuroraGauge`: 7 thick, round ends, lit at its end. A day's ring is as thick.
-  Of parts: .115 of its size thick, the parts 2.5 apart, corners 4.5.
+  Of several shares: .115 of its size thick, the shares 2.5 apart, corners 4.5.
 
 ## Words
 
-- Large figure: `theme.textTheme.headline`, 3 below its label in `theme.textTheme.secondary`; in a ring the label is
+- Large number: `theme.textTheme.headline`, 3 below its label in `theme.textTheme.secondary`; in a ring the label is
   below.
 - A scale: `theme.textTheme.caption`, 8 below the drawing; values at its start.
 

@@ -13,7 +13,7 @@ import 'text_field.dart';
 
 export 'package:ui_core/ui_core.dart' show RawPopoverAlign;
 
-/// How a menu, a dialog or a toast opens: quickly, and goes quicker.
+/// How a menu, a dialog or a toast opens and closes.
 const RawMotion auroraOpeningMotion = RawMotion.timed(
   duration: Duration(milliseconds: 190),
   reverseDuration: Duration(milliseconds: 120),
@@ -21,29 +21,29 @@ const RawMotion auroraOpeningMotion = RawMotion.timed(
   reverseCurve: Curves.easeIn,
 );
 
-/// One choice of an [AuroraSelect].
+/// An option of an [AuroraSelect].
 ///
 /// {@category Inputs}
 @immutable
 class AuroraSelectItem<T> {
-  /// The choice [value], shown as [label].
+  /// An option for [value], called [label].
   const AuroraSelectItem({
     required this.value,
     required this.label,
     this.enabled = true,
   });
 
-  /// What it stands for.
+  /// The value it stands for.
   final T value;
 
-  /// Its words.
+  /// Its label.
   final String label;
 
   /// Whether it can be chosen.
   final bool enabled;
 }
 
-/// A field that opens a menu of choices and holds one.
+/// A field that opens a menu for choosing one option.
 ///
 /// ```dart
 /// AuroraSelect<Role>(
@@ -59,7 +59,7 @@ class AuroraSelectItem<T> {
 ///
 /// {@category Inputs}
 class AuroraSelect<T extends Object> extends StatelessWidget {
-  /// The choices [items], at [value].
+  /// A field with [items], of which that of [value] is chosen.
   const AuroraSelect({
     super.key,
     required this.items,
@@ -76,13 +76,13 @@ class AuroraSelect<T extends Object> extends StatelessWidget {
     this.menuStyle,
   });
 
-  /// The choices, in order.
+  /// The options in their order.
   final List<AuroraSelectItem<T>> items;
 
-  /// The one chosen; null for none yet.
+  /// The chosen value; null for none.
   final T? value;
 
-  /// Called with the choice made; null turns it off.
+  /// Called with the new value; null disables it.
   final ValueChanged<T>? onChanged;
 
   /// The label above it.
@@ -94,7 +94,7 @@ class AuroraSelect<T extends Object> extends StatelessWidget {
   /// The help text under it.
   final String? helperText;
 
-  /// The error text under it, shown instead of [helperText].
+  /// The error text under it, in place of [helperText].
   final String? errorText;
 
   /// Whether it has to be filled in.
@@ -106,11 +106,12 @@ class AuroraSelect<T extends Object> extends StatelessWidget {
   /// Its states, to read or to set.
   final WidgetStatesController? statesController;
 
-  /// The field's look over [AuroraThemeData.selectStyle]: the light, the
-  /// well, the words, the chevron, the corner, the padding and the cursor.
+  /// The style of the field, over [AuroraThemeData.selectStyle]: the light, the
+  /// background, the text, the arrow, the corners, the space inside, the
+  /// smallest size and the mouse cursor.
   final AuroraStyle? style;
 
-  /// The menu's look over [AuroraThemeData.menuStyle].
+  /// The style of the menu, over [AuroraThemeData.menuStyle].
   final AuroraStyle? menuStyle;
 
   String _label(T option) {
@@ -195,7 +196,7 @@ class AuroraSelect<T extends Object> extends StatelessWidget {
   }
 }
 
-/// The panel a menu stands on: lit from the edge toward what opened it.
+/// The panel of a menu.
 class AuroraMenuPanel extends StatelessWidget {
   /// A panel that opens with [animation].
   const AuroraMenuPanel({
@@ -207,16 +208,16 @@ class AuroraMenuPanel extends StatelessWidget {
     required this.child,
   });
 
-  /// How open it is.
+  /// How far it is open.
   final Animation<double>? animation;
 
-  /// Whether it stands over what opened it.
+  /// Whether it is above what opened it.
   final bool above;
 
-  /// Whether the side toward what opened it is lit.
+  /// Whether the edge next to what opened it is lit.
   final bool lit;
 
-  /// Its look over [AuroraThemeData.menuStyle].
+  /// Its style, over [AuroraThemeData.menuStyle].
   final AuroraStyle? style;
 
   /// The rows.
@@ -251,8 +252,7 @@ class AuroraMenuPanel extends StatelessWidget {
   }
 }
 
-/// A row of a menu: a grey piece under the pointer or the keyboard, a tick
-/// on the one chosen.
+/// A row of a menu.
 class AuroraMenuRow extends StatelessWidget {
   /// A row in [states].
   const AuroraMenuRow({
@@ -266,25 +266,25 @@ class AuroraMenuRow extends StatelessWidget {
     this.style,
   });
 
-  /// Its words.
+  /// The label.
   final Widget label;
 
   /// Its states.
   final Set<WidgetState> states;
 
-  /// Whether it is the one chosen.
+  /// Whether it is the chosen one, which has a check mark.
   final bool chosen;
 
-  /// An icon before the words.
+  /// The icon before the label.
   final Widget? leading;
 
-  /// A key or an icon after them.
+  /// What is after the label, such as a shortcut.
   final Widget? trailing;
 
-  /// Whether it destroys something.
+  /// Whether it deletes something: its label is red.
   final bool isDestructiveAction;
 
-  /// Its look over [AuroraThemeData.menuStyle].
+  /// Its style, over [AuroraThemeData.menuStyle].
   final AuroraStyle? style;
 
   @override
@@ -350,12 +350,12 @@ class AuroraMenuRow extends StatelessWidget {
   }
 }
 
-/// One row of an [AuroraMenu]: an action, or a line between actions.
+/// An entry of a menu: an action, a menu of its own, or a line between entries.
 ///
 /// {@category Actions}
 typedef AuroraMenuEntry = RawMenuEntry;
 
-/// A menu of actions that opens from what [builder] draws.
+/// A menu that a button opens.
 ///
 /// ```dart
 /// AuroraMenu(
@@ -378,7 +378,7 @@ typedef AuroraMenuEntry = RawMenuEntry;
 ///
 /// {@category Actions}
 class AuroraMenu extends StatelessWidget {
-  /// A menu of [entries].
+  /// A menu with [entries].
   const AuroraMenu({
     super.key,
     required this.entries,
@@ -388,20 +388,20 @@ class AuroraMenu extends StatelessWidget {
     this.style,
   });
 
-  /// The rows, in order.
+  /// The entries in their order.
   final List<AuroraMenuEntry> entries;
 
-  /// Draws what opens it.
+  /// Builds the button. Open the menu with `anchor.toggle`.
   final Widget Function(BuildContext context, RawOverlayAnchor anchor) builder;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// How it lines up with what opens it: with its start, its middle or its end.
+  /// Whether it lines up with the start, the middle or the end of the button.
   final RawPopoverAlign align;
 
-  /// Its look over [AuroraThemeData.menuStyle]: the light, the panel, the
-  /// words and the icons.
+  /// Its style, over [AuroraThemeData.menuStyle]: the light, the panel, the
+  /// text, the icons and the space inside.
   final AuroraStyle? style;
 
   @override
@@ -466,9 +466,8 @@ class AuroraMenu extends StatelessWidget {
   }
 }
 
-/// The row of [entry] in a menu; one with a menu of its own ends in an arrow.
-/// With [icons] a row without an icon keeps its room, so that the words line
-/// up. Not exported.
+/// The row of [entry] in a menu. With [icons], a row without an icon leaves
+/// space for one, so that the labels line up.
 Widget auroraMenuEntryRow(
   AuroraMenuEntry entry,
   Set<WidgetState> states, {
@@ -488,7 +487,7 @@ Widget auroraMenuEntryRow(
   style: style,
 );
 
-/// The piece the rows of a menu stand on. Not exported.
+/// The rows of a menu.
 Widget auroraMenuList(
   RawPopoverInfo info,
   List<Widget> rows, {
@@ -518,9 +517,9 @@ Widget auroraMenuList(
   ),
 );
 
-/// A line between two groups of a menu's rows. Not exported.
+/// The line between two groups of entries.
 class AuroraMenuLine extends StatelessWidget {
-  /// The line.
+  /// A line.
   const AuroraMenuLine({super.key});
 
   @override
@@ -533,8 +532,8 @@ class AuroraMenuLine extends StatelessWidget {
   );
 }
 
-/// The closed field of a select or a date: what is chosen, and [icon]. Not
-/// exported.
+/// The closed field of a select or a date picker, with what is chosen and
+/// [icon].
 Widget auroraChoiceField(
   BuildContext context,
   List<AuroraStyle?> layers,

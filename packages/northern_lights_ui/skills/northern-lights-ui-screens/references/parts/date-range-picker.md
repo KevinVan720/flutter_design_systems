@@ -23,10 +23,10 @@ A date range picker takes a first and a last day.
 - `String? errorText`: An error message under the field. The outline turns red.
 - `bool required = false`: Whether it has to be filled in.
 - `DateTime? currentDate`: The day marked as today. Null uses the device's date.
-- `bool Function(DateTime)? selectableDayPredicate`: Whether a day can be chosen; all can when null.
+- `bool Function(DateTime)? selectableDayPredicate`: Whether a day can be chosen; null allows all.
 - `List<RawNamedDateRange> namedRanges = const []`: Ranges to choose by their names, such as “Last 7 days”.
 - `FocusNode? focusNode`: The focus node of the field.
-- `AuroraStyle? calendarStyle`: The calendar's look over `AuroraThemeData.calendarStyle`.
+- `AuroraStyle? calendarStyle`: The style of the calendar, over `AuroraThemeData.calendarStyle`.
 
 ## Its pieces
 

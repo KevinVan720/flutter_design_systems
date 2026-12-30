@@ -8,10 +8,9 @@ import 'common.dart';
 import 'disclosure.dart';
 import 'list_group.dart';
 
-/// Rows that open, on one panel, with a hairline between them.
+/// Several [AuroraDisclosure]s below each other, of which one or, with [multiple], several can be open.
 ///
-/// Its children are [AuroraDisclosure]s, each with a [AuroraDisclosure.value]
-/// of its own. The arrow keys, Home and End go from one to the next.
+/// Give each an [AuroraDisclosure.value]. With a keyboard, the arrow keys move between them.
 ///
 /// ```dart
 /// AuroraAccordion<String>(
@@ -34,7 +33,7 @@ import 'list_group.dart';
 ///
 /// {@category Containers}
 class AuroraAccordion<T> extends StatelessWidget {
-  /// [children] on a panel.
+  /// A list of [children].
   const AuroraAccordion({
     super.key,
     required this.children,
@@ -47,28 +46,28 @@ class AuroraAccordion<T> extends StatelessWidget {
     this.style,
   });
 
-  /// The rows, from the top.
+  /// The sections.
   final List<Widget> children;
 
-  /// Which are open; its own state when null.
+  /// The open sections, if you keep the state yourself; null lets it keep its own.
   final Set<T>? expanded;
 
-  /// Which are open at first, while it keeps its own state.
+  /// The sections that are open at first, if you don't give [expanded].
   final Set<T> initiallyExpanded;
 
-  /// Called with those that are open once a press opens or closes one.
+  /// Called with the open sections when one opens or closes.
   final ValueChanged<Set<T>>? onExpansionChanged;
 
-  /// Whether more than one can be open.
+  /// Whether several can be open at once.
   final bool multiple;
 
-  /// Whether the one open can be closed, where only one can be.
+  /// Whether the open one can be closed, where only one can be open.
   final bool collapsible;
 
-  /// Whether it brings its panel; without one it stands on what is round it.
+  /// Whether it has a panel around it.
   final bool framed;
 
-  /// Its look over [AuroraThemeData.listGroupStyle]: the panel, the corner and the padding round the rows.
+  /// Its style, over [AuroraThemeData.listGroupStyle]: the panel, the corners and the space around the rows.
   final AuroraStyle? style;
 
   @override

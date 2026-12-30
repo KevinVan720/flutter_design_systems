@@ -5,18 +5,10 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
 
-/// The one program that draws light: loading it, and building its pipeline
-/// before anything needs it.
+/// The shader that draws all light. A surface without light doesn't use it.
 ///
-/// Only a piece that is lit draws with it; a grey one is a rounded box and a
-/// hairline. Every state, the piece's opacity and its clip are numbers in the
-/// program, so a backend builds one pipeline, and [warmUp] builds it before
-/// the first frame, where a browser would otherwise build it on the first
-/// touch.
-///
-/// `AuroraApp` and `AuroraHost` hold the web's first frame for it by
-/// themselves. An app that hosts Northern Lights some other way calls
-/// [warmUpNorthernLights] before `runApp`.
+/// An `AuroraApp` and an `AuroraHost` load it by themselves before the first
+/// frame. With another app widget, call [warmUpNorthernLights] before `runApp`.
 ///
 /// {@category Light}
 abstract final class AuroraProgram {
@@ -25,12 +17,12 @@ abstract final class AuroraProgram {
   static Future<void>? _warming;
   static bool _warm = false;
 
-  /// The shader asset.
+  /// The name of the shader's asset.
   static const String asset =
       'packages/northern_lights_ui/shaders/northern_lights.frag';
 
-  /// The program, loaded on the first call; null when the asset can't be
-  /// loaded, and pieces then stay grey.
+  /// Loads the shader, once. Null if it can't be loaded: everything is then
+  /// grey.
   static Future<ui.FragmentProgram?> load() {
     if (_program != null) return SynchronousFuture(_program);
     return _loading ??= ui.FragmentProgram.fromAsset(asset)
@@ -46,15 +38,14 @@ abstract final class AuroraProgram {
         });
   }
 
-  /// The loaded program, or null while (or if) it is unavailable.
+  /// The shader, or null if it isn't loaded.
   static ui.FragmentProgram? get programOrNull => _program;
 
   /// Whether [warmUp] has finished.
   static bool get isWarm => _warm;
 
-  /// Loads the program and draws it once off screen, dark and light, so
-  /// the backend builds its pipeline now. Completes normally when the asset
-  /// is unavailable.
+  /// Loads the shader and draws with it once, so that the first light doesn't
+  /// make the app wait. It completes too if the shader can't be loaded.
   static Future<void> warmUp() => _warming ??= _warmUp();
 
   static Future<void> _warmUp() async {
@@ -108,23 +99,21 @@ abstract final class AuroraProgram {
   }
 }
 
-/// Loads Northern Lights' program and builds its pipeline: call it once
-/// before `runApp` when something other than `AuroraApp` or `AuroraHost`
-/// (which hold the web's first frame for it) hosts the look.
+/// Loads the shader of Northern Lights. Call it once before `runApp` in an app
+/// without an `AuroraApp` or an `AuroraHost`.
 ///
 /// {@category Light}
 Future<void> warmUpNorthernLights() => AuroraProgram.warmUp();
 
-/// Every number the program takes, in its order. All of them are written for
-/// every draw, so none is left from the piece drawn before. Not exported.
+/// The numbers that the shader takes, in its order.
 class AuroraNumbers {
-  /// The most patches an edge holds.
+  /// The greatest number of patches on an edge.
   static const int patches = 14;
 
-  /// The most rays a flare has.
+  /// The greatest number of rays.
   static const int most = 9;
 
-  /// Where the patches' and the rays' numbers begin.
+  /// Where the numbers of the patches and the rays start.
   static const int p = 44,
       q = p + patches * 4,
       x = q + patches * 4,
@@ -134,7 +123,7 @@ class AuroraNumbers {
   /// The numbers.
   final Float32List values = Float32List(count)..[40] = -1;
 
-  /// How many patches and rays are set.
+  /// How many patches and rays there are.
   int edges = 0, rays = 0;
 
   void _four(int at, double a, double b, double c, double d) {
@@ -144,10 +133,11 @@ class AuroraNumbers {
     values[at + 3] = d;
   }
 
-  /// The piece's middle and half size.
+  /// The middle and half the size of the surface.
   void box(double x, double y, double w, double h) => _four(0, x, y, w, h);
 
-  /// Its corner radius, the device's pixels, its opacity, dark or light.
+  /// The corners, the pixels of the screen, the opacity, and whether it is
+  /// dark.
   void shape(
     double radius,
     double dpr,
@@ -155,55 +145,56 @@ class AuroraNumbers {
     required bool light,
   }) => _four(4, radius, dpr, opacity, light ? 1 : 0);
 
-  /// Its face, a negative [r] for none, and the amount of light.
+  /// The background colour, with a negative [r] for none, and how strong the
+  /// light is.
   void fill(double r, double g, double b, double light) =>
       _four(8, r, g, b, light);
 
-  /// Only its shadow, blurred by [sigma].
+  /// Only the shadow, blurred by [sigma].
   void shadow(double sigma) => _four(8, -2, sigma, 0, 0);
 
-  /// Its hairline, its focus line and how far its whole edge is open.
+  /// The outline, the focus line, and how much of the whole edge is lit.
   void edge(double hairline, double line, double width, double open) =>
       _four(12, hairline, line, width, open);
 
-  /// The opening under the pointer.
+  /// The light under the pointer.
   void touch(double x, double y, double amount, double radius) =>
       _four(16, x, y, amount, radius);
 
-  /// The opening a press sends out.
+  /// The light that a press starts.
   void ring(double x, double y, double radius, double amount) =>
       _four(20, x, y, radius, amount);
 
-  /// The opening that runs round a busy piece, and the flare's amount.
+  /// The light that runs around the edge, and how strong that at one edge is.
   void head(double place, double amount, double flare, {required bool below}) =>
       _four(24, place, amount, flare, below ? 1 : -1);
 
-  /// The flare's bright middle, and how high a curtain's hem hangs.
+  /// The bright middle of the light at an edge, and the height of a curtain.
   void hot(double x, double width, double white, double curtain) =>
       _four(28, x, width, white, curtain);
 
-  /// The curtain's half width, and the moment its hem shows.
+  /// Half the width of a curtain, and its time.
   void hang(double width, double time) {
     values[32] = width;
     values[33] = time;
   }
 
-  /// The power light falls off by, and how high it rises: 1 as designed.
+  /// How fast the light gets weaker, and how high it rises.
   void fall(double power, double rise) {
     values[34] = power;
     values[35] = rise;
   }
 
-  /// The rounded box this piece lies in.
+  /// The rounded box that the surface is in.
   void clip(double x, double y, double w, double h, double radius) {
     _four(36, x, y, w, h);
     values[40] = radius;
   }
 
-  /// No box round it.
+  /// No box around it.
   void noClip() => values[40] = -1;
 
-  /// Hands every number to [shader].
+  /// Gives the numbers to [shader].
   void write(ui.FragmentShader shader) {
     // A strength of zero ends the list.
     if (edges < patches) values[q + edges * 4 + 3] = 0;
@@ -214,17 +205,15 @@ class AuroraNumbers {
   }
 }
 
-/// Whether the first frame is held for the warm-up: on the web, where a
-/// program is compiled on its first draw. Not exported.
+/// Whether the first frame waits for the shader: only on the web.
 bool auroraHoldsFirstFrame = kIsWeb;
 
-/// The longest the first frame waits. Not exported.
+/// How long the first frame waits at most.
 Duration auroraFirstFrameHoldLimit = const Duration(seconds: 3);
 
 bool _held = false;
 
-/// Holds the app's first frame until the program is built, once per isolate,
-/// so the browser's own loading screen covers it. Not exported.
+/// Lets the first frame of the app wait until the shader is ready.
 void auroraHoldFirstFrame() {
   if (!auroraHoldsFirstFrame || _held || AuroraProgram.isWarm) {
     AuroraProgram.load();
