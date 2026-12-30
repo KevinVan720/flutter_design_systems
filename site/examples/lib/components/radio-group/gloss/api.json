@@ -1,9 +1,10 @@
 {
-  "widget": "GlossRadio",
+  "widget": "GlossRadioGroup",
   "parameters": [
     "semanticLabel",
-    "value",
     "groupValue",
-    "onChanged"
+    "onChanged",
+    "options",
+    "labelOf"
   ]
 }

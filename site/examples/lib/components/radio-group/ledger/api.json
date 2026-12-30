@@ -3,7 +3,6 @@
   "parameters": [
     "label",
     "value",
-    "groupValue",
-    "onChanged"
+    "enabled"
   ]
 }
