@@ -36,8 +36,8 @@ Path neumorphicOval(Rect box) {
   return path;
 }
 
-/// The outline that [draw] gives in [box], for one that is no border, such as a slice or a ring. [kind] tells it from
-/// others of the same size.
+/// The outline that [draw] gives in [box], for one that is no border, such as a slice or a ring. [kind], a word and
+/// the measures [draw] uses, tells it from others of the same size.
 Path neumorphicShape(Object kind, Rect box, Path Function(Rect box) draw) =>
     _Free(kind, draw).neumorphicPath(box);
 

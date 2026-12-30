@@ -1404,7 +1404,7 @@ void _paintSlice(
 }) {
   final ink = _seriesInk(colors, index);
   final band = neumorphicShape(
-    (start, sweep, width),
+    ('slice', start, sweep, width),
     oval.inflate(width / 2),
     (outer) => Path()
       ..arcTo(outer, start, sweep, true)
@@ -1472,7 +1472,7 @@ class _DonutPainter extends CustomPainter {
     neumorphicChartGroove(
       canvas,
       neumorphicShape(
-        width,
+        ('groove', width),
         oval.inflate(width / 2 + 3),
         (outer) => Path()
           ..fillType = PathFillType.evenOdd

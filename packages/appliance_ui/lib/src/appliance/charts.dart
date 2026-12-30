@@ -1436,16 +1436,19 @@ class _DonutPainter extends CustomPainter {
       if (lamp != null && at == i) {
         // Under the keys the slice is backlit: the focus lamp's colour
         // glows behind it through the glass. Nothing is drawn round it.
-        canvas.drawArc(
-          rect.inflate(2),
-          s.startAngle + 0.02 * sign,
-          sweep * sign,
-          false,
-          Paint()
-            ..color = lamp.withValues(alpha: 0.6)
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = width + 10
-            ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 5),
+        paintSoftShadow(
+          canvas,
+          RRect.fromRectAndRadius(
+            rect.inflate(2 + (width + 10) / 2),
+            Radius.zero,
+          ),
+          shape: _SliceShape(
+            s.startAngle + 0.02 * sign,
+            sweep * sign,
+            width + 10,
+          ),
+          color: lamp.withValues(alpha: 0.6),
+          sigma: 5,
         );
       }
       final lit = at == null || at == i;
@@ -1581,4 +1584,40 @@ class _SparkPainter extends CustomPainter {
   @override
   bool shouldRepaint(_SparkPainter old) =>
       !listEquals(old.values, values) || old.line != line || old.rtl != rtl;
+}
+
+// The outline of a slice of a ring [width] wide, for a glow that needs no blur.
+class _SliceShape extends ShapeBorder {
+  const _SliceShape(this.start, this.sweep, this.width);
+
+  final double start, sweep, width;
+
+  @override
+  EdgeInsetsGeometry get dimensions => EdgeInsets.zero;
+
+  @override
+  Path getOuterPath(Rect rect, {TextDirection? textDirection}) => Path()
+    ..arcTo(rect, start, sweep, true)
+    ..arcTo(rect.deflate(width), start + sweep, -sweep, false)
+    ..close();
+
+  @override
+  Path getInnerPath(Rect rect, {TextDirection? textDirection}) =>
+      getOuterPath(rect);
+
+  @override
+  void paint(Canvas canvas, Rect rect, {TextDirection? textDirection}) {}
+
+  @override
+  ShapeBorder scale(double t) => this;
+
+  @override
+  bool operator ==(Object other) =>
+      other is _SliceShape &&
+      other.start == start &&
+      other.sweep == sweep &&
+      other.width == width;
+
+  @override
+  int get hashCode => Object.hash(start, sweep, width);
 }

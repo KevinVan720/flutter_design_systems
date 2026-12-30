@@ -23,7 +23,9 @@
 - The README says `RawTapTargets.sizeOn`, where it said `floorOn`.
 - The shadows of keys and pills, the shade in a recess and the light round a lamp cost a phone's browser less: the
   engine blurred each in passes of its own, again in every frame, also while a page only scrolled. They are drawn
-  without a blur (`paintSoftShadow` of ui_core 3.22.0) and look the same.
+  without a blur (`paintSoftShadow` of ui_core 3.22.0) and look the same. So is the glow of the lamps in a
+  `StudioBarChart`, a `StudioScatterChart`, a `StudioHeatmap`, a `StudioGauge` and a `StudioRulerPicker`: a dark chart
+  of three bars blurred 64 of them in every frame.
 - The lamp of the row the pointer or the keys are on burns in the lists of a `StudioCombobox` and a `StudioTagInput` as
   in a `StudioSelect`'s. It was brighter.
 - The arrow of a `StudioCombobox` is lit while its list is open, as a `StudioSelect`'s is.
