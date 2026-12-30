@@ -10,6 +10,7 @@
 - The arrows of a `StudioBreadcrumb` stand as far from a short step as from a long one. A step of a few letters had the
   width of a tap target round it, which moved them away. It is as easy to press as before, beside its word too.
 - The arrows of a `StudioBreadcrumb` stand in the middle of the words. They were 1 px over it.
+- The README says `RawTapTargets.sizeOn`, where it said `floorOn`.
 
 ## 5.8.1
 
