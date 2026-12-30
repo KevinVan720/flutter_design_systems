@@ -738,20 +738,22 @@ class _HyperSwitchState extends State<HyperSwitch> {
 
   Widget _track(HyperPart part) {
     final c = part.colors;
+    // Its round ends say what it is, whatever the theme's corners.
+    const ends = 100.0;
     final value = widget.value;
     final toEnd = part.direction == TextDirection.ltr ? 1.0 : -1.0;
     final track = part.surface(
       value
           ? hyperAccentFace(
               part,
-              radius: 14,
+              radius: ends,
               color: part.feel.accent ?? c.switchOn,
             )
           : HyperFace(
               fill: part.isDisabled
                   ? c.off.withValues(alpha: c.off.a * 0.6)
                   : c.off,
-              radius: 14,
+              radius: ends,
             ),
       washes: false,
       child: SizedBox(

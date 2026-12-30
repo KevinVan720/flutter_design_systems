@@ -19,7 +19,8 @@ void main() => checkPages(
     'a notice and its word': (15, const {400, 600}),
     'the name of a list, a choice and a chip': (14.3, const {400, 600}),
     'a second line': (13.8, const {400, 600}),
-    'a note': (11.5, const {600}),
+    // The time under a message is the quieter one.
+    'a note': (11.5, const {400, 600}),
     if (width < 600) ...{
       'a stage with its count': (14, const {600}),
       'a place in the bar': (11, const {600}),

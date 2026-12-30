@@ -12,6 +12,8 @@
   it could be the same.
 - At a desk the month under a date's field ends where the field does, and in a narrow window the wheels of a time do
   too.
+- A `HyperCombobox` has the sign of a `HyperSelect`, the two arrows, as both open a list. It had one arrow.
+- A `HyperSwitch` keeps its round ends in a theme with smaller corners.
 - The arrow, the calendar, the clock and the button at the ends of fields end in one line. They were up to 6 apart.
 - A field whose style takes the line away (`side: BorderSide.none`) has none with the focus or an error either, for a
   field in a box of your own that has the one line.
