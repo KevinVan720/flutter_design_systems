@@ -22,6 +22,8 @@
   `paintSoftShadow`, `RawBoxDecoration` and `RawShapeDecoration` of ui_core 3.22.0 draw the same without. It then
   names, too, what makes its `Vertices` anew when it only moves, as a list's rows do in every frame of a scroll.
 - `testSelectBesideCombobox` presses the sign at the end of a combobox too: its list opens, as on a press on its words.
+- `field_height.dart` with `testFieldHeight`: a text field, a search field, a select, a tag input and a date field are as
+  high as each other, with a button, a tag or a cross in them as without, at a finger's sizes as at a pointer's.
 
 ### Changed
 
