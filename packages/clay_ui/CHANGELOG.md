@@ -36,6 +36,8 @@
   soft shadow. The shadow of a part of clay, the light on its upper edge and the shade along its lower one are drawn
   without a blur now (`paintBoxShadow` and `paintInnerShadow` of ui_core 3.22.0), and so are those of a slider's ball and
   of the handles of a selection. They look the same.
+- The dots of a `ClayPageDots` for the other pages are a little darker in light mode and have a contrast of 3:1 on a
+  phone too. It was 2.9:1 there.
 
 ## 5.9.1
 

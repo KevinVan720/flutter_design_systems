@@ -666,12 +666,11 @@ class _Run extends StatelessWidget {
 /// ClayPageDots(pageCount: 4, page: 1, onPageChanged: (page) {})
 /// ```
 class ClayPageDots extends StatelessWidget {
-  // Another page's dot: the groove's grey, deep enough in dark mode as in light
-  // mode that its shaded bead reads 3:1 on the clay round it (the groove's own
-  // read 2.8:1 in dark mode).
+  // Another page's dot is a little darker than a groove (lighter in dark mode), so
+  // that it has a contrast of 3:1 with the clay round it, its light and shade included.
   static Color _rest(ClayColors c) => c.brightness == Brightness.dark
       ? Color.lerp(c.well, c.text, 0.55)!
-      : c.track;
+      : Color.lerp(c.track, c.text, 0.06)!;
 
   /// [pageCount] dots, [page] current.
   const ClayPageDots({
