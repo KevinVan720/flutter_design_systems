@@ -29,6 +29,8 @@
 - An `IntrinsicHeight` round a row of `CyberdeckStat`s with a `history` threw an error. Now it makes them equally high.
 - At a large text size a `CyberdeckDateRangePicker` shows its whole range, on a second line where it needs one. The last
   date was cut off.
+- With a single share, `CyberdeckDonutChart` showed the picked share's outline as a small box at the top. Now it goes
+  all round the ring.
 
 ## 5.11.1
 

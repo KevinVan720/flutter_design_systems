@@ -1335,21 +1335,22 @@ class _DonutPainter extends CustomPainter {
       );
       // Clear of the slice on every side, so it reads on the ground.
       final reach = 4 / details.radius;
+      final from = s.startAngle - reach;
+      final sweep = s.sweepAngle + reach * 2;
+      final path = Path();
+      if (sweep.abs() > 2 * math.pi - 1e-3) {
+        // Its ends would meet: all the way round.
+        path
+          ..addOval(outer.inflate(3))
+          ..addOval(inner.deflate(3));
+      } else {
+        path
+          ..arcTo(outer.inflate(3), from, sweep, true)
+          ..arcTo(inner.deflate(3), from + sweep, -sweep, false)
+          ..close();
+      }
       canvas.drawPath(
-        Path()
-          ..arcTo(
-            outer.inflate(3),
-            s.startAngle - reach,
-            s.sweepAngle + reach * 2,
-            true,
-          )
-          ..arcTo(
-            inner.deflate(3),
-            s.startAngle + s.sweepAngle + reach,
-            -s.sweepAngle - reach * 2,
-            false,
-          )
-          ..close(),
+        path,
         Paint()
           ..color = pickedEdge
           ..style = PaintingStyle.stroke

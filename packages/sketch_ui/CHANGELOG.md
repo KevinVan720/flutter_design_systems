@@ -35,6 +35,7 @@
   also on a card. Now they show what is behind the chart.
 - At a large text size a `SketchDateRangePicker` shows its whole range, on a second line where it needs one. The last
   date was cut off.
+- With a single share, `SketchPieChart` stayed empty where `SketchEffects.wobble` is 0. Now it shows the ring.
 
 ## 5.8.1
 
