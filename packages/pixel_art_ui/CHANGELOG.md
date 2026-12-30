@@ -23,6 +23,8 @@
 - `PixelIcons.sliders` shows sliders. It was drawn as a clock.
 - An `IntrinsicHeight` round a row of `PixelStat`s makes them equally high, and a `PixelText` with `fit` can stand in one.
   It was an error in Flutter.
+- What a `PixelDisclosure` shows, in a `PixelAccordion` too, begins under its heading in every density. In a compact one it
+  began 4 px further in.
 
 ## 5.7.2
 
