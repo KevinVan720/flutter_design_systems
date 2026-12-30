@@ -174,6 +174,30 @@ class _Tabs extends StatelessWidget {
   /// Beside the name in each.
   static const side = 16.0;
 
+  /// The light of a name in [states], or null for the look's own. Where the
+  /// theme leaves the tray's frame in brackets the name has its light alone:
+  /// brackets of its own would stand doubled in the frame's.
+  static HologramLight? _light(
+    HologramThemeData theme,
+    Set<WidgetState> states,
+    double radius,
+  ) {
+    final line = theme.effects.outline;
+    if (line >= 1) return null;
+    final light = HologramLight.of(
+      HologramSurfaceKind.segment,
+      states,
+      colors: theme.colors,
+      effects: theme.effects,
+      radius: radius,
+    );
+    return light.copyWith(
+      edge: light.edge * line,
+      bloom: light.bloom * line,
+      outline: 1,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = context.holo, c = theme.colors;
@@ -186,18 +210,21 @@ class _Tabs extends StatelessWidget {
             i == open ||
             states.contains(WidgetState.hovered) ||
             states.contains(WidgetState.focused);
+        // Under a mouse only the name lights.
+        final lit = {
+          ...states.difference(const {WidgetState.hovered}),
+          if (i == open) WidgetState.selected,
+        };
+        final radius = theme.corner(8);
         return Padding(
           padding: const EdgeInsets.symmetric(vertical: 3),
           child: _Pressed(
             states,
             child: HologramSurface(
               kind: HologramSurfaceKind.segment,
-              // Under a mouse only the name lights.
-              states: {
-                ...states.difference(const {WidgetState.hovered}),
-                if (i == open) WidgetState.selected,
-              },
-              radius: theme.corner(8),
+              states: lit,
+              light: _light(theme, lit, radius),
+              radius: radius,
               child: ConstrainedBox(
                 constraints: BoxConstraints(minHeight: high - 6),
                 child: Padding(

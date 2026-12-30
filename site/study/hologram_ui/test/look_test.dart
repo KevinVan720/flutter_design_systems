@@ -118,6 +118,29 @@ void main() {
     },
   );
 
+  testWidgets("the names in a tray have no brackets in the tray's own", (
+    tester,
+  ) async {
+    Iterable<HologramSurface> names() => tester
+        .widgetList<HologramSurface>(
+          find.descendant(
+            of: find.byWidgetPredicate((w) => '${w.runtimeType}' == '_Tabs'),
+            matching: find.byType(HologramSurface),
+          ),
+        )
+        .where((surface) => surface.kind == HologramSurfaceKind.segment);
+    await studio.open(tester, 'page=chat&id=tally&preset=head_up');
+    expect(names(), hasLength(2));
+    for (final name in names()) {
+      expect(name.light?.outline, 1);
+      expect(name.light?.edge, 0);
+    }
+    // Where the tray's frame is whole the names have the look's own light.
+    await studio.open(tester, 'page=chat&id=tally');
+    expect(names(), hasLength(2));
+    expect(names().map((name) => name.light), everyElement(isNull));
+  });
+
   testWidgets('of an agent at work the pictures it has done are lit', (
     tester,
   ) async {
