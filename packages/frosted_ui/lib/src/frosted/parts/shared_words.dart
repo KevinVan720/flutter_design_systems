@@ -93,12 +93,17 @@ class FrostedSharedLocalizations {
   String fileSize(int bytes, String english) =>
       _english ? english : _shared.formatFileSize(bytes, binary: true);
 
-  /// A month and its year, as a calendar's head says them.
-  String monthYear(DateTime month) => _say(
-    '${_own.monthName(month.month)} ${_shared.formatYear(month)}',
-    '${_stock.monthName(month.month)} ${_shared.formatYear(month)}',
-    () => _shared.formatMonthYear(month),
-  );
+  /// A month and its year, as a calendar's head says them: in the reader's
+  /// language in its own order ("2026年11月"), with the app's name for the
+  /// month where it gave Frosted one.
+  String monthYear(DateTime month) {
+    final name = _own.monthName(month.month);
+    if (_english) return '$name ${_shared.formatYear(month)}';
+    final said = _shared.formatMonthYear(month);
+    return name == _stock.monthName(month.month)
+        ? said
+        : said.replaceFirst(_shared.formatMonth(month), name);
+  }
 
   /// [hour]:[minute] as a field shows it, on a 24-hour clock when [use24]
   /// ("9:05 AM", "09:05"; German's "09:05" either way). The figures are
