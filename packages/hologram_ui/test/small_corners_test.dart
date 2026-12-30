@@ -51,6 +51,24 @@ void main() {
     ];
   }
 
+  testWidgets('a tick box is no rounder among rounder controls', (
+    tester,
+  ) async {
+    double box() => tester
+        .widget<HologramSurface>(
+          find.descendant(
+            of: find.byType(HologramCheckbox),
+            matching: find.byType(HologramSurface),
+          ),
+        )
+        .radius!;
+    await corners(tester, 10);
+    final own = box();
+    expect(own, moreOrLessEquals(5, epsilon: .5));
+    await corners(tester, 26);
+    expect(box(), own);
+  });
+
   testWidgets('in proportion to the controls', (tester) async {
     final own = await corners(tester, 10);
     expect(own.whereType<double>(), containsAll([8, 16, 12, 6]));
