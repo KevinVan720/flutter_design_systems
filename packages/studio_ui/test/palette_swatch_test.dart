@@ -75,6 +75,37 @@ void main() {
     );
   }
 
+  const four = [
+    Color(0xFF2CD4C0),
+    Color(0xFF7FA8AC),
+    Color(0xFFB04A2F),
+    Color(0xFF2B2F36),
+  ];
+  for (final count in [2, 3, 4]) {
+    testWidgets('the metal is the second of $count colours', (tester) async {
+      await tester.pumpWidget(
+        _on(
+          Brightness.light,
+          StudioPaletteSwatch(
+            palette: RawNamedPalette(
+              id: 'teal',
+              label: 'Teal',
+              swatches: four.sublist(0, count),
+              darkSwatches: four.sublist(0, count),
+            ),
+          ),
+        ),
+      );
+      final plate = tester.widget<StudioSurface>(
+        find.descendant(
+          of: find.byType(StudioPaletteSwatch),
+          matching: find.byType(StudioSurface),
+        ),
+      );
+      expect(plate.decoration.fill, four[1]);
+    });
+  }
+
   testWidgets('it shows the face asked, whatever the theme', (tester) async {
     await tester.pumpWidget(
       _on(

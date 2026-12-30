@@ -26,6 +26,9 @@
   in a browser, which drew each of them anew in every frame.
 - An `IntrinsicHeight` round a row of `ApplianceStat`s with a `history` makes them equally high. It was an error in
   Flutter.
+- An `AppliancePaletteSwatch` shows a palette's second colour as the plastic, as the theme of
+  `ApplianceThemeData.fromPalette` has it. It showed the last one, which is another in a palette of three or four
+  colours. A palette of one colour is shown on Appliance's own plastic.
 
 ## 5.9.2
 
