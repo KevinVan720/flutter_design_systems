@@ -366,11 +366,14 @@ void main(List<String> args) {
         }
       }
       // An example may show what only the package itself uses.
-      final itself =
-          "import 'package:${package.name}/${file.path.substring(directory.length + 5)}';";
+      final itself = inComments
+          ? "import 'package:${package.name}/${file.path.substring(directory.length + 5)}';"
+          : null;
       final imports = [
         ...package.imports,
-        if (inComments && !package.imports.contains(itself) && !_isPart(text))
+        if (itself != null &&
+            !package.imports.contains(itself) &&
+            !_isPart(text))
           itself,
       ];
       for (final (example, isCall) in [

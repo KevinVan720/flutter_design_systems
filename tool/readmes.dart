@@ -1,12 +1,13 @@
-// Keeps the design systems' READMEs in one short form, and what stands in more than one place the same.
+// Keeps the packages' READMEs in one short form, and what stands in more than one place the same.
 //
 //   dart tool/readmes.dart [--write] [<package directory>...]
 //
-// Without a directory it checks every design system of site/looks.json. A README has what a reader wants before they
-// install the package: what it is, pictures, a first app and the components. Everything else stands on the design
-// system's page on the documentation site, site/look_pages/<design system>.md. Checked are:
+// Without a directory it checks every design system of site/looks.json, ui_core and ui_core_test. A README has what a
+// reader wants before they install the package: what it is, pictures, a first app and the components. Everything else is
+// on the design system's page on the documentation site, site/look_pages/<design system>.md, and for the last two in
+// their doc/. Checked are the sections, their names and their order, at most _mostWords words, code and pictures left
+// out, and for a design system:
 //
-//   - the sections, their names and their order, and at most _mostWords words, code and pictures left out;
 //   - the opening: the pubspec's description, then the first paragraph of the design system's page;
 //   - the table of components: those of the documentation site, by its groups and its names;
 //   - the description in the repository's own README.
@@ -25,6 +26,24 @@ const _sections = [
   'Documentation',
   'Licence',
 ];
+
+/// The sections of the two packages that are no design systems.
+const _others = {
+  'ui_core': [
+    'Install',
+    'A first widget',
+    'Widgets',
+    'Documentation',
+    'Licence',
+  ],
+  'ui_core_test': [
+    'Install',
+    'A first test',
+    'Checks',
+    'Documentation',
+    'Licence',
+  ],
+};
 const _mostWords = 450;
 
 /// The sentence a pubspec's description ends with where a company's design is followed. A README says it in full.
@@ -89,6 +108,24 @@ int _wordsIn(String readme) => readme
     .where((word) => word.contains(RegExp('[A-Za-z0-9]')))
     .length;
 
+/// What is wrong with the form of [text]: its sections, which are [expected], and its length.
+List<String> _form(String text, List<String> expected) {
+  final prose = text.replaceAll(
+    RegExp(r'^`{3}.*?^`{3}', multiLine: true, dotAll: true),
+    '',
+  );
+  final sections = [
+    for (final m in RegExp(r'^#{2,} (.*)$', multiLine: true).allMatches(prose))
+      m[1]!,
+  ].join(', ');
+  final words = _wordsIn(text);
+  return [
+    if (sections != expected.join(', '))
+      'its sections are $sections, not ${expected.join(', ')}',
+    if (words > _mostWords) 'it has $words words, over $_mostWords',
+  ];
+}
+
 void main(List<String> args) {
   final write = args.contains('--write');
   final given = {
@@ -99,7 +136,7 @@ void main(List<String> args) {
     for (final MapEntry(key: id, value: look) in _json(
       'site/looks.json',
     ).entries)
-      if ((look as Json)['reference'] != true) id: look['package'] as String,
+      if ((look as Json)['reference'] == null) id: look['package'] as String,
   };
   final components = _components();
   final root = File('README.md');
@@ -150,22 +187,15 @@ void main(List<String> args) {
     if (row.firstMatch(table)?[2] != description) {
       say('README.md describes it in other words than its pubspec');
     }
-    final sections = [
-      for (final m in RegExp(r'^#{2,} (.*)$', multiLine: true).allMatches(
-        text.replaceAll(
-          RegExp(r'^`{3}.*?^`{3}', multiLine: true, dotAll: true),
-          '',
-        ),
-      ))
-        m[1]!,
-    ];
-    if (sections.join(', ') != _sections.join(', ')) {
-      say(
-        'its sections are ${sections.join(', ')}, not ${_sections.join(', ')}',
-      );
+    _form(text, _sections).forEach(say);
+  }
+  for (final MapEntry(key: package, value: sections) in _others.entries) {
+    if (given.isNotEmpty && !given.contains(package)) continue;
+    count++;
+    final text = File('packages/$package/README.md').readAsStringSync();
+    for (final what in _form(text, sections)) {
+      wrong.add('packages/$package/README.md: $what');
     }
-    final words = _wordsIn(text);
-    if (words > _mostWords) say('it has $words words, over $_mostWords');
   }
   if (write) root.writeAsStringSync(table);
   if (wrong.isEmpty) {

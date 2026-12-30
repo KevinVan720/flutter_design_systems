@@ -267,6 +267,9 @@ jobs:
       # What a doc comment is to be, held in the packages of tool/comments_done.txt.
       - name: The comments themselves
         run: dart tool/comments.dart
+      # Every README in the one short form, its opening and its table the same as elsewhere.
+      - name: The READMEs' form
+        run: dart tool/readmes.dart
 
   previews:
     # Every component example on the documentation site fits its preview frame (site/tool/preview_fit_test.mjs), at
