@@ -10,6 +10,27 @@ import 'package:liquid_glass_design_ui/src/warm_up.dart';
 
 import 'scene.dart';
 
+// A canvas that only notes how many pixels far the blurs reach that are drawn on it: three times their strength.
+class _Blurs implements Canvas {
+  _Blurs(this.reaches);
+
+  final Set<int> reaches;
+  double _scale = 1;
+
+  @override
+  void scale(double sx, [double? sy]) => _scale *= sx;
+
+  @override
+  void saveLayer(Rect? bounds, Paint paint) {
+    final sigma = RegExp(r'blur\(([\d.]+)').firstMatch('${paint.imageFilter}');
+    if (sigma == null) return;
+    reaches.add((3 * double.parse(sigma[1]!) * _scale).ceil());
+  }
+
+  @override
+  void noSuchMethod(Invocation invocation) {}
+}
+
 // What is drawn after the first page so that a browser has compiled it before somebody taps.
 void main() {
   SceneBinding.instance;
@@ -58,6 +79,32 @@ void main() {
       expect(drawings.where((d) => d.onPage), isNotEmpty);
     });
   }, variant: TargetPlatformVariant.all());
+
+  testWidgets(
+    'a browser has a blur of each reach that Skia has a program for',
+    (tester) async {
+      await tester.runAsync(() async {
+        final reaches = <int>{};
+        for (final (program: _, :draw, onPage: _) in await all()) {
+          draw(_Blurs(reaches));
+        }
+        for (final (from, to) in const [
+          (1, 1),
+          (2, 2),
+          (3, 3),
+          (4, 7),
+          (8, 11),
+          (12, 99),
+        ]) {
+          expect(
+            reaches.any((reach) => reach >= from && reach <= to),
+            isTrue,
+            reason: 'none reaches $from to $to pixels, only $reaches',
+          );
+        }
+      });
+    },
+  );
 
   testWidgets(
     'an app has each shader once and what parts draw first, all small',

@@ -530,6 +530,12 @@ abstract final class WarmUp {
         (c) =>
             blurred(c..scale(1.07), const ui.Rect.fromLTWH(20, 20, 24, 24), 5),
       ),
+      // Words that arrive one after another clear out of a blur as well. Glass over them reads them from a smaller picture of the page, in which
+      // the blur has the reaches that [Soft] leaves out on the page itself.
+      for (final sigma in const [3.0, .9, .6, .3])
+        beside(
+          (c) => blurred(c, const ui.Rect.fromLTWH(20, 20, 64, 24), sigma),
+        ),
       beside(cleared),
       // The widest shadow and the narrowest, and that one of a box so large that Skia stretches a smaller one's.
       for (final sigma in const [16.0, 2.0]) beside((c) => shadow(c, sigma)),
