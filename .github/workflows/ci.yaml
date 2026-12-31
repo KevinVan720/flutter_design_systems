@@ -14,7 +14,7 @@ on:
   workflow_dispatch:
     inputs:
       packages:
-        description: "all, or packages separated by commas; site is the whole documentation and Stint"
+        description: "all, or names separated by commas; packages is every package, site the documentation and Stint"
         default: all
 
 permissions:

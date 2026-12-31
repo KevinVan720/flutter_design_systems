@@ -3,7 +3,8 @@
 
   By hand with packages=all     everything. A release waits for this run.
   By hand with packages=a,b     these packages, their pages of the documentation and their editions of Stint.
-                                "site" is the whole documentation and every edition.
+                                "packages" is every package without them, "site" the whole documentation and every
+                                edition: the two halves of a run of everything.
   A pull request, a push        what it changes. If that is ui_core or ui_core_test, every package is analyzed too, and
                                 three design systems run their tests; the release's run has them all.
   A push to main                of what it changes, what has not passed yet with the code it has now.
@@ -93,6 +94,8 @@ class Pick:
         for name in names:
             if name == 'site':
                 self.site = True
+            elif name == 'packages':
+                self.packages.update(self.repository.folders)
             elif name in self.repository.folders:
                 self.packages.add(name)
                 self.systems.update(system for system, package in self.repository.systems.items() if package == name)
