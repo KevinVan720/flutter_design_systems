@@ -6,13 +6,17 @@
                                 "site" is the whole documentation and every edition.
   A pull request, a push        what it changes. If that is ui_core or ui_core_test, every package is analyzed too, and
                                 three design systems run their tests; the release's run has them all.
-  A push to main                nothing, if this very commit has passed the run by hand with packages=all.
+  A push to main                of what it changes, what has not passed yet with the code it has now.
   Every week                    the whole documentation and every edition of Stint.
 
 CI calls it without arguments: it reads the event from the environment, and writes the jobs' matrices to GITHUB_OUTPUT
 and what they are to the run's summary. To see what it would pick for some changed files:
 
   python3 tool/ci_pick.py packages/gloss_ui/lib/gloss_ui.dart site/study/gloss_ui/lib/app.dart
+
+To see which packages have not passed on GitHub with the code they have at HEAD (tool/release.sh waits until none is left):
+
+  GITHUB_TOKEN="$(gh auth token)" python3 tool/ci_pick.py --untested gloss_ui ui_core
 """
 import json
 import os
@@ -39,6 +43,14 @@ LONG = ['liquid_glass_design_ui', 'polariscope_ui', 'comic_ui', 'fluent2_design_
 
 # A change to one of these can break every package.
 WORKSPACE = re.compile(r'(pubspec\.yaml|analysis_options\.yaml)$')
+
+# What a package's tests read besides its own folder. None reads the pictures of a README.
+SHARED = ['packages/ui_core', 'packages/ui_core_test', 'pubspec.yaml', 'analysis_options.yaml']
+PICTURES = ':(exclude,glob)packages/*/screenshots/**'
+
+# What the documentation and Stint are built from.
+SITE = ['site', 'packages', 'pubspec.yaml', PICTURES, ':(exclude,glob)packages/*/test/**',
+        ':(exclude,glob)packages/*/CHANGELOG.md', ':(exclude,glob)packages/*/lib/fix_data/**']
 CORE = re.compile(r'(packages/ui_core(_test)?|tool/ui_core_review)/')
 
 
@@ -155,30 +167,79 @@ class Pick:
                 'analysis': self.analysis and not self.packages >= set(self.repository.folders)}
 
 
-def passed_already(commit):
-    """Whether [commit] has passed the run by hand with packages=all, whose name is "ci: all"."""
+def github(path):
+    repository = os.environ.get('GITHUB_REPOSITORY') or re.search(
+        r'github\.com[:/](.+?)(\.git)?$', git('remote', 'get-url', 'origin').strip())[1]
     request = urllib.request.Request(
-        f"{os.environ['GITHUB_API_URL']}/repos/{os.environ['GITHUB_REPOSITORY']}/actions/runs"
-        f'?head_sha={commit}&event=workflow_dispatch&status=success',
-        headers={'Authorization': f"Bearer {os.environ['GITHUB_TOKEN']}", 'Accept': 'application/vnd.github+json'})
-    try:
-        with urllib.request.urlopen(request, timeout=30) as answer:
-            return any(run['display_title'] == 'ci: all' for run in json.load(answer)['workflow_runs'])
-    except OSError as error:
-        print(f'GitHub did not say whether {commit} has passed ({error}): it is tested.')
-        return False
+        f"{os.environ.get('GITHUB_API_URL', 'https://api.github.com')}/repos/{repository}/{path}",
+        headers={'Accept': 'application/vnd.github+json', 'Authorization': f"Bearer {os.environ['GITHUB_TOKEN']}"})
+    with urllib.request.urlopen(request, timeout=30) as answer:
+        return json.load(answer)
+
+
+def known(commit):
+    return subprocess.run(['git', '-C', ROOT, 'cat-file', '-e', commit + '^{commit}'], capture_output=True).returncode == 0
+
+
+def same_code(commit, paths):
+    return subprocess.run(['git', '-C', ROOT, 'diff', '--quiet', commit, 'HEAD', '--', *paths], capture_output=True).returncode == 0
+
+
+def flutter(commit):
+    return re.findall(r'flutter-version: (\S+)', git('show', f'{commit}:.github/workflows/ci.yaml'))
+
+
+def runs_with(paths):
+    """The latest runs that had the code of HEAD in [paths], and its Flutter: each one's commit, and its jobs with whether
+    they passed."""
+    for run in github('actions/workflows/ci.yaml/runs?per_page=30')['workflow_runs']:
+        commit = run['head_sha']
+        # A pull request is tested merged with its base, which is another commit than the run names.
+        if run['event'] != 'pull_request' and known(commit) and same_code(commit, paths) and set(flutter(commit)) == set(flutter('HEAD')):
+            jobs = github(f"actions/runs/{run['id']}/jobs?per_page=100")['jobs']
+            yield commit, {job['name']: job['conclusion'] == 'success' for job in jobs}
+
+
+def reads(folder):
+    """What the tests in [folder] read besides SHARED: the tools read every package and the documentation's examples."""
+    return [folder, PICTURES] if folder.startswith('packages/') else [
+        folder, 'packages', 'site/examples/lib/components', 'site/looks.json', PICTURES]
+
+
+def untested(repository, packages):
+    """Those of [packages] that no run has passed, in all their parts, with the code they have at HEAD."""
+    left = set(packages)
+    for commit, jobs in runs_with(SHARED):
+        passed = {}
+        for name, green in jobs.items():
+            label = re.fullmatch(r'(\w+)(?: \((\d+)/(\d+)\))?', name)
+            if label and green:
+                passed.setdefault((label[1], int(label[3] or 1)), set()).add(int(label[2] or 1))
+        whole = {package for (package, parts), done in passed.items() if len(done) == parts}
+        left -= {package for package in left & whole if same_code(commit, reads(repository.folders[package]))}
+        if not left:
+            break
+    return left
+
+
+def site_tested():
+    """Whether a run has passed the whole documentation and every edition of Stint with the code they have at HEAD."""
+    return any('Docs pages keep their rows, their focus and their settings' in jobs and
+               all(green for name, green in jobs.items() if name.startswith(('Docs ', 'Stint, ')))
+               for _, jobs in runs_with(SITE))
 
 
 def changed_since(before):
     """The files changed since the commit [before], or None if that is unknown (a new branch, a base that is gone)."""
-    if not before or subprocess.run(['git', '-C', ROOT, 'cat-file', '-e', before + '^{commit}'], capture_output=True).returncode:
-        return None
-    return git('diff', '--name-only', before, 'HEAD').splitlines()
+    return git('diff', '--name-only', before, 'HEAD').splitlines() if before and known(before) else None
 
 
 def main():
     pick = Pick(Repository())
     event = os.environ.get('GITHUB_EVENT_NAME')
+    if sys.argv[1:2] == ['--untested']:
+        print('\n'.join(sorted(untested(pick.repository, sys.argv[2:]))))
+        return
     if len(sys.argv) > 1:
         pick.changed(sys.argv[1:])
     elif event == 'workflow_dispatch':
@@ -188,9 +249,12 @@ def main():
         pick.site = True
     elif event == 'pull_request':
         pick.changed(git('diff', '--name-only', f"origin/{os.environ['BASE']}...HEAD").splitlines())
-    elif not passed_already(os.environ['GITHUB_SHA']):
+    else:
         files = changed_since(os.environ.get('BEFORE'))
         pick.everything() if files is None else pick.changed(files)
+        pick.packages = untested(pick.repository, pick.packages)
+        pick.analysis = pick.analysis and 'ui_core' in pick.packages
+        pick.site = pick.site and not site_tested()
 
     jobs = pick.jobs()
     lines = [f"Packages: {', '.join(job['label'] for job in jobs['packages']) or 'none'}",
