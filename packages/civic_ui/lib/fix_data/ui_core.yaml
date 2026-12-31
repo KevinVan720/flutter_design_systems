@@ -15,7 +15,7 @@ transforms:
   - title: "Rename to 'sizeFor'"
     date: 2026-12-05
     element:
-      uris: ['civic_parts.dart', 'civic_ui.dart']
+      uris: ['civic_parts.dart', 'civic_ui.dart', 'src/civic.dart']
       method: 'floorFor'
       inClass: 'RawTapTargets'
     changes:
@@ -24,7 +24,7 @@ transforms:
   - title: "Rename to 'sizeOn'"
     date: 2026-12-05
     element:
-      uris: ['civic_parts.dart', 'civic_ui.dart']
+      uris: ['civic_parts.dart', 'civic_ui.dart', 'src/civic.dart']
       method: 'floorOn'
       inClass: 'RawTapTargets'
     changes:

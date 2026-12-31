@@ -30,6 +30,8 @@
 - Numbers that you make smaller to fit a `StreamlineReadout`, such as with a `FittedBox`, were up to 7 px too high. Now
   they are in the middle.
 - A page without a navigation bar has no shade along its bottom edge any more.
+- In a debug build a `StreamlineDialPicker` with more than 60 steps, such as 0 to 100, threw an error and had no scale.
+  Now it shows the numbers of its scale.
 
 ## 5.8.0
 

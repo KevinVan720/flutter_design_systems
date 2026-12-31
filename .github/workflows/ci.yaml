@@ -1,14 +1,10 @@
 name: ci
 
-# CI tests what a pull request or a push to main changes, and by hand any or all of the packages. A change to ui_core,
-# ui_core_test, the layout review (tool/ui_core_review), the workspace pubspec, the analysis options or this workflow
-# tests every member. Each package runs as its own job, in parallel; so does each tool under tool/. The skill's samples
-# (tool/skill_evals/samples, job ui_core_design_system) run whenever ui_core or ui_core_test does, and when the skill or
-# its samples change; the layout review runs whenever any package changes, and so does the test of the packages' agent
-# skills (tool/package_skills), which also runs when a component of the documentation changes. Every week, and whenever
-# ui_core changes, the Raw-name canary runs on Flutter's beta and master. When site/ changes (and by hand, and every
-# week) the documentation site is built, every component example is checked against its preview frame, no page or
-# preview may log an error, and Stint passes its checks in every look.
+# CI tests what a change can break; tool/ci_pick.py picks it, and says how. A release waits for the run by hand with
+# packages=all, which tests everything. Each package runs as a job of its own, in parallel; so does each tool under tool/
+# and the skill's samples (tool/skill_evals/samples, job ui_core_design_system). Every week, and whenever ui_core
+# changes, the Raw-name canary runs on Flutter's beta and master.
+run-name: "${{ github.event_name == 'workflow_dispatch' && format('ci: {0}', inputs.packages) || '' }}"
 on:
   push:
     branches: [main]
@@ -18,11 +14,12 @@ on:
   workflow_dispatch:
     inputs:
       packages:
-        description: "Packages to test: all, or package names separated by commas"
+        description: "all, or names separated by commas; packages is every package, site the documentation and Stint"
         default: all
 
 permissions:
   contents: read
+  actions: read
 
 # A pull request's runs share a group, a newer push cancelling the older. Every other run (a push to main, a dispatch,
 # the weekly canary) has a group of its own, so it never cancels another: a release waits on its own run.
@@ -36,112 +33,20 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       packages: ${{ steps.pick.outputs.packages }}
-      site: ${{ steps.pick.outputs.site }}
+      previews: ${{ steps.pick.outputs.previews }}
+      stint: ${{ steps.pick.outputs.stint }}
+      analysis: ${{ steps.pick.outputs.analysis }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
       - id: pick
         env:
-          EVENT: ${{ github.event_name }}
           BASE: ${{ github.base_ref }}
           BEFORE: ${{ github.event.before }}
           ONLY: ${{ inputs.packages }}
-        run: |
-          # The workspace's members: every package, or, while the looks move to a new ui_core minor, the core packages
-          # and the looks on it (a look out of the root pubspec's list can't resolve; it rejoins with its release).
-          if grep -qE '^  - packages/\*' pubspec.yaml; then
-            all=$(for d in packages/*/; do basename "$d"; done)
-          else
-            all=$(sed -nE 's#^  - packages/([^/]+)$#\1#p' pubspec.yaml)
-          fi
-          # The repository's tools (tool/<name>) are members too.
-          tools=$(sed -nE 's#^  - tool/([^/]+)$#\1#p' pubspec.yaml)
-          all=$(printf '%s\n' $all $tools)
-          # The skill's samples are a member too, named for the skill. They resolve on the ui_core beside them.
-          skill=ui_core_design_system
-          skill_dir=tool/skill_evals/samples
-          grep -qxF "  - $skill_dir" pubspec.yaml || skill=""
-          # What changed: a pull request against its base, a push against the commit before it (a new branch, or a
-          # force-push whose base is gone, counts as a change to the workspace).
-          case "$EVENT" in
-            pull_request) changed=$(git diff --name-only "origin/$BASE...HEAD") ;;
-            push)
-              if [ -n "$BEFORE" ] && git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
-                changed=$(git diff --name-only "$BEFORE" HEAD)
-              else
-                changed=pubspec.yaml
-              fi ;;
-            *) changed="" ;;
-          esac
-          # The documentation site's preview check: when the site or this workflow changes, by hand, and weekly.
-          case "$EVENT" in
-            pull_request|push)
-              if echo "$changed" | grep -qE '^(site/|\.github/workflows/ci\.yaml$)'; then site=true; else site=false; fi ;;
-            *) site=true ;;
-          esac
-          echo "site=$site" >> "$GITHUB_OUTPUT"
-          if [ "$EVENT" = "schedule" ]; then
-            pick=""
-          elif [ "$EVENT" = "pull_request" ] || [ "$EVENT" = "push" ]; then
-            if echo "$changed" | grep -qE '^(packages/ui_core(_test)?/|tool/ui_core_review/|pubspec\.yaml$|analysis_options\.yaml$|\.github/)'; then
-              pick="$all"
-            else
-              pick=""
-              outside=""
-              for d in $(echo "$changed" | sed -nE 's#^((packages|tool)/[^/]+)/.*#\1#p' | sort -u); do
-                n=$(basename "$d")
-                if echo "$all" | grep -qxF "$n"; then pick="$pick $n"
-                elif [ -f "$d/pubspec.yaml" ]; then outside="$outside $d"; fi
-              done
-              if [ -n "$outside" ]; then
-                echo "Changed, but not in the workspace, so nothing here would test them:$outside"
-                echo "Add each to the members in the root pubspec.yaml."
-                exit 1
-              fi
-            fi
-            # The layout review's suites read every package.
-            if echo "$changed" | grep -qE '^packages/' && echo "$tools" | grep -qxF ui_core_review; then pick="$pick ui_core_review"; fi
-            # The packages' agent skills name the packages' parts and carry the documentation's examples.
-            if echo "$changed" | grep -qE '^(packages/|site/examples/lib/components/|site/looks\.json$)' && echo "$tools" | grep -qxF package_skills; then pick="$pick package_skills"; fi
-            if [ -n "$skill" ] && echo "$changed" | grep -qE "^(skills/$skill|tool/skill_evals)/"; then pick="$pick $skill"; fi
-          elif [ -n "$ONLY" ] && [ "$ONLY" != "all" ]; then
-            pick=$(echo "$ONLY" | tr ',' '\n' | tr -d ' ')
-          else
-            pick="$all"
-          fi
-          # Wherever the core is tested, the skill is: a core change that breaks the skill fails here.
-          if [ -n "$skill" ] && printf '%s\n' $pick | grep -qxE 'ui_core|ui_core_test'; then pick="$pick $skill"; fi
-          pick=$(printf '%s\n' $pick | awk 'NF && !seen[$0]++')
-          dir() {
-            if [ -n "$skill" ] && [ "$1" = "$skill" ]; then echo "$skill_dir"
-            elif echo "$tools" | grep -qxF "$1"; then echo "tool/$1"
-            else echo "packages/$1"; fi
-          }
-          for p in $pick; do
-            if [ "$p" = ui_core_design_system ]; then
-              [ -n "$skill" ] || { echo "$skill_dir is not in the workspace"; exit 1; }
-              continue
-            fi
-            [ -d "$(dir "$p")" ] || { echo "No package named $p"; exit 1; }
-            echo "$all" | grep -qxF "$p" || { echo "$(dir "$p") is not in the workspace (it rejoins with its release)"; exit 1; }
-          done
-          # A package whose suite outgrows one runner's memory, or takes one far longer than the others, is split into
-          # parts (flutter test --total-shards).
-          shards() {
-            case "$1" in
-              liquid_glass_design_ui | material_expressive_ui) echo 4 ;;
-              neumorphism_ui | retro_desktop_ui | package_skills) echo 2 ;;
-              *) echo 1 ;;
-            esac
-          }
-          json=$(for p in $pick; do n=$(shards "$p"); for i in $(seq 0 $((n - 1))); do
-            label=$p; [ "$n" -gt 1 ] && label="$p ($((i + 1))/$n)"
-            jq -nc --arg p "$p" --arg d "$(dir "$p")" --arg l "$label" --argjson i "$i" --argjson n "$n" \
-              '{package: $p, dir: $d, label: $l, shard: $i, shards: $n}'
-          done; done | jq -sc .)
-          echo "packages=$json" >> "$GITHUB_OUTPUT"
-          echo "Testing: $json"
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 tool/ci_pick.py
 
   check:
     name: ${{ matrix.label }}
@@ -230,6 +135,27 @@ jobs:
             bash tool/stage.sh --coming --out "$RUNNER_TEMP/stage" ${{ matrix.package }}
           fi
 
+  analysis:
+    # What a change to ui_core breaks in a package shows in its analysis first. All of them in one go; the run before a
+    # release has every package's tests instead.
+    name: Every package on this ui_core
+    needs: changes
+    if: needs.changes.outputs.analysis == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        with:
+          flutter-version: 3.47.0
+          channel: stable
+          cache: true
+      - name: Resolve the workspace
+        run: flutter pub get
+      - name: Analyze
+        run: |
+          # A few at a time: all of them at once take more memory than a runner has.
+          printf '%s\n' packages/*/ | xargs -n 6 dart analyze --fatal-infos
+
   format:
     # The packages and the tools as dart format writes them. site/ joins once it is formatted.
     name: Format
@@ -284,22 +210,18 @@ jobs:
     # Previews come from a slow server too, and one whose files fail offers to try again
     # (site/tool/slow_server_test.mjs). The site is built on the packages in this commit while any of them has a version
     # pub.dev doesn't (a release on its way), and otherwise on the released ones, as it is deployed. Each part builds the
-    # site: five check every fifth look each, and one what is no look's own.
+    # site and checks its looks; the part without looks checks what is no look's own.
     name: Docs ${{ matrix.name }}
     needs: changes
-    if: needs.changes.outputs.site == 'true'
+    if: needs.changes.outputs.previews != '[]'
     runs-on: ubuntu-latest
     timeout-minutes: 100
+    env:
+      LOOKS: ${{ matrix.looks }}
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - {name: previews fit their frames and log no errors (1/5), part: "1"}
-          - {name: previews fit their frames and log no errors (2/5), part: "2"}
-          - {name: previews fit their frames and log no errors (3/5), part: "3"}
-          - {name: previews fit their frames and log no errors (4/5), part: "4"}
-          - {name: previews fit their frames and log no errors (5/5), part: "5"}
-          - {name: "pages keep their rows, their focus and their settings", part: pages}
+        include: ${{ fromJSON(needs.changes.outputs.previews) }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
@@ -318,46 +240,41 @@ jobs:
         run: |
           python3 site/tool/serve.py --port 8000 &
           until curl -sf http://127.0.0.1:8000/docs/ > /dev/null; do sleep 1; done
-      - name: This part's looks
-        if: ${{ matrix.part != 'pages' }}
-        run: |
-          node -p '"LOOKS=" + Object.keys(JSON.parse(fs.readFileSync("site/looks.json")))
-            .filter((_, i) => i % 5 === ${{ matrix.part }} - 1)' | tee -a "$GITHUB_ENV"
       - name: Every example fits its frame
-        if: ${{ matrix.part != 'pages' }}
+        if: ${{ matrix.looks }}
         run: node site/tool/preview_fit_test.mjs --widths one --looks "$LOOKS"
       - name: No page or preview logs an error
-        if: ${{ !cancelled() && steps.serve.outcome == 'success' && matrix.part != 'pages' }}
+        if: ${{ !cancelled() && steps.serve.outcome == 'success' && matrix.looks }}
         run: node site/tool/preview_errors_test.mjs --looks "$LOOKS"
       - name: A preview gives the page its focus back
-        if: ${{ !cancelled() && steps.serve.outcome == 'success' && matrix.part == 'pages' }}
+        if: ${{ !cancelled() && steps.serve.outcome == 'success' && !matrix.looks }}
         run: node site/tool/page_focus_test.mjs
       - name: Previews come from a slow server, and a failed one tries again
-        if: ${{ !cancelled() && steps.serve.outcome == 'success' && matrix.part == 'pages' }}
+        if: ${{ !cancelled() && steps.serve.outcome == 'success' && !matrix.looks }}
         run: node site/tool/slow_server_test.mjs
       - name: A page and a script of two builds work together
-        if: ${{ !cancelled() && steps.serve.outcome == 'success' && matrix.part == 'pages' }}
+        if: ${{ !cancelled() && steps.serve.outcome == 'success' && !matrix.looks }}
         run: node site/tool/mixed_builds_test.mjs
       - name: The addresses of a discontinued look lead somewhere
-        if: ${{ !cancelled() && steps.serve.outcome == 'success' && matrix.part == 'pages' }}
+        if: ${{ !cancelled() && steps.serve.outcome == 'success' && !matrix.looks }}
         run: node site/tool/old_addresses_test.mjs
       - name: Every page keeps its rows at every width
-        if: ${{ !cancelled() && steps.serve.outcome == 'success' && matrix.part == 'pages' }}
+        if: ${{ !cancelled() && steps.serve.outcome == 'success' && !matrix.looks }}
         run: node site/tool/page_layout_test.mjs
       - name: What stands side by side is of one height
-        if: ${{ !cancelled() && steps.serve.outcome == 'success' && matrix.part == 'pages' }}
+        if: ${{ !cancelled() && steps.serve.outcome == 'success' && !matrix.looks }}
         run: node site/tool/neighbours_test.mjs
       - name: Stint makes room for a phone's keyboard
-        if: ${{ !cancelled() && steps.serve.outcome == 'success' && matrix.part == 1 }}
+        if: ${{ !cancelled() && steps.serve.outcome == 'success' && strategy.job-index == 0 }}
         run: node site/tool/phone_keyboard_test.mjs
       - name: Under Adjust a page shows what these examples show
-        if: ${{ !cancelled() && steps.serve.outcome == 'success' && matrix.part == 'pages' }}
+        if: ${{ !cancelled() && steps.serve.outcome == 'success' && !matrix.looks }}
         run: node site/tool/adjust_acts.mjs --check
       - name: What Adjust changes reaches the running app
-        if: ${{ !cancelled() && steps.serve.outcome == 'success' && matrix.part == 'pages' }}
+        if: ${{ !cancelled() && steps.serve.outcome == 'success' && !matrix.looks }}
         run: node site/tool/adjust_page_test.mjs
       - name: Stint takes a phone's browser little to draw
-        if: ${{ !cancelled() && steps.serve.outcome == 'success' && matrix.part != 'pages' }}
+        if: ${{ !cancelled() && steps.serve.outcome == 'success' && matrix.looks }}
         run: node site/tool/drawing_cost_test.mjs --looks "$LOOKS" ${{ github.event_name == 'schedule' && '--presets' || '' }}
 
   stint:
@@ -368,22 +285,13 @@ jobs:
     # side; a share's last number is how many shares there are.
     name: Stint, ${{ matrix.name }}
     needs: changes
-    if: needs.changes.outputs.site == 'true'
+    if: needs.changes.outputs.stint != '[]'
     runs-on: ubuntu-latest
     timeout-minutes: 80
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - {name: "its code, words and keyboard in every look (1/2)", part: "examples:1/2"}
-          - {name: "its words and keyboard in every look (2/2)", part: "examples:2/2"}
-          - {name: every look but Liquid Glass (1/4), part: "editions:1/4"}
-          - {name: every look but Liquid Glass (2/4), part: "editions:2/4"}
-          - {name: every look but Liquid Glass (3/4), part: "editions:3/4"}
-          - {name: every look but Liquid Glass (4/4), part: "editions:4/4"}
-          - {name: Liquid Glass (1/3), part: "liquid_glass:1/3"}
-          - {name: Liquid Glass (2/3), part: "liquid_glass:2/3"}
-          - {name: Liquid Glass (3/3), part: "liquid_glass:3/3"}
+        include: ${{ fromJSON(needs.changes.outputs.stint) }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
@@ -392,7 +300,7 @@ jobs:
           channel: stable
           cache: true
       - name: Stint's checks
-        run: bash site/tool/stint_gate.sh --unreleased --part "${{ matrix.part }}"
+        run: bash site/tool/stint_gate.sh --unreleased ${{ matrix.run }}
 
   words:
     # Names from the repository's private working history stay out of what the core packages publish and the root
