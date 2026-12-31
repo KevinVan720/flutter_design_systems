@@ -1,0 +1,210 @@
+#!/usr/bin/env python3
+"""Picks what CI tests, so that a change waits only for what it can break.
+
+  By hand with packages=all     everything. A release waits for this run.
+  By hand with packages=a,b     these packages, their pages of the documentation and their editions of Stint.
+                                "site" is the whole documentation and every edition.
+  A pull request, a push        what it changes. If that is ui_core or ui_core_test, every package is analyzed too, and
+                                three design systems run their tests; the release's run has them all.
+  A push to main                nothing, if this very commit has passed the run by hand with packages=all.
+  Every week                    the whole documentation and every edition of Stint.
+
+CI calls it without arguments: it reads the event from the environment, and writes the jobs' matrices to GITHUB_OUTPUT
+and what they are to the run's summary. To see what it would pick for some changed files:
+
+  python3 tool/ci_pick.py packages/gloss_ui/lib/gloss_ui.dart site/study/gloss_ui/lib/app.dart
+"""
+import json
+import os
+import re
+import subprocess
+import sys
+import urllib.request
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+# The skill's samples are a member of the workspace too, named for the skill.
+SKILL, SKILL_DIR = 'ui_core_design_system', 'tool/skill_evals/samples'
+
+# The design systems that stand for all of them when only ui_core changes.
+STAND_INS = ['minimal_ui', 'civic_ui', 'frosted_ui']
+
+# In how many parts a package's tests run, where one runner would take too long or has too little memory.
+PARTS = {'liquid_glass_design_ui': 8, 'material_expressive_ui': 4, 'polariscope_ui': 2, 'comic_ui': 2,
+         'fluent2_design_ui': 2, 'neumorphism_ui': 2, 'frosted_ui': 2, 'retro_desktop_ui': 2, 'package_skills': 2}
+
+# These start first, as GitHub starts a matrix in its order and the longest job decides how long the run takes.
+LONG = ['liquid_glass_design_ui', 'polariscope_ui', 'comic_ui', 'fluent2_design_ui', 'neumorphism_ui', 'frosted_ui',
+        'ledger_ui', 'material_expressive_ui', 'retro_desktop_ui', 'appliance_ui', 'ui_core']
+
+# A change to one of these can break every package.
+WORKSPACE = re.compile(r'(pubspec\.yaml|analysis_options\.yaml)$')
+CORE = re.compile(r'(packages/ui_core(_test)?|tool/ui_core_review)/')
+
+
+def read(path):
+    with open(os.path.join(ROOT, path), encoding='utf-8') as file:
+        return file.read()
+
+
+def git(*arguments):
+    return subprocess.run(['git', '-C', ROOT, *arguments], check=True, capture_output=True, text=True).stdout
+
+
+class Repository:
+    """The members of the workspace, and the design systems of the documentation with their packages."""
+
+    def __init__(self):
+        members = re.findall(r'^  - (\S+)$', read('pubspec.yaml'), flags=re.M)
+        if 'packages/*' in members:
+            members += ['packages/' + name for name in sorted(os.listdir(os.path.join(ROOT, 'packages')))]
+        self.folders = {member.split('/')[1]: member for member in sorted(members)
+                        if re.fullmatch(r'(packages|tool)/[^/*]+', member)}
+        if SKILL_DIR in members:
+            self.folders[SKILL] = SKILL_DIR
+        self.systems = {system: entry['package'] for system, entry in json.loads(read('site/looks.json')).items()}
+
+
+class Pick:
+    def __init__(self, repository):
+        self.repository = repository
+        self.packages = set()
+        self.systems = set()  # Whose pages and edition of Stint are checked.
+        self.site = False  # The whole documentation and every edition.
+        self.analysis = False  # Every package is analyzed.
+
+    def everything(self):
+        self.packages.update(self.repository.folders)
+        self.site = True
+
+    def named(self, names):
+        for name in names:
+            if name == 'site':
+                self.site = True
+            elif name in self.repository.folders:
+                self.packages.add(name)
+                self.systems.update(system for system, package in self.repository.systems.items() if package == name)
+            else:
+                sys.exit(f'No package named {name} in the workspace.')
+        if self.packages & {'ui_core', 'ui_core_test'} and SKILL in self.repository.folders:
+            self.packages.add(SKILL)
+
+    def changed(self, files):
+        folders, systems = self.repository.folders, self.repository.systems
+        own = {package: system for system, package in systems.items()}
+        for file in files:
+            member = re.match(r'(packages|tool)/([^/]+)/', file)
+            if WORKSPACE.fullmatch(file):
+                self.packages.update(folders)
+            elif file in ('.github/workflows/ci.yaml', 'tool/ci_pick.py'):
+                self.everything()
+            elif file.startswith('site/'):
+                study = re.match(r'site/study/([^/]+)/', file)
+                page = re.match(r'site/look_pages/(\w+)\.md$', file)
+                example = re.match(r'site/examples/lib/components/[^/]+/(\w+)/', file)
+                system = own.get(study[1]) if study else page[1] if page else example[1] if example else None
+                if system in systems:
+                    self.systems.add(system)
+                elif not file.endswith('.md'):
+                    self.site = True
+            elif member and member[2] in folders:
+                self.packages.add(member[2])
+            elif member and os.path.exists(os.path.join(ROOT, member[0], 'pubspec.yaml')):
+                sys.exit(f'{member[0]} is not in the workspace, so nothing here would test it. Add it to pubspec.yaml.')
+            if CORE.match(file):
+                self.analysis = True
+                self.packages.update({'ui_core', 'ui_core_test', *STAND_INS} & set(folders))
+            if re.match(rf'(skills/{SKILL}|tool/skill_evals)/', file) or CORE.match(file):
+                self.packages.update({SKILL} & set(folders))
+            # The layout review reads every package. The skills name the packages' components and carry the examples.
+            if file.startswith('packages/'):
+                self.packages.update({'ui_core_review', 'package_skills'} & set(folders))
+            if re.match(r'site/(examples/lib/components/|looks\.json$)', file):
+                self.packages.update({'package_skills'} & set(folders))
+
+    def jobs(self):
+        """The matrices of the jobs that have one."""
+        order = {name: place for place, name in enumerate(LONG)}
+        packages = []
+        for name in sorted(self.packages, key=lambda name: (order.get(name, len(order)), name)):
+            parts = PARTS.get(name, 1)
+            for part in range(parts):
+                packages.append({'package': name, 'dir': self.repository.folders[name], 'shard': part, 'shards': parts,
+                                 'label': f'{name} ({part + 1}/{parts})' if parts > 1 else name})
+        systems = self.repository.systems
+        previews, stint = [], []
+        if self.site:
+            shares = [list(systems)[share::5] for share in range(5)]
+            previews = [{'name': f'previews fit their frames and log no errors ({share + 1}/5)', 'looks': ','.join(looks)}
+                        for share, looks in enumerate(shares)]
+            previews.append({'name': 'pages keep their rows, their focus and their settings', 'looks': ''})
+            stint = [{'name': f'its code, words and keyboard in every look ({part}/4)', 'run': f'--part examples:{part}/4'}
+                     for part in range(1, 5)]
+            stint += [{'name': f'every look but Liquid Glass ({part}/8)', 'run': f'--part editions:{part}/8'}
+                      for part in range(1, 9)]
+        elif self.systems:
+            chosen = [system for system in systems if system in self.systems]
+            previews = [{'name': 'previews of ' + ', '.join(chosen[at:at + 7]), 'looks': ','.join(chosen[at:at + 7])}
+                        for at in range(0, len(chosen), 7)]
+            editions = [systems[system] for system in chosen if system != 'liquid_glass']
+            stint = [{'name': ', '.join(editions[at:at + 3]), 'run': ' '.join(editions[at:at + 3])}
+                     for at in range(0, len(editions), 3)]
+        if self.site or 'liquid_glass' in self.systems:
+            stint += [{'name': f'Liquid Glass ({part}/3)', 'run': f'--part liquid_glass:{part}/3'} for part in range(1, 4)]
+        return {'packages': packages, 'previews': previews, 'stint': stint,
+                'analysis': self.analysis and not self.packages >= set(self.repository.folders)}
+
+
+def passed_already(commit):
+    """Whether [commit] has passed the run by hand with packages=all, whose name is "ci: all"."""
+    request = urllib.request.Request(
+        f"{os.environ['GITHUB_API_URL']}/repos/{os.environ['GITHUB_REPOSITORY']}/actions/runs"
+        f'?head_sha={commit}&event=workflow_dispatch&status=success',
+        headers={'Authorization': f"Bearer {os.environ['GITHUB_TOKEN']}", 'Accept': 'application/vnd.github+json'})
+    try:
+        with urllib.request.urlopen(request, timeout=30) as answer:
+            return any(run['display_title'] == 'ci: all' for run in json.load(answer)['workflow_runs'])
+    except OSError as error:
+        print(f'GitHub did not say whether {commit} has passed ({error}): it is tested.')
+        return False
+
+
+def changed_since(before):
+    """The files changed since the commit [before], or None if that is unknown (a new branch, a base that is gone)."""
+    if not before or subprocess.run(['git', '-C', ROOT, 'cat-file', '-e', before + '^{commit}'], capture_output=True).returncode:
+        return None
+    return git('diff', '--name-only', before, 'HEAD').splitlines()
+
+
+def main():
+    pick = Pick(Repository())
+    event = os.environ.get('GITHUB_EVENT_NAME')
+    if len(sys.argv) > 1:
+        pick.changed(sys.argv[1:])
+    elif event == 'workflow_dispatch':
+        names = os.environ.get('ONLY', 'all').replace(' ', '')
+        pick.everything() if names in ('', 'all') else pick.named(filter(None, names.split(',')))
+    elif event == 'schedule':
+        pick.site = True
+    elif event == 'pull_request':
+        pick.changed(git('diff', '--name-only', f"origin/{os.environ['BASE']}...HEAD").splitlines())
+    elif not passed_already(os.environ['GITHUB_SHA']):
+        files = changed_since(os.environ.get('BEFORE'))
+        pick.everything() if files is None else pick.changed(files)
+
+    jobs = pick.jobs()
+    lines = [f"Packages: {', '.join(job['label'] for job in jobs['packages']) or 'none'}",
+             f"Documentation: {'; '.join(job['name'] for job in jobs['previews']) or 'none'}",
+             f"Stint: {'; '.join(job['name'] for job in jobs['stint']) or 'none'}",
+             f"Every package analyzed: {'yes' if jobs['analysis'] else 'no'}"]
+    print('\n'.join(lines))
+    if 'GITHUB_OUTPUT' in os.environ:
+        with open(os.environ['GITHUB_OUTPUT'], 'a', encoding='utf-8') as output:
+            for name, value in jobs.items():
+                output.write(f"{name}={json.dumps(value, separators=(',', ':'))}\n")
+        with open(os.environ['GITHUB_STEP_SUMMARY'], 'a', encoding='utf-8') as summary:
+            summary.write('\n'.join('- ' + line for line in lines) + '\n')
+
+
+if __name__ == '__main__':
+    main()
