@@ -15,6 +15,8 @@ and what they are to the run's summary. To see what it would pick for some chang
 
   python3 tool/ci_pick.py packages/gloss_ui/lib/gloss_ui.dart site/study/gloss_ui/lib/app.dart
 
+For one part of a package's tests: --tests <folder> <part, from 0> <parts> prints its files.
+
 To see which packages have not passed on GitHub with the code they have at HEAD (tool/release.sh waits until none is left):
 
   GITHUB_TOKEN="$(gh auth token)" python3 tool/ci_pick.py --untested gloss_ui ui_core
@@ -237,7 +239,22 @@ def changed_since(before):
     return git('diff', '--name-only', before, 'HEAD').splitlines() if before and known(before) else None
 
 
+def tests_of(folder, part, parts):
+    """The test files in [folder] that part number [part] of [parts] runs, the parts about equally long. Files stay whole,
+    as some tests need the ones before them in their file."""
+    files = [os.path.join(where, name) for where, _, names in os.walk(folder) for name in names if name.endswith('_test.dart')]
+    shares = [[0, []] for _ in range(parts)]
+    for file in sorted(files, key=lambda file: (-os.path.getsize(file), file)):
+        share = min(shares, key=lambda share: share[0])
+        share[0] += os.path.getsize(file)
+        share[1].append(file)
+    return sorted(shares[part][1])
+
+
 def main():
+    if sys.argv[1:2] == ['--tests']:
+        print('\n'.join(tests_of(sys.argv[2], int(sys.argv[3]), int(sys.argv[4]))))
+        return
     pick = Pick(Repository())
     event = os.environ.get('GITHUB_EVENT_NAME')
     if sys.argv[1:2] == ['--untested']:
